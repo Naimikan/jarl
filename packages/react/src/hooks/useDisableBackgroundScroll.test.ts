@@ -1,18 +1,18 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@jarl/utils', () => ({
+vi.mock('@jarl/react/utils', () => ({
   getScrollableContainersByElement: vi.fn(),
   getScrollbarWidthByElement: vi.fn(),
 }));
 
-vi.mock('../helpers/extractElementFromRef', () => ({
+vi.mock('../utils/react/extractElementFromRef', () => ({
   extractElementFromRef: vi.fn(),
 }));
 
-import { getScrollableContainersByElement, getScrollbarWidthByElement } from '@jarl/utils';
+import { getScrollableContainersByElement, getScrollbarWidthByElement } from '@jarl/react/utils';
 
-import { extractElementFromRef } from '../helpers/extractElementFromRef';
+import { extractElementFromRef } from '../utils/react/extractElementFromRef';
 import { useDisableBackgroundScroll } from './useDisableBackgroundScroll';
 
 describe('useDisableBackgroundScroll', () => {

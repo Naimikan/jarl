@@ -1,3 +1,5 @@
+'use client';
+
 import type { ElementType } from 'react';
 
 import { cx } from '../../../utils/css/cx';

@@ -1,3 +1,5 @@
+'use client';
+
 import { type ChangeEvent, useCallback, useId } from 'react';
 
 import { useAriaAttributes } from '../../../../hooks/useAriaAttributes';

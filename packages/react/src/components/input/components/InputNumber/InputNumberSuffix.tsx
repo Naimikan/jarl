@@ -1,3 +1,5 @@
+'use client';
+
 import { type MouseEvent, type TouchEvent, useCallback, useEffect, useRef } from 'react';
 
 import { useInterval } from '../../../../hooks/useInterval';

@@ -10,6 +10,7 @@
     "@vitejs/plugin-react": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
-    "vite-plugin-lib-inject-css": "catalog:"
+    "vite-plugin-lib-inject-css": "catalog:",
+    "rollup-plugin-preserve-directives": "catalog:"
   }
 }

@@ -84,7 +84,8 @@
     "vite-plugin-dts": "catalog:",
     "vite-plugin-lib-inject-css": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "rollup-plugin-preserve-directives": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19.2.0",

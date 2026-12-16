@@ -2,7 +2,7 @@ import { fireEvent } from '@testing-library/dom';
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
-vi.mock('../helpers/extractElementFromRef', () => ({
+vi.mock('../utils/react/extractElementFromRef', () => ({
   extractElementFromRef: vi.fn(),
 }));
 
@@ -10,7 +10,7 @@ vi.mock('./useLatest', () => ({
   useLatest: vi.fn((value: unknown) => ({ current: value })),
 }));
 
-import { extractElementFromRef } from '../helpers/extractElementFromRef';
+import { extractElementFromRef } from '../utils/react/extractElementFromRef';
 import { useClickOutside } from './useClickOutside';
 
 describe('useClickOutside', () => {

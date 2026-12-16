@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentProps, ElementType, PropsWithChildren } from 'react';
 
 import { cx } from '../../../utils/css/cx';

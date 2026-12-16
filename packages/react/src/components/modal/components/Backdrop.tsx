@@ -1,3 +1,5 @@
+'use client';
+
 import { Portal } from '../../../internals/portal';
 import { cx } from '../../../utils/css/cx';
 import { useModalContext } from '../hooks/useModalContext';

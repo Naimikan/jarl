@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '../../../components/button';
 import { cx } from '../../../utils/css/cx';
 import { useModalContext } from '../hooks/useModalContext';

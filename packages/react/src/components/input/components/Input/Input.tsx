@@ -1,3 +1,5 @@
+'use client';
+
 import { type ChangeEvent, useCallback } from 'react';
 
 import { useControlledField } from '../../../../hooks/useControlledField';

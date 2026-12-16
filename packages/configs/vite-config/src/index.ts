@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import preserveDirectives from 'rollup-plugin-preserve-directives';
 import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
@@ -31,6 +32,7 @@ export function createReactLibConfig({
       lib: { entry, formats: ['es'] },
       rollupOptions: {
         external: [/^react(-dom)?(\/.*)?$/, ...externalDeps],
+        plugins: [preserveDirectives()],
         output: {
           preserveModules: true,
           preserveModulesRoot: 'src',

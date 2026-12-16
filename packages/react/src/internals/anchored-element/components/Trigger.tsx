@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentPropsWithRef, Ref } from 'react';
 import { cloneElement } from 'react';
 
