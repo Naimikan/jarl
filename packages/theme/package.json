@@ -38,7 +38,7 @@
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",
     "@jarl/vite-config": "workspace:*",
-    "@jarl/utils": "workspace:*",
+    "@jarl/react": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:"

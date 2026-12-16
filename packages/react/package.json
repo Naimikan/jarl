@@ -1,0 +1,96 @@
+{
+  "name": "@jarl/react",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Headless, accessible React components",
+  "keywords": [
+    "react",
+    "components",
+    "headless",
+    "a11y",
+    "accessible"
+  ],
+  "homepage": "https://naimikan.github.io/jarl/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Naimikan/jarl.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./anchored-element": {
+      "types": "./dist/internals/anchored-element/index.d.ts",
+      "default": "./dist/internals/anchored-element/index.js"
+    },
+    "./button": {
+      "types": "./dist/components/button/index.d.ts",
+      "default": "./dist/components/button/index.js"
+    },
+    "./checkbox": {
+      "types": "./dist/components/checkbox/index.d.ts",
+      "default": "./dist/components/checkbox/index.js"
+    },
+    "./input": {
+      "types": "./dist/components/input/index.d.ts",
+      "default": "./dist/components/input/index.js"
+    },
+    "./modal": {
+      "types": "./dist/components/modal/index.d.ts",
+      "default": "./dist/components/modal/index.js"
+    },
+    "./portal": {
+      "types": "./dist/internals/portal/index.d.ts",
+      "default": "./dist/internals/portal/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "default": "./dist/utils/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "lint": "biome format --write ./src",
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@jarl/typescript-config": "workspace:*",
+    "@jarl/vite-config": "workspace:*",
+    "@jarl/vitest-config": "workspace:*",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "happy-dom": "catalog:",
+    "vitest": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vite-plugin-lib-inject-css": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
