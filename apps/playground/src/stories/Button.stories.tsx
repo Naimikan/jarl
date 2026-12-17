@@ -3,7 +3,11 @@ import { fn } from 'storybook/test';
 
 import { Button, type ButtonProps, useButton } from '@jarl/react/button';
 
-const NonNativeButton = ({ children, ref: _ref, ...props }: ButtonProps) => {
+// Only the props this demo needs. Typing it with the full `ButtonProps` would drag in ~280
+// <button>-specific props (their handlers are typed for HTMLButtonElement) that do not fit a <div>.
+type NonNativeButtonProps = Pick<ButtonProps, 'children' | 'disabled' | 'focusable' | 'onClick'>;
+
+const NonNativeButton = ({ children, ...props }: NonNativeButtonProps) => {
   const buttonProps = useButton({ nativeButton: false, ...props });
 
   return (
