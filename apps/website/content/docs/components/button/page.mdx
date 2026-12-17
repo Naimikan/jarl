@@ -70,3 +70,49 @@ import { PreviewBox } from '@/components/ui/PreviewBox';
 <Button color="pink">Click me</Button>
 <Button color="yellow">Click me</Button>
 ```
+
+## Styling contract
+
+`@jarl/react/button` is headless: it ships **no CSS**. Styles come from `@jarl/theme` (or your own CSS) through this contract:
+
+| Hook | When |
+| --- | --- |
+| `.jarl-button` | Always, on the root element. Your `className` is appended after it. |
+| `[data-disabled]` | The button is disabled (also when it is `focusable`). |
+| `[data-active]` | Pressed with the keyboard. Only on elements using `useButton` with `nativeButton: false`; native buttons use `:active`. |
+| `data-*` you pass | Forwarded untouched, e.g. `data-color`, `data-variant`. The component never defines them. |
+
+```tsx
+<Button data-color="blue" data-variant="solid">Click me</Button>
+```
+
+The `color` / `variant` props in the examples above come from a small wrapper in this website that maps them to `data-color` / `data-variant`. Do the same in your own design system.
+
+## Links
+
+`Button` always renders a `<button>`. A link keeps its native semantics, so it is not a button: give it the same class and data attributes instead.
+
+```tsx
+import Link from 'next/link';
+
+<Link href="/docs" className="jarl-button" data-color="blue">
+  Get started
+</Link>
+```
+
+## `useButton`
+
+All the behavior (focus, `aria-disabled`, keyboard activation) lives in a hook. The hook cannot know which element you render, so you tell it with `nativeButton`:
+
+- `true` (default): a native `<button>`. The browser handles the keyboard; the hook adds the disabled/focusable semantics and `type="button"`.
+- `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation (Enter on key down, Space on key up).
+
+```tsx
+import { useButton } from '@jarl/react/button';
+
+const Card = ({ disabled, ...props }) => {
+  const buttonProps = useButton({ nativeButton: false, disabled, ...props });
+
+  return <div className="jarl-button" {...buttonProps} />;
+};
+```

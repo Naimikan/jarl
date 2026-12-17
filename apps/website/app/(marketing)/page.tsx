@@ -3,8 +3,6 @@
 import { IconArrowNarrowRight, IconBrush, IconFeather, IconKeyboard } from '@tabler/icons-react';
 import Link from 'next/link';
 
-import { Button } from '@/components/wrappers/Button';
-
 import './home.css';
 
 export default function IndexPage() {
@@ -22,16 +20,16 @@ export default function IndexPage() {
             and ARIA support. You just bring your custom properties and craft the perfect theme.
           </p>
           <div className="presentation__actions">
-            <Button
-              as={Link}
-              color="blue"
+            <Link
+              className="jarl-button"
+              data-color="blue"
               href="/docs/get-started/installation"
               style={
                 { '--jarl-button-py': '12px', '--jarl-button-px': '24px' } as React.CSSProperties
               }
             >
               Get started <IconArrowNarrowRight />
-            </Button>
+            </Link>
           </div>
         </div>
       </section>

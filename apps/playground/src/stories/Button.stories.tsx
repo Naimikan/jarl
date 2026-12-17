@@ -1,13 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ClassAttributes, HTMLAttributes } from 'react';
-import type { JSX } from 'react/jsx-runtime';
 import { fn } from 'storybook/test';
 
-import { Button } from '@jarl/react/button';
+import { Button, type ButtonProps, useButton } from '@jarl/react/button';
 
-const Test = (
-  props: JSX.IntrinsicAttributes & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>,
-) => <div {...props} />;
+const NonNativeButton = ({ children, ref: _ref, ...props }: ButtonProps) => {
+  const buttonProps = useButton({ nativeButton: false, ...props });
+
+  return (
+    <div className="jarl-button" {...buttonProps}>
+      {children}
+    </div>
+  );
+};
 
 const meta = {
   title: 'JARL/Button',
@@ -29,8 +33,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const As: Story = {
-  args: {
-    as: Test,
-  },
+export const NonNative: Story = {
+  render: (args) => <NonNativeButton {...args} />,
 };

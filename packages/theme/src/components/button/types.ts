@@ -3,7 +3,7 @@ export type ButtonColor =
   | 'blue'
   | 'cyan'
   | 'red'
-  | 'oragen'
+  | 'orange'
   | 'green'
   | 'purple'
   | 'pink'

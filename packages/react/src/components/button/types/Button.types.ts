@@ -1,20 +1,23 @@
-import type { AriaAttributes, ComponentPropsWithRef, ElementType, PropsWithChildren } from 'react';
+import type {
+  ComponentPropsWithRef,
+  FocusEventHandler,
+  KeyboardEventHandler,
+  MouseEventHandler,
+} from 'react';
 
-import type { DataAttributes } from '../../../utils/types/types';
-
-interface ButtonBaseProps<Variant extends string = string, Color extends string = string>
-  extends AriaAttributes,
-    DataAttributes {
-  color?: Color;
+interface ButtonBaseProps {
+  disabled?: boolean;
   focusable?: boolean;
-  variant?: Variant;
 }
 
-export type ButtonProps<
-  T extends ElementType = 'button',
-  Variant extends string = string,
-  Color extends string = string,
-> = PropsWithChildren<ButtonBaseProps<Variant, Color>> &
-  Omit<ComponentPropsWithRef<T>, keyof ButtonBaseProps | 'as'> & {
-    as?: T;
-  };
+export type ButtonProps = ButtonBaseProps &
+  Omit<ComponentPropsWithRef<'button'>, keyof ButtonBaseProps>;
+
+export interface UseButtonProps extends ButtonBaseProps {
+  nativeButton?: boolean;
+  onBlur?: FocusEventHandler<HTMLElement>;
+  onClick?: MouseEventHandler<HTMLElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  onKeyUp?: KeyboardEventHandler<HTMLElement>;
+  type?: ComponentPropsWithRef<'button'>['type'];
+}

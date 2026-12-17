@@ -1,110 +1,96 @@
-import {
-  type ElementType,
-  type FocusEvent,
-  type KeyboardEvent,
-  type MouseEvent,
-  type TouchEvent,
-  useCallback,
-} from 'react';
+'use client';
+
+import { type FocusEvent, type KeyboardEvent, type MouseEvent, useState } from 'react';
 
 import { useFocusable } from '../../../hooks/useFocusable';
-import type { DEFAULT_TAG } from '../constants';
-import type { ButtonProps } from '../types/Button.types';
+import { composeEventHandlers } from '../../../utils/react/composeEventHandlers';
+import type { UseButtonProps } from '../types/Button.types';
 
-const NATIVE_INTERACTIVE_TAGS = new Set(['button', 'input', 'select', 'textarea']);
-const SEMANTIC_TAGS = new Set(['a', 'area']);
-
-const isNativeInteractive = (elementTag: ElementType): boolean =>
-  typeof elementTag === 'string' && NATIVE_INTERACTIVE_TAGS.has(elementTag.toLowerCase());
-
-const hasSelfSemantics = (elementTag: ElementType): boolean =>
-  typeof elementTag === 'string' && SEMANTIC_TAGS.has(elementTag.toLowerCase());
-
-export const useButton = <T extends ElementType = typeof DEFAULT_TAG>(
-  elementTag: T,
-  {
-    disabled,
+/**
+ * Button behavior with no markup and no styles. Returns the props to spread on the element.
+ *
+ * The hook cannot know which element you render, so you tell it with `nativeButton`:
+ * - `true` (default): a native `<button>`. The browser already handles the keyboard, so the hook
+ *   only adds the disabled/focusable semantics and `type="button"`.
+ * - `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation
+ *   (Enter on key down, Space on key up, like a native button).
+ *
+ * Exposed state: `data-disabled` and `data-active` (keyboard press, non-native elements only).
+ */
+export const useButton = <P extends UseButtonProps>(props: P) => {
+  const {
+    nativeButton = true,
+    disabled = false,
     focusable,
-    variant,
-    color,
-    onKeyDown: keyDownProp,
-    onKeyUp: keyUpProp,
-    onClick: onClickProp,
-    onBlur: onBlurProp,
-    ...props
-  }: Omit<ButtonProps<T>, 'as' | 'className' | 'ref' | 'children'>,
-) => {
-  const focusableProps = useFocusable(elementTag, {
-    disabled,
-    focusable,
-  });
+    type,
+    onKeyDown,
+    onKeyUp,
+    onClick,
+    onBlur,
+    ...rest
+  } = props;
 
-  const clickHandler = useCallback(
-    (event: MouseEvent<HTMLElement> | TouchEvent<HTMLElement>) => {
-      if (!disabled) {
-        onClickProp?.(event);
-      }
-    },
-    [disabled, onClickProp],
-  );
+  const [active, setActive] = useState(false);
 
-  const keyDownHandler = useCallback(
-    (event: KeyboardEvent<HTMLElement>) => {
-      if (disabled) {
-        return;
-      }
+  const focusableProps = useFocusable(nativeButton ? 'button' : 'div', { disabled, focusable });
 
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        (event.currentTarget as HTMLElement).setAttribute('data-active', '');
-      }
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    if (disabled) {
+      // With `focusable` the element has no `disabled` attribute: without this, a
+      // `type="submit"` would submit the form.
+      event.preventDefault();
 
-      keyDownProp?.(event);
-    },
-    [disabled, keyDownProp],
-  );
+      return;
+    }
 
-  const keyUpHandler = useCallback(
-    (event: KeyboardEvent<HTMLElement>) => {
-      if (disabled) {
-        return;
-      }
-
-      if (event.key === 'Enter' || event.key === ' ') {
-        (event.currentTarget as HTMLElement).removeAttribute('data-active');
-
-        event.currentTarget.click();
-      }
-
-      keyUpProp?.(event);
-    },
-    [disabled, keyUpProp],
-  );
-
-  const blurHandler = useCallback(
-    (event: FocusEvent<HTMLElement>) => {
-      (event.currentTarget as HTMLElement).removeAttribute('data-active');
-      onBlurProp?.(event);
-    },
-    [onBlurProp],
-  );
-
-  const commonButtonProps = {
-    ...focusableProps,
-    ...props,
+    onClick?.(event);
   };
 
+  const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLElement>>(onKeyDown, (event) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      setActive(true);
+      event.currentTarget.click();
+    } else if (event.key === ' ') {
+      // Prevents the page from scrolling; the click fires on key up, like a native button.
+      event.preventDefault();
+      setActive(true);
+    }
+  });
+
+  const handleKeyUp = composeEventHandlers<KeyboardEvent<HTMLElement>>(onKeyUp, (event) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      setActive(false);
+    } else if (event.key === ' ') {
+      setActive(false);
+      event.currentTarget.click();
+    }
+  });
+
+  const handleBlur = composeEventHandlers<FocusEvent<HTMLElement>>(onBlur, () => {
+    setActive(false);
+  });
+
   return {
-    ...(!(isNativeInteractive(elementTag) || hasSelfSemantics(elementTag)) && {
-      role: 'button' as const,
-    }),
-    ...commonButtonProps,
+    ...(!nativeButton && { role: 'button' as const }),
+    ...focusableProps,
+    ...rest,
+    // A <button> inside a form submits by default, which is rarely what you want.
+    ...(nativeButton && { type: type ?? ('button' as const) }),
     'data-disabled': disabled || undefined,
-    'data-variant': variant,
-    'data-color': color,
-    onKeyDown: keyDownHandler,
-    onKeyUp: keyUpHandler,
-    onClick: clickHandler,
-    onBlur: blurHandler,
+    'data-active': active || undefined,
+    onClick: handleClick,
+    // On native buttons we add no keyboard logic: the browser already does the work.
+    onKeyDown: disabled ? undefined : nativeButton ? onKeyDown : handleKeyDown,
+    onKeyUp: disabled ? undefined : nativeButton ? onKeyUp : handleKeyUp,
+    onBlur: nativeButton ? onBlur : handleBlur,
   };
 };
