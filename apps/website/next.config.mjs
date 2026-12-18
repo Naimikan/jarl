@@ -2,6 +2,7 @@ import createMdx from '@next/mdx';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
+import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
 import remarkCustomLiveCode from './bin/remark-custom-live-code.mjs';
@@ -10,7 +11,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const withMdx = createMdx({
   options: {
-    remarkPlugins: [remarkMdxToc, remarkCustomLiveCode],
+    remarkPlugins: [remarkGfm, remarkMdxToc, remarkCustomLiveCode],
     rehypePlugins: [
       rehypeSlug,
       [

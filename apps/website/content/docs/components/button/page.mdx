@@ -2,6 +2,8 @@ import { Button } from '@/components/wrappers/Button';
 
 import { PreviewBox } from '@/components/ui/PreviewBox';
 
+import { LoadingExample } from './LoadingExample';
+
 # Button
 
 ## Basic usage
@@ -33,6 +35,38 @@ import { PreviewBox } from '@/components/ui/PreviewBox';
 
 ```tsx
 <Button disabled focusable>Click me</Button>
+```
+
+`focusable` keeps a disabled button reachable with the keyboard. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, and clicks are still ignored.
+
+## Loading state
+
+Combine `disabled` and `focusable` while an action is running. Focus stays on the button instead of jumping elsewhere when it gets disabled, and the changing text becomes its accessible name through `aria-labelledby`, because some browser and screen reader combinations do not reliably announce changes to the text inside a focused button.
+
+<PreviewBox>
+  <LoadingExample />
+</PreviewBox>
+
+```tsx
+import { useId, useState } from 'react';
+import { Button } from '@jarl/react/button';
+
+const SaveButton = () => {
+  const [loading, setLoading] = useState(false);
+  const labelId = useId();
+
+  const save = async () => {
+    setLoading(true);
+    await saveChanges();
+    setLoading(false);
+  };
+
+  return (
+    <Button aria-labelledby={labelId} disabled={loading} focusable onClick={save}>
+      <span id={labelId}>{loading ? 'Saving...' : 'Save'}</span>
+    </Button>
+  );
+};
 ```
 
 ## Variant (only with theme)
@@ -71,7 +105,89 @@ import { PreviewBox } from '@/components/ui/PreviewBox';
 <Button color="yellow">Click me</Button>
 ```
 
-## Styling contract
+## Usage guidelines
+
+- **Submit buttons:** `type` defaults to `"button"`, so a `Button` never submits a form by accident. Pass `type="submit"` explicitly when you want that.
+- **Icon-only buttons:** give them an accessible name with `aria-label` (or visible text). Without one, screen readers announce just "button".
+- **Disabled buttons:** use `disabled` alone to take the button out of the tab order, or add `focusable` to keep it reachable (for example while loading, or when a tooltip explains why it is disabled).
+- **Links:** a link is not a button. See [Links](#links).
+
+## Links
+
+`Button` always renders a `<button>`. A link keeps its native semantics, so it is not a button: give it the same class and data attributes instead.
+
+```tsx
+import Link from 'next/link';
+
+<Link href="/docs" className="jarl-button" data-color="blue">
+  Get started
+</Link>
+```
+
+## Using the hook
+
+All the behavior (focus, `aria-disabled`, keyboard activation) lives in `useButton`, so you can apply it to any element. The hook cannot know which element you render, so you tell it with `nativeButton`:
+
+- `true` (default): a native `<button>`. The browser handles the keyboard; the hook adds the disabled/focusable semantics and `type="button"`.
+- `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation (Enter on key down, Space on key up).
+
+```tsx
+import { useButton } from '@jarl/react/button';
+
+const Card = ({ disabled, ...props }) => {
+  const buttonProps = useButton({ nativeButton: false, disabled, ...props });
+
+  return <div className="jarl-button" {...buttonProps} />;
+};
+```
+
+`nativeButton` must match the element you render: `true` on a `<div>` gives you a fake button that cannot be focused.
+
+## API reference
+
+### Button
+
+Renders a `<button>` element with the `jarl-button` class.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | Ignores clicks and keyboard activation and sets `data-disabled`. Native buttons also get the `disabled` attribute, which removes them from the tab order. |
+| `focusable` | `boolean` | - | `true` keeps a disabled button focusable (`aria-disabled` instead of `disabled`). `false` removes the button from the tab order. |
+| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. Defaults to `button` so it never submits a form by accident. |
+| `className` | `string` | - | Appended after `jarl-button`. |
+| `ref` | `Ref<HTMLButtonElement>` | - | Forwarded to the `<button>`. |
+
+Every other prop of a native `<button>` (`onClick`, `aria-*`, `data-*`, `form`...) is forwarded to the element.
+
+### useButton
+
+Takes the options below and returns the props to spread on your element. Any other option is returned untouched.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `nativeButton` | `boolean` | `true` | Whether the element you spread the props on is a native `<button>`. Set it to `false` for any other element. |
+| `disabled` | `boolean` | `false` | Same as in `Button`. |
+| `focusable` | `boolean` | - | Same as in `Button`. |
+| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Same as in `Button`. Only applied when `nativeButton` is `true`. |
+| `onClick` | `MouseEventHandler` | - | Called on click, or on Enter/Space for non-native elements. Not called while disabled. |
+| `onKeyDown` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
+| `onKeyUp` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
+| `onBlur` | `FocusEventHandler` | - | Always called, even when disabled. |
+
+Returned props:
+
+| Prop | Present when | Description |
+| --- | --- | --- |
+| `role="button"` | `nativeButton` is `false` | Gives the element button semantics. |
+| `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when the element is disabled and not focusable. |
+| `aria-disabled` | The button is disabled and focusable, or the element is non-native | `true` while disabled. |
+| `disabled` | Native button, disabled and not `focusable` | The native `disabled` attribute. |
+| `type` | `nativeButton` is `true` | `"button"` unless you pass another one. |
+| `data-disabled` | The button is disabled | See the styling contract below. |
+| `data-active` | Non-native element, while Enter or Space is held | See the styling contract below. |
+| `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
+
+### Styling contract
 
 `@jarl/react/button` is headless: it ships **no CSS**. Styles come from `@jarl/theme` (or your own CSS) through this contract:
 
@@ -87,32 +203,3 @@ import { PreviewBox } from '@/components/ui/PreviewBox';
 ```
 
 The `color` / `variant` props in the examples above come from a small wrapper in this website that maps them to `data-color` / `data-variant`. Do the same in your own design system.
-
-## Links
-
-`Button` always renders a `<button>`. A link keeps its native semantics, so it is not a button: give it the same class and data attributes instead.
-
-```tsx
-import Link from 'next/link';
-
-<Link href="/docs" className="jarl-button" data-color="blue">
-  Get started
-</Link>
-```
-
-## `useButton`
-
-All the behavior (focus, `aria-disabled`, keyboard activation) lives in a hook. The hook cannot know which element you render, so you tell it with `nativeButton`:
-
-- `true` (default): a native `<button>`. The browser handles the keyboard; the hook adds the disabled/focusable semantics and `type="button"`.
-- `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation (Enter on key down, Space on key up).
-
-```tsx
-import { useButton } from '@jarl/react/button';
-
-const Card = ({ disabled, ...props }) => {
-  const buttonProps = useButton({ nativeButton: false, disabled, ...props });
-
-  return <div className="jarl-button" {...buttonProps} />;
-};
-```

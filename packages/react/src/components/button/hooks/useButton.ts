@@ -6,7 +6,28 @@ import { useFocusable } from '../../../hooks/useFocusable';
 import { composeEventHandlers } from '../../../utils/react/composeEventHandlers';
 import type { UseButtonProps } from '../types/Button.types';
 
-export const useButton = <P extends UseButtonProps>(props: P) => {
+/**
+ * The behavior of `Button` with no markup and no styles. Spread the result on your element.
+ *
+ * Tell it which element you render with `nativeButton`:
+ * - `true` (default): a native `<button>`. The browser handles the keyboard.
+ * - `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation
+ *   (Enter on key down, Space on key up, like a native button).
+ *
+ * Returned props: `role` and keyboard handlers (non-native only), `tabIndex`, `aria-disabled`,
+ * `disabled` and `type` (native only), `data-disabled`, `data-active` (keyboard press, non-native only),
+ * `onClick`, `onKeyDown`, `onKeyUp`, `onBlur`, plus every prop you passed that the hook does not own.
+ *
+ * @example
+ * const Card = ({ disabled, ...props }) => {
+ *   const buttonProps = useButton({ nativeButton: false, disabled, ...props });
+ *
+ *   return <div className="jarl-button" {...buttonProps} />;
+ * };
+ *
+ * @see https://naimikan.github.io/jarl/docs/components/button
+ */
+export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) => {
   const {
     nativeButton = true,
     disabled = false,
