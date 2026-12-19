@@ -21,9 +21,9 @@
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-live": "^4.1.8",
+    "react-live": "^5.0.1",
     "remark-gfm": "^4.0.1",
-    "sass": "^1.97.3"
+    "sass": "^1.109.0"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
