@@ -1,6 +1,7 @@
 1:"$Sreact.fragment"
-2:I[6542,["121","static/chunks/121-02d71d60f8ca97c7.js","499","static/chunks/app/docs/layout-f62544abd959bfb5.js"],"Sidebar"]
-3:I[5856,[],""]
-4:I[8614,[],""]
-:HL["/jarl/_next/static/css/4c3525cf442521f3.css","style"]
-0:{"buildId":"fwLUzIb7FZTumknWGvF_H","rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/jarl/_next/static/css/4c3525cf442521f3.css","precedence":"next"}]],["$","main",null,{"className":"layout","children":[["$","$L2",null,{"pageMap":[{"label":"Get Started","type":"separator","items":[{"title":"Installation","href":"/docs/get-started/installation"},{"title":"Theme","href":"/docs/theme"}]},{"label":"Components","type":"separator","items":[{"title":"Anchored Element","href":"/docs/components/anchored-element"},{"title":"Button","href":"/docs/components/button"},{"title":"Checkbox","href":"/docs/components/checkbox"},{"title":"Input (Generic)","href":"/docs/components/input"},{"title":"InputNumber","href":"/docs/components/input-number"},{"title":"Modal","href":"/docs/components/modal"}]}]}],["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}]]}],"loading":null,"isPartial":false}
+2:I[9525,["528","static/chunks/528-7732c4e53cb35bc2.js","499","static/chunks/app/docs/layout-009f03af507ca7fd.js"],"DocsNavigation"]
+3:I[9877,[],""]
+4:I[4305,[],""]
+:HL["/jarl/_next/static/css/833b33bc12044aa6.css","style"]
+:HL["/jarl/_next/static/css/4350b4851b42c638.css","style"]
+0:{"buildId":"hw_ueH-03mzjcBSMzi6fy","rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/jarl/_next/static/css/833b33bc12044aa6.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/jarl/_next/static/css/4350b4851b42c638.css","precedence":"next"}]],[["$","div",null,{"className":"docs-layout","children":[["$","nav",null,{"aria-label":"Documentation","className":"sidebar","children":["$","$L2",null,{}]}],["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],["$","footer",null,{"className":"footer","children":["$","div",null,{"className":"footer__inner","children":["$","p",null,{"className":"footer__credit","children":["Designed and built by ",["$","a",null,{"href":"https://github.com/Naimikan","children":"Naimikan"}],"."]}]}]}]]]}],"loading":null,"isPartial":false}

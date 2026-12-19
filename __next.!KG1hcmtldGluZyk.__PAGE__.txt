@@ -1,10 +1,10 @@
 1:"$Sreact.fragment"
-2:I[3693,[],"ClientPageRoot"]
-3:I[6762,["121","static/chunks/121-02d71d60f8ca97c7.js","522","static/chunks/app/(marketing)/page-34297aa1c47d69a8.js"],"default"]
-6:I[7613,[],"OutletBoundary"]
-7:"$Sreact.suspense"
-:HL["/jarl/_next/static/css/90e38e0aba46164c.css","style"]
-0:{"buildId":"fwLUzIb7FZTumknWGvF_H","rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],[["$","link","0",{"rel":"stylesheet","href":"/jarl/_next/static/css/90e38e0aba46164c.css","precedence":"next"}]],["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"loading":null,"isPartial":false}
-4:{}
-5:{}
-8:null
+2:I[7528,["528","static/chunks/528-7732c4e53cb35bc2.js","522","static/chunks/app/(marketing)/page-9b7560f7e7cd3804.js"],""]
+3:I[7132,["528","static/chunks/528-7732c4e53cb35bc2.js","522","static/chunks/app/(marketing)/page-9b7560f7e7cd3804.js"],"InstallCommand"]
+4:I[8837,["528","static/chunks/528-7732c4e53cb35bc2.js","522","static/chunks/app/(marketing)/page-9b7560f7e7cd3804.js"],"ButtonDemo"]
+5:I[5656,[],"OutletBoundary"]
+6:"$Sreact.suspense"
+:HL["/jarl/_next/static/css/40d4ea42baf6a61e.css","style"]
+:HL["/jarl/_next/static/css/36cdbefe6284dcbf.css","style"]
+0:{"buildId":"hw_ueH-03mzjcBSMzi6fy","rsc":["$","$1","c",{"children":[["$","main",null,{"className":"home","children":[["$","section",null,{"className":"home__intro","children":[["$","h1",null,{"className":"home__title","children":"Headless React components, with an optional theme."}],["$","p",null,{"className":"home__lead","children":["Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML. Style them with your own CSS, or add ",["$","code",null,{"children":"@jarl/theme"}]," for a ready-made look."]}],["$","div",null,{"className":"home__actions","children":[["$","$L2",null,{"className":"jarl-button","data-color":"blue","href":"/docs/get-started/installation","children":"Get started"}],["$","a",null,{"className":"jarl-button","data-variant":"ghost","href":"https://github.com/Naimikan/jarl","children":"GitHub"}]]}],["$","$L3",null,{}]]}],["$","section",null,{"aria-label":"Example","className":"home__demo demo","children":[["$","$L4",null,{}],["$","pre",null,{"className":"demo__code","children":["$","code",null,{"children":"import { Button } from '@jarl/react/button';\nimport { buttonTheme } from '@jarl/theme';\n\n<Button {...buttonTheme({ color: 'blue' })}>Save</Button>\n<Button {...buttonTheme({ variant: 'outline' })}>Cancel</Button>\n<Button disabled {...buttonTheme({ color: 'red', variant: 'ghost' })}>\n  Delete\n</Button>"}]}]]}],["$","section",null,{"className":"home__packages","children":[["$","div",null,{"children":[["$","h2",null,{"children":"@jarl/react"}],["$","p",null,{"children":["Components and hooks that follow the WAI-ARIA patterns. No styles: every state is a"," ",["$","code",null,{"children":"data-*"}]," attribute you can target from CSS."]}]]}],["$","div",null,{"children":[["$","h2",null,{"children":"@jarl/theme"}],["$","p",null,{"children":"Design tokens and component styles in plain CSS, for light and dark mode, inside a cascade layer your own CSS overrides."}]]}],["$","div",null,{"children":[["$","h2",null,{"children":"Documentation"}],["$","p",null,{"children":["Every component page covers its anatomy, examples, keyboard support and API. Start with"," ",["$","$L2",null,{"href":"/docs/components/button","children":"Button"}],"."]}]]}]]}]]}],[["$","link","0",{"rel":"stylesheet","href":"/jarl/_next/static/css/40d4ea42baf6a61e.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/jarl/_next/static/css/36cdbefe6284dcbf.css","precedence":"next"}]],["$","$L5",null,{"children":["$","$6",null,{"name":"Next.MetadataOutlet","children":"$@7"}]}]]}],"loading":null,"isPartial":false}
+7:null
