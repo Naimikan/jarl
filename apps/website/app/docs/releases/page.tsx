@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function ReleasesPage() {
   return (
-    <main className="docs-main" id="content">
+    <main className="docs-main" data-pagefind-body id="content">
       <Prose>
         <h1>Releases</h1>
         <p>Changelogs for each Jarl release.</p>

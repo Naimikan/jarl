@@ -5,14 +5,13 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
-import remarkCustomLiveCode from './bin/remark-custom-live-code.mjs';
 import remarkPageMeta from './bin/remark-page-meta.mjs';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
 const withMdx = createMdx({
   options: {
-    remarkPlugins: [remarkGfm, remarkMdxToc, remarkPageMeta, remarkCustomLiveCode],
+    remarkPlugins: [remarkGfm, remarkMdxToc, remarkPageMeta],
     rehypePlugins: [
       rehypeSlug,
       [
@@ -27,7 +26,8 @@ const withMdx = createMdx({
           content: {
             type: 'element',
             tagName: 'span',
-            properties: {},
+            // Out of the search index: results would show "#" after each heading.
+            properties: { dataPagefindIgnore: '' },
             children: [{ type: 'text', value: '#' }],
           },
         },
@@ -45,12 +45,4 @@ export default withMdx({
   assetPrefix: isProduction ? '/jarl' : '',
   trailingSlash: true,
   images: { unoptimized: true },
-
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ['@svgr/webpack'],
-    });
-    return config;
-  },
 });
