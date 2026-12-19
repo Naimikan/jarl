@@ -30,7 +30,7 @@ export default [
   react('@jarl/react/modal', 'components/modal/index.js', '4.6 kB'),
   react('@jarl/react/anchored-element', 'internals/anchored-element/index.js', '7.3 kB'),
   react('@jarl/react/portal', 'internals/portal/index.js', '850 B'),
-  react('@jarl/react/utils', 'utils/index.js', '1.1 kB'),
+  react('@jarl/react/utils', 'utils/index.js', '1 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
