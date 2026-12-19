@@ -63,17 +63,15 @@ component.
 - Keep tree-shaking intact: one module per file in the output, no side effects at import time, no
   runtime dependencies.
 
-Pending migration: only `Button` follows these rules today. Do not copy the patterns below; each
+Pending migration: only `Button` and `Checkbox` follow these rules today. Do not copy the patterns below; each
 component moves to the `Button` model:
 
-- `Checkbox`, `Input` (`BaseInput`, `InputNumberSuffix`), `Modal` and `AnchoredElement` import their
-  own CSS. Their styles move to `@jarl/theme`.
-- `Checkbox` and `Modal.Title` have an `as` prop.
+- `Input` (`BaseInput`, `InputNumberSuffix`), `Modal` and `AnchoredElement` import their own CSS. Their styles move to `@jarl/theme`.
+- `Modal.Title` has an `as` prop.
 - `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports.
-- `Checkbox` has a `position` prop and `Modal` an `align` prop: design props that belong to the theme
-  (as `data-*` attributes). `AnchoredElement`'s `position` is behavior and stays.
+- `Modal` has an `align` prop: a design prop that belongs to the theme (as a `data-*` attribute). `AnchoredElement`'s `position` is behavior and stays.
 - `AnchoredElement`'s trigger sets an inline `pointer-events: none` when disabled.
-- `Checkbox`, `Input` and `Modal` have no axe-core or keyboard tests.
+- `Input` and `Modal` have no axe-core or keyboard tests.
 - `internals/animation-state/index.ts` is an internal barrel.
 
 Removing or renaming any of these props is a breaking change once the packages are published.
@@ -86,7 +84,7 @@ Removing or renaming any of these props is a breaking change once the packages a
 - Every text and border color meets WCAG 2.2 AA in both modes (`check:contrast`).
 - ESM only.
 
-Pending migration: the `Checkbox`, `Modal` and `AnchoredElement` files only define variables in `:root`,
+Pending migration: the `Modal` and `AnchoredElement` files only define variables in `:root`,
 outside the `jarl` layer. They move into the layer along with the styles that come from `@jarl/react`.
 
 ### Folder structure
