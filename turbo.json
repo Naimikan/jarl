@@ -22,6 +22,9 @@
     "check:contrast": {},
     "clean": {
       "cache": false
+    },
+    "check:package": {
+      "dependsOn": ["build"]
     }
   }
 }

@@ -72,7 +72,8 @@
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage --passWithNoTests",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "clean": "rm -rf dist coverage .turbo"
+    "clean": "rm -rf dist coverage .turbo",
+    "check:package": "publint --strict && attw --pack . --profile esm-only"
   },
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",

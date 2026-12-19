@@ -37,6 +37,7 @@ pnpm workspace with Turborepo. Node 22.18 or later (`.nvmrc` pins the version CI
 - Lint: `pnpm lint` (`biome check .`; `pnpm lint:fix` applies the fixes). Biome is the only linter and
   formatter; it skips what `.gitignore` ignores, and CI runs `biome ci .`.
 - Theme contrast: `pnpm --filter @jarl/theme check:contrast`
+- Published packages (publint and attw, after a build): `pnpm turbo run check:package`
 - Website: `pnpm docs:dev`
 - Changeset: `pnpm changeset`
 

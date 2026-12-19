@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: pnpm
@@ -37,11 +37,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: pnpm
@@ -49,9 +49,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Turbo orders the tasks: typecheck waits for the builds it reads types from.
+      # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
       - name: Build, typecheck and test
         run: pnpm turbo run build typecheck test
+
+      # Every text and border color of the theme meets WCAG 2.2 AA in both modes.
+      - name: Check theme contrast
+        run: pnpm turbo run check:contrast
+
+      # The published packages resolve, with their types, under bundler and node16 resolution.
+      - name: Check packages
+        run: pnpm turbo run check:package
 
   # Installable builds of this PR, without publishing to npm: https://pkg.pr.new
   # Needs the pkg.pr.new GitHub App installed on the repository. See RELEASING.md.
@@ -61,11 +69,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: pnpm
