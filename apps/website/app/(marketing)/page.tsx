@@ -8,22 +8,16 @@ import { InstallCommand } from './_components/InstallCommand';
 
 import './home.css';
 
-const DEMO_CODE = `import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
-
-<Button {...buttonTheme({ color: 'blue' })}>Save</Button>
-<Button {...buttonTheme({ variant: 'outline' })}>Cancel</Button>
-<Button disabled {...buttonTheme({ color: 'red', variant: 'ghost' })}>
-  Delete
-</Button>`;
-
 export const metadata: Metadata = pageMetadata({ path: '/' });
 
 export default function IndexPage() {
   return (
     <main className="home">
       <section className="home__intro">
-        <h1 className="home__title">Headless React components, with an optional theme.</h1>
+        <h1 className="home__title">
+          Headless React components,{' '}
+          <span className="home__title-accent">with an optional theme.</span>
+        </h1>
         <p className="home__lead">
           Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
           Style them with your own CSS, or add <code>@jarl/theme</code> for a ready-made look.
@@ -41,9 +35,6 @@ export default function IndexPage() {
 
       <section aria-label="Example" className="home__demo demo">
         <ButtonDemo />
-        <pre className="demo__code">
-          <code>{DEMO_CODE}</code>
-        </pre>
       </section>
 
       <section className="home__packages">

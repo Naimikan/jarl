@@ -5,6 +5,8 @@
   height: var(--jarl-header-height);
   background-color: var(--site-bg);
   border-block-end: 1px solid var(--site-border-subtle);
+  /* The brand line: Jarl's lapis blue across the top of every page. */
+  box-shadow: inset 0 3px 0 var(--site-accent);
 }
 
 .header__inner {

@@ -50,7 +50,7 @@ a.toc__link {
 
   &[aria-current="true"] {
     color: var(--site-text-strong);
-    border-inline-start-color: var(--site-text-strong);
+    border-inline-start-color: var(--site-accent);
   }
 }
 
