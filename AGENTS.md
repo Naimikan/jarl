@@ -38,6 +38,7 @@ pnpm workspace with Turborepo. Node 22.18 or later (`.nvmrc` pins the version CI
   formatter; it skips what `.gitignore` ignores, and CI runs `biome ci .`.
 - Theme contrast: `pnpm --filter @jarl/theme check:contrast`
 - Published packages (publint and attw, after a build): `pnpm turbo run check:package`
+- Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
 - Website: `pnpm docs:dev`
 - Changeset: `pnpm changeset`
 

@@ -61,6 +61,11 @@ jobs:
       - name: Check packages
         run: pnpm turbo run check:package
 
+      # What each entry point costs a consumer, and that importing one component from the root entry
+      # does not pull in the rest. Limits in .size-limit.mjs.
+      - name: Check bundle sizes
+        run: pnpm size
+
   # Installable builds of this PR, without publishing to npm: https://pkg.pr.new
   # Needs the pkg.pr.new GitHub App installed on the repository. See RELEASING.md.
   preview:

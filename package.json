@@ -17,7 +17,8 @@
     "changeset": "changeset",
     "prepare": "husky",
     "lint:fix": "biome check --write .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "size": "size-limit"
   },
   "keywords": [
     "react",
@@ -37,9 +38,11 @@
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@jarl/typescript-config": "workspace:*",
+    "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",
     "husky": "catalog:",
     "publint": "catalog:",
+    "size-limit": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

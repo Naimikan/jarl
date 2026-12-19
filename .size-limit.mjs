@@ -1,0 +1,51 @@
+// What a consumer ends up bundling, minified and brotli-compressed, React excluded: `pnpm size`, after
+// `pnpm devbuild`. Each limit leaves some room over the current size; raise it on purpose, in the PR
+// that needs it.
+
+// @jarl/react still imports its own CSS from Checkbox, Input, Modal and AnchoredElement (pending
+// migration to @jarl/theme). Rolldown cannot bundle CSS, so those imports stay out: these are
+// JavaScript sizes, which is what @jarl/react will ship once that CSS moves to the theme.
+const withoutCss = (config) => {
+  const { external } = config;
+
+  return {
+    ...config,
+    external: (id) => id.endsWith('.css') || (external instanceof RegExp && external.test(id)),
+  };
+};
+
+const react = (name, path, limit, extra = {}) => ({
+  name,
+  path: `packages/react/dist/${path}`,
+  limit,
+  ignore: ['react', 'react-dom'],
+  modifyRolldownConfig: withoutCss,
+  ...extra,
+});
+
+export default [
+  react('@jarl/react/button', 'components/button/index.js', '850 B'),
+  react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.6 kB'),
+  react('@jarl/react/input', 'components/input/index.js', '3.2 kB'),
+  react('@jarl/react/modal', 'components/modal/index.js', '4.6 kB'),
+  react('@jarl/react/anchored-element', 'internals/anchored-element/index.js', '7.3 kB'),
+  react('@jarl/react/portal', 'internals/portal/index.js', '850 B'),
+  react('@jarl/react/utils', 'utils/index.js', '1.1 kB'),
+  // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
+  // entry starts pulling in the other components, this fails.
+  react('@jarl/react: { Button } from the root entry', 'index.js', '850 B', {
+    import: '{ Button }',
+  }),
+  react('@jarl/react: everything', 'index.js', '13 kB'),
+  {
+    name: '@jarl/theme/index.css',
+    path: 'packages/theme/dist/index.css',
+    limit: '3.2 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme: tokens (JS)',
+    path: 'packages/theme/dist/index.js',
+    limit: '650 B',
+  },
+];
