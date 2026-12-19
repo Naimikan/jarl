@@ -6,8 +6,6 @@ import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
 import { Prose } from '@/components/ui/Prose';
 
-// import { LiveEditor } from './_components/live-editor/dynamic';
-
 // biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
@@ -23,6 +21,5 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     ),
     Example,
     ...components,
-    // customLiveCode: LiveEditor,
   };
 };

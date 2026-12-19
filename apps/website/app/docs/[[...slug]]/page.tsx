@@ -54,7 +54,7 @@ export default async function DocPage({ params }: PageProps) {
 
   return (
     <>
-      <main className="docs-main" id="content">
+      <main className="docs-main" data-pagefind-body id="content">
         <Content />
         <PageNavigation href={href} />
       </main>

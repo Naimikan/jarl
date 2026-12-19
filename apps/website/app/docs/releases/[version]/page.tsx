@@ -62,8 +62,8 @@ export default async function ReleasePage({ params }: PageProps) {
 
   return (
     <>
-      <main className="docs-main" id="content">
-        <Link className="release-back" href="/docs/releases">
+      <main className="docs-main" data-pagefind-body id="content">
+        <Link className="release-back" data-pagefind-ignore href="/docs/releases">
           <IconArrowLeft aria-hidden size={16} /> All releases
         </Link>
         <Prose>

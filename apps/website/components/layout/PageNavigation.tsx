@@ -21,7 +21,7 @@ export const PageNavigation = ({ href }: PageNavigationProps) => {
   }
 
   return (
-    <nav aria-label="Previous and next pages" className="page-nav">
+    <nav aria-label="Previous and next pages" className="page-nav" data-pagefind-ignore>
       {previous && (
         <Link className="page-nav__link" href={previous.href} rel="prev">
           <span className="page-nav__label">
