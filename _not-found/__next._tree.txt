@@ -5,7 +5,7 @@
 :HL["/jarl/_next/static/css/202c47db567dc5b8.css","style"]
 :HL["/jarl/_next/static/css/985af1e8e7a69338.css","style"]
 :HL["/jarl/_next/static/css/970a9ce9c15440af.css","style"]
-:HL["/jarl/_next/static/css/8c19bdad957e45a3.css","style"]
+:HL["/jarl/_next/static/css/793e94f2b7c4b974.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"5v6DUc8EL33S4fBRFhqif","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"7h0wctuwjEnYoimrrcuFM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
