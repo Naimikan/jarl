@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Footer } from '@/components/layout/Footer';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { NAVIGATION } from '@/constants';
 
 import './layout.css';
 
@@ -11,9 +11,12 @@ export interface LayoutProps {
 
 export default function DocsLayout({ children }: LayoutProps) {
   return (
-    <main className="layout">
-      <Sidebar pageMap={NAVIGATION} />
-      {children}
-    </main>
+    <>
+      <div className="docs-layout">
+        <Sidebar />
+        {children}
+      </div>
+      <Footer />
+    </>
   );
 }

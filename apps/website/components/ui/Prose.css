@@ -1,11 +1,146 @@
-.main-content {
-  width: 100dvw;
-  padding-block: 1.5rem;
-  padding-inline: 1.5rem;
-}
+/*
+ * Long-form typography for the docs. Body text uses a 1.7 line height and a reading measure of about
+ * 75 characters; headings get more space above than below, so each one belongs to the text after it.
+ */
+.prose {
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
 
-@media (min-width: 64rem) {
-  .main-content {
-    max-width: 64rem;
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  h1 {
+    margin-block: 0 1rem;
+    font-size: clamp(2rem, 1.6rem + 1.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  /* The paragraph right after the title is the lead. */
+  h1 + p {
+    margin-block-end: 2rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--site-text-muted);
+  }
+
+  h2 {
+    margin-block: 3.5rem 1rem;
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  h3 {
+    margin-block: 2.5rem 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  h4 {
+    margin-block: 2rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* No double gap when a heading follows another. */
+  h2 + h3 {
+    margin-block-start: 1.5rem;
+  }
+
+  p {
+    margin-block: 1rem;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 1.5rem;
+    margin-block: 1rem;
+
+    li {
+      padding-inline-start: 0.25rem;
+      margin-block: 0.5rem;
+    }
+
+    li::marker {
+      color: var(--site-text-muted);
+    }
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--site-text-strong);
+  }
+
+  hr {
+    margin-block: 3rem;
+    border: 0;
+    border-block-start: 1px solid var(--site-border);
+  }
+
+  /* Tables scroll on their own instead of widening the page (see `Table` in mdx-components). */
+  .table-scroll {
+    margin-block: 1.5rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.625rem 0.875rem;
+    vertical-align: top;
+    text-align: start;
+    border-block-end: 1px solid var(--site-border-subtle);
+  }
+
+  th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--site-text-strong);
+    white-space: nowrap;
+    border-block-end-color: var(--site-border);
+  }
+
+  /* Links inside running text: the theme's blue, underlined so they are not told apart by color alone. */
+  :is(p, li, td, th) > a:not(.jarl-button) {
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--site-accent-strong);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* Inline code. Code blocks are styled by rehype-pretty-code (`pre > code`). */
+  :not(pre) > code {
+    padding: 0.125rem 0.375rem;
+    font-size: 0.875em;
+    color: var(--site-text-strong);
+    overflow-wrap: anywhere;
+    background-color: var(--site-bg-subtle);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: 0.25rem;
+  }
+
+  td:first-child > code {
+    overflow-wrap: normal;
+  }
+
+  /* A link whose text is code keeps the link color. */
+  a > code {
+    color: inherit;
   }
 }

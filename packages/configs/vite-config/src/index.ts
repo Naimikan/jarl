@@ -4,6 +4,9 @@ import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 
+import { existsSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+
 interface ReactLibConfigOptions {
   entry?: string | string[];
   externalDeps?: string[];
@@ -15,21 +18,68 @@ interface LibConfigOptions {
   plugins?: Plugin[];
 }
 
+const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
+const RELATIVE_SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
+
+/**
+ * TypeScript writes relative imports in declaration files as they are in the source, without an
+ * extension (`./components/button`). Consumers with `moduleResolution: node16 | nodenext` cannot
+ * resolve those, so they would get no types. This rewrites each one to the file it points to
+ * (`./components/button/index.js`), the same path the JavaScript output uses.
+ */
+const addDeclarationExtensions = (root: string) => {
+  const srcDir = resolve(root, 'src');
+  const outDir = resolve(root, 'dist');
+
+  return (filePath: string, content: string) => {
+    // The declaration's directory in `src`, where its imports resolve.
+    const sourceDir = join(srcDir, relative(outDir, dirname(filePath)));
+
+    const rewritten = content.replace(RELATIVE_SPECIFIER, (match, prefix, quote, specifier) => {
+      if (/\.(js|json|css)$/.test(specifier)) {
+        return match;
+      }
+
+      const target = resolve(sourceDir, specifier);
+
+      if (SOURCE_EXTENSIONS.some((extension) => existsSync(`${target}${extension}`))) {
+        return `${prefix}${quote}${specifier}.js${quote}`;
+      }
+
+      if (SOURCE_EXTENSIONS.some((extension) => existsSync(join(target, `index${extension}`)))) {
+        return `${prefix}${quote}${specifier}/index.js${quote}`;
+      }
+
+      throw new Error(`Cannot resolve "${specifier}" in the declarations of ${filePath}`);
+    });
+
+    return { content: rewritten };
+  };
+};
+
+const declarations = (root: string) =>
+  dts({
+    include: ['src'],
+    exclude: ['src/**/*.{test,spec}.{ts,tsx}'],
+    beforeWriteFile: addDeclarationExtensions(root),
+  });
+
+/**
+ * A React component library: ES modules only, one file per source module so consumers bundle only
+ * what they import, `'use client'` kept, React left to the consumer.
+ */
 export function createReactLibConfig({
   entry = 'src/index.ts',
   externalDeps = [],
 }: ReactLibConfigOptions = {}) {
+  const root = process.cwd();
+
   return defineConfig({
-    plugins: [
-      react(),
-      libInjectCss(),
-      dts({
-        include: ['src'],
-        exclude: ['src/**/*.{test,spec}.{ts,tsx}'],
-      }),
-    ],
+    plugins: [react(), libInjectCss(), declarations(root)],
     build: {
       lib: { entry, formats: ['es'] },
+      // Readable output: the consumer's bundler minifies, and their stack traces keep our names.
+      minify: false,
       rollupOptions: {
         external: [/^react(-dom)?(\/.*)?$/, ...externalDeps],
         plugins: [preserveDirectives()],
@@ -43,25 +93,19 @@ export function createReactLibConfig({
   });
 }
 
+/** A plain TypeScript library: ES modules only, a single entry. */
 export function createLibConfig({
   entry = 'src/index.ts',
   externalDeps = [],
   plugins = [],
 }: LibConfigOptions = {}) {
+  const root = process.cwd();
+
   return defineConfig({
-    plugins: [
-      dts({
-        include: ['src'],
-        exclude: ['src/**/*.{test,spec}.{ts,tsx}'],
-      }),
-      ...plugins,
-    ],
+    plugins: [declarations(root), ...plugins],
     build: {
-      lib: {
-        entry,
-        formats: ['es', 'cjs'],
-        fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`,
-      },
+      lib: { entry, formats: ['es'], fileName: 'index' },
+      minify: false,
       rollupOptions: {
         external: [...externalDeps],
       },

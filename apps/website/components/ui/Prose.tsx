@@ -6,4 +6,5 @@ export interface ProseProps {
   children?: ReactNode;
 }
 
-export const Prose = ({ children }: ProseProps) => <main className="main-content">{children}</main>;
+/** Typography for MDX content. The page decides the landmark (`<main>`) around it. */
+export const Prose = ({ children }: ProseProps) => <div className="prose">{children}</div>;

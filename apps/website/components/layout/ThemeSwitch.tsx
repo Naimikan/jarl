@@ -1,10 +1,10 @@
 'use client';
 
 import { IconMoon, IconSun } from '@tabler/icons-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@jarl/react/button';
-import { cx } from '@jarl/react/utils';
+import { buttonTheme } from '@jarl/theme';
 
 export type StoredTheme = 'light' | 'dark' | undefined;
 
@@ -28,23 +28,27 @@ export const ThemeSwitch = () => {
     }
   }, []);
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = () => {
     const newValue = themeSelected === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', newValue);
     window.localStorage.setItem('theme', newValue);
 
     setThemeSelected(newValue);
-  }, [themeSelected]);
+  };
 
   return (
     <Button
-      className={cx('theme-switch', { loading: !themeSelected })}
+      aria-label={themeSelected === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="header__icon-button"
       disabled={!themeSelected}
       onClick={toggleTheme}
-      type="button"
+      {...buttonTheme({ variant: 'ghost' })}
     >
-      {themeSelected === 'dark' && <IconSun className="switch-icon" color="currentColor" />}
-      {themeSelected === 'light' && <IconMoon className="switch-icon" color="currentColor" />}
+      {themeSelected === 'dark' ? (
+        <IconSun aria-hidden size={20} />
+      ) : (
+        <IconMoon aria-hidden size={20} />
+      )}
     </Button>
   );
 };

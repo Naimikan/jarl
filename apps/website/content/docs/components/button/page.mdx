@@ -1,51 +1,116 @@
+import { IconTrash } from '@tabler/icons-react';
+
 import { Button } from '@/components/wrappers/Button';
 
-import { PreviewBox } from '@/components/ui/PreviewBox';
-
+import { FormExample } from './FormExample';
+import { HookExample } from './HookExample';
 import { LoadingExample } from './LoadingExample';
+import { ToggleExample } from './ToggleExample';
 
 # Button
 
-## Basic usage
+Triggers an action when the user clicks it or activates it with the keyboard. `Button` is headless: it renders a native `<button>` with the right semantics, focus handling and disabled states, and ships no styles. The look comes from `@jarl/theme` or from your own CSS.
 
-<PreviewBox>
-  <Button>Click me</Button>
-</PreviewBox>
+Use a button for actions: saving, opening a dialog, submitting a form. To go to another page, use a link, styled like a button if you want: see [Link with button styles](#link-with-button-styles).
 
-```tsx
-<Button>Click me</Button>
-```
-
-## Disabled
-
-<PreviewBox>
-  <Button disabled>Click me</Button>
-</PreviewBox>
+## Import
 
 ```tsx
-<Button disabled>Click me</Button>
+import { Button, useButton } from '@jarl/react/button';
 ```
 
+Load the theme once, at the root of your application, if you want the default styles:
 
-## Disabled + Focusable
+```css
+@import '@jarl/theme/index.css';
+```
 
-<PreviewBox>
-  <Button disabled focusable>Click me</Button>
-</PreviewBox>
+## Anatomy
+
+`Button` is a single part. It renders one `<button>` element, forwards `ref` to it, appends your `className` after `jarl-button` and passes every other prop through.
 
 ```tsx
-<Button disabled focusable>Click me</Button>
+<Button>Save</Button>
 ```
 
-`focusable` keeps a disabled button reachable with the keyboard. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, and clicks are still ignored.
+```html
+<button type="button" class="jarl-button">Save</button>
+```
 
-## Loading state
+The behavior also exists on its own as the `useButton` hook, for elements that are not a `<button>`. See [Custom element](#custom-element).
 
-Combine `disabled` and `focusable` while an action is running. Focus stays on the button instead of jumping elsewhere when it gets disabled, and the changing text becomes its accessible name through `aria-labelledby`, because some browser and screen reader combinations do not reliably announce changes to the text inside a focused button.
+## Examples
 
-<PreviewBox>
-  <LoadingExample />
-</PreviewBox>
+The previews on this page use a small wrapper of this website that adds `color` and `variant` props (see [Theming](#theming)). The code samples show the plain Jarl API, so you can copy them as they are.
+
+### Basic usage
+
+Pass the label as children and handle the action with `onClick`. The text of the button is also its accessible name, so describe the action ("Save changes") rather than the element ("Click here").
+
+<Example preview={<Button>Save changes</Button>}>
+
+```tsx
+<Button onClick={save}>Save changes</Button>
+```
+
+</Example>
+
+### Submitting a form
+
+Unlike a plain `<button>`, `type` defaults to `"button"`, so a `Button` inside a `<form>` never submits it by accident. Pass `type="submit"` to the button that should submit; pressing Enter in a field of the form activates it too.
+
+<Example preview={<FormExample />}>
+
+```tsx
+<form onSubmit={subscribe}>
+  <label>
+    Email
+    <input name="email" type="email" />
+  </label>
+  <Button onClick={preview}>Preview</Button>
+  <Button type="submit">Subscribe</Button>
+</form>
+```
+
+</Example>
+
+`type="reset"` works too, but a reset button is rarely what users expect: they lose their input with one click.
+
+### Disabled
+
+`disabled` ignores clicks and keyboard activation, sets the native `disabled` attribute and removes the button from the tab order. Screen reader users navigating with Tab will not find it, so use it when the action is unavailable and that is obvious from the context.
+
+<Example preview={<Button disabled>Save changes</Button>}>
+
+```tsx
+<Button disabled>Save changes</Button>
+```
+
+</Example>
+
+The button also gets `data-disabled`, which the theme uses to dim it. Style that attribute rather than `:disabled`, because it is also present on focusable disabled buttons.
+
+### Disabled but focusable
+
+Add `focusable` to keep a disabled button in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and keys still do nothing.
+
+<Example preview={<Button disabled focusable>Publish</Button>}>
+
+```tsx
+<Button disabled focusable>
+  Publish
+</Button>
+```
+
+</Example>
+
+Prefer it when users need to discover the button (for example, next to a hint that explains why it is disabled) or when the button gets disabled while it has focus, as in the loading state below.
+
+### Loading state
+
+While an action runs, combine `disabled` and `focusable`. With `disabled` alone, the browser would drop focus from the button the moment it gets disabled and keyboard users would lose their place. The changing text becomes the accessible name through `aria-labelledby`, because some browser and screen reader combinations do not announce changes to the text inside a focused button.
+
+<Example preview={<LoadingExample />}>
 
 ```tsx
 import { useId, useState } from 'react';
@@ -69,79 +134,265 @@ const SaveButton = () => {
 };
 ```
 
-## Variant (only with theme)
+</Example>
 
-<PreviewBox>
-  <Button variant="solid">Click me</Button>
-</PreviewBox>
+If you show a spinner, hide it from assistive technologies with `aria-hidden` and keep the text: the text is what gets announced.
 
-```tsx
-<Button variant="solid">Click me</Button>
-```
+### Icon only
 
-## Color (only with theme)
+A button with only an icon has no text, so it has no accessible name and screen readers announce just "button". Give it one with `aria-label`, and hide the icon itself with `aria-hidden` so it is not announced twice.
 
-<PreviewBox>
-  <Button color="gray">Click me</Button>
-  <Button color="blue">Click me</Button>
-  <Button color="cyan">Click me</Button>
-  <Button color="red">Click me</Button>
-  <Button color="orange">Click me</Button>
-  <Button color="green">Click me</Button>
-  <Button color="purple">Click me</Button>
-  <Button color="pink">Click me</Button>
-  <Button color="yellow">Click me</Button>
-</PreviewBox>
+<Example preview={
+  <>
+    <Button aria-label="Delete">
+      <IconTrash aria-hidden size={16} />
+    </Button>
+    <Button color="red"><IconTrash aria-hidden size={16} />Delete</Button>
+  </>
+}>
 
 ```tsx
-<Button color="gray">Click me</Button>
-<Button color="blue">Click me</Button>
-<Button color="cyan">Click me</Button>
-<Button color="red">Click me</Button>
-<Button color="orange">Click me</Button>
-<Button color="green">Click me</Button>
-<Button color="purple">Click me</Button>
-<Button color="pink">Click me</Button>
-<Button color="yellow">Click me</Button>
+<Button aria-label="Delete">
+  <TrashIcon aria-hidden />
+</Button>
 ```
 
-## Usage guidelines
+</Example>
 
-- **Submit buttons:** `type` defaults to `"button"`, so a `Button` never submits a form by accident. Pass `type="submit"` explicitly when you want that.
-- **Icon-only buttons:** give them an accessible name with `aria-label` (or visible text). Without one, screen readers announce just "button".
-- **Disabled buttons:** use `disabled` alone to take the button out of the tab order, or add `focusable` to keep it reachable (for example while loading, or when a tooltip explains why it is disabled).
-- **Links:** a link is not a button. See [Links](#links).
+A visible label is still clearer for everyone. If space is tight, consider a tooltip that repeats the same text as the `aria-label`.
 
-## Links
+### Toggle button
 
-`Button` always renders a `<button>`. A link keeps its native semantics, so it is not a button: give it the same class and data attributes instead.
+A toggle button switches something on and off, like **Bold** in a text editor. Pass `aria-pressed` with the current state: screen readers then announce "toggle button, pressed" or "not pressed". Keep the label the same in both states; only `aria-pressed` changes.
+
+<Example preview={<ToggleExample />}>
+
+```tsx
+const [bold, setBold] = useState(false);
+
+<Button aria-pressed={bold} onClick={() => setBold((value) => !value)}>
+  Bold
+</Button>
+```
+
+</Example>
+
+The theme does not style `aria-pressed`, so show the state visually yourself, with `[aria-pressed="true"]` in your CSS or by changing the variant as this example does.
+
+### Link with button styles
+
+`Button` always renders a `<button>`, and there is no `as` prop to change that: a link that navigates is not a button. Screen readers announce it as a link, it opens in a new tab with a middle click and the browser shows its URL. To make a link look like a button, give it the same class and data attributes.
+
+<Example preview={<a className="jarl-button" data-color="blue" href="#theming">Go to Theming</a>}>
 
 ```tsx
 import Link from 'next/link';
+import { buttonTheme } from '@jarl/theme';
 
-<Link href="/docs" className="jarl-button" data-color="blue">
+<Link className="jarl-button" href="/docs" {...buttonTheme({ color: 'blue' })}>
   Get started
 </Link>
 ```
 
-## Using the hook
+</Example>
 
-All the behavior (focus, `aria-disabled`, keyboard activation) lives in `useButton`, so you can apply it to any element. The hook cannot know which element you render, so you tell it with `nativeButton`:
+### Custom element
 
-- `true` (default): a native `<button>`. The browser handles the keyboard; the hook adds the disabled/focusable semantics and `type="button"`.
-- `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation (Enter on key down, Space on key up).
+When the element cannot be a `<button>` (a card that is clickable as a whole, or a third-party element), apply the behavior with `useButton` and spread the returned props on it. The hook cannot see which element you render, so tell it with `nativeButton`:
+
+- `true` (default): a native `<button>`. The browser handles the keyboard; the hook adds the disabled and focusable semantics and `type="button"`.
+- `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation: Enter on key down and Space on key up, like a native button.
+
+<Example preview={<HookExample />}>
 
 ```tsx
 import { useButton } from '@jarl/react/button';
 
-const Card = ({ disabled, ...props }) => {
-  const buttonProps = useButton({ nativeButton: false, disabled, ...props });
+const ClickableCard = ({ children, disabled, onClick }) => {
+  const buttonProps = useButton({ nativeButton: false, disabled, onClick });
 
-  return <div className="jarl-button" {...buttonProps} />;
+  return (
+    <div className="jarl-button" {...buttonProps}>
+      {children}
+    </div>
+  );
 };
 ```
 
-`nativeButton` must match the element you render: `true` on a `<div>` gives you a fake button that cannot be focused.
+</Example>
+
+`nativeButton` must match the element: `true` on a `<div>` gives you an element that looks like a button but cannot be focused. Prefer a real `<button>` whenever you can, and do not put other interactive elements (links, inputs) inside an element with `role="button"`.
+
+## Theming
+
+`Button` has no `color`, `variant` or `size` props: design decisions belong to the theme, not to the component. `@jarl/theme` styles the button through the `jarl-button` class and two `data-*` attributes. With neither attribute you get the neutral button.
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `data-variant` | `solid`, `outline`, `ghost` | Neutral button, or `solid` when there is a `data-color` |
+| `data-color` | `gray`, `blue`, `cyan`, `red`, `orange`, `green`, `purple`, `pink`, `yellow` | Neutral palette |
+
+### Variants
+
+The variant sets how much emphasis the button has. Use `solid` for the main action of a view (one per view is a good rule), `outline` for secondary actions and `ghost` for low-emphasis actions such as toolbar buttons.
+
+<Example preview={
+  <>
+    <Button>Neutral</Button>
+    <Button variant="solid">Solid</Button>
+    <Button variant="outline">Outline</Button>
+    <Button variant="ghost">Ghost</Button>
+  </>
+}>
+
+```tsx
+<Button>Neutral</Button>
+<Button data-variant="solid">Solid</Button>
+<Button data-variant="outline">Outline</Button>
+<Button data-variant="ghost">Ghost</Button>
+```
+
+</Example>
+
+### Colors
+
+A color only defines a palette; the variant decides how it is used. A `data-color` without a variant gives a `solid` button. Use color to carry meaning (red for destructive actions, for example), and never as the only way to tell buttons apart: the label must say it too.
+
+<Example preview={
+  <div className="example__rows">
+    <div>
+      <Button color="gray">Gray</Button>
+      <Button color="blue">Blue</Button>
+      <Button color="cyan">Cyan</Button>
+      <Button color="red">Red</Button>
+      <Button color="orange">Orange</Button>
+      <Button color="green">Green</Button>
+      <Button color="purple">Purple</Button>
+      <Button color="pink">Pink</Button>
+      <Button color="yellow">Yellow</Button>
+    </div>
+    <div>
+      <Button color="blue" variant="outline">Outline</Button>
+      <Button color="blue" variant="ghost">Ghost</Button>
+      <Button color="red" variant="outline">Outline</Button>
+      <Button color="red" variant="ghost">Ghost</Button>
+    </div>
+  </div>
+}>
+
+```tsx
+<Button data-color="blue">Blue</Button>
+<Button data-color="red">Red</Button>
+
+<Button data-color="blue" data-variant="outline">Outline</Button>
+<Button data-color="red" data-variant="ghost">Ghost</Button>
+```
+
+</Example>
+
+### The buttonTheme helper
+
+Writing the attributes by hand works, but `buttonTheme` from `@jarl/theme` gives you types and autocomplete, and turns a typo into a type error:
+
+```tsx
+import { Button } from '@jarl/react/button';
+import { buttonTheme } from '@jarl/theme';
+
+<Button {...buttonTheme({ color: 'blue', variant: 'outline' })}>Save</Button>
+```
+
+The usual pattern is a wrapper in your design system that exposes the options as props. This is the one used on this page:
+
+```tsx
+import { type ButtonProps, Button as JarlButton } from '@jarl/react/button';
+import { type ButtonThemeProps, buttonTheme } from '@jarl/theme';
+
+export const Button = ({ color, variant, ...props }: ButtonProps & ButtonThemeProps) => (
+  <JarlButton {...buttonTheme({ color, variant })} {...props} />
+);
+```
+
+Because the contract is only a class and attributes, the same options work on a link or on any element with the `jarl-button` class.
+
+### Customizing the theme
+
+The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them globally, on a container, or on a single button:
+
+```css
+/* Bigger targets on touch devices */
+@media (pointer: coarse) {
+  .jarl-button {
+    --jarl-button-min-size: 44px;
+  }
+}
+
+/* A brand color for every solid button */
+.jarl-button {
+  --jarl-button-accent: #5b21b6;
+  --jarl-button-accent-hover: #4c1d95;
+  --jarl-button-accent-active: #3b0764;
+}
+```
+
+The button inherits its font from its parent (`font: inherit`), so it matches the text around it and a link styled as a button looks exactly like a `<button>`. Browsers do not do this for buttons by default. To change the size or weight, set `font-size` or `font-weight` on `.jarl-button` or on a container.
+
+The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without raising specificity. Check contrast when you change colors: the accessibility guarantees below only hold for the built-in palettes. See [CSS variables](#css-variables) for the full list.
+
+### Your own styles
+
+Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
+
+## Accessibility
+
+`Button` follows the [WAI-ARIA Authoring Practices Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The component is covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to or away from the button. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+| `Enter` | Activates the button on key down. |
+| `Space` | Activates the button on key up, only if the key went down on the same button. Moving focus away while holding it cancels the activation. |
+
+Native buttons get this from the browser. With `useButton({ nativeButton: false })` the hook reproduces it, and sets `data-active` while the key is held so you can show the pressed state.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role `button` | A native `<button>` has it. With `nativeButton: false` the hook adds `role="button"`. |
+| Focusable, in the tab order | Native, or `tabIndex={0}` on other elements. |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` instead, and the button stays reachable. |
+| Accessible name | Your responsibility: visible text, `aria-label` or `aria-labelledby`. |
+| Toggle state | Pass `aria-pressed`. See [Toggle button](#toggle-button). |
+| Menu button | Pass `aria-haspopup` and `aria-expanded` yourself until Jarl ships a menu component. |
+
+### Visual accessibility
+
+The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, which fails if any palette drops below them.
+
+| WCAG 2.2 criterion | What `@jarl/theme` does |
+| --- | --- |
+| 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode. |
+| 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, with 10:1 or more against the page. |
+| 2.5.8 Target Size (Minimum) | At least 24 by 24 CSS pixels. Set `--jarl-button-min-size: 44px` for touch interfaces (2.5.5, level AAA). |
+| Forced colors (Windows High Contrast) | Borders stay visible, disabled buttons use `GrayText` and the focus ring uses `Highlight`. |
+
+Contrast depends on what is behind the button: the numbers assume `--jarl-colors-white` in light mode and `--jarl-colors-black` in dark mode.
+
+### Left to you
+
+- An accessible name for every button, especially icon-only ones.
+- A visible pressed state for toggle buttons.
+- Keeping focus visible (WCAG 2.4.11): if a sticky header or footer can cover a focused button, add `scroll-padding` to the scroll container.
+- Enough contrast when you change the palette or put buttons on a colored background.
+
+## Known limitations
+
+- `nativeButton` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders a button that cannot be focused, and `false` on a `<button>` adds a redundant `role` and handlers. There is no development-only warning yet.
+- Variants and colors need a stylesheet: `data-variant` and `data-color` do nothing without `@jarl/theme` or CSS of your own.
+- There is no loading prop. Compose it with `disabled`, `focusable` and `aria-labelledby` as shown in [Loading state](#loading-state).
 
 ## API reference
 
@@ -151,17 +402,22 @@ Renders a `<button>` element with the `jarl-button` class.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | Ignores clicks and keyboard activation and sets `data-disabled`. Native buttons also get the `disabled` attribute, which removes them from the tab order. |
-| `focusable` | `boolean` | - | `true` keeps a disabled button focusable (`aria-disabled` instead of `disabled`). `false` removes the button from the tab order. |
+| `disabled` | `boolean` | `false` | Ignores clicks and keyboard activation and sets `data-disabled`. Without `focusable`, also sets the native `disabled` attribute, which removes the button from the tab order. |
+| `focusable` | `boolean` | - | `true` keeps a disabled button focusable (`aria-disabled` instead of `disabled`). `false` removes the button from the tab order, but it stays clickable. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. Defaults to `button` so it never submits a form by accident. |
+| `onClick` | `MouseEventHandler` | - | Called when the button is activated. Not called while disabled. |
 | `className` | `string` | - | Appended after `jarl-button`. |
 | `ref` | `Ref<HTMLButtonElement>` | - | Forwarded to the `<button>`. |
 
-Every other prop of a native `<button>` (`onClick`, `aria-*`, `data-*`, `form`...) is forwarded to the element.
+Every other prop of a native `<button>` (`aria-*`, `data-*`, `form`, `name`, `value`...) is forwarded to the element.
 
 ### useButton
 
-Takes the options below and returns the props to spread on your element. Any other option is returned untouched.
+```tsx
+const buttonProps = useButton(options);
+```
+
+Takes the options below and returns the props to spread on your element. Any other option is returned untouched, so you can pass all your props through it.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -169,7 +425,7 @@ Takes the options below and returns the props to spread on your element. Any oth
 | `disabled` | `boolean` | `false` | Same as in `Button`. |
 | `focusable` | `boolean` | - | Same as in `Button`. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Same as in `Button`. Only applied when `nativeButton` is `true`. |
-| `onClick` | `MouseEventHandler` | - | Called on click, or on Enter/Space for non-native elements. Not called while disabled. |
+| `onClick` | `MouseEventHandler` | - | Called on click, or on Enter and Space for non-native elements. Not called while disabled. |
 | `onKeyDown` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
 | `onKeyUp` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
 | `onBlur` | `FocusEventHandler` | - | Always called, even when disabled. |
@@ -180,26 +436,43 @@ Returned props:
 | --- | --- | --- |
 | `role="button"` | `nativeButton` is `false` | Gives the element button semantics. |
 | `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when the element is disabled and not focusable. |
-| `aria-disabled` | The button is disabled and focusable, or the element is non-native | `true` while disabled. |
-| `disabled` | Native button, disabled and not `focusable` | The native `disabled` attribute. |
+| `aria-disabled` | Disabled and focusable, or disabled on a non-native element | `true` while disabled. |
+| `disabled` | Native button | `true` when disabled and not `focusable`. |
 | `type` | `nativeButton` is `true` | `"button"` unless you pass another one. |
-| `data-disabled` | The button is disabled | See the styling contract below. |
-| `data-active` | Non-native element, while Enter or Space is held | See the styling contract below. |
+| `data-disabled` | Disabled | See [Data attributes](#data-attributes). |
+| `data-active` | Non-native element, while Enter or Space is held | See [Data attributes](#data-attributes). |
 | `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
 
-### Styling contract
+### Data attributes
 
-`@jarl/react/button` is headless: it ships **no CSS**. Styles come from `@jarl/theme` (or your own CSS) through this contract:
+`@jarl/react/button` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
 
-| Hook | When |
+| Selector | When |
 | --- | --- |
 | `.jarl-button` | Always, on the root element. Your `className` is appended after it. |
-| `[data-disabled]` | The button is disabled (also when it is `focusable`). |
-| `[data-active]` | Pressed with the keyboard. Only on elements using `useButton` with `nativeButton: false`; native buttons use `:active`. |
-| `data-*` you pass | Forwarded untouched, e.g. `data-color`, `data-variant`. The component never defines them. |
+| `[data-disabled]` | The button is disabled, also when it is `focusable`. |
+| `[data-active]` | Pressed with the keyboard. Only on non-native elements using `useButton`; native buttons use `:active`. |
+| `[data-color]`, `[data-variant]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
 
-```tsx
-<Button data-color="blue" data-variant="solid">Click me</Button>
-```
+Any other `data-*` attribute you pass is forwarded untouched.
 
-The `color` / `variant` props in the examples above come from a small wrapper in this website that maps them to `data-color` / `data-variant`. Do the same in your own design system.
+### CSS variables
+
+Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-button-min-size` | `24px` | Minimum width and height (target size). |
+| `--jarl-button-px`, `--jarl-button-py` | `0.75rem`, `0.375rem` | Horizontal and vertical padding. |
+| `--jarl-button-gap` | `0.5rem` | Space between an icon and the label. |
+| `--jarl-button-radius` | `0.25rem` | Border radius. |
+| `--jarl-button-border-width`, `--jarl-button-border-style` | `1px`, `solid` | Border. |
+| `--jarl-button-disabled-opacity` | `0.5` | Opacity of a disabled button. |
+| `--jarl-button-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, gray 950 (light) or gray 100 (dark), `4px` | Focus ring. |
+| `--jarl-button-accent` | Per color | Fill of `solid` buttons. |
+| `--jarl-button-accent-hover`, `--jarl-button-accent-active` | Per color | Fill of `solid` buttons when hovered and pressed. |
+| `--jarl-button-on-accent` | Per color | Text color on the accent. |
+| `--jarl-button-ink` | Per color | Text and border color of `outline` and `ghost` buttons. |
+| `--jarl-button-tint-hover`, `--jarl-button-tint-active` | Per color | Fill of `outline` and `ghost` buttons when hovered and pressed. |
+
+The variants resolve these into the final values (`--jarl-button-bg`, `--jarl-button-color`, `--jarl-button-border-color` and their `hover`, `active` and `disabled` versions), which you can also set directly for full control.

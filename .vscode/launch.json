@@ -19,7 +19,13 @@
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["vitest", "run", "--config", "${workspaceFolder}/vitest.config.ts", "${file}"],
+      "runtimeArgs": [
+        "vitest",
+        "run",
+        "--config",
+        "${workspaceFolder}/vitest.config.ts",
+        "${file}"
+      ],
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
       "env": {

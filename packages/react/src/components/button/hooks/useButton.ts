@@ -1,6 +1,6 @@
 'use client';
 
-import { type FocusEvent, type KeyboardEvent, type MouseEvent, useState } from 'react';
+import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react';
 
 import { useFocusable } from '../../../hooks/useFocusable';
 import { composeEventHandlers } from '../../../utils/react/composeEventHandlers';
@@ -17,6 +17,9 @@ import type { UseButtonProps } from '../types/Button.types';
  * Returned props: `role` and keyboard handlers (non-native only), `tabIndex`, `aria-disabled`,
  * `disabled` and `type` (native only), `data-disabled`, `data-active` (keyboard press, non-native only),
  * `onClick`, `onKeyDown`, `onKeyUp`, `onBlur`, plus every prop you passed that the hook does not own.
+ *
+ * `nativeButton` is not checked at runtime: it must match the element you render, or the button
+ * will not be focusable (`true` on a `<div>`) or will carry a redundant `role` (`false` on a `<button>`).
  *
  * @example
  * const Card = ({ disabled, ...props }) => {
@@ -41,6 +44,8 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
   } = props;
 
   const [active, setActive] = useState(false);
+  // A native button only activates on Space key up when the key went down on that same button.
+  const spacePressed = useRef(false);
 
   const focusableProps = useFocusable(nativeButton ? 'button' : 'div', { disabled, focusable });
 
@@ -65,6 +70,7 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
       event.currentTarget.click();
     } else if (event.key === ' ') {
       event.preventDefault();
+      spacePressed.current = true;
       setActive(true);
     }
   });
@@ -77,12 +83,18 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
     if (event.key === 'Enter') {
       setActive(false);
     } else if (event.key === ' ') {
+      event.preventDefault();
       setActive(false);
-      event.currentTarget.click();
+
+      if (spacePressed.current) {
+        spacePressed.current = false;
+        event.currentTarget.click();
+      }
     }
   });
 
   const handleBlur = composeEventHandlers<FocusEvent<HTMLElement>>(onBlur, () => {
+    spacePressed.current = false;
     setActive(false);
   });
 

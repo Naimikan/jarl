@@ -16,15 +16,21 @@
     "url": "git+https://github.com/Naimikan/jarl.git",
     "directory": "packages/react"
   },
+  "bugs": {
+    "url": "https://github.com/Naimikan/jarl/issues"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "license": "MIT",
+  "author": "Naimikan",
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -74,6 +80,7 @@
     "@jarl/vitest-config": "workspace:*",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
+    "axe-core": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
@@ -90,8 +97,5 @@
   "peerDependencies": {
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0"
-  },
-  "engines": {
-    "node": ">=22.0.0"
   }
 }

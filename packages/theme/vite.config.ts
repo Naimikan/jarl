@@ -33,7 +33,8 @@ export const generateCssVars = ({ tokensObj, prefix }: GenerateCssVarsParams) =>
   return cssTokens;
 };
 
-const DIST_DIR = path.resolve(__dirname, './dist');
+const DIST_DIR = path.resolve(import.meta.dirname, 'dist');
+const COMPONENTS_DIR = path.resolve(import.meta.dirname, 'src/components');
 
 const buildCssFiles = () => {
   if (!fs.existsSync(DIST_DIR)) {
@@ -47,10 +48,13 @@ const buildCssFiles = () => {
 
   let componentsCss = '';
 
-  const componentsFolder = fs.readdirSync('./src/components', {
+  const componentsFolder = fs.readdirSync(COMPONENTS_DIR, {
     encoding: 'utf-8',
     withFileTypes: true,
   });
+
+  // Sorted, so the output does not depend on the file system's order.
+  componentsFolder.sort((a, b) => a.name.localeCompare(b.name));
 
   componentsFolder.forEach((each) => {
     const stylesRoute = `${each.parentPath}/${each.name}/styles.css`;

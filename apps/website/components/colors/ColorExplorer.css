@@ -1,0 +1,259 @@
+.color-explorer {
+  margin-block: 1.5rem 2.5rem;
+  scroll-margin-top: calc(var(--jarl-header-height) + 1.5rem);
+  border: 1px solid var(--site-border);
+  border-radius: 0.25rem;
+}
+
+/* Palette tabs: they scroll sideways on narrow screens instead of wrapping. */
+.color-explorer__tabs {
+  display: flex;
+  gap: 0.125rem;
+  padding-inline: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background-color: var(--site-bg-subtle);
+  border-block-end: 1px solid var(--site-border);
+}
+
+.color-explorer__tab {
+  --jarl-button-radius: 0;
+  --jarl-button-ink: var(--site-text-muted);
+  --jarl-button-tint-hover: var(--site-hover);
+  --jarl-button-gap: 0.375rem;
+
+  flex-shrink: 0;
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  text-transform: capitalize;
+  box-shadow: inset 0 -2px 0 transparent;
+
+  &[aria-selected="true"] {
+    --jarl-button-ink: var(--site-text-strong);
+
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--site-text-strong);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.color-explorer__tab-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.color-explorer__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+/* Eleven shades in one row; each is a radio with the color on top and its step below. */
+.color-explorer__shades {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.color-explorer__swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.25rem;
+  /* Light shades stay visible against the page. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-text-strong) 10%, transparent);
+  transition: transform 0.15s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.color-explorer__shade {
+  --jarl-button-px: 0.125rem;
+  --jarl-button-py: 0.25rem;
+  --jarl-button-gap: 0.375rem;
+  --jarl-button-ink: var(--site-text-muted);
+  --jarl-button-tint-hover: transparent;
+
+  flex-direction: column;
+  min-width: 0;
+
+  /* The theme clips button content; the selection ring around the swatch must show. */
+  overflow: visible;
+  font-family: var(--site-font-mono);
+  font-size: 0.75rem;
+
+  &[aria-checked="true"] {
+    --jarl-button-ink: var(--site-text-strong);
+
+    font-weight: 500;
+
+    .color-explorer__swatch {
+      box-shadow:
+        0 0 0 2px var(--site-bg),
+        0 0 0 4px var(--site-text-strong);
+    }
+  }
+
+  &:hover .color-explorer__swatch {
+    transform: translateY(-2px);
+  }
+}
+
+.color-detail {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.color-detail__sample {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1;
+  padding: 0.75rem;
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-text-strong) 10%, transparent);
+}
+
+.color-detail__sample-text {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.color-detail__sample-caption {
+  font-size: 0.75rem;
+}
+
+.prose .color-detail__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--site-text-strong);
+}
+
+.prose .color-detail__hex {
+  margin: 0 0 0.75rem;
+  font-family: var(--site-font-mono);
+  font-size: 0.875rem;
+  color: var(--site-text-muted);
+}
+
+.color-detail__contrast {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.color-detail__contrast-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+
+  dt {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--site-text-muted);
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.color-detail__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--site-border);
+}
+
+.color-detail__ratio {
+  font-family: var(--site-font-mono);
+  font-size: 0.8125rem;
+}
+
+.color-detail__level {
+  display: inline-block;
+  min-width: 3.75rem;
+  margin-inline-start: 0.5rem;
+  font-weight: 600;
+  color: var(--site-text-strong);
+  text-align: end;
+}
+
+.prose .color-detail__label {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--site-text-muted);
+}
+
+.color-detail__token {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  margin-block-end: 0.75rem;
+  background-color: var(--site-bg-subtle);
+  border-radius: 0.25rem;
+
+  .prose & code {
+    padding: 0;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+    background: none;
+    border: 0;
+  }
+
+  &:last-child {
+    margin-block-end: 0;
+  }
+}
+
+.color-explorer__preview {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--site-border-subtle);
+}
+
+.color-explorer__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 48rem) {
+  .color-explorer__panel {
+    padding: 1rem;
+  }
+
+  /* Two rows of shades on phones. */
+  .color-explorer__shades {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .color-detail {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .color-detail__sample-caption {
+    display: none;
+  }
+
+  .color-detail__tokens {
+    grid-column: 1 / -1;
+  }
+}

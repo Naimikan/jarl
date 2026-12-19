@@ -1,121 +1,99 @@
-:root {
-  --jarl-header-height: 4rem;
-}
-
 .header {
   position: sticky;
   top: 0;
   z-index: 101;
   height: var(--jarl-header-height);
-  background-color: light-dark(var(--jarl-colors-gray-50), var(--jarl-colors-gray-950));
-  border-bottom: 1px solid light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
+  background-color: var(--site-bg);
+  border-block-end: 1px solid var(--site-border-subtle);
+}
 
-  .header-navbar {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    width: 100%;
-    max-width: 90rem;
-    min-height: 3.75rem;
-    padding: 0 1.5rem;
-    margin: 0 auto;
+.header__inner {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  max-width: 90rem;
+  height: 100%;
+  padding-inline: 1.5rem;
+  margin-inline: auto;
+}
 
-    .logo-container {
-      margin-inline-end: auto;
-    }
+a.header__brand {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--site-text-strong);
+}
 
-    .anchor {
-      font-size: 0.875rem;
+.header__brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
 
-      &.github-link {
-        width: 1.875rem;
-        height: 1.875rem;
-      }
+.header__name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
 
-      &:has(.github-icon) {
-        color: light-dark(var(--jarl-colors-gray-700), var(--jarl-colors-gray-300));
+.header__tagline {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--site-text-muted);
+}
 
-        &:hover,
-        &:active {
-          color: light-dark(var(--jarl-colors-black), var(--jarl-colors-gray-100));
-        }
-      }
-    }
+.header__nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
 
-    .github-icon {
-      width: 1.25rem;
-      height: 1.25rem;
-      stroke: currentColor;
-    }
+a.header__nav-link {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--site-text-muted);
 
-    .theme-switch {
-      --jarl-button-border-color: transparent;
-      --jarl-button-bg: transparent;
-      --jarl-button-py: 0;
-      --jarl-button-px: 0;
-      --jarl-button-color: light-dark(var(--jarl-colors-gray-700), var(--jarl-colors-gray-300));
-      width: 1.875rem;
-
-      height: 1.875rem;
-
-      &.loading {
-        &::after {
-          position: absolute;
-          inset: 0;
-          content: "";
-          background: linear-gradient(90deg, transparent, var(--jarl-colors-gray-100), transparent);
-          transform: translateX(-100%);
-          animation: 750ms loading ease-out infinite;
-        }
-      }
-
-      .switch-icon {
-        width: 1.25rem;
-        height: 1.25rem;
-      }
-    }
+  &:hover,
+  &[aria-current="page"] {
+    color: var(--site-text-strong);
   }
 }
 
-@keyframes loading {
-  to {
-    transform: translateX(100%);
+.header__actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Icon-only Jarl ghost buttons: square, 36px (above the 24px target minimum). */
+.header__icon-button {
+  --jarl-button-min-size: 2.25rem;
+  --jarl-button-px: 0;
+  --jarl-button-py: 0;
+  --jarl-button-radius: 0.375rem;
+  --jarl-button-ink: var(--site-text-muted);
+  --jarl-button-tint-hover: var(--site-hover);
+}
+
+@media (max-width: 48rem) {
+  .header__inner {
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .header__tagline {
+    display: none;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    .themeSwitch {
-      --jarl-button-color: var(--jarl-colors-gray-300);
-      --jarl-button-hover-bg: var(--jarl-colors-gray-900);
-      --jarl-button-hover-color: var(--jarl-colors-gray-200);
-      --jarl-button-active-color: var(--jarl-colors-gray-200);
-      --jarl-button-active-bg: var(--jarl-colors-gray-900);
-      --jarl-button-focus-outline-color: var(--jarl-colors-gray-50);
-    }
-
-    .anchor {
-      &:has(.github-icon) {
-        color: var(--jarl-colors-gray-300);
-
-        &:hover,
-        &:active {
-          color: var(--jarl-colors-gray-100);
-        }
-      }
-    }
+/* On phones, Docs and Guides move into the menu. */
+@media (max-width: 36rem) {
+  .header__nav {
+    display: none;
   }
-}
 
-:root[data-theme="dark"] {
-  .anchor {
-    &:has(.github-icon) {
-      color: var(--jarl-colors-gray-300);
-
-      &:hover,
-      &:active {
-        color: var(--jarl-colors-gray-100);
-      }
-    }
+  .header__actions {
+    margin-inline-start: auto;
   }
 }

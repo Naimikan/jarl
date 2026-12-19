@@ -2,18 +2,30 @@
   "name": "@jarl/theme",
   "version": "0.1.0",
   "type": "module",
-  "description": "Official theme for  Jarl",
+  "description": "Official theme for Jarl: design tokens and component styles",
+  "keywords": [
+    "jarl",
+    "theme",
+    "css",
+    "design-tokens",
+    "react",
+    "a11y"
+  ],
   "homepage": "https://naimikan.github.io/jarl/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Naimikan/jarl.git",
     "directory": "packages/theme"
   },
+  "bugs": {
+    "url": "https://github.com/Naimikan/jarl/issues"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "license": "MIT",
+  "author": "Naimikan",
   "sideEffects": [
     "./dist/*.css"
   ],
@@ -23,8 +35,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     },
     "./index.css": "./dist/index.css",
     "./tokens.css": "./dist/tokens.css"
@@ -33,17 +44,14 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "lint": "biome format --write ./src",
+    "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",
     "@jarl/vite-config": "workspace:*",
-    "@jarl/react": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:"
-  },
-  "engines": {
-    "node": ">=22.0.0"
   }
 }

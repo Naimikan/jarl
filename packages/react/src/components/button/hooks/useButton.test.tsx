@@ -108,6 +108,28 @@ describe('useButton', () => {
       expect(button.hasAttribute('data-active')).toBe(false);
     });
 
+    it('ignores a Space key up that did not start with a key down on the element', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('cancels a pending Space press when the element loses focus', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: ' ' });
+      fireEvent.blur(button);
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
     it('removes data-active on blur', () => {
       render(<NonNativeButton>Click</NonNativeButton>);
       const button = screen.getByRole('button');

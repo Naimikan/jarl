@@ -1,69 +1,68 @@
-'use client';
-
-import { IconArrowNarrowRight, IconBrush, IconFeather, IconKeyboard } from '@tabler/icons-react';
 import Link from 'next/link';
 
+import { REPOSITORY_URL } from '@/constants';
+import { ButtonDemo } from './_components/ButtonDemo';
+import { InstallCommand } from './_components/InstallCommand';
+
 import './home.css';
+
+const DEMO_CODE = `import { Button } from '@jarl/react/button';
+import { buttonTheme } from '@jarl/theme';
+
+<Button {...buttonTheme({ color: 'blue' })}>Save</Button>
+<Button {...buttonTheme({ variant: 'outline' })}>Cancel</Button>
+<Button disabled {...buttonTheme({ color: 'red', variant: 'ghost' })}>
+  Delete
+</Button>`;
 
 export default function IndexPage() {
   return (
     <main className="home">
-      <section className="intro">
-        <div className="presentation">
-          <h1 className="presentation__title">
-            Accessible by default.
-            <br />
-            <span className="presentation__colored-text">Styled by CSS variables</span>
-          </h1>
-          <p className="presentation__description">
-            A zero-dependency React library that handles the complex wireframe, keyboard navigation,
-            and ARIA support. You just bring your custom properties and craft the perfect theme.
-          </p>
-          <div className="presentation__actions">
-            <Link
-              className="jarl-button"
-              data-color="blue"
-              href="/docs/get-started/installation"
-              style={
-                { '--jarl-button-py': '12px', '--jarl-button-px': '24px' } as React.CSSProperties
-              }
-            >
-              Get started <IconArrowNarrowRight />
-            </Link>
-          </div>
+      <section className="home__intro">
+        <h1 className="home__title">Headless React components, with an optional theme.</h1>
+        <p className="home__lead">
+          Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
+          Style them with your own CSS, or add <code>@jarl/theme</code> for a ready-made look.
+        </p>
+        <div className="home__actions">
+          <Link className="jarl-button" data-color="blue" href="/docs/get-started/installation">
+            Get started
+          </Link>
+          <a className="jarl-button" data-variant="ghost" href={REPOSITORY_URL}>
+            GitHub
+          </a>
         </div>
+        <InstallCommand />
       </section>
 
-      <hr className="home__divider" />
+      <section aria-label="Example" className="home__demo demo">
+        <ButtonDemo />
+        <pre className="demo__code">
+          <code>{DEMO_CODE}</code>
+        </pre>
+      </section>
 
-      <section className="features">
-        <div className="features__container">
-          <div className="features__feature-card">
-            <IconBrush className="features__feature-card-icon" />
-            <h3 className="features__feature-card-title">CSS Variables first</h3>
-            <p className="features__feature-card-description">
-              No complex styling runtimes or CSS-in-JS battles. Style everything instantly by
-              overriding standard custom properties.
-            </p>
-          </div>
-
-          <div className="features__feature-card">
-            <IconKeyboard className="features__feature-card-icon" />
-            <h3 className="features__feature-card-title">WAI-ARIA compliant</h3>
-            <p className="features__feature-card-description">
-              Focus management, screen reader support, and keyboard navigation are baked in.
-              Out-of-the-box accessibility that just works.
-            </p>
-          </div>
-
-          <div className="features__feature-card">
-            <IconFeather className="features__feature-card-icon" />
-            <h3 className="features__feature-card-title">Ultra-lightweight</h3>
-            <p className="features__feature-card-description">
-              Built strictly for modern React with zero third-party dependencies. Import only what
-              you use and keep your bundle size clean.
-            </p>
-          </div>
+      <section className="home__packages">
+        <div>
+          <h2>@jarl/react</h2>
+          <p>
+            Components and hooks that follow the WAI-ARIA patterns. No styles: every state is a{' '}
+            <code>data-*</code> attribute you can target from CSS.
+          </p>
+        </div>
+        <div>
+          <h2>@jarl/theme</h2>
+          <p>
+            Design tokens and component styles in plain CSS, for light and dark mode, inside a
+            cascade layer your own CSS overrides.
+          </p>
+        </div>
+        <div>
+          <h2>Documentation</h2>
+          <p>
+            Every component page covers its anatomy, examples, keyboard support and API. Start with{' '}
+            <Link href="/docs/components/button">Button</Link>.
+          </p>
         </div>
       </section>
     </main>

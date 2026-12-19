@@ -24,6 +24,7 @@ catalog:
   happy-dom: "^20.9.0"
   "@testing-library/dom": "^10.x.x"
   "@testing-library/react": "^16.3.2"
+  axe-core: "^4.10.0"
 
   # tooling
   "turbo": "^2.9.12"

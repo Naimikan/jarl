@@ -1,3 +1,47 @@
 # Installation
 
-Installation
+Jarl comes in two packages: `@jarl/react`, the headless components and hooks, and `@jarl/theme`, the
+official styles. You can use the components on their own with your CSS, or add the theme for the
+default look.
+
+## Install the packages
+
+```bash
+pnpm add @jarl/react @jarl/theme
+```
+
+`@jarl/react` needs React 19.2 or later.
+
+Both packages are released together and always share a version number. Install the same version of
+each; when you update one, update the other too:
+
+```bash
+pnpm add @jarl/react@latest @jarl/theme@latest
+```
+
+The theme styles the classes and `data-*` attributes the components render, so a theme from another
+version may not match them.
+
+## Load the theme
+
+Import the theme stylesheet once, at the root of your application:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+The theme lives in the `jarl` cascade layer, so any CSS of yours that is not in a layer overrides it
+without extra specificity. Skip this step if you bring your own styles.
+
+## Use a component
+
+Each component has its own entry point:
+
+```tsx
+import { Button } from '@jarl/react/button';
+
+export const SaveButton = () => <Button type="submit">Save</Button>;
+```
+
+See each component's page for its parts, examples and accessibility notes, and
+[Releases](/docs/releases) for what changed in each version.

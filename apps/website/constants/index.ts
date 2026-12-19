@@ -14,7 +14,7 @@ export const METADATA: Metadata = {
   },
   // For more information on metadata API, see: https://nextjs.org/docs/app/building-your-application/optimizing/metadata
   description:
-    'Jarl is a headless React component library focused on accessibility and flexibility. Build your own UI with unstyled, composable primitives.',
+    'Headless React components that take care of behavior, keyboard support and ARIA, with an optional theme.',
   creator: 'Naimikan',
   authors: [{ name: 'Naimikan' }],
   keywords: [
@@ -114,6 +114,7 @@ export const NAVIGATION: NavigationSection[] = [
     items: [
       { title: 'Installation', href: '/docs/get-started/installation' },
       { title: 'Theme', href: '/docs/theme' },
+      { title: 'Releases', href: '/docs/releases' },
     ],
   },
   {
