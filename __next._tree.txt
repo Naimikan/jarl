@@ -5,8 +5,10 @@
 :HL["/jarl/_next/static/css/202c47db567dc5b8.css","style"]
 :HL["/jarl/_next/static/css/985af1e8e7a69338.css","style"]
 :HL["/jarl/_next/static/css/970a9ce9c15440af.css","style"]
-:HL["/jarl/_next/static/css/d10e9226a35c50fb.css","style"]
+:HL["/jarl/_next/static/css/1ee5b532046d57e1.css","style"]
 :HL["/jarl/_next/static/css/833b33bc12044aa6.css","style"]
 :HL["/jarl/_next/static/css/40d4ea42baf6a61e.css","style"]
 :HL["/jarl/_next/static/css/36cdbefe6284dcbf.css","style"]
-0:{"buildId":"hw_ueH-03mzjcBSMzi6fy","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"(marketing)","paramType":null,"paramKey":"(marketing)","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"(marketing)","h":96,"c":"$Q2"}]]
+0:{"b":"qLWJlqzQH4xiL91aQzcfr","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

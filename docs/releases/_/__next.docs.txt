@@ -1,7 +1,0 @@
-1:"$Sreact.fragment"
-2:I[9525,["528","static/chunks/528-7732c4e53cb35bc2.js","499","static/chunks/app/docs/layout-009f03af507ca7fd.js"],"DocsNavigation"]
-3:I[9877,[],""]
-4:I[4305,[],""]
-:HL["/jarl/_next/static/css/833b33bc12044aa6.css","style"]
-:HL["/jarl/_next/static/css/4350b4851b42c638.css","style"]
-0:{"buildId":"hw_ueH-03mzjcBSMzi6fy","rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/jarl/_next/static/css/833b33bc12044aa6.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/jarl/_next/static/css/4350b4851b42c638.css","precedence":"next"}]],[["$","div",null,{"className":"docs-layout","children":[["$","nav",null,{"aria-label":"Documentation","className":"sidebar","children":["$","$L2",null,{}]}],["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],["$","footer",null,{"className":"footer","children":["$","div",null,{"className":"footer__inner","children":["$","p",null,{"className":"footer__credit","children":["Designed and built by ",["$","a",null,{"href":"https://github.com/Naimikan","children":"Naimikan"}],"."]}]}]}]]]}],"loading":null,"isPartial":false}
