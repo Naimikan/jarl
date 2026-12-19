@@ -12,11 +12,10 @@
 :HL["/jarl/_next/static/css/3002bac78a39c608.css","style"]
 :HL["/jarl/_next/static/css/549bbb86a0ca01b3.css","style"]
 :HL["/jarl/_next/static/css/4dc4ac2ce8f10ea6.css","style"]
-:HL["/jarl/_next/static/css/a41e24363e58d173.css","style"]
-:HL["/jarl/_next/static/css/5c32923efc90ac3e.css","style"]
+:HL["/jarl/_next/static/css/1d05a2ce7eb042e6.css","style"]
 :HL["/jarl/_next/static/css/bf8f9af45007acde.css","style"]
 :HL["/jarl/_next/static/css/d96a56656a2efe20.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"oc","k":"components/input","s":["releases"]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"docs","h":96,"c":"$Q2"}]]
-0:{"b":"zFZ6HRmrOD7m9dMFl2Bte","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"9AY4X0WkFV_62i8Ib_pNo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
