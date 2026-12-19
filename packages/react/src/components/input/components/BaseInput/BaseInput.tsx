@@ -5,7 +5,7 @@ import { type ChangeEvent, useCallback, useId } from 'react';
 import { useAriaAttributes } from '../../../../hooks/useAriaAttributes';
 import { useDataAttributes } from '../../../../hooks/useDataAttributes';
 import { useFocusable } from '../../../../hooks/useFocusable';
-import { cx } from '../../../../utils/css/cx';
+import { withClassName } from '../../../../utils/css/withClassName';
 import type { BaseInputProps } from '../../types/BaseInput.types';
 
 import './BaseInput.styles.css';
@@ -56,7 +56,7 @@ export const BaseInput = ({
 
   return (
     <div
-      className={cx('jarl-input', containerClassName)}
+      className={withClassName('jarl-input', containerClassName)}
       id={containerId}
       {...inputContainerFocusableProps}
     >
@@ -66,7 +66,7 @@ export const BaseInput = ({
         readOnly,
       })}
       <input
-        className={cx('jarl-input__field', inputClassName)}
+        className={withClassName('jarl-input__field', inputClassName)}
         ref={ref}
         {...ariaAttributes}
         {...dataAttributes}

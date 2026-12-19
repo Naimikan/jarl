@@ -7,7 +7,7 @@ import { useControlledField } from '../../../hooks/useControlledField';
 import { useDataAttributes } from '../../../hooks/useDataAttributes';
 import { useFocusable } from '../../../hooks/useFocusable';
 import { isDefinedAndNotNull } from '../../../utils/assert/isDefinedAndNotNull';
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { Positions } from '../constants';
 import { Checkmark } from './Checkmark';
 
@@ -84,7 +84,7 @@ export const Checkbox = ({
 
   return (
     <label
-      className={cx('jarl-checkbox', className)}
+      className={withClassName('jarl-checkbox', className)}
       data-position={position}
       id={checkboxId}
       {...dataAttributes}
