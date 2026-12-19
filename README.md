@@ -15,9 +15,9 @@
 
 ## Packages
 
-| Package | Description |
-| --- | --- |
-| [`@jarl/react`](packages/react) | Headless, accessible React components and hooks. |
+| Package                         | Description                                                    |
+| ------------------------------- | -------------------------------------------------------------- |
+| [`@jarl/react`](packages/react) | Headless, accessible React components and hooks.               |
 | [`@jarl/theme`](packages/theme) | The official theme: design tokens and component styles in CSS. |
 
 Both packages are released together and share a version number.

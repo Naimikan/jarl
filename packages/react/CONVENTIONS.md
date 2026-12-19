@@ -45,7 +45,7 @@ in this order. Leave out a section only when it has nothing to say (a single-par
    something else (Button vs link, Checkbox vs Switch...).
 2. **`## Import`**: the import line and the theme stylesheet.
 3. **`## Anatomy`**: the parts and the HTML they render.
-4. **`## Examples`**: one `###` per use case. Each one has a sentence that says *why* and *when*, the
+4. **`## Examples`**: one `###` per use case. Each one has a sentence that says _why_ and _when_, the
    preview, the code, and any accessibility note that applies. Code samples use the plain Jarl API
    (`data-*` or the theme helper), never the website wrappers.
 5. **`## Theming`**: the `data-*` values the theme styles, the theme helper, CSS variables and how to

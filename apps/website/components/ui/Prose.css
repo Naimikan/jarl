@@ -135,12 +135,12 @@
     border-radius: 0.25rem;
   }
 
-  td:first-child > code {
-    overflow-wrap: normal;
-  }
-
   /* A link whose text is code keeps the link color. */
   a > code {
     color: inherit;
+  }
+
+  td:first-child > code {
+    overflow-wrap: normal;
   }
 }

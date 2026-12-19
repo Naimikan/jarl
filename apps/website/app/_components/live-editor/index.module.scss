@@ -1,22 +1,24 @@
 .live-editor-wrapper {
   .live-editor {
     pre {
+      /* biome-ignore lint/complexity/noImportantStyles: overrides react-live's inline style. */
+      font-family: var(--x-default-mono-font-family) !important;
+      font-size: 1em;
+      font-variation-settings: var(--x-default-mono-font-variation-settings, normal);
+      font-feature-settings: var(--x-default-mono-font-feature-settings, normal);
+      white-space: pre-wrap;
+      /* biome-ignore lint/complexity/noImportantStyles: overrides react-live's inline style. */
+      background-color: black !important;
       border: 1px solid #cdcdcd;
       border-radius: 8px;
-      background-color: black !important;
-      font-family: var(--x-default-mono-font-family) !important;
-      font-feature-settings: var(--x-default-mono-font-feature-settings, normal);
-      font-variation-settings: var(--x-default-mono-font-variation-settings, normal);
-      font-size: 1em;
-      white-space: pre-wrap;
     }
   }
 
   .live-preview {
+    padding: 16px;
+    margin: 16px 0;
+    background-color: black;
     border: 1px solid #1aa3ff;
     border-radius: 6px;
-    padding: 16px;
-    background-color: black;
-    margin: 16px 0;
   }
 }

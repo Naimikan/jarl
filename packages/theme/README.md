@@ -28,7 +28,7 @@ not match them.
 Load the stylesheet once, at the root of your application:
 
 ```css
-@import '@jarl/theme/index.css';
+@import "@jarl/theme/index.css";
 ```
 
 `@jarl/theme/tokens.css` contains only the design tokens (CSS variables), if you write your own

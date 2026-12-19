@@ -40,7 +40,7 @@ export const SaveButton = () => <Button type="submit">Save</Button>;
 To use the official theme, load its stylesheet once, at the root of your application:
 
 ```css
-@import '@jarl/theme/index.css';
+@import "@jarl/theme/index.css";
 ```
 
 ## Documentation
