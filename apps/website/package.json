@@ -38,6 +38,7 @@
     "rehype-pretty-code": "^0.14.6",
     "rehype-slug": "^6.0.0",
     "remark-mdx-toc": "^0.3.1",
+    "typescript": "catalog:",
     "unist-util-visit": "^5.2.0"
   }
 }
