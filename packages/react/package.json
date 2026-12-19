@@ -69,7 +69,6 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "lint": "biome format --write ./src",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage --passWithNoTests",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",

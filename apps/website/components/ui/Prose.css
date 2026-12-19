@@ -19,6 +19,10 @@
     letter-spacing: -0.01em;
   }
 
+  p {
+    margin-block: 1rem;
+  }
+
   /* The paragraph right after the title is the lead. */
   h1 + p {
     margin-block-end: 2rem;
@@ -50,10 +54,6 @@
   /* No double gap when a heading follows another. */
   h2 + h3 {
     margin-block-start: 1.5rem;
-  }
-
-  p {
-    margin-block: 1rem;
   }
 
   ul,

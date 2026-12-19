@@ -38,6 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: needed to avoid FOUC
           dangerouslySetInnerHTML={{
+            // biome-ignore lint/style/useNamingConvention: React's API name.
             __html: `
               (function() {
                 try {

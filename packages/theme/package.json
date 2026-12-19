@@ -43,7 +43,6 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "lint": "biome format --write ./src",
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo"

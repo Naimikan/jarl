@@ -19,7 +19,6 @@
     "test:coverage": {
       "outputs": ["coverage/**"]
     },
-    "lint": {},
     "check:contrast": {},
     "clean": {
       "cache": false
