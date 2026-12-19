@@ -10,5 +10,16 @@
     "@vitejs/plugin-react": "catalog:",
     "happy-dom": "catalog:",
     "vitest": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@jarl/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -45,12 +45,13 @@
     "dev": "vite build --watch",
     "lint": "biome format --write ./src",
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo"
   },
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",
     "@jarl/vite-config": "workspace:*",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:"

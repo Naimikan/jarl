@@ -9,7 +9,7 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "tsc && turbo run typecheck",
     "clean": "turbo run clean && rm -rf .turbo node_modules",
     "storybook": "pnpm --filter @jarl/playground storybook",
     "docs:dev": "pnpm --filter @jarl/website dev",
@@ -36,8 +36,11 @@
     "@changesets/types": "catalog:",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@jarl/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
     "husky": "catalog:",
     "turbo": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

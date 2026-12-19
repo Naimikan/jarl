@@ -1,0 +1,7 @@
+{
+  "extends": "@jarl/typescript-config/node",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["vite.config.ts", "scripts"]
+}

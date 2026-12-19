@@ -29,8 +29,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "**/*.ts",
-    "**/*.tsx",
-    "app/theme-init.js"
+    "**/*.tsx"
   ],
   "exclude": ["node_modules"]
 }

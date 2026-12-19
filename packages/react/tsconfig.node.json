@@ -1,0 +1,4 @@
+{
+  "extends": "@jarl/typescript-config/node",
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}
