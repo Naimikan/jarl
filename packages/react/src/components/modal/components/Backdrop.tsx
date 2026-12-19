@@ -1,7 +1,7 @@
 'use client';
 
 import { Portal } from '../../../internals/portal';
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { useModalContext } from '../hooks/useModalContext';
 
 import './Backdrop.styles.css';
@@ -17,7 +17,7 @@ export const Backdrop = ({ className }: BackdropProps) => {
     <Portal
       appendTo={appendTo}
       aria-hidden={true}
-      className={cx('jarl-modal__backdrop', className)}
+      className={withClassName('jarl-modal__backdrop', className)}
       data-state={animationState}
       id={backdropId}
     />

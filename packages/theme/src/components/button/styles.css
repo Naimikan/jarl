@@ -43,6 +43,12 @@
     border-radius: var(--jarl-button-radius, 0.25rem);
     isolation: isolate;
 
+    &:focus-visible {
+      outline: var(--jarl-button-focus-outline-width, 2px)
+        var(--jarl-button-focus-outline-style, solid) var(--jarl-button-focus-outline-color, #111);
+      outline-offset: var(--jarl-button-focus-outline-offset, 4px);
+    }
+
     &[data-disabled] {
       color: var(--jarl-button-disabled-color, #111);
       cursor: not-allowed;
@@ -65,12 +71,6 @@
         color: var(--jarl-button-active-color, #111);
         background-color: var(--jarl-button-active-bg, #ddd);
       }
-    }
-
-    &:focus-visible {
-      outline: var(--jarl-button-focus-outline-width, 2px)
-        var(--jarl-button-focus-outline-style, solid) var(--jarl-button-focus-outline-color, #111);
-      outline-offset: var(--jarl-button-focus-outline-offset, 4px);
     }
   }
 

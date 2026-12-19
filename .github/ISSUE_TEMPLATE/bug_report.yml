@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in @jarl/react or @jarl/theme does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A link to a minimal reproduction (StackBlitz, CodeSandbox or a repository).
+      placeholder: https://stackblitz.com/...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of @jarl/react, @jarl/theme and React.
+      placeholder: '@jarl/react 0.1.0, @jarl/theme 0.1.0, react 19.2.0'
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 140, macOS 15
+    validations:
+      required: true
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Assistive technology
+      description: For an accessibility problem, the screen reader or other tool, and its version.
+      placeholder: NVDA 2025.1, VoiceOver

@@ -2,35 +2,16 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug Test",
-      "type": "node",
-      "request": "launch",
-      "runtimeArgs": ["--inspect-brk", "${workspaceRoot}/node_modules/vitest/vitest.mjs"],
-      "args": ["run", "--config", "${workspaceFolder}/vitest.config.ts", "${file}"],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "env": {
-        "NODE_ENV": "test"
-      }
-    },
-    {
-      "name": "Debug Current Test File",
+      "name": "Debug current test file",
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "vitest",
-        "run",
-        "--config",
-        "${workspaceFolder}/vitest.config.ts",
-        "${file}"
-      ],
+      "runtimeArgs": ["exec", "vitest", "run", "--inspect-brk", "--no-file-parallelism", "${file}"],
+      "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
-      "env": {
-        "NODE_ENV": "test"
-      }
+      "autoAttachChildProcesses": true,
+      "skipFiles": ["<node_internals>/**"]
     }
   ]
 }

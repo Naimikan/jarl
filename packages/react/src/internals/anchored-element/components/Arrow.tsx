@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 
 import './Arrow.styles.css';
 
@@ -9,5 +9,5 @@ interface ArrowProps extends ComponentPropsWithRef<'div'> {
 }
 
 export const Arrow = ({ ref, className, ...props }: ArrowProps) => (
-  <div className={cx('jarl-anchored-element__arrow', className)} ref={ref} {...props} />
+  <div className={withClassName('jarl-anchored-element__arrow', className)} ref={ref} {...props} />
 );

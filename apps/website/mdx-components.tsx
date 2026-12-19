@@ -8,6 +8,7 @@ import { Prose } from '@/components/ui/Prose';
 
 // import { LiveEditor } from './_components/live-editor/dynamic';
 
+// biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     wrapper: Prose,
@@ -20,7 +21,6 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         <table {...props} />
       </div>
     ),
-    // biome-ignore lint/style/useNamingConvention: MDX components are PascalCase
     Example,
     ...components,
     // customLiveCode: LiveEditor,

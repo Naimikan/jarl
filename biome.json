@@ -1,12 +1,12 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!apps/website/next-env.d.ts"]
+    "includes": ["**", "!**/*.svg", "!.changeset/*.md", "!**/CHANGELOG.md", "!pnpm-lock.yaml"]
   },
   "assist": {
     "actions": {
@@ -21,11 +21,20 @@
               ":BLANK_LINE:",
               ["**", "!:STYLE:"],
               ":BLANK_LINE:",
-              { "type": true, "source": ["**", "!@jarl/**"] },
+              {
+                "type": true,
+                "source": ["**", "!@jarl/**"]
+              },
               ":BLANK_LINE:",
-              { "type": true, "source": ["@jarl/**"] },
+              {
+                "type": true,
+                "source": ["@jarl/**"]
+              },
               ":BLANK_LINE:",
-              { "type": true, "source": ["**"] },
+              {
+                "type": true,
+                "source": ["**"]
+              },
               ":BLANK_LINE:",
               [":STYLE:"]
             ]
@@ -40,60 +49,171 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
-      "a11y": {
-        "recommended": true
-      },
+      "preset": "recommended",
       "complexity": {
-        "recommended": true,
-        "useArrowFunction": "warn",
-        "useOptionalChain": "warn",
-        "useSimplifiedLogicExpression": "warn"
+        "useArrowFunction": "error",
+        "useOptionalChain": "error",
+        "useSimplifiedLogicExpression": "error"
       },
       "correctness": {
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
         "noUnusedVariables": "error",
-        "useExhaustiveDependencies": "warn"
-      },
-      "performance": {
-        "recommended": true
+        "useExhaustiveDependencies": "error"
       },
       "security": {
-        "recommended": true,
-        "noGlobalEval": "error",
-        "noDangerouslySetInnerHtml": "error"
+        "noDangerouslySetInnerHtml": "error",
+        "noGlobalEval": "error"
       },
       "style": {
-        "noNonNullAssertion": "warn",
+        "noDescendingSpecificity": "error",
         "noEnum": "error",
+        "noNonNullAssertion": "error",
         "noRestrictedGlobals": "error",
-        "useBlockStatements": "warn",
-        "useCollapsedElseIf": "warn",
-        "useConsistentArrayType": "warn",
+        "useBlockStatements": "error",
+        "useCollapsedElseIf": "error",
+        "useConsistentArrayType": "error",
         "useConst": "error",
         "useDefaultParameterLast": "error",
-        "useDefaultSwitchClause": "warn",
-        "useExplicitLengthCheck": "warn",
-        "useExportType": "warn",
-        "useFilenamingConvention": "warn",
-        "useForOf": "warn",
-        "useFragmentSyntax": "warn",
+        "useDefaultSwitchClause": "error",
+        "useExplicitLengthCheck": "error",
+        "useExportType": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["camelCase", "PascalCase", "kebab-case", "export"]
+          }
+        },
+        "useForOf": "error",
+        "useFragmentSyntax": "error",
         "useImportType": "error",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "objectLiteralProperty"
+                },
+                "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+              }
+            ]
+          }
+        },
         "useNodejsImportProtocol": "error",
-        "useNamingConvention": "warn",
-        "useSelfClosingElements": "warn",
-        "useTemplate": "warn"
+        "useSelfClosingElements": "error",
+        "useTemplate": "error"
       },
       "suspicious": {
-        "noConsole": "warn",
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": ["error", "warn"]
+          }
+        },
         "noExplicitAny": "error",
-        "noExtraNonNullAssertion": "warn",
+        "noExtraNonNullAssertion": "error",
         "noMisleadingCharacterClass": "error",
         "noShadowRestrictedNames": "error",
-        "useAwait": "warn",
-        "useErrorMessage": "warn"
+        "useAwait": "error",
+        "useErrorMessage": "error"
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["packages/*/src/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "error",
+            "noReExportAll": "error"
+          },
+          "style": {
+            "noDefaultExport": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/react/src/index.ts",
+        "packages/react/src/{components,internals}/*/index.ts",
+        "packages/react/src/utils/index.ts",
+        "packages/theme/src/index.ts",
+        "packages/react/src/internals/animation-state/index.ts"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off",
+            "noReExportAll": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.{test,spec}.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/scripts/**", "apps/website/bin/**", "apps/playground/src/**/*.stories.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/playground/src/**/*.stories.tsx",
+        "apps/website/**",
+        "**/*.config.{ts,mjs,js}"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/react/src/components/modal/**",
+        "packages/react/src/internals/anchored-element/**",
+        "packages/react/src/hooks/useClickOutside.ts",
+        "packages/react/src/hooks/useEscape.ts",
+        "packages/react/src/hooks/useFocusTrap.ts",
+        "packages/react/src/hooks/useInterval.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useExhaustiveDependencies": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    }
+  ],
   "formatter": {
     "enabled": true,
     "formatWithErrors": false,
@@ -102,13 +222,15 @@
     "indentWidth": 2
   },
   "javascript": {
-    "linter": {
-      "enabled": true
-    },
     "formatter": {
       "quoteStyle": "single",
       "trailingCommas": "all",
       "semicolons": "always"
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
     }
   }
 }

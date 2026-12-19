@@ -28,15 +28,17 @@ language.
 
 ## Commands
 
-pnpm workspace with Turborepo. Node 22 or later.
+pnpm workspace with Turborepo. Node 22.18 or later (`.nvmrc` pins the version CI uses).
 
 - Install: `pnpm install`
 - Build the packages: `pnpm devbuild` (`pnpm build` also builds the website)
 - Test: `pnpm test`, or `pnpm --filter @jarl/react test`
 - Typecheck: `pnpm typecheck`
-- Lint: `npx biome check .` (it skips what `.gitignore` ignores; CI runs `biome ci .`). Note that
-  `pnpm lint` only runs `biome format --write` in the packages.
+- Lint: `pnpm lint` (`biome check .`; `pnpm lint:fix` applies the fixes). Biome is the only linter and
+  formatter; it skips what `.gitignore` ignores, and CI runs `biome ci .`.
 - Theme contrast: `pnpm --filter @jarl/theme check:contrast`
+- Published packages (publint and attw, after a build): `pnpm turbo run check:package`
+- Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
 - Website: `pnpm docs:dev`
 - Changeset: `pnpm changeset`
 
@@ -130,6 +132,10 @@ behavior in tests (including an axe-core check, as in `Button.a11y.test.tsx`).
 Every PR that changes a published package adds a changeset (`pnpm changeset`). Its description starts
 with the component it is about and a colon (`Button: ...`), which groups it on the website's Releases
 page. Releases run from `main` with changesets; see [RELEASING.md](RELEASING.md).
+
+Until the first release reaches npm, no PR adds a changeset: the first release publishes the version in
+`package.json` with no changelog entries, so a changeset would only describe changes to code nobody has
+installed. From then on the rule above applies.
 
 ## Working style
 

@@ -11,20 +11,17 @@ export interface UseFocusableReturn {
   tabIndex: number | undefined;
 }
 
-const isNativeTabbable = (elementTag: string) =>
-  ['button', 'input', 'select', 'textarea'].includes(elementTag.toLowerCase());
-
-const supportsDisabledAttribute = (elementTag: string) =>
-  ['button', 'input', 'select', 'textarea', 'fieldset', 'optgroup', 'option'].includes(
-    elementTag.toLowerCase(),
-  );
+// Built once, not on every render.
+const NATIVE_TABBABLE = new Set(['button', 'input', 'select', 'textarea']);
+const SUPPORTS_DISABLED = new Set([...NATIVE_TABBABLE, 'fieldset', 'optgroup', 'option']);
 
 export const useFocusable = (
   elementTag: ElementType,
   { disabled = false, focusable }: UseFocusableOtherParams = {},
 ): UseFocusableReturn => {
-  const nativeTabbable = isNativeTabbable(elementTag.toString());
-  const supportsDisabled = supportsDisabledAttribute(elementTag.toString());
+  const tag = elementTag.toString().toLowerCase();
+  const nativeTabbable = NATIVE_TABBABLE.has(tag);
+  const supportsDisabled = SUPPORTS_DISABLED.has(tag);
 
   const isCompletelyDisabled = disabled && focusable !== true;
 

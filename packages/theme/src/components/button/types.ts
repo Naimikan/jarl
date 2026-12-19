@@ -1,14 +1,6 @@
 /** Colors defined by `@jarl/theme` for `.jarl-button` (`data-color`). */
 export type ButtonColor =
-  | 'gray'
-  | 'blue'
-  | 'cyan'
-  | 'red'
-  | 'orange'
-  | 'green'
-  | 'purple'
-  | 'pink'
-  | 'yellow';
+  'gray' | 'blue' | 'cyan' | 'red' | 'orange' | 'green' | 'purple' | 'pink' | 'yellow';
 
 /** Variants defined by `@jarl/theme` for `.jarl-button` (`data-variant`). Without one you get the neutral button. */
 export type ButtonVariant = 'solid' | 'outline' | 'ghost';

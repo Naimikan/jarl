@@ -1,5 +1,4 @@
 import react from '@vitejs/plugin-react';
-import preserveDirectives from 'rollup-plugin-preserve-directives';
 import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
@@ -17,6 +16,10 @@ interface LibConfigOptions {
   externalDeps?: string[];
   plugins?: Plugin[];
 }
+
+// JSDoc lives in the declaration files, where editors read it. Keep the annotations
+// (`@__PURE__`), which consumers' bundlers need to tree-shake.
+const OUTPUT_COMMENTS = { comments: { legal: true, annotation: true, jsdoc: false } } as const;
 
 const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
 const RELATIVE_SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
@@ -66,7 +69,8 @@ const declarations = (root: string) =>
 
 /**
  * A React component library: ES modules only, one file per source module so consumers bundle only
- * what they import, `'use client'` kept, React left to the consumer.
+ * what they import, `'use client'` kept (Rolldown preserves directives per module), React left to
+ * the consumer.
  */
 export function createReactLibConfig({
   entry = 'src/index.ts',
@@ -80,13 +84,15 @@ export function createReactLibConfig({
       lib: { entry, formats: ['es'] },
       // Readable output: the consumer's bundler minifies, and their stack traces keep our names.
       minify: false,
-      rollupOptions: {
+      rolldownOptions: {
         external: [/^react(-dom)?(\/.*)?$/, ...externalDeps],
-        plugins: [preserveDirectives()],
+        // No `// src/...` comment at the start of each module.
+        experimental: { attachDebugInfo: 'none' },
         output: {
           preserveModules: true,
           preserveModulesRoot: 'src',
           entryFileNames: '[name].js',
+          ...OUTPUT_COMMENTS,
         },
       },
     },
@@ -106,8 +112,10 @@ export function createLibConfig({
     build: {
       lib: { entry, formats: ['es'], fileName: 'index' },
       minify: false,
-      rollupOptions: {
+      rolldownOptions: {
         external: [...externalDeps],
+        experimental: { attachDebugInfo: 'none' },
+        output: OUTPUT_COMMENTS,
       },
     },
   });

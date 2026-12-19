@@ -1,11 +1,17 @@
 {
-  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
-  "changelog": ["@changesets/changelog-github", { "repo": "Naimikan/jarl" }],
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": [
+    "@changesets/changelog-github",
+    {
+      "repo": "Naimikan/jarl"
+    }
+  ],
   "commit": false,
   "fixed": [["@jarl/react", "@jarl/theme"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@jarl/website"]
+  "ignore": ["@jarl/website"],
+  "format": false
 }

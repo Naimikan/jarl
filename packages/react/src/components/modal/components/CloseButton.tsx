@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '../../../components/button';
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { useModalContext } from '../hooks/useModalContext';
 
 import './CloseButton.styles.css';
@@ -14,7 +14,10 @@ export const CloseButton = ({ className }: CloseButtonProps) => {
   const { onCloseRequested } = useModalContext();
 
   return (
-    <Button className={cx('jarl-modal__close-button', className)} onClick={onCloseRequested}>
+    <Button
+      className={withClassName('jarl-modal__close-button', className)}
+      onClick={onCloseRequested}
+    >
       <svg
         aria-hidden="true"
         className="jarl-modal__close-button-icon"

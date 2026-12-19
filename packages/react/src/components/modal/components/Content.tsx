@@ -7,7 +7,7 @@ import { useEscape } from '../../../hooks/useEscape';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
 import { type AnimationState, AnimationStates } from '../../../internals/animation-state';
 import { Portal } from '../../../internals/portal';
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { useInert } from '../hooks/useInert';
 import { useModalContext } from '../hooks/useModalContext';
 
@@ -123,7 +123,7 @@ export const Content = ({ className, children }: ContentProps) => {
   return (
     <Portal
       appendTo={appendTo}
-      className={cx('jarl-modal', classNameProp)}
+      className={withClassName('jarl-modal', classNameProp)}
       data-align={align}
       data-justify={justify}
       data-state={animationState}
@@ -135,7 +135,7 @@ export const Content = ({ className, children }: ContentProps) => {
       <div
         aria-labelledby={titleId}
         aria-modal="true"
-        className={cx('jarl-modal__content', className)}
+        className={withClassName('jarl-modal__content', className)}
         id={contentId}
         ref={modalRef}
         role={role}

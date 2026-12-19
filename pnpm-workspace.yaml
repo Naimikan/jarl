@@ -1,38 +1,61 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "packages/configs/*"
+  - 'apps/*'
+  - 'packages/*'
+  - 'packages/configs/*'
 
+# Dependency install scripts. pnpm runs none unless allowed (onlyBuiltDependencies). These two
+# only verify, or build from source, a native binary that pnpm already installs prebuilt for the
+# platform, so they stay off. With strictDepBuilds, a new dependency with a build script fails the
+# install until it is allowed or ignored here.
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
+strictDepBuilds: true
+
+# Versions shared by more than one package, and packages that must move together. A dependency used
+# by one package only, with nothing to stay in step with, keeps its range in that package.json.
 catalog:
   # React
-  react: "^19.2.6"
-  react-dom: "^19.2.6"
-  "@types/react": "^19.2.14"
-  "@types/react-dom": "^19.2.3"
+  react: '^19.3.1'
+  react-dom: '^19.3.1'
+  '@types/react': '^19.3.4'
+  '@types/react-dom': '^19.3.0'
 
   # Build
-  vite: ^7.0.0
-  "@vitejs/plugin-react": ^5.0.0
-  vite-plugin-dts: ^4.5.0
-  vite-tsconfig-paths: ^5.1.0
-  vite-plugin-lib-inject-css: ^2.2.2
-  rollup-plugin-preserve-directives: ^0.4.0
-  typescript: "^5.9.3"
+  vite: '^8.4.4'
+  '@vitejs/plugin-react': '^6.3.1'
+  vite-plugin-dts: '^5.1.2'
+  vite-plugin-lib-inject-css: '^2.2.2'
+  typescript: '^6.0.3'
 
   # Test
-  vitest: "^4.1.5"
-  happy-dom: "^20.9.0"
-  "@testing-library/dom": "^10.x.x"
-  "@testing-library/react": "^16.3.2"
-  axe-core: "^4.10.0"
+  vitest: '^5.1.2'
+  '@vitest/coverage-v8': '^5.1.2'
+  happy-dom: '^21.0.4'
+  '@testing-library/dom': '^10.4.2'
+  '@testing-library/react': '^16.3.3'
+  axe-core: '^4.14.1'
 
-  # tooling
-  "turbo": "^2.9.12"
-  "@biomejs/biome": "2.4.6"
-  "@types/node": ^22.0.0
-  "@changesets/changelog-github": "^0.6.0"
-  "@changesets/cli": "^2.31.0"
-  "@changesets/types": "^6.1.0"
-  "@commitlint/cli": "^20.5.3"
-  "@commitlint/config-conventional": "^20.5.3"
-  "husky": "^9.1.7"
+  # Storybook: every package on the same version.
+  storybook: '^11.0.7'
+  '@storybook/react-vite': '^11.0.7'
+  '@storybook/addon-a11y': '^11.0.7'
+
+  # Next.js and its MDX integration: same version.
+  next: '^16.5.3'
+  '@next/mdx': '^16.5.3'
+
+  # Tooling
+  turbo: '^2.11.17'
+  '@biomejs/biome': '2.6.11'
+  # Types of the oldest Node the repository supports (engines: >=22.18.0).
+  '@types/node': '^22.20.8'
+  '@changesets/changelog-github': '^2.0.1'
+  '@changesets/cli': '^3.2.0'
+  '@commitlint/cli': '^21.3.0'
+  '@commitlint/config-conventional': '^21.3.0'
+  husky: '^9.1.7'
+  publint: '^0.3.25'
+  size-limit: '^14.3.0'
+  '@size-limit/preset-small-lib': '^14.3.0'
+  '@arethetypeswrong/cli': '^0.18.6'

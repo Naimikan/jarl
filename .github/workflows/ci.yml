@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version-file: 'package.json'
+          node-version-file: '.nvmrc'
           cache: pnpm
 
       - name: Install dependencies
@@ -32,123 +32,62 @@ jobs:
       - name: Run Biome
         run: pnpm exec biome ci .
 
-  setup-and-build:
-    name: Setup & Build
+  checks:
+    name: Build, typecheck and test
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version-file: 'package.json'
-          cache: pnpm
-
-      - name: Install dependencies
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: pnpm install --frozen-lockfile
-
-      - name: Run Build
-        run: pnpm build
-
-      - name: Cache build artifacts
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/components/*/dist
-          key: dist-${{ github.sha }}-${{ github.run_id }}
-
-  typecheck:
-    name: TypeCheck
-    needs: setup-and-build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: 'package.json'
+          node-version-file: '.nvmrc'
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Restore build artifacts
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/components/*/dist
-          key: dist-${{ github.sha }}-${{ github.run_id }}
-          fail-on-cache-miss: true
+      # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
+      - name: Build, typecheck and test
+        run: pnpm turbo run build typecheck test
 
-      - name: Run Typecheck
-        run: pnpm typecheck
+      # Every text and border color of the theme meets WCAG 2.2 AA in both modes.
+      - name: Check theme contrast
+        run: pnpm turbo run check:contrast
 
-  test:
-    name: Test
-    needs: setup-and-build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
+      # The published packages resolve, with their types, under bundler and node16 resolution.
+      - name: Check packages
+        run: pnpm turbo run check:package
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: 'package.json'
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Restore build artifacts
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/components/*/dist
-          key: dist-${{ github.sha }}-${{ github.run_id }}
-          fail-on-cache-miss: true
-
-      - name: Run Test
-        run: pnpm test
+      # What each entry point costs a consumer, and that importing one component from the root entry
+      # does not pull in the rest. Limits in .size-limit.mjs.
+      - name: Check bundle sizes
+        run: pnpm size
 
   # Installable builds of this PR, without publishing to npm: https://pkg.pr.new
   # Needs the pkg.pr.new GitHub App installed on the repository. See RELEASING.md.
   preview:
     name: Preview packages
-    needs: setup-and-build
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version-file: 'package.json'
+          node-version-file: '.nvmrc'
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Restore build artifacts
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/components/*/dist
-          key: dist-${{ github.sha }}-${{ github.run_id }}
-          fail-on-cache-miss: true
+      - name: Build packages
+        run: pnpm devbuild
 
       - name: Publish previews
         run: pnpm dlx pkg-pr-new@0.0.96 publish --pnpm ./packages/react ./packages/theme

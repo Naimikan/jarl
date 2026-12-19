@@ -4,6 +4,12 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 export const baseConfig = defineConfig({
   test: {
     environment: 'happy-dom',
+    // happy-dom 21 refuses to load iframes by default and logs an error for every one a test adds
+    // (tests use `about:blank` iframes; nothing is fetched).
+    environmentOptions: {
+      // biome-ignore lint/style/useNamingConvention: Vitest's option name.
+      happyDOM: { settings: { enableIframePageLoading: true } },
+    },
     globals: true,
     include: ['src/**/*.{test,spec}.ts'],
     coverage: {

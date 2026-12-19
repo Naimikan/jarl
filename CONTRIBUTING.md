@@ -17,7 +17,7 @@ The repository also holds the documentation website (`apps/website`) and a Story
 
 ## Setting up
 
-You need Node 22 or later (the version is in `.nvmrc`) and pnpm, which Corepack installs for you at the
+You need Node 22.18 or later (`.nvmrc` has the version CI uses) and pnpm, which Corepack installs for you at the
 version the repository pins.
 
 ```bash
@@ -44,7 +44,8 @@ pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch m
    [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
    keyboard operable and have tests for it, including an axe-core check.
 3. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
-4. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme`:
+4. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme` (not needed until the first
+   release reaches npm):
 
    ```bash
    pnpm changeset

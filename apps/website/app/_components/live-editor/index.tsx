@@ -2,7 +2,6 @@
 
 import {
   LiveEditor as RlLiveEditor,
-  LiveError as RlLiveError,
   LivePreview as RlLivePreview,
   LiveProvider as RlLiveProvider,
 } from 'react-live';
@@ -19,12 +18,13 @@ interface LiveCodeProps {
   language: string;
 }
 
+// react-live resolves the components in the code by these names.
 const scope = {
   AnchoredElement,
   Button,
 };
 
-export const LiveEditor = ({ children, ...props }: LiveCodeProps) => (
+export const LiveEditor = ({ children }: LiveCodeProps) => (
   <RlLiveProvider code={children} scope={scope}>
     <div className={styles['live-editor-wrapper']}>
       <RlLivePreview className={styles['live-preview']} />

@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ElementType, PropsWithChildren } from 'react';
 
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { useModalContext } from '../hooks/useModalContext';
 
 import './Title.styles.css';
@@ -29,7 +29,7 @@ export const Title = <T extends ElementType = typeof DEFAULT_TAG>({
   const ComponentTag = as || DEFAULT_TAG;
 
   return (
-    <ComponentTag className={cx('jarl-modal__title', className)} id={titleId}>
+    <ComponentTag className={withClassName('jarl-modal__title', className)} id={titleId}>
       {children}
     </ComponentTag>
   );

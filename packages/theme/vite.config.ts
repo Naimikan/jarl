@@ -2,7 +2,7 @@ import { createLibConfig } from '@jarl/vite-config';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { colors } from './src/tokens';
+import { colors } from './src/tokens.ts';
 
 export type TokenObject = {
   [key: string]: string | number | TokenObject;

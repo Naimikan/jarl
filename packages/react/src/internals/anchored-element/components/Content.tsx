@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useCallback } from 'react';
 
-import { cx } from '../../../utils/css/cx';
+import { withClassName } from '../../../utils/css/withClassName';
 import { AnimationStates } from '../../animation-state';
 import { Portal } from '../../portal';
 import { useContentListeners } from '../hooks/useAnchorContentListeners';
@@ -88,13 +88,13 @@ export const AnchorContent = ({ children }: AnchorContentProps) => {
   return (
     <Portal
       appendTo={appendTo}
-      className={cx('jarl-anchored-element', className)}
+      className={withClassName('jarl-anchored-element', className)}
       data-anchor-id={id}
       ref={setAnchoredElementRef}
     >
       {animationState !== AnimationStates.closed && (
         <div
-          className={cx('jarl-anchored-element__content', contentClassName)}
+          className={withClassName('jarl-anchored-element__content', contentClassName)}
           data-position={context.position}
           data-state={animationState}
           id={contentId}

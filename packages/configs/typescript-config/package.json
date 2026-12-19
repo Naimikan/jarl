@@ -4,8 +4,9 @@
   "private": true,
   "exports": {
     "./base": "./configs/base.json",
-    "./react": "./configs/react.json",
     "./browser": "./configs/browser.json",
+    "./node": "./configs/node.json",
+    "./react": "./configs/react.json",
     "./declarations": "./declarations/declarations.d.ts"
   },
   "peerDependencies": {

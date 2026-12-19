@@ -1,12 +1,15 @@
 name: Release
 
-# On every push to main:
-# - If there are changesets, open or update the release PR (versions + changelogs).
-# - If there are none (that PR was just merged), publish what is not on npm yet, push the tags and
-#   deploy the website, whose Releases page reads those changelogs and tags.
+# On every push to main, Changesets picks a mode:
+# - version: there are changesets, so it opens or updates the release PR (versions + changelogs).
+# - publish: there are none (that PR was just merged) and some version is not on npm yet, so it packs,
+#   publishes, pushes the tags and deploys the website, whose Releases page reads those changelogs and
+#   tags.
+# - none: nothing to do.
 # Publishing only runs when the repository variable NPM_PUBLISH is 'true' (Settings → Secrets and
 # variables → Actions → Variables). Without it, the release PR still works and nothing is published.
-# See RELEASING.md.
+# Each job gets only the permissions it needs; only the publish job can mint an npm OIDC token, and it
+# runs no install scripts or builds: it publishes the tarballs the pack job made. See RELEASING.md.
 
 on:
   push:
@@ -19,69 +22,139 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Version or publish
+  select-mode:
+    name: Select mode
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
-      contents: write # push the version branch and the release tags
-      pull-requests: write # open the release PR
-      id-token: write # npm trusted publishing (OIDC) and provenance
+      contents: read
     outputs:
-      published: ${{ steps.publish.outputs.published }}
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, which takes precedence over OIDC.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version-file: 'package.json'
-          cache: pnpm
+          node-version-file: '.nvmrc'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Without a `publish` input the action only versions: publishing is the step below, so npm
-      # authenticates with OIDC and no token is stored in the repository.
-      - name: Open or update the release PR
-        id: changesets
-        uses: changesets/action@v1
-        with:
-          title: 'chore: release packages'
-          commit: 'chore: release packages'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Select Changesets mode
+        id: select-mode
+        uses: changesets/action/select-mode@v2
 
-      # Trusted publishing needs npm 11.5.1 or later; pnpm 10 publishes through the npm CLI.
-      - name: Install an npm that supports trusted publishing
-        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
-        run: npm install --global npm@^11.5.1
+  version:
+    name: Open or update the release PR
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open the release PR
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Version packages
+        uses: changesets/action/version@v2
+        with:
+          pr-title: 'chore: release packages'
+          commit-message: 'chore: release packages'
+
+  pack:
+    name: Build and pack
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish' && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
         run: pnpm devbuild
 
-      # `changeset publish` skips versions already on npm, so this is a no-op on ordinary pushes.
-      - name: Publish to npm
+      - name: Pack packages
+        id: pack
+        uses: changesets/action/pack@v2
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    name: Publish to npm
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the release tags
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, which takes precedence over
+      # OIDC.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Install an npm that supports trusted publishing
+        run: npm install --global npm@^11.5.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Publishes what is not on npm yet and pushes the `@jarl/react@x.y.z` tags. No GitHub releases:
+      # the website's Releases page is the release notes.
+      - name: Publish packages
         id: publish
-        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          pnpm changeset publish 2>&1 | tee publish.log
-          if grep -q 'New tag:' publish.log; then
-            git push origin --tags
-            echo 'published=true' >> "$GITHUB_OUTPUT"
-          fi
+        uses: changesets/action/publish@v2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+          create-github-releases: false
+          push-git-tags: true
 
   docs:
     name: Deploy docs
-    needs: release
-    if: needs.release.outputs.published == 'true'
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
     permissions:
       contents: write
     uses: ./.github/workflows/deploy-docs.yml
