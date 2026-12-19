@@ -45,7 +45,8 @@
     "dev": "vite build --watch",
     "lint": "biome format --write ./src",
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist coverage .turbo"
   },
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",

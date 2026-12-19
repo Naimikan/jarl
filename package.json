@@ -10,7 +10,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "clean": "turbo run clean && rm -rf node_modules .turbo cache",
+    "clean": "turbo run clean && rm -rf .turbo node_modules",
     "storybook": "pnpm --filter @jarl/playground storybook",
     "docs:dev": "pnpm --filter @jarl/website dev",
     "docs:build": "pnpm --filter @jarl/website build",
@@ -37,7 +37,8 @@
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "husky": "catalog:",
-    "turbo": "catalog:"
+    "turbo": "catalog:",
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=22.0.0"

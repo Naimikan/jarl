@@ -39,7 +39,7 @@ jobs:
       # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, which takes precedence over OIDC.
       - uses: actions/setup-node@v4
         with:
-          node-version-file: 'package.json'
+          node-version-file: '.nvmrc'
           cache: pnpm
 
       - name: Install dependencies
