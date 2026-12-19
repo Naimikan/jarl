@@ -6,14 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!apps/website/next-env.d.ts",
-      "!**/*.svg",
-      "!.changeset/*.md",
-      "!**/CHANGELOG.md",
-      "!pnpm-lock.yaml"
-    ]
+    "includes": ["**", "!**/*.svg", "!.changeset/*.md", "!**/CHANGELOG.md", "!pnpm-lock.yaml"]
   },
   "assist": {
     "actions": {
