@@ -8,7 +8,8 @@ import { getReleases } from '@/lib/releases';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Releases',
-  description: 'Changelogs for each Jarl release.',
+  description:
+    'Changelogs for each Jarl release: what changed in @jarl/react and @jarl/theme, grouped by component.',
   path: '/docs/releases/',
 });
 
@@ -17,7 +18,10 @@ export default function ReleasesPage() {
     <main className="docs-main" data-pagefind-body id="content">
       <Prose>
         <h1>Releases</h1>
-        <p>Changelogs for each Jarl release.</p>
+        <p>
+          Changelogs for each Jarl release: what changed in @jarl/react and @jarl/theme, grouped by
+          component.
+        </p>
         <ReleaseTimeline releases={getReleases()} />
       </Prose>
       <PageNavigation href="/docs/releases" />
