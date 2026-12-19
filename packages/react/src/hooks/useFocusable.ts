@@ -28,11 +28,8 @@ export const useFocusable = (
   let tabIndex: number | undefined;
 
   if (isCompletelyDisabled) {
-    if (nativeTabbable && !supportsDisabled) {
-      tabIndex = -1;
-    } else {
-      tabIndex = undefined;
-    }
+    // Native tabbable elements leave the tab order through `disabled`; the others have no tabIndex.
+    tabIndex = undefined;
   } else if (focusable === false) {
     tabIndex = -1;
   } else if (focusable === true) {

@@ -98,6 +98,29 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
     setActive(false);
   });
 
+  // While disabled the consumer's handlers do not run and nothing is activated, but Space must not
+  // scroll the page (as on a native button) and a press that started before must still end.
+  const handleDisabledKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.target === event.currentTarget && event.key === ' ') {
+      event.preventDefault();
+    }
+  };
+
+  const handleDisabledKeyUp = () => {
+    spacePressed.current = false;
+    setActive(false);
+  };
+
+  // A native button gets its keyboard behavior from the browser: only the consumer's handlers apply.
+  const nativeKeyboardHandlers = disabled
+    ? { onKeyDown: undefined, onKeyUp: undefined }
+    : { onKeyDown, onKeyUp };
+  const keyboardHandlers = nativeButton
+    ? nativeKeyboardHandlers
+    : disabled
+      ? { onKeyDown: handleDisabledKeyDown, onKeyUp: handleDisabledKeyUp }
+      : { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp };
+
   return {
     ...(!nativeButton && { role: 'button' as const }),
     ...focusableProps,
@@ -106,8 +129,7 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
     'data-disabled': disabled || undefined,
     'data-active': active || undefined,
     onClick: handleClick,
-    onKeyDown: disabled ? undefined : nativeButton ? onKeyDown : handleKeyDown,
-    onKeyUp: disabled ? undefined : nativeButton ? onKeyUp : handleKeyUp,
+    ...keyboardHandlers,
     onBlur: nativeButton ? onBlur : handleBlur,
   };
 };

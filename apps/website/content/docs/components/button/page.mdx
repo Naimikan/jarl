@@ -318,7 +318,7 @@ Because the contract is only a class and attributes, the same options work on a 
 
 ### Customizing the theme
 
-The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them globally, on a container, or on a single button:
+The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them on `.jarl-button` for every button, or on a single button:
 
 ```css
 /* Larger targets everywhere, not only on touch devices */
@@ -333,6 +333,8 @@ The theme reads CSS variables at the element, so you can adjust it without overr
   --jarl-button-accent-active: #3b0764;
 }
 ```
+
+A variable set on a container reaches a button only when the button does not set it itself: `data-color` sets the palette (`--jarl-button-accent`...) and `data-variant` the final values (`--jarl-button-bg`...) on the button. To change the buttons inside a container, select them: `.toolbar .jarl-button`.
 
 The button inherits its font from its parent (`font: inherit`), so it matches the text around it and a link styled as a button looks exactly like a `<button>`. Browsers do not do this for buttons by default. To change the size or weight, set `font-size` or `font-weight` on `.jarl-button` or on a container.
 
@@ -354,7 +356,7 @@ Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the 
 | `Enter` | Activates the button on key down. |
 | `Space` | Activates the button on key up, only if the key went down on the same button. Moving focus away while holding it cancels the activation. |
 
-Native buttons get this from the browser. With `useButton({ nativeButton: false })` the hook reproduces it, and sets `data-active` while the key is held so you can show the pressed state.
+Native buttons get this from the browser. With `useButton({ nativeButton: false })` the hook reproduces it, and sets `data-active` while the key is held so you can show the pressed state. As on a native button, Space does not scroll the page while a focusable button is disabled.
 
 ### Roles and attributes
 
@@ -375,7 +377,7 @@ The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, 
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode. |
 | 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
-| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, with 10:1 or more against the page. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, at least 3:1 against the page. |
 | 2.5.8 Target Size (Minimum), 2.5.5 Target Size (Enhanced) | At least `1.5rem` (24 CSS pixels at the default font size). When the primary pointer is touch (`pointer: coarse`), at least `2.75rem` (44 pixels, level AAA). Both grow with the browser's font size and never drop below 24 and 44 pixels. |
 | Touch | A double tap on a button does not zoom the page (`touch-action: manipulation`). The browser's tap highlight is hidden, because the pressed state (`:active`) already shows the tap. |
 | Forced colors (Windows High Contrast) | Borders stay visible, disabled buttons use `GrayText` and the focus ring uses `Highlight`. |
@@ -407,6 +409,7 @@ Renders a `<button>` element with the `jarl-button` class.
 | `focusable` | `boolean` | - | `true` keeps a disabled button focusable (`aria-disabled` instead of `disabled`). `false` removes the button from the tab order, but it stays clickable. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. Defaults to `button` so it never submits a form by accident. |
 | `onClick` | `MouseEventHandler` | - | Called when the button is activated. Not called while disabled. |
+| `onKeyDown`, `onKeyUp` | `KeyboardEventHandler` | - | Passed to the `<button>`. Not called while disabled. |
 | `className` | `string` | - | Appended after `jarl-button`. |
 | `ref` | `Ref<HTMLButtonElement>` | - | Forwarded to the `<button>`. |
 
