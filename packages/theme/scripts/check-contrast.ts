@@ -1,14 +1,18 @@
 /**
- * Fails when a Button palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 border 3:1).
+ * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
- * Reads `src/tokens.ts` and `src/components/button/styles.css`, resolves each `light-dark()` pair
- * and checks every state of every color and variant against the default page background
- * (`white` in light mode, `black` in dark mode). Run it with `pnpm check:contrast`.
+ * Reads `src/tokens.ts` and the styles of Button and Checkbox, resolves each `light-dark()` pair and
+ * checks every state against the default page background (`white` in light mode, `black` in dark
+ * mode). Run it with `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
 import { colors } from '../src/tokens.ts';
 
-const css = readFileSync(new URL('../src/components/button/styles.css', import.meta.url), 'utf8');
+const readStyles = (component: string) =>
+  readFileSync(new URL(`../src/components/${component}/styles.css`, import.meta.url), 'utf8');
+
+const css = readStyles('button');
+const checkboxCss = readStyles('checkbox');
 
 const TEXT = 4.5;
 const BORDER = 3;
@@ -48,20 +52,23 @@ const contrast = (a: string, b: string) => {
 type Scheme = 'light' | 'dark';
 type Palette = Record<string, Record<Scheme, string>>;
 
-const readBlock = (selector: string): Palette => {
-  const start = css.indexOf(selector);
+const readBlock = (selector: string, source = css, prefix = '--jarl-button-'): Palette => {
+  const start = source.indexOf(selector);
 
   if (start === -1) {
     throw new Error(`Missing block ${selector}`);
   }
 
-  const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('\n  }', start));
+  const body = source.slice(source.indexOf('{', start) + 1, source.indexOf('\n  }', start));
 
   const palette: Palette = {};
 
-  for (const match of body.matchAll(
-    /(--jarl-button-[a-z-]+):\s*light-dark\(\s*(var\([^)]*\))\s*,\s*(var\([^)]*\))\s*\)/g,
-  )) {
+  const pattern = new RegExp(
+    `(${prefix}[a-z-]+):\\s*light-dark\\(\\s*(var\\([^)]*\\))\\s*,\\s*(var\\([^)]*\\))\\s*\\)`,
+    'g',
+  );
+
+  for (const match of body.matchAll(pattern)) {
     palette[match[1] as string] = {
       light: hexOf(match[2] as string),
       dark: hexOf(match[3] as string),
@@ -158,11 +165,77 @@ for (const scheme of ['light', 'dark'] as const) {
   );
 }
 
+// Checkbox: every part of the box is non-text (1.4.11).
+const checkbox = readBlock(':root {', checkboxCss, '--jarl-checkbox-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  const t = (token: string) => {
+    const value = checkbox[token]?.[scheme];
+
+    if (!value) {
+      throw new Error(`Missing ${token} in the checkbox styles`);
+    }
+
+    return value;
+  };
+  const at = `checkbox (${scheme})`;
+
+  expectContrast(
+    `${at} border on box`,
+    t('--jarl-checkbox-border-color'),
+    t('--jarl-checkbox-bg'),
+    BORDER,
+  );
+  expectContrast(`${at} border on page`, t('--jarl-checkbox-border-color'), pages[scheme], BORDER);
+  expectContrast(
+    `${at} hover border on page`,
+    t('--jarl-checkbox-hover-border-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} checked fill on page`,
+    t('--jarl-checkbox-checked-bg'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} mark on checked fill`,
+    t('--jarl-checkbox-indicator-color'),
+    t('--jarl-checkbox-checked-bg'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} invalid border on page`,
+    t('--jarl-checkbox-invalid-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} mark on invalid fill`,
+    t('--jarl-checkbox-indicator-color'),
+    t('--jarl-checkbox-invalid-color'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} focus ring`,
+    t('--jarl-checkbox-focus-outline-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} invalid label text on page`,
+    t('--jarl-checkbox-label-invalid-color'),
+    pages[scheme],
+    TEXT,
+  );
+}
+
 if (failures.length > 0) {
   console.error(
-    `Button contrast: ${failures.length} of ${checks} checks failed\n- ${failures.join('\n- ')}`,
+    `Contrast: ${failures.length} of ${checks} checks failed\n- ${failures.join('\n- ')}`,
   );
   process.exit(1);
 }
 
-console.log(`Button contrast: ${checks} checks passed`);
+console.log(`Contrast: ${checks} checks passed`);

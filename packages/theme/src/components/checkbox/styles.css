@@ -1,67 +1,287 @@
-:root {
-  --jarl-checkbox-label-color: light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-100));
-  --jarl-checkbox-label-invalid-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-label-hover-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-label-checked-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-checkmark-hover-border-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-label-invalid-hover-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-checkmark-invalid-hover-border-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-label-invalid-checked-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-checkmark-color: light-dark(
-    var(--jarl-colors-gray-100),
-    var(--jarl-colors-gray-950)
-  );
-  --jarl-checkbox-checkmark-border-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-checkmark-checked-bg: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-checkmark-checked-border-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-checkmark-hover-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
-  --jarl-checkbox-checkmark-invalid-border-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-checkmark-invalid-checked-bg: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-checkmark-invalid-checked-border-color: light-dark(
-    var(--jarl-colors-red-500),
-    var(--jarl-colors-red-300)
-  );
-  --jarl-checkbox-focus-outline-color: light-dark(
-    var(--jarl-colors-gray-950),
-    var(--jarl-colors-gray-100)
-  );
+@layer jarl {
+  /*
+   * Checkbox theme for @jarl/react.
+   *
+   * The headless Checkbox renders `<input type="checkbox" class="jarl-checkbox">`, wrapped in
+   * `<label class="jarl-checkbox-label">` when it has children. The theme reads:
+   *   - `:checked` / `:indeterminate` on a native input (plus `data-indeterminate`, which the mixed state
+   *     has before hydration), `data-state` (checked | unchecked | indeterminate)
+   *     on an element driven by `useCheckbox({ nativeInput: false })`.
+   *   - `data-disabled` and `data-invalid`, set by the component in both cases.
+   * `.jarl-checkbox-label` lays out the box and the text, and follows the state of its checkbox (`:has`).
+   *
+   * Accessibility notes (WCAG 2.2, assuming the page background is `--jarl-colors-white` / `black`):
+   *   - Box border, checked fill, check mark and focus ring reach 3:1 against what they sit on, in light
+   *     and dark (1.4.11), and the invalid label text 4.5:1 (1.4.3) (`pnpm --filter @jarl/theme check:contrast`).
+   *   - The box is 1rem, but its click target is at least 24px (2.5.8), and the label adds its text.
+   *   - On hover, an unchecked box previews the mark at half opacity, only where the primary pointer can
+   *     hover. Set `--jarl-checkbox-hover-indicator-opacity: 0` to turn it off.
+   *   - The focus ring is 2px, around the label (4px away) or, without one, around the box (2px away)
+   *     (2.4.7, 2.4.13).
+   *   - Invalid is not only a color: describe the error with text (`aria-describedby`).
+   *   - Forced colors keep the box, the mark and the disabled state visible with system colors.
+   */
+  .jarl-checkbox {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-content: center;
+    inline-size: var(--jarl-checkbox-size, 1rem);
+    block-size: var(--jarl-checkbox-size, 1rem);
+    margin: 0;
+    vertical-align: -0.125em;
+    appearance: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    background-color: var(--jarl-checkbox-bg);
+    border-color: var(--jarl-checkbox-border-color);
+    border-style: var(--jarl-checkbox-border-style, solid);
+    border-width: var(--jarl-checkbox-border-width, 1px);
+    border-radius: var(--jarl-checkbox-radius, 0.25rem);
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+
+    /* The mark: an icon used as a mask, so it takes the indicator color. */
+    &::before {
+      inline-size: calc(var(--jarl-checkbox-size, 1rem) * 0.75);
+      block-size: calc(var(--jarl-checkbox-size, 1rem) * 0.75);
+      content: "";
+      background-color: var(--jarl-checkbox-indicator-color);
+      opacity: 0;
+      mask: var(--jarl-checkbox-check-icon) center / contain no-repeat;
+      transform: scale(0.6);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+
+    /*
+     * The target: at least 24px around the box (WCAG 2.5.8), without changing its size. Transparent, so
+     * it only widens the area that receives the click.
+     */
+    &::after {
+      position: absolute;
+      inset: min(
+        0px,
+        calc(
+          (
+            var(--jarl-checkbox-size, 1rem) -
+            2 *
+            var(--jarl-checkbox-border-width, 1px) -
+            var(--jarl-checkbox-min-target-size, max(1.5rem, 24px))
+          ) /
+          2
+        )
+      );
+      content: "";
+    }
+
+    &:is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate],
+      [data-state="checked"],
+      [data-state="indeterminate"]
+    ) {
+      background-color: var(--jarl-checkbox-checked-bg);
+      border-color: var(--jarl-checkbox-checked-bg);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* `:indeterminate` wins over `:checked`, as in the native control. */
+    &:is(:indeterminate, [data-indeterminate], [data-state="indeterminate"])::before {
+      mask-image: var(--jarl-checkbox-indeterminate-icon);
+    }
+
+    &[data-invalid] {
+      border-color: var(--jarl-checkbox-invalid-color);
+
+      &:is(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      ) {
+        background-color: var(--jarl-checkbox-invalid-color);
+        border-color: var(--jarl-checkbox-invalid-color);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--jarl-checkbox-focus-outline-width, 2px)
+        var(--jarl-checkbox-focus-outline-style, solid) var(--jarl-checkbox-focus-outline-color);
+      outline-offset: var(--jarl-checkbox-focus-outline-offset, 2px);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--jarl-checkbox-disabled-opacity, 0.5);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &::before {
+        transition: none;
+      }
+    }
+  }
+
+  /* Hover on the box or on its label: a darker border and a preview of the mark. */
+  @media (hover: hover) {
+    :is(.jarl-checkbox:hover, .jarl-checkbox-label:hover > .jarl-checkbox):not([data-disabled]) {
+      &:not([data-invalid]) {
+        border-color: var(--jarl-checkbox-hover-border-color);
+      }
+
+      &:not(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      )::before {
+        background-color: var(--jarl-checkbox-hover-indicator-color);
+        opacity: var(--jarl-checkbox-hover-indicator-opacity, 0.5);
+        transform: scale(1);
+      }
+    }
+  }
+
+  /*
+   * The label `Checkbox` renders around the input when it has children. It takes the color and font of
+   * its parent, and follows the state of the checkbox inside it (`:has`).
+   */
+  .jarl-checkbox-label {
+    display: inline-flex;
+    gap: var(--jarl-checkbox-label-gap, 0.5rem);
+    align-items: flex-start;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    /* Centers the box on the first line of text, also when the label wraps. */
+    > .jarl-checkbox {
+      margin-block-start: calc((1lh - var(--jarl-checkbox-size, 1rem)) / 2);
+      font: inherit;
+      line-height: inherit;
+    }
+
+    &:has(> .jarl-checkbox[data-invalid]) {
+      color: var(--jarl-checkbox-label-invalid-color);
+    }
+
+    /* The focus ring surrounds the box and the text, as one control. */
+    &:has(> .jarl-checkbox:focus-visible) {
+      outline: var(--jarl-checkbox-focus-outline-width, 2px)
+        var(--jarl-checkbox-focus-outline-style, solid) var(--jarl-checkbox-focus-outline-color);
+      outline-offset: var(--jarl-checkbox-label-focus-outline-offset, 4px);
+
+      > .jarl-checkbox {
+        outline: none;
+      }
+    }
+
+    /* The whole label is dimmed, so the box inside is not dimmed twice. */
+    &:has(> .jarl-checkbox[data-disabled]) {
+      cursor: not-allowed;
+      opacity: var(--jarl-checkbox-disabled-opacity, 0.5);
+
+      > .jarl-checkbox {
+        opacity: 1;
+      }
+    }
+  }
+
+  /*
+   * Neutral palette. The color variables have no fallback in the rules above because this block always
+   * defines them.
+   */
+  :root {
+    --jarl-checkbox-bg: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
+    --jarl-checkbox-border-color: light-dark(
+      var(--jarl-colors-gray-600),
+      var(--jarl-colors-gray-300)
+    );
+    --jarl-checkbox-hover-border-color: light-dark(
+      var(--jarl-colors-gray-950),
+      var(--jarl-colors-gray-100)
+    );
+    --jarl-checkbox-checked-bg: light-dark(
+      var(--jarl-colors-gray-900),
+      var(--jarl-colors-gray-100)
+    );
+    --jarl-checkbox-indicator-color: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
+    --jarl-checkbox-hover-indicator-color: light-dark(
+      var(--jarl-colors-gray-950),
+      var(--jarl-colors-gray-100)
+    );
+    --jarl-checkbox-invalid-color: light-dark(
+      var(--jarl-colors-red-500),
+      var(--jarl-colors-red-300)
+    );
+    --jarl-checkbox-label-invalid-color: light-dark(
+      var(--jarl-colors-red-500),
+      var(--jarl-colors-red-300)
+    );
+    --jarl-checkbox-focus-outline-color: light-dark(
+      var(--jarl-colors-gray-950),
+      var(--jarl-colors-gray-100)
+    );
+    --jarl-checkbox-check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.25 3.25L13 4.75' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --jarl-checkbox-indeterminate-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  /* Forced colors (Windows High Contrast): system colors, and the mark stays visible. */
+  @media (forced-colors: active) {
+    .jarl-checkbox {
+      border-color: ButtonText;
+
+      &::before {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      &:is(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      ) {
+        background-color: Canvas;
+        border-color: ButtonText;
+      }
+
+      &[data-disabled] {
+        border-color: GrayText;
+        opacity: 1;
+
+        &::before {
+          background-color: GrayText;
+        }
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+
+    .jarl-checkbox-label:has(> .jarl-checkbox[data-disabled]) {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .jarl-checkbox-label:has(> .jarl-checkbox:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
 }
