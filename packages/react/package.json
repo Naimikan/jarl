@@ -90,7 +90,6 @@
     "happy-dom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "rollup-plugin-preserve-directives": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",

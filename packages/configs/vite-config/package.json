@@ -10,8 +10,7 @@
     "@vitejs/plugin-react": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
-    "vite-plugin-lib-inject-css": "catalog:",
-    "rollup-plugin-preserve-directives": "catalog:"
+    "vite-plugin-lib-inject-css": "catalog:"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -20,7 +19,6 @@
     "@jarl/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "rollup-plugin-preserve-directives": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
