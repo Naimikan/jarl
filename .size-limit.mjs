@@ -2,7 +2,7 @@
 // `pnpm devbuild`. Each limit leaves some room over the current size; raise it on purpose, in the PR
 // that needs it.
 
-// @jarl/react still imports its own CSS from Checkbox, Input, Modal and AnchoredElement (pending
+// @jarl/react still imports its own CSS from Input, Modal and AnchoredElement (pending
 // migration to @jarl/theme). Rolldown cannot bundle CSS, so those imports stay out: these are
 // JavaScript sizes, which is what @jarl/react will ship once that CSS moves to the theme.
 const withoutCss = (config) => {
@@ -25,7 +25,7 @@ const react = (name, path, limit, extra = {}) => ({
 
 export default [
   react('@jarl/react/button', 'components/button/index.js', '750 B'),
-  react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.6 kB'),
+  react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
   react('@jarl/react/input', 'components/input/index.js', '3.2 kB'),
   react('@jarl/react/modal', 'components/modal/index.js', '4.6 kB'),
   react('@jarl/react/anchored-element', 'internals/anchored-element/index.js', '7.3 kB'),
@@ -40,7 +40,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '3.2 kB',
+    limit: '4.6 kB',
     rolldown: false,
   },
   {

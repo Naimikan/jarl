@@ -1,0 +1,17 @@
+.toppings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline-start: 1.5rem;
+    margin: 0;
+    list-style: none;
+  }
+}

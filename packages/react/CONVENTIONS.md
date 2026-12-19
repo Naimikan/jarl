@@ -2,7 +2,7 @@
 
 Button is the reference implementation. Every new component follows the same rules.
 
-The other components (`Checkbox`, `Input`, `Modal`, `AnchoredElement`) predate these rules and are being
+The other components (`Input`, `Modal`, `AnchoredElement`) predate these rules and are being
 migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not copy them.
 
 ## Layers
@@ -14,12 +14,19 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
 ## Rules
 
 1. Every part renders **one** element, spreads `...rest`, forwards `ref` and merges `className`.
+   Exception: a form control with a label as `children` (`Checkbox`) wraps itself in a fixed `<label>`
+   with its own `jarl-<name>-label` class. That label takes no props: `ref`, `className` and the rest
+   still go to the control.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler runs.
 3. Do not reimplement what the browser already does. Keyboard logic only runs when the hook is told
    the element is not native (`nativeButton: false`); it is never guessed from the tag.
 4. State is exposed as `data-*` attributes (`data-disabled`, `data-active`, `data-state`...), driven by
-   React state. Never `setAttribute` on the DOM.
+   React state. Never `setAttribute` on the DOM. Exception: a state the native element already exposes
+   to CSS (`:checked`, `:indeterminate` on an `<input>`) is not copied, because a copy would miss changes
+   React does not see, such as `form.reset()`. A non-native element still gets the `data-*` attribute.
+   A state with no HTML attribute (`indeterminate`) is exposed as `data-*` too, from the prop, so the
+   server-rendered HTML shows it before hydration.
 5. No design props: no `variant`, `color`, `size`, `align`, `position`. The consumer passes `data-*`
    and the theme (or their CSS) reads them.
 6. The component works with **no CSS loaded**. Inline styles only for computed or essential values.
@@ -31,9 +38,16 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
     entry point** (components, and the hooks we export). Not on utils, constants, helpers or internal hooks:
     those values would become client references when imported from a Server Component.
 12. No polymorphic `as` prop. A component renders one fixed element. Another element is handled through
-    the hook with an explicit signal (`nativeButton: false`), and a link is just an `<a>` with the
-    theme's class. Composition (`render`) will be added library-wide, additively, when the first
-    `Trigger` part needs it.
+    the hook with an explicit signal (`nativeButton: false`, `nativeInput: false`), and a link is just
+    an `<a>` with the theme's class. Composition (`render`) will be added library-wide, additively, when
+    the first `Trigger` part needs it.
+13. Form controls are used inside forms, often managed by a form library. They render the native
+    control and behave like it: `name`, `value`, `required` and `form` reach the element, it shows up in
+    `FormData` and follows `form.reset()`, `ref` points at the element, `onChange` and `onBlur` get the
+    native events, and a value written on the element from outside stays. Controlled use works with the
+    native props (`checked`/`value` and `onChange`) and with the component's own callback
+    (`onCheckedChange`...). Cover this in `<Name>.form.test.tsx`, as in Checkbox, without depending on
+    any form library.
 
 ## Documentation page
 
@@ -100,6 +114,7 @@ Button: Only activate on Space key up when the key went down on the same element
 - [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
+- [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
 - [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables
 - [ ] A changeset, starting with the component name (see "Versioning and changesets")

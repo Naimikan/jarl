@@ -1,137 +1,47 @@
 'use client';
 
-import { type ChangeEvent, useCallback, useId } from 'react';
-
-import { useAriaAttributes } from '../../../hooks/useAriaAttributes';
-import { useControlledField } from '../../../hooks/useControlledField';
-import { useDataAttributes } from '../../../hooks/useDataAttributes';
-import { useFocusable } from '../../../hooks/useFocusable';
-import { isDefinedAndNotNull } from '../../../utils/assert/isDefinedAndNotNull';
 import { withClassName } from '../../../utils/css/withClassName';
-import { Positions } from '../constants';
-import { Checkmark } from './Checkmark';
-
-import './Checkbox.styles.css';
-
+import { useCheckbox } from '../hooks/useCheckbox';
 import type { CheckboxProps } from '../types/Checkbox.types';
 
-export const Checkbox = ({
-  as: CustomComponent,
-  className,
-  children,
-  checked,
-  defaultChecked,
-  ...props
-}: CheckboxProps) => {
-  const {
-    disabled,
-    focusable,
-    invalid,
-    name,
-    position = Positions.right,
-    indeterminate = false,
-    onChange,
-  } = props;
+/**
+ * A headless, accessible `<input type="checkbox">`. It ships no styles: pair it with `@jarl/theme` or
+ * your own CSS.
+ *
+ * - With `children`, renders `<label class="jarl-checkbox-label">` around the input and the label text.
+ *   Without them, renders only the input (`jarl-checkbox`): label it yourself.
+ * - `ref`, `className` and every other prop always go to the `<input>`.
+ * - Adds `focusable`, `indeterminate`, `invalid` and `onCheckedChange` to the native input.
+ * - Exposes `data-disabled` and `data-invalid` for styling; the checked and mixed states are the native
+ *   `:checked` and `:indeterminate`.
+ *
+ * @example
+ * <Checkbox name="terms">I accept the terms</Checkbox>
+ *
+ * @example
+ * // A "select all" checkbox
+ * <Checkbox checked={all} indeterminate={some && !all} onCheckedChange={selectAll}>
+ *   All toppings
+ * </Checkbox>
+ *
+ * @see https://naimikan.github.io/jarl/docs/components/checkbox
+ */
+export const Checkbox = ({ children, className, ref, ...props }: CheckboxProps) => {
+  const checkboxProps = useCheckbox({ ...props, ref });
 
-  const ariaAttributes = useAriaAttributes(props, [
-    'aria-checked',
-    'aria-invalid',
-    'aria-labelledby',
-    'aria-disabled',
-  ]);
-  const dataAttributes = useDataAttributes(props, ['data-position']);
+  const inputClassName = withClassName('jarl-checkbox', className);
 
-  const checkboxId = useId();
-  const checkboxInputId = `${checkboxId}:input`;
-  const checkboxMarkId = `${checkboxId}:mark`;
-  const checkboxLabelId = `${checkboxId}:label`;
-
-  const focusableProps = useFocusable('input', {
-    disabled,
-    focusable,
-  });
-
-  const { isControlledField, fieldValue, setFieldValue } = useControlledField<boolean | undefined>({
-    value: checked,
-    defaultValue: defaultChecked,
-    initialitator: () => {
-      if (isDefinedAndNotNull(defaultChecked)) {
-        return defaultChecked;
-      }
-
-      if (isDefinedAndNotNull(checked)) {
-        return checked;
-      }
-
-      return false;
-    },
-  });
-
-  const changeHandler = useCallback(
-    (event: ChangeEvent) => {
-      if (!disabled) {
-        const newCheckedValue = !fieldValue;
-
-        if (!isControlledField) {
-          setFieldValue(newCheckedValue);
-        }
-
-        onChange?.({ value: newCheckedValue, name, event });
-      }
-    },
-    [disabled, fieldValue, isControlledField, setFieldValue, name, onChange],
-  );
+  // Nothing to show as a label: render the input alone.
+  if (children === undefined || children === null || children === false || children === '') {
+    return <input className={inputClassName} {...checkboxProps} />;
+  }
 
   return (
-    <label
-      className={withClassName('jarl-checkbox', className)}
-      data-position={position}
-      id={checkboxId}
-      {...dataAttributes}
-    >
-      <input
-        aria-checked={indeterminate && fieldValue ? 'mixed' : undefined}
-        aria-invalid={invalid || undefined}
-        aria-labelledby={checkboxLabelId}
-        checked={fieldValue}
-        className="jarl-checkbox__input"
-        id={checkboxInputId}
-        name={name}
-        onChange={changeHandler}
-        type="checkbox"
-        {...focusableProps}
-        {...ariaAttributes}
-      />
-      {isDefinedAndNotNull(CustomComponent) ? (
-        <CustomComponent
-          checkboxId={checkboxId}
-          checked={fieldValue}
-          checkmarkId={checkboxMarkId}
-          inputId={checkboxInputId}
-          labelId={checkboxLabelId}
-          {...props}
-        >
-          {children}
-        </CustomComponent>
-      ) : (
-        <>
-          <Checkmark
-            checked={fieldValue}
-            id={checkboxMarkId}
-            indeterminate={indeterminate}
-            invalid={invalid}
-          />
-          <span className="jarl-checkbox__label" id={checkboxLabelId}>
-            {children}
-          </span>
-        </>
-      )}
+    <label className="jarl-checkbox-label">
+      <input className={inputClassName} {...checkboxProps} />
+      {children}
     </label>
   );
 };
 
 Checkbox.displayName = 'Jarl.Checkbox';
-
-Checkbox.Positions = Positions;
-
-Checkbox.Checkmark = Checkmark;
