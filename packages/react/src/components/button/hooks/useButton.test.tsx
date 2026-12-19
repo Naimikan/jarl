@@ -1,5 +1,5 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { UseButtonProps } from '../types/Button.types';
@@ -18,6 +18,22 @@ const NonNativeButton = (props: NonNativeProps) => {
   const buttonProps = useButton({ nativeButton: false, ...props });
 
   return <div {...buttonProps} />;
+};
+
+// Disables itself when activated, as in the loading state. "Done" ends the loading.
+const LoadingButton = () => {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <>
+      <NonNativeButton disabled={loading} focusable onClick={() => setLoading(true)}>
+        Save
+      </NonNativeButton>
+      <button onClick={() => setLoading(false)} type="button">
+        Done
+      </button>
+    </>
+  );
 };
 
 describe('useButton', () => {
@@ -182,6 +198,52 @@ describe('useButton', () => {
       expect(button.getAttribute('aria-disabled')).toBe('true');
       expect(button.hasAttribute('data-disabled')).toBe(true);
       expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('when disabled and focusable, Space does not scroll the page', () => {
+      render(
+        <NonNativeButton disabled focusable>
+          Click
+        </NonNativeButton>,
+      );
+      const button = screen.getByRole('button');
+      const keyDown = createEvent.keyDown(button, { key: ' ' });
+
+      fireEvent(button, keyDown);
+
+      expect(keyDown.defaultPrevented).toBe(true);
+    });
+
+    it('when disabled, it does not call the consumer keyboard handlers', () => {
+      const onKeyDown = vi.fn();
+      const onKeyUp = vi.fn();
+      render(
+        <NonNativeButton disabled focusable onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
+          Click
+        </NonNativeButton>,
+      );
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: 'Enter' });
+      fireEvent.keyUp(button, { key: 'Enter' });
+
+      expect(onKeyDown).not.toHaveBeenCalled();
+      expect(onKeyUp).not.toHaveBeenCalled();
+    });
+
+    it('ends the press when Enter disables it and is released while disabled (loading state)', () => {
+      render(<LoadingButton />);
+      const button = screen.getByText('Save');
+
+      fireEvent.keyDown(button, { key: 'Enter' });
+
+      expect(button.hasAttribute('data-disabled')).toBe(true);
+
+      fireEvent.keyUp(button, { key: 'Enter' });
+      fireEvent.click(screen.getByText('Done'));
+
+      expect(button.hasAttribute('data-disabled')).toBe(false);
+      expect(button.hasAttribute('data-active')).toBe(false);
     });
   });
 
