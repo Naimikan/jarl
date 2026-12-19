@@ -38,13 +38,3 @@ a.page-nav__link {
   align-items: flex-end;
   text-align: end;
 }
-
-@media (max-width: 36rem) {
-  .page-nav {
-    grid-template-columns: 1fr;
-  }
-
-  .page-nav__link--next {
-    grid-column: 1;
-  }
-}

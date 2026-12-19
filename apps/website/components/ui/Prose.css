@@ -90,6 +90,8 @@
 
   table {
     width: 100%;
+    /* Below this width the columns get too narrow to read: `.table-scroll` scrolls instead. */
+    min-width: 36rem;
     font-size: 0.875rem;
     line-height: 1.55;
     border-collapse: collapse;
@@ -140,7 +142,8 @@
     color: inherit;
   }
 
-  td:first-child > code {
+  /* Code in table cells wraps only at spaces; a narrow screen scrolls the table instead. */
+  td > code {
     overflow-wrap: normal;
   }
 }
