@@ -2,7 +2,7 @@ import { IconBrandGithub } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { isProduction, REPOSITORY_URL } from '@/constants';
+import { BASE_PATH, REPOSITORY_URL } from '@/constants';
 import { NavLinks } from './HeaderNavLinks';
 import { MobileNav } from './MobileNav';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -19,7 +19,8 @@ export const Header = () => (
           alt=""
           height={40}
           priority
-          src={isProduction ? 'https://naimikan.github.io/jarl/jarl.png' : '/jarl.png'}
+          // 80px for 2x screens; `jarl.png` (630px) stays for social cards.
+          src={`${BASE_PATH}/jarl-80.webp`}
           width={40}
         />
         <span className="header__brand-text">

@@ -26,7 +26,6 @@ export const ROOT_METADATA: Metadata = {
     icon: [
       { url: `${BASE_PATH}/favicon.ico` },
       { url: `${BASE_PATH}/favicon-96x96.png`, type: 'image/png', sizes: '96x96' },
-      { url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' },
     ],
     apple: [{ url: `${BASE_PATH}/apple-touch-icon.png`, sizes: '180x180' }],
   },
