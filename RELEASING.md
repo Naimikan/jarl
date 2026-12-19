@@ -15,9 +15,10 @@ release branches: every PR targets `main`.
    the pending changesets into one PR, "chore: release packages", that bumps the versions and writes the
    changelogs. Several PRs go into the same release until that PR is merged.
 4. **Merging the release PR publishes**, once publishing is turned on (step 6 of the one-time setup
-   below). The same workflow publishes both packages to npm (`latest`), with provenance, pushes the
-   `@jarl/react@x.y.z` and `@jarl/theme@x.y.z` tags and deploys the website. The Releases page reads
-   the changelogs and dates each version from its tag.
+   below). The same workflow builds and packs both packages in one job, then publishes the tarballs to
+   npm (`latest`) with provenance from another, pushes the `@jarl/react@x.y.z` and `@jarl/theme@x.y.z`
+   tags and deploys the website. The Releases page reads the changelogs and dates each version from its
+   tag. Only the publish job can get an npm token, and it runs no builds or install scripts.
 
 The website also deploys on its own when the website or the packages change in `main`
 ([deploy-docs.yml](.github/workflows/deploy-docs.yml)), and can be deployed by hand from the Actions tab.
@@ -32,7 +33,8 @@ pnpm changeset pre enter rc   # next releases are x.y.z-rc.0, rc.1... on the `rc
 pnpm changeset pre exit       # the next release PR makes the final version
 ```
 
-Commit the `.changeset/pre.json` file that `pre enter` creates; the workflow does the rest.
+Commit what `pre enter` creates in `.changeset/` (`pre.json`, and later the `pre/` folder where
+Changesets keeps the changesets already released as prereleases); the workflow does the rest.
 
 ## One-time setup
 
