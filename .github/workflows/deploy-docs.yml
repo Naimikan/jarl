@@ -1,19 +1,25 @@
 name: Deploy Docs
 
+# Deploys the website to GitHub Pages: on documentation changes in main, after every release (called by
+# release.yml, so the Releases page gets the new changelogs and tags) and by hand.
+
 on:
   push:
     branches: [main]
     paths:
-      - 'website/**'
+      - 'apps/website/**'
       - 'packages/**'
       - 'pnpm-lock.yaml'
       - 'package.json'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: deploy-docs
   cancel-in-progress: false
 
 jobs:
@@ -22,7 +28,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # Full history with tags: the Releases page dates each version from its git tag.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -43,4 +52,4 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./website/out
+          publish_dir: ./apps/website/out

@@ -1,28 +1,87 @@
-# name: Release
+name: Release
 
-# on:
-#   push:
-#     branches: [main]
+# On every push to main:
+# - If there are changesets, open or update the release PR (versions + changelogs).
+# - If there are none (that PR was just merged), publish what is not on npm yet, push the tags and
+#   deploy the website, whose Releases page reads those changelogs and tags.
+# Publishing only runs when the repository variable NPM_PUBLISH is 'true' (Settings → Secrets and
+# variables → Actions → Variables). Without it, the release PR still works and nothing is published.
+# See RELEASING.md.
 
-# jobs:
-#   release:
-#     name: Release
-#     runs-on: ubuntu-latest
-#     steps:
-#       - uses: actions/checkout@v4
-#         with:
-#           fetch-depth: 0
-#       - uses: pnpm/action-setup@v4
-#       - uses: actions/setup-node@v4
-#         with:
-#           node-version-file: 'package.json'
-#           cache: pnpm
-#       - run: pnpm install --frozen-lockfile
-#       - run: pnpm build
-#       - name: Create Release Pull Request or Publish
-#         uses: changesets/action@v1
-#         with:
-#           publish: pnpm changeset publish
-#         env:
-#           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-#           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Version or publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # push the version branch and the release tags
+      pull-requests: write # open the release PR
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, which takes precedence over OIDC.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: 'package.json'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Without a `publish` input the action only versions: publishing is the step below, so npm
+      # authenticates with OIDC and no token is stored in the repository.
+      - name: Open or update the release PR
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          title: 'chore: release packages'
+          commit: 'chore: release packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Trusted publishing needs npm 11.5.1 or later; pnpm 10 publishes through the npm CLI.
+      - name: Install an npm that supports trusted publishing
+        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
+        run: npm install --global npm@^11.5.1
+
+      - name: Build packages
+        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
+        run: pnpm devbuild
+
+      # `changeset publish` skips versions already on npm, so this is a no-op on ordinary pushes.
+      - name: Publish to npm
+        id: publish
+        if: steps.changesets.outputs.hasChangesets == 'false' && vars.NPM_PUBLISH == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          pnpm changeset publish 2>&1 | tee publish.log
+          if grep -q 'New tag:' publish.log; then
+            git push origin --tags
+            echo 'published=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  docs:
+    name: Deploy docs
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deploy-docs.yml

@@ -1,0 +1,106 @@
+# Component conventions (headless)
+
+Button is the reference implementation. Every new component follows the same rules.
+
+The other components (`Checkbox`, `Input`, `Modal`, `AnchoredElement`) predate these rules and are being
+migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not copy them.
+
+## Layers
+
+1. **Hook** (`useX`): behavior, state and ARIA. Returns props to spread on an element. Public.
+2. **Component**: renders the element(s) using the hook. No styles, no layout decisions.
+3. **`@jarl/theme`**: all the CSS. It only talks to the component through the contract below.
+
+## Rules
+
+1. Every part renders **one** element, spreads `...rest`, forwards `ref` and merges `className`.
+2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
+   (`composeEventHandlers`). If the component is disabled, no handler runs.
+3. Do not reimplement what the browser already does. Keyboard logic only runs when the hook is told
+   the element is not native (`nativeButton: false`); it is never guessed from the tag.
+4. State is exposed as `data-*` attributes (`data-disabled`, `data-active`, `data-state`...), driven by
+   React state. Never `setAttribute` on the DOM.
+5. No design props: no `variant`, `color`, `size`, `align`, `position`. The consumer passes `data-*`
+   and the theme (or their CSS) reads them.
+6. The component works with **no CSS loaded**. Inline styles only for computed or essential values.
+7. Nothing reads `ref.current` during render and nothing touches `document` / `window` in render.
+8. No `querySelector` to coordinate components. Use context or a shared registry.
+9. Default classes (`jarl-<name>`) exist only as the theme's contract. Document them.
+10. Public API = hook + component + types, exported by name (no static properties like `Modal.Content`).
+11. `'use client'` goes on every module that uses React state/effects/context **and is reachable from a public
+    entry point** (components, and the hooks we export). Not on utils, constants, helpers or internal hooks:
+    those values would become client references when imported from a Server Component.
+12. No polymorphic `as` prop. A component renders one fixed element. Another element is handled through
+    the hook with an explicit signal (`nativeButton: false`), and a link is just an `<a>` with the
+    theme's class. Composition (`render`) will be added library-wide, additively, when the first
+    `Trigger` part needs it.
+
+## Documentation page
+
+Every component page in `apps/website/content/docs/components/<name>/page.mdx` follows the Button page,
+in this order. Leave out a section only when it has nothing to say (a single-part component still gets
+"Anatomy").
+
+1. **`# Name`** and a lead paragraph: what it does, that it is headless, and when to use it instead of
+   something else (Button vs link, Checkbox vs Switch...).
+2. **`## Import`**: the import line and the theme stylesheet.
+3. **`## Anatomy`**: the parts and the HTML they render.
+4. **`## Examples`**: one `###` per use case. Each one has a sentence that says *why* and *when*, the
+   preview, the code, and any accessibility note that applies. Code samples use the plain Jarl API
+   (`data-*` or the theme helper), never the website wrappers.
+5. **`## Theming`**: the `data-*` values the theme styles, the theme helper, CSS variables and how to
+   bring your own CSS.
+6. **`## Accessibility`**: the APG pattern it follows, a keyboard table, roles and attributes, what the
+   theme guarantees (WCAG 2.2) and what stays with the consumer.
+7. **`## Known limitations`**.
+8. **`## API reference`**: props of each part, hook options and returned props, data attributes, CSS
+   variables.
+
+Writing rules:
+
+- Headings are plain words (no backticks or symbols): the table of contents builds its links from them.
+- Every example is an `<Example preview={...}>` with the fenced code block inside it (blank lines around
+  the fence). It renders Preview and Code tabs and a copy button. Previews that need state live next to
+  the page as `<Name>Example.tsx` client components.
+- The website is built with `@jarl/react` and `@jarl/theme`: its own UI (tabs, copy buttons...) uses Jarl
+  components and theme tokens, never one-off colors.
+- In previews, keep text children on the same line as their JSX tags (`<Button>Save</Button>`): MDX wraps
+  text on its own line in a `<p>`, which adds margins inside the component.
+- Every claim is checked against the source and the tests; nothing describes planned behavior as if it
+  existed.
+
+## Versioning and changesets
+
+`@jarl/react` and `@jarl/theme` are released together and always share a version number (`fixed` in
+`.changeset/config.json`). A release publishes both, even when only one changed. Users install the same
+version of each; there is no compatibility table to keep.
+
+The packages do not depend on each other on npm, but they share a contract: the `jarl-<name>` classes and
+the `data-*` attributes the components render, which the theme styles. Changing that contract is a
+breaking change for both packages, even if the theme's code did not change:
+
+- Removing or renaming a class, a `data-*` attribute or one of its values, or a part's element.
+- Changing the DOM structure the theme's selectors rely on.
+
+Adding a new attribute, value or class is not breaking. While the version is `0.x`, breaking changes are
+released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
+
+Every PR that changes a published package adds a changeset (`pnpm changeset`);
+[RELEASING.md](../../RELEASING.md) explains what happens next. Write its description for the user, in the
+imperative, and start it with the component it is about, followed by a colon. The website's Releases page
+groups changes by that name; without it, the change goes under "General changes":
+
+```md
+Button: Only activate on Space key up when the key went down on the same element.
+```
+
+## Checklist for a component PR
+
+- [ ] Hook exported from the component's `index.ts`
+- [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`
+- [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
+- [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
+- [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
+- [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables
+- [ ] A changeset, starting with the component name (see "Versioning and changesets")
+- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `npx biome check .`

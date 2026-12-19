@@ -1,0 +1,12 @@
+.code-block {
+  position: relative;
+
+  /* Opaque, so code that scrolls under it stays readable. */
+  .code-block__copy {
+    --jarl-button-bg: var(--site-bg-subtle);
+
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+  }
+}

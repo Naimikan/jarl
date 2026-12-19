@@ -1,0 +1,196 @@
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { UseButtonProps } from '../types/Button.types';
+import { useButton } from './useButton';
+
+type NativeProps = UseButtonProps & Omit<ComponentProps<'button'>, keyof UseButtonProps>;
+type NonNativeProps = UseButtonProps & Omit<ComponentProps<'div'>, keyof UseButtonProps>;
+
+const NativeButton = (props: NativeProps) => {
+  const buttonProps = useButton(props);
+
+  return <button {...buttonProps} />;
+};
+
+const NonNativeButton = (props: NonNativeProps) => {
+  const buttonProps = useButton({ nativeButton: false, ...props });
+
+  return <div {...buttonProps} />;
+};
+
+describe('useButton', () => {
+  describe('with a native <button> (default)', () => {
+    it('adds type="button" and respects an explicit type', () => {
+      render(
+        <>
+          <NativeButton data-testid="default" />
+          <NativeButton data-testid="submit" type="submit" />
+        </>,
+      );
+
+      expect(screen.getByTestId('default')).toHaveProperty('type', 'button');
+      expect(screen.getByTestId('submit')).toHaveProperty('type', 'submit');
+    });
+
+    it('adds no role and no keyboard logic: the browser handles it', () => {
+      render(<NativeButton>Click</NativeButton>);
+      const button = screen.getByRole('button');
+
+      for (const key of ['Enter', ' ']) {
+        const event = createEvent.keyDown(button, { key });
+        fireEvent(button, event);
+
+        expect(event.defaultPrevented).toBe(false);
+      }
+
+      expect(button.hasAttribute('role')).toBe(false);
+      expect(button.hasAttribute('data-active')).toBe(false);
+    });
+
+    it('still calls the consumer keyboard handlers', () => {
+      const onKeyDown = vi.fn();
+      render(<NativeButton onKeyDown={onKeyDown}>Click</NativeButton>);
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'a' });
+
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('with a non-native element (nativeButton: false)', () => {
+    it('adds role="button" and tabIndex 0', () => {
+      render(<NonNativeButton>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      expect(button.tagName).toBe('DIV');
+      expect(button.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('does not add a type attribute', () => {
+      render(<NonNativeButton>Click</NonNativeButton>);
+
+      expect(screen.getByRole('button').hasAttribute('type')).toBe(false);
+    });
+
+    it('activates with Enter on key down', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: 'Enter' });
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(button.hasAttribute('data-active')).toBe(true);
+
+      fireEvent.keyUp(button, { key: 'Enter' });
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(button.hasAttribute('data-active')).toBe(false);
+    });
+
+    it('activates with Space on key up and prevents scrolling on key down', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+      const keyDown = createEvent.keyDown(button, { key: ' ' });
+
+      fireEvent(button, keyDown);
+
+      expect(keyDown.defaultPrevented).toBe(true);
+      expect(onClick).not.toHaveBeenCalled();
+      expect(button.hasAttribute('data-active')).toBe(true);
+
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(button.hasAttribute('data-active')).toBe(false);
+    });
+
+    it('ignores a Space key up that did not start with a key down on the element', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('cancels a pending Space press when the element loses focus', () => {
+      const onClick = vi.fn();
+      render(<NonNativeButton onClick={onClick}>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: ' ' });
+      fireEvent.blur(button);
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('removes data-active on blur', () => {
+      render(<NonNativeButton>Click</NonNativeButton>);
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: ' ' });
+      fireEvent.blur(button);
+
+      expect(button.hasAttribute('data-active')).toBe(false);
+    });
+
+    it('ignores keyboard events coming from a child', () => {
+      const onClick = vi.fn();
+      render(
+        <NonNativeButton onClick={onClick}>
+          <input aria-label="child" />
+        </NonNativeButton>,
+      );
+
+      fireEvent.keyDown(screen.getByLabelText('child'), { key: 'Enter' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('lets the consumer cancel the activation with preventDefault', () => {
+      const onClick = vi.fn();
+      render(
+        <NonNativeButton onClick={onClick} onKeyDown={(event) => event.preventDefault()}>
+          Click
+        </NonNativeButton>,
+      );
+
+      fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('when disabled it has aria-disabled and is not activated with the keyboard', () => {
+      const onClick = vi.fn();
+      render(
+        <NonNativeButton disabled onClick={onClick}>
+          Click
+        </NonNativeButton>,
+      );
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: 'Enter' });
+      fireEvent.keyDown(button, { key: ' ' });
+      fireEvent.keyUp(button, { key: ' ' });
+
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(button.hasAttribute('data-disabled')).toBe(true);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+  });
+
+  it('returns the rest of the props untouched', () => {
+    render(<NonNativeButton aria-label="label" data-color="blue" id="my-id" />);
+    const button = screen.getByRole('button');
+
+    expect(button.getAttribute('aria-label')).toBe('label');
+    expect(button.getAttribute('data-color')).toBe('blue');
+    expect(button.id).toBe('my-id');
+  });
+});

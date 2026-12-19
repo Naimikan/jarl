@@ -1,7 +1,7 @@
 packages:
-  - 'packages/**/*'
-  - 'website'
-  - 'playground'
+  - "apps/*"
+  - "packages/*"
+  - "packages/configs/*"
 
 catalog:
   # React
@@ -11,10 +11,12 @@ catalog:
   "@types/react-dom": "^19.2.3"
 
   # Build
-  vite: "^6.3.5"
-  "@vitejs/plugin-react": "^4.5.2"
-  "vite-plugin-dts": "^4.5.4"
-  "vite-plugin-lib-inject-css": "^2.2.2"
+  vite: ^7.0.0
+  "@vitejs/plugin-react": ^5.0.0
+  vite-plugin-dts: ^4.5.0
+  vite-tsconfig-paths: ^5.1.0
+  vite-plugin-lib-inject-css: ^2.2.2
+  rollup-plugin-preserve-directives: ^0.4.0
   typescript: "^5.9.3"
 
   # Test
@@ -22,3 +24,15 @@ catalog:
   happy-dom: "^20.9.0"
   "@testing-library/dom": "^10.x.x"
   "@testing-library/react": "^16.3.2"
+  axe-core: "^4.10.0"
+
+  # tooling
+  "turbo": "^2.9.12"
+  "@biomejs/biome": "2.4.6"
+  "@types/node": ^22.0.0
+  "@changesets/changelog-github": "^0.6.0"
+  "@changesets/cli": "^2.31.0"
+  "@changesets/types": "^6.1.0"
+  "@commitlint/cli": "^20.5.3"
+  "@commitlint/config-conventional": "^20.5.3"
+  "husky": "^9.1.7"

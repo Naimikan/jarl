@@ -1,0 +1,106 @@
+import { ColorExplorer } from '@/components/colors/ColorExplorer';
+import { ColorOverview } from '@/components/colors/ColorOverview';
+
+# Theme
+
+`@jarl/theme` is the official look of Jarl: color tokens as CSS variables and the styles of each component. It is optional; the components work without it.
+
+## Import
+
+Load the whole theme, tokens and component styles, once at the root of your application:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+If you write your own component styles and only want the tokens, load `tokens.css` instead:
+
+```css
+@import '@jarl/theme/tokens.css';
+```
+
+The same tokens are available in JavaScript, with their types:
+
+```ts
+import { colors } from '@jarl/theme';
+
+colors.blue[500]; // '#1034a6'
+```
+
+## Colors
+
+Nine palettes of eleven shades each, from 50 (lightest) to 950 (darkest), plus `white` and `black`, the page backgrounds of the light and dark modes. Pick a palette and a shade to see its value, how it contrasts with `white` and `black`, and its token. With the keyboard, move between palettes and between shades with the arrow keys.
+
+<ColorExplorer />
+
+Contrast is the WCAG 2.2 ratio for normal-size text: AA needs 4.5:1, AAA 7:1. Large text (24px, or 18.66px bold) and non-text elements such as borders and icons need 3:1.
+
+## All colors
+
+Every token at a glance. Select a shade to open it in the explorer above.
+
+<ColorOverview />
+
+## Using the tokens
+
+Every color is a CSS variable named `--jarl-colors-<palette>-<shade>`, or `--jarl-colors-white` and `--jarl-colors-black`:
+
+```css
+.notice {
+  color: var(--jarl-colors-blue-700);
+  background-color: var(--jarl-colors-blue-50);
+  border: 1px solid var(--jarl-colors-blue-200);
+}
+```
+
+## Light and dark mode
+
+The component styles choose their colors with `light-dark()`, which follows the page's `color-scheme`. The theme does not set it, so your application decides. To follow the operating system:
+
+```css
+:root {
+  color-scheme: light dark;
+}
+```
+
+To let users pick a mode, set `color-scheme` to `light` or `dark` from your own switch, for example with an attribute on the root element:
+
+```css
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+```
+
+Without any `color-scheme`, the browser uses light mode. The theme's contrast checks assume the page background is `white` in light mode and `black` in dark mode.
+
+## Browser support
+
+The theme is plain CSS, shipped as written: no build step adds prefixes or fallbacks. It uses native CSS nesting, cascade layers, `color-mix()` and `light-dark()`; the last of them reached every major browser in May 2024:
+
+| Browser | Version |
+| --- | --- |
+| Chrome and Edge | 123 |
+| Firefox | 120 |
+| Safari (macOS and iOS) | 17.5 |
+
+In older browsers the component styles break, fully or in part. The components themselves still work: they do not depend on the theme.
+
+## Overriding the theme
+
+The component styles live in the `jarl` cascade layer. Any CSS of yours that is not in a layer wins over them, whatever its specificity, so you can restyle a component with a plain class.
+
+For smaller changes, each component reads CSS variables you can set on the component or on any ancestor. Button's are listed in [Customizing the theme](/docs/components/button#customizing-the-theme).
+
+You can also redefine a token, and every component that uses it changes with it:
+
+```css
+:root {
+  --jarl-colors-blue-500: #1d4ed8;
+}
+```
+
+The theme checks the contrast of its own colors. If you change them, check yours: the explorer above shows the ratio of each shade with `white` and `black`.

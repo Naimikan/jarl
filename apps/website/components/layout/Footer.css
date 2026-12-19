@@ -1,0 +1,32 @@
+.footer {
+  width: 100%;
+  border-block-start: 1px solid var(--site-border-subtle);
+}
+
+.footer__inner {
+  max-width: 90rem;
+  padding: 1.5rem;
+  margin-inline: auto;
+  font-size: 0.875rem;
+  color: var(--site-text-muted);
+
+  p {
+    margin: 0;
+  }
+}
+
+.footer__credit a {
+  color: var(--site-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--site-text-strong);
+  }
+}
+
+@media (max-width: 48rem) {
+  .footer__inner {
+    padding-inline: 1rem;
+  }
+}

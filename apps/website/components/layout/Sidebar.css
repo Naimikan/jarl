@@ -1,0 +1,18 @@
+/* Sticky, with its own scroll, so a long list never pushes the page. */
+.sidebar {
+  position: sticky;
+  top: var(--jarl-header-height);
+  align-self: start;
+  height: calc(100dvh - var(--jarl-header-height));
+  padding-block: 2.5rem;
+  padding-inline-end: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 64rem) {
+  .sidebar {
+    display: none;
+  }
+}

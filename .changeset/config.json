@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "Naimikan/jarl" }],
   "commit": false,
-  "fixed": [],
+  "fixed": [["@jarl/react", "@jarl/theme"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "ignore": ["@jarl/website"]
 }

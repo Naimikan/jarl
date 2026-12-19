@@ -1,0 +1,13 @@
+a.release-back {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin-block-end: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--site-accent);
+
+  &:hover {
+    color: var(--site-accent-strong);
+  }
+}

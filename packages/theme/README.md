@@ -1,0 +1,61 @@
+<p align="center">
+  <img width="120" src="https://raw.githubusercontent.com/Naimikan/jarl/main/apps/website/public/jarl.svg" alt="" />
+</p>
+
+<h1 align="center">@jarl/theme</h1>
+
+<p align="center">The official theme for <a href="https://www.npmjs.com/package/@jarl/react">@jarl/react</a>, the headless components of <a href="https://naimikan.github.io/jarl/">Jarl</a>.</p>
+
+Design tokens and component styles in plain CSS, for light and dark mode. The component styles live
+in the `jarl` cascade layer, so your own CSS overrides them without extra specificity. Button's text and
+border colors are checked against WCAG 2.2 AA contrast in both modes; the other components follow as
+their styles move into this package.
+
+> Jarl is in early development. Until 1.0, minor versions can include breaking changes.
+
+## Installation
+
+```bash
+pnpm add @jarl/react @jarl/theme
+```
+
+`@jarl/react` and `@jarl/theme` are released together: install the same version of both. The theme
+styles the classes and `data-*` attributes the components render, so a theme from another version may
+not match them.
+
+## Usage
+
+Load the stylesheet once, at the root of your application:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+`@jarl/theme/tokens.css` contains only the design tokens (CSS variables), if you write your own
+component styles.
+
+Components take the theme's options as `data-*` attributes. The helpers build them with types:
+
+```tsx
+import { Button } from '@jarl/react/button';
+import { buttonTheme } from '@jarl/theme';
+
+export const SaveButton = () => (
+  <Button type="submit" {...buttonTheme({ color: 'blue', variant: 'outline' })}>
+    Save
+  </Button>
+);
+```
+
+## Browser support
+
+Plain CSS with native nesting, cascade layers, `color-mix()` and `light-dark()`: Chrome and Edge 123,
+Firefox 120, Safari 17.5 or later.
+
+## Documentation
+
+Theme options, CSS variables and tokens: **[naimikan.github.io/jarl](https://naimikan.github.io/jarl/)**.
+
+## License
+
+[MIT](https://github.com/Naimikan/jarl/blob/main/packages/theme/LICENSE)

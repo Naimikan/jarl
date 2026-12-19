@@ -1,0 +1,42 @@
+.mobile-nav {
+  display: none;
+}
+
+.mobile-nav__panel {
+  position: fixed;
+  inset: var(--jarl-header-height) 0 0;
+  z-index: 100;
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--site-bg);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.mobile-nav__main {
+  display: none;
+  gap: 0.25rem;
+  padding-block-end: 1.25rem;
+  margin-block-end: 1.5rem;
+  border-block-end: 1px solid var(--site-border-subtle);
+}
+
+/* The page behind the open menu does not scroll. */
+body.mobile-nav-opened {
+  overflow: hidden;
+}
+
+@media (max-width: 64rem) {
+  .mobile-nav {
+    display: block;
+  }
+}
+
+@media (max-width: 36rem) {
+  .mobile-nav__main {
+    display: flex;
+  }
+}

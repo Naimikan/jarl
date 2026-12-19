@@ -1,0 +1,85 @@
+# Contributing to Jarl
+
+Thanks for helping. Jarl is in early development, so the API still changes between minor versions; for
+anything larger than a fix, open an issue first so we can agree on the approach before you write the code.
+
+## What Jarl is
+
+Two packages, released together with the same version number:
+
+- [`@jarl/react`](packages/react): headless, accessible React components and hooks. No styles, no design
+  props, ES modules only and no runtime dependencies.
+- [`@jarl/theme`](packages/theme): the official theme, in plain CSS. It styles the `jarl-*` classes and
+  `data-*` attributes the components render.
+
+The repository also holds the documentation website (`apps/website`) and a Storybook playground
+(`apps/playground`).
+
+## Setting up
+
+You need Node 22 or later (the version is in `.nvmrc`) and pnpm, which Corepack installs for you at the
+version the repository pins.
+
+```bash
+corepack enable
+pnpm install
+pnpm devbuild                              # build the packages
+```
+
+To work on something:
+
+```bash
+pnpm docs:dev                              # the website, with the docs pages
+pnpm --filter @jarl/playground storybook   # Storybook
+pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch mode
+```
+
+## Making a change
+
+1. **Read the conventions.** [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) has the rules
+   for components, the structure of their documentation page and a checklist. `Button` is the reference
+   implementation: when in doubt, do what it does. Other components predate those rules and are being
+   migrated, so do not copy them.
+2. **Keep it accessible.** Interactive components follow the
+   [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
+   keyboard operable and have tests for it, including an axe-core check.
+3. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
+4. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme`:
+
+   ```bash
+   pnpm changeset
+   ```
+
+   Start the description with the component it is about (`Button: ...`). Changes to the website, the
+   playground or the tooling do not need one. [RELEASING.md](RELEASING.md) explains what happens after
+   the merge.
+
+Everything in the repository is written in English: code, comments, tests, commits and docs.
+
+## Before opening a pull request
+
+```bash
+pnpm typecheck
+pnpm test
+npx biome check .                          # lint and formatting; `--write` fixes what it can
+pnpm --filter @jarl/theme check:contrast   # if you changed theme colors
+```
+
+CI runs Biome, the build, the typecheck and the tests on every pull request, and publishes a preview of
+both packages you can install to try the change. Biome errors and unformatted files fail the check;
+warnings do not, but do not add new ones.
+
+Some changes are breaking even when they look small: removing or renaming a prop, a `jarl-*` class or a
+`data-*` attribute breaks code that uses `@jarl/react` and styles written for `@jarl/theme`. Say so in
+the pull request.
+
+## Pull requests
+
+- Target `main`. There are no release branches.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
+  `docs:`, `refactor:`, `chore:`...).
+- Keep each pull request to one change. A new component, a fix and a refactor are three pull requests.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

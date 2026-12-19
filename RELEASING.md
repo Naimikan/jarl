@@ -1,0 +1,67 @@
+# Releasing
+
+`@jarl/react` and `@jarl/theme` are released together from `main` with
+[changesets](https://github.com/changesets/changesets), and always share a version number. There are no
+release branches: every PR targets `main`.
+
+## How a change gets released
+
+1. **The PR adds a changeset.** Run `pnpm changeset`, pick the bump and write the description for users,
+   starting with the component (`Button: ...`). See "Versioning and changesets" in
+   [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) for what counts as breaking.
+2. **CI builds a preview.** Every PR gets installable builds from [pkg.pr.new](https://pkg.pr.new); a bot
+   comments the install commands on the PR. Nothing is published to npm.
+3. **Merging to `main` updates the release PR.** [release.yml](.github/workflows/release.yml) collects
+   the pending changesets into one PR, "chore: release packages", that bumps the versions and writes the
+   changelogs. Several PRs go into the same release until that PR is merged.
+4. **Merging the release PR publishes**, once publishing is turned on (step 6 of the one-time setup
+   below). The same workflow publishes both packages to npm (`latest`), with provenance, pushes the
+   `@jarl/react@x.y.z` and `@jarl/theme@x.y.z` tags and deploys the website. The Releases page reads
+   the changelogs and dates each version from its tag.
+
+The website also deploys on its own when the website or the packages change in `main`
+([deploy-docs.yml](.github/workflows/deploy-docs.yml)), and can be deployed by hand from the Actions tab.
+
+## Prereleases
+
+For a release users should try before it is final (the 1.0, a big breaking change), use changesets'
+prerelease mode on `main` instead of a branch:
+
+```bash
+pnpm changeset pre enter rc   # next releases are x.y.z-rc.0, rc.1... on the `rc` npm tag
+pnpm changeset pre exit       # the next release PR makes the final version
+```
+
+Commit the `.changeset/pre.json` file that `pre enter` creates; the workflow does the rest.
+
+## One-time setup
+
+These steps happen outside the repository and only once.
+
+1. **npm scope.** The `@jarl` scope must belong to your npm user or organization.
+2. **First publish, by hand.** npm can only trust a workflow for a package that already exists, so the
+   first version is published from your machine. Until step 6, the workflow never publishes, so
+   `main` can receive changes in the meantime.
+
+   ```bash
+   npm login
+   pnpm install && pnpm devbuild
+   NPM_CONFIG_PROVENANCE=false pnpm changeset publish
+   git push origin --tags
+   ```
+
+   Provenance is only generated in CI, so it is turned off for this one publish; the `publishConfig`
+   of both packages asks for it, and without the variable npm refuses to publish from a laptop.
+
+3. **Trusted publisher.** On npmjs.com, in each package's settings (`@jarl/react` and `@jarl/theme`), add a
+   trusted publisher: GitHub Actions, repository `Naimikan/jarl`, workflow `release.yml`, no environment.
+   Then, under "Publishing access", require two-factor authentication and disallow tokens. No `NPM_TOKEN`
+   secret is needed in GitHub; do not add one (or a `NODE_AUTH_TOKEN`), as it would take precedence.
+4. **pkg.pr.new.** Install the [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new) on the
+   repository. Without it, the "Preview packages" CI job fails.
+5. **GitHub settings.** In Settings → Actions → General, allow GitHub Actions to create pull requests (the
+   release PR). Protect `main` so changes only land through PRs with passing checks.
+6. **Turn publishing on.** In Settings → Secrets and variables → Actions → Variables, create
+   `NPM_PUBLISH` with the value `true`. Without it, [release.yml](.github/workflows/release.yml) still
+   opens and updates the release PR, but skips publishing. Delete the variable, or set it to anything
+   else, to pause releases again.

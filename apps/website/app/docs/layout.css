@@ -1,0 +1,44 @@
+/*
+ * Docs layout: navigation | content | table of contents.
+ * The content column is capped at a reading width and centered in its track.
+ */
+.docs-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 16rem minmax(0, 1fr) 14rem;
+  column-gap: 3rem;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1.5rem;
+  margin-inline: auto;
+}
+
+.docs-main {
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 48rem;
+  padding-block: 2.5rem 5rem;
+}
+
+@media (max-width: 80rem) {
+  .docs-layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 64rem) {
+  .docs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .docs-layout {
+    padding-inline: 1rem;
+  }
+
+  .docs-main {
+    padding-block-start: 1.5rem;
+  }
+}
