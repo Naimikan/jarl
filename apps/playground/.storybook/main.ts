@@ -9,7 +9,7 @@ const getAbsolutePath = (value: string) => {
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-  addons: [],
+  addons: [getAbsolutePath('@storybook/addon-a11y')],
   framework: getAbsolutePath('@storybook/react-vite'),
 };
 

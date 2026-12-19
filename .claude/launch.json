@@ -6,6 +6,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@jarl/website", "dev", "--port", "3123"],
       "port": 3123
+    },
+    {
+      "name": "playground",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@jarl/playground", "storybook", "--no-open"],
+      "port": 6006
     }
   ]
 }

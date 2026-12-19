@@ -16,12 +16,13 @@
   "devDependencies": {
     "@jarl/react": "workspace:*",
     "@jarl/theme": "workspace:*",
-    "@storybook/react-vite": "^10.4.6",
+    "@storybook/addon-a11y": "^10.6.11",
+    "@storybook/react-vite": "^10.6.11",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "storybook": "^10.4.6",
+    "storybook": "^10.6.11",
     "typescript": "catalog:",
     "vite": "catalog:"
   }
