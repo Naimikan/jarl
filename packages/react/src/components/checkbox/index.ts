@@ -1,2 +1,3 @@
 export { Checkbox } from './components/Checkbox';
-export type * from './types/Checkbox.types';
+export { useCheckbox } from './hooks/useCheckbox';
+export type { CheckboxProps, UseCheckboxProps } from './types/Checkbox.types';

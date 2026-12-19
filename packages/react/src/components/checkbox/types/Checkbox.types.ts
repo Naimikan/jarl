@@ -1,38 +1,131 @@
-import type { AriaAttributes, ChangeEvent, ComponentType, ReactNode } from 'react';
+import type {
+  ChangeEventHandler,
+  ComponentPropsWithRef,
+  FocusEventHandler,
+  KeyboardEventHandler,
+  MouseEventHandler,
+  ReactNode,
+  Ref,
+  SyntheticEvent,
+} from 'react';
 
-import type { DataAttributes } from '../../../utils/types/types';
-import type { Positions } from '../constants';
-
-export type CheckboxPositions = (typeof Positions)[keyof typeof Positions];
-
-interface OnChangeParams {
-  event: ChangeEvent;
-  name: CheckboxProps['name'];
-  value: CheckboxProps['checked'];
+interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
+  /**
+   * Whether the checkbox is checked (controlled). Pair it with `onCheckedChange` (or `onChange` on a
+   * native input) to update it.
+   */
+  checked?: boolean;
+  /**
+   * Whether the checkbox starts checked (uncontrolled).
+   *
+   * @default false
+   */
+  defaultChecked?: boolean;
+  /**
+   * Disables the checkbox: clicks and the keyboard do not change it and `data-disabled` is set.
+   *
+   * On a native `<input>` the `disabled` attribute is used, which also removes it from the tab order and
+   * from the submitted form data. Combine it with `focusable` to keep it reachable with the keyboard.
+   *
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Controls whether the checkbox takes part in keyboard focus.
+   *
+   * - `undefined` (default): focusable, unless it is `disabled`.
+   * - `true`: stays focusable while `disabled`. It is exposed with `aria-disabled="true"` instead of the
+   *   `disabled` attribute, so assistive technologies can still reach it.
+   * - `false`: removed from the tab order (`tabIndex={-1}`) but still clickable.
+   */
+  focusable?: boolean;
+  /**
+   * Shows the checkbox in the mixed state ("some, not all"), for example in a "select all" checkbox.
+   *
+   * It is visual and announced (`:indeterminate` on a native input, `aria-checked="mixed"` otherwise) but
+   * it does not change `checked`. Activating the checkbox toggles `checked` as usual: update
+   * `indeterminate` in `onCheckedChange`.
+   *
+   * @default false
+   */
+  indeterminate?: boolean;
+  /**
+   * Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`. Describe the error with
+   * `aria-describedby` or `aria-errormessage`.
+   *
+   * @default false
+   */
+  invalid?: boolean;
+  /**
+   * Called when the element loses focus. It always runs, even when disabled.
+   */
+  onBlur?: FocusEventHandler<E>;
+  /**
+   * Called with the new checked state when the user changes it (click, Space). Not called while
+   * `disabled`.
+   */
+  onCheckedChange?: (checked: boolean, event: SyntheticEvent<E>) => void;
+  /**
+   * Called on click, before Jarl's own handling. Call `event.preventDefault()` to cancel the change.
+   * Not called while `disabled`.
+   */
+  onClick?: MouseEventHandler<E>;
+  /**
+   * Called on key down, before Jarl's own handling. Call `event.preventDefault()` to cancel the change.
+   * Not called while `disabled`.
+   */
+  onKeyDown?: KeyboardEventHandler<E>;
+  /**
+   * Called on key up, before Jarl's own handling. Call `event.preventDefault()` to cancel the change.
+   * Not called while `disabled`.
+   */
+  onKeyUp?: KeyboardEventHandler<E>;
 }
 
-export type CheckboxCustomComponentProps = Omit<
-  CheckboxProps,
-  'as' | 'checked' | 'defaultChecked' | 'focusable'
-> & {
-  checked: boolean | undefined;
-  checkboxId: string;
-  inputId: string;
-  labelId: string;
-  checkmarkId: string;
-};
+interface CheckboxOwnProps {
+  /**
+   * The label. When present, the input and the label are wrapped in a
+   * `<label class="jarl-checkbox-label">`, which gives the checkbox its accessible name and makes the
+   * text clickable. Without it, only the `<input>` is rendered: label it yourself (`<label htmlFor>`,
+   * `aria-label`...).
+   */
+  children?: ReactNode;
+}
 
-export interface CheckboxProps extends AriaAttributes, DataAttributes {
-  as?: ComponentType<CheckboxCustomComponentProps>;
-  checked?: boolean;
-  children: ReactNode;
-  className?: string;
-  defaultChecked?: boolean;
-  disabled?: boolean;
-  focusable?: boolean;
-  indeterminate?: boolean;
-  invalid?: boolean;
-  name?: string;
-  onChange?: (params: OnChangeParams) => void;
-  position?: CheckboxPositions;
+/**
+ * Props of `Checkbox`: everything a native `<input type="checkbox">` accepts (except `type`), plus
+ * `children` (the label), `focusable`, `indeterminate`, `invalid` and `onCheckedChange`. `ref`,
+ * `className` and every other prop go to the `<input>`; the class is appended after `jarl-checkbox`.
+ */
+export type CheckboxProps = CheckboxBaseProps<HTMLInputElement> &
+  CheckboxOwnProps &
+  Omit<ComponentPropsWithRef<'input'>, keyof CheckboxBaseProps | keyof CheckboxOwnProps | 'type'>;
+
+/**
+ * Options of `useCheckbox`. Any other prop you pass is returned untouched, so you can spread the whole
+ * result on your element.
+ */
+export interface UseCheckboxProps<E extends HTMLElement = HTMLElement>
+  extends CheckboxBaseProps<E> {
+  /**
+   * Whether the element the returned props are spread on is a native `<input type="checkbox">`.
+   *
+   * - `true` (default): the browser owns the checked state, the keyboard and the form data. The hook
+   *   adds the disabled, focusable, invalid and indeterminate semantics.
+   * - `false`: any other element (`div`, `label`...). The hook adds `role="checkbox"`, `aria-checked`,
+   *   `tabIndex`, `data-state`, the checked state and the keyboard (Space toggles it). The element does not
+   *   take part in forms.
+   *
+   * The hook cannot detect the element, so it must match what you render.
+   *
+   * @default true
+   */
+  nativeInput?: boolean;
+  /**
+   * The native `change` event of the input, before `onCheckedChange`. Not called while `disabled` or
+   * when the click was cancelled. Only for a native input: use `onCheckedChange` on other elements.
+   */
+  onChange?: ChangeEventHandler<E>;
+  /** The ref of the element. The hook returns it merged with its own (needed for `indeterminate`). */
+  ref?: Ref<E>;
 }
