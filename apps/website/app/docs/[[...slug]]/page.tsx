@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { existsSync } from 'node:fs';
@@ -6,6 +7,7 @@ import { PageNavigation } from '@/components/layout/PageNavigation';
 import { TableOfContents } from '@/components/layout/TableOfContents';
 import { NAVIGATION } from '@/constants';
 import { getDocBySlug } from '@/lib/mdx';
+import { pageMetadata } from '@/lib/metadata';
 
 interface PageProps {
   params: Promise<{ slug?: string[] }>;
@@ -17,6 +19,19 @@ export const generateStaticParams = () =>
     .map((item) => item.href.replace('/docs/', ''))
     .filter((slug) => existsSync(join(process.cwd(), 'content', 'docs', slug, 'page.mdx')))
     .map((slug) => ({ slug: slug.split('/') }));
+
+export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
+  const { slug } = await params;
+
+  if (!slug || slug.length === 0) {
+    return {};
+  }
+
+  const path = slug.join('/');
+  const { meta } = await getDocBySlug(path);
+
+  return pageMetadata({ ...meta, path: `/docs/${path}/` });
+};
 
 export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;

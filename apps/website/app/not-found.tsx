@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+// Next adds `noindex` to this page on its own.
+export const metadata: Metadata = { title: 'Page not found' };
 
 const NotFound = () => {
   return (

@@ -6,12 +6,13 @@ import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
 import remarkCustomLiveCode from './bin/remark-custom-live-code.mjs';
+import remarkPageMeta from './bin/remark-page-meta.mjs';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
 const withMdx = createMdx({
   options: {
-    remarkPlugins: [remarkGfm, remarkMdxToc, remarkCustomLiveCode],
+    remarkPlugins: [remarkGfm, remarkMdxToc, remarkPageMeta, remarkCustomLiveCode],
     rehypePlugins: [
       rehypeSlug,
       [

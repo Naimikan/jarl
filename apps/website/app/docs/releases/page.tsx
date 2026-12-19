@@ -3,9 +3,14 @@ import type { Metadata } from 'next';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { ReleaseTimeline } from '@/components/releases/ReleaseTimeline';
 import { Prose } from '@/components/ui/Prose';
+import { pageMetadata } from '@/lib/metadata';
 import { getReleases } from '@/lib/releases';
 
-export const metadata: Metadata = { title: 'Releases' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Releases',
+  description: 'Changelogs for each Jarl release.',
+  path: '/docs/releases/',
+});
 
 export default function ReleasesPage() {
   return (

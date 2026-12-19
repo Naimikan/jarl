@@ -2,7 +2,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { Header } from '@/components/layout/Header';
-import { METADATA } from '@/constants';
+import { ROOT_METADATA, VIEWPORT } from '@/lib/metadata';
 
 import '@/styles/globals.css';
 
@@ -62,4 +62,4 @@ export default function RootLayout({ children }: RootLayoutProps) {
   );
 }
 
-export { METADATA as metadata };
+export { ROOT_METADATA as metadata, VIEWPORT as viewport };

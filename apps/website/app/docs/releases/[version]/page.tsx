@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { type Heading, TableOfContents } from '@/components/layout/TableOfContents';
 import { ReleaseNotes, toGroupId } from '@/components/releases/ReleaseNotes';
 import { Prose } from '@/components/ui/Prose';
+import { pageMetadata } from '@/lib/metadata';
 import { getRelease, getReleases } from '@/lib/releases';
 
 import '../releases.css';
@@ -30,7 +31,13 @@ export const generateStaticParams = () => {
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const release = getRelease((await params).version);
 
-  return { title: release ? `v${release.version}` : 'Release' };
+  return release
+    ? pageMetadata({
+        title: `v${release.version}`,
+        description: `Changes in Jarl v${release.version}.`,
+        path: `/docs/releases/${release.slug}/`,
+      })
+    : { title: 'Release' };
 };
 
 export default async function ReleasePage({ params }: PageProps) {
