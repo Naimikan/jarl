@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { REPOSITORY_URL } from '@/constants';
+import { pageMetadata } from '@/lib/metadata';
 import { ButtonDemo } from './_components/ButtonDemo';
 import { InstallCommand } from './_components/InstallCommand';
 
@@ -14,6 +16,8 @@ import { buttonTheme } from '@jarl/theme';
 <Button disabled {...buttonTheme({ color: 'red', variant: 'ghost' })}>
   Delete
 </Button>`;
+
+export const metadata: Metadata = pageMetadata({ path: '/' });
 
 export default function IndexPage() {
   return (
