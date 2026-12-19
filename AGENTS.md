@@ -133,6 +133,10 @@ Every PR that changes a published package adds a changeset (`pnpm changeset`). I
 with the component it is about and a colon (`Button: ...`), which groups it on the website's Releases
 page. Releases run from `main` with changesets; see [RELEASING.md](RELEASING.md).
 
+Until the first release reaches npm, no PR adds a changeset: the first release publishes the version in
+`package.json` with no changelog entries, so a changeset would only describe changes to code nobody has
+installed. From then on the rule above applies.
+
 ## Working style
 
 - For changes spanning several components or packages, propose a plan first and wait for approval before
