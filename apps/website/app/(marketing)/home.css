@@ -22,6 +22,10 @@
   letter-spacing: -0.01em;
 }
 
+.home__title-accent {
+  color: var(--site-accent);
+}
+
 .home__lead {
   margin: 0 0 2rem;
   font-size: 1.125rem;
@@ -67,15 +71,77 @@
   border-radius: 0.25rem;
 }
 
+.demo__toolbar {
+  /* The ghost buttons sit on a gray bar: tint one step darker so hover and press show. */
+  --jarl-button-tint-hover: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
+  --jarl-button-tint-active: light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-700));
+
+  padding-inline: 0.5rem;
+  background-color: var(--site-bg-subtle);
+  border-block-end: 1px solid var(--site-border-subtle);
+}
+
+.demo__modes {
+  display: flex;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* The pressed mode is marked by a bar under it, as the tabs of the docs examples (not by color alone). */
+.demo__mode {
+  --jarl-button-radius: 0;
+  --jarl-button-ink: var(--site-text-muted);
+
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  box-shadow: inset 0 -2px 0 transparent;
+
+  &[aria-pressed="true"] {
+    --jarl-button-ink: var(--site-text-strong);
+
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--site-accent);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
 .demo__preview {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  align-items: center;
   justify-content: center;
+  min-height: 9rem;
   padding: 2.5rem 1.5rem;
+
+  /*
+   * Without the theme: the drafting-table dots, and the buttons as the browser draws them. This rule
+   * is unlayered, so it wins over the theme's `jarl` layer and `revert` goes back to the browser styles.
+   */
+  &[data-mode="unstyled"] {
+    background-image: radial-gradient(
+      circle,
+      light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-800)) 1px,
+      transparent 1.5px
+    );
+    background-position: center;
+    background-size: 1rem 1rem;
+
+    .jarl-button {
+      all: revert;
+    }
+  }
 }
 
 .demo__code {
+  /* As tall as the themed code (8 lines), so the box does not jump when the mode changes. */
+  min-height: calc(8lh + 2rem);
   padding: 1rem 1.25rem;
   margin: 0;
   overflow-x: auto;
