@@ -5,10 +5,10 @@
 :HL["/jarl/_next/static/css/f3563ff3ac84327e.css","style"]
 :HL["/jarl/_next/static/css/514398673aef3b51.css","style"]
 :HL["/jarl/_next/static/css/970a9ce9c15440af.css","style"]
-:HL["/jarl/_next/static/css/793e94f2b7c4b974.css","style"]
+:HL["/jarl/_next/static/css/7c4953789ed1bf68.css","style"]
 :HL["/jarl/_next/static/css/833b33bc12044aa6.css","style"]
 :HL["/jarl/_next/static/css/40d4ea42baf6a61e.css","style"]
 :HL["/jarl/_next/static/css/023cc7b1c5a0e2db.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(marketing)","h":96,"c":"$Q2"}]]
-0:{"b":"KWQcn9zecUe3BrXzIAfll","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"LDgG6wp1NOIg_gfb7GarB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
