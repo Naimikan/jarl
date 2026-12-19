@@ -28,14 +28,14 @@ language.
 
 ## Commands
 
-pnpm workspace with Turborepo. Node 22 or later.
+pnpm workspace with Turborepo. Node 22.18 or later (`.nvmrc` pins the version CI uses).
 
 - Install: `pnpm install`
 - Build the packages: `pnpm devbuild` (`pnpm build` also builds the website)
 - Test: `pnpm test`, or `pnpm --filter @jarl/react test`
 - Typecheck: `pnpm typecheck`
-- Lint: `npx biome check .` (it skips what `.gitignore` ignores; CI runs `biome ci .`). Note that
-  `pnpm lint` only runs `biome format --write` in the packages.
+- Lint: `pnpm lint` (`biome check .`; `pnpm lint:fix` applies the fixes). Biome is the only linter and
+  formatter; it skips what `.gitignore` ignores, and CI runs `biome ci .`.
 - Theme contrast: `pnpm --filter @jarl/theme check:contrast`
 - Website: `pnpm docs:dev`
 - Changeset: `pnpm changeset`

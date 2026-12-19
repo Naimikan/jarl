@@ -17,7 +17,7 @@ The repository also holds the documentation website (`apps/website`) and a Story
 
 ## Setting up
 
-You need Node 22 or later (the version is in `.nvmrc`) and pnpm, which Corepack installs for you at the
+You need Node 22.18 or later (`.nvmrc` has the version CI uses) and pnpm, which Corepack installs for you at the
 version the repository pins.
 
 ```bash

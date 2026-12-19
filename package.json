@@ -1,6 +1,6 @@
 {
   "name": "jarl",
-  "description": "Just Another React Library - Modern, accessible React component library",
+  "description": "Just Another React Library: headless, accessible React components",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,8 +15,6 @@
     "docs:dev": "pnpm --filter @jarl/website dev",
     "docs:build": "pnpm --filter @jarl/website build",
     "changeset": "changeset",
-    "version": "changeset version",
-    "publish": "changeset publish",
     "prepare": "husky",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."
@@ -46,6 +44,6 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.18.0"
   }
 }
