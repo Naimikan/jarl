@@ -1,61 +1,677 @@
 import { Checkbox } from '@jarl/react/checkbox';
 
-import { PreviewBox } from '@/components/ui/PreviewBox';
+import { CardExample } from './CardExample';
+import { ControlledExample } from './ControlledExample';
+import { HookExample } from './HookExample';
+import { SelectAllExample } from './SelectAllExample';
+
+import './CardExample.css';
+import './HookExample.css';
+import './SelectAllExample.css';
 
 # Checkbox
 
-A native checkbox with its label, for an option the user turns on or off. It supports disabled, invalid and indeterminate states, controlled or uncontrolled.
+Lets the user turn an option on or off, or pick several options from a list. `Checkbox` is headless: it renders a native `<input type="checkbox">`, inside a `<label>` when you give it one, and ships no styles.
 
-Use checkboxes for options that apply when the form is submitted, or to pick several items from a list.
+It adds what the native input lacks: a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl/theme` or from your own CSS.
 
-## Basic usage
+Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, a switch is the usual control. For one choice among several, use radio buttons.
 
-<PreviewBox>
-  <Checkbox>Click me</Checkbox>
-</PreviewBox>
+## Import
 
 ```tsx
-<Checkbox>Click me</Checkbox>
+import { Checkbox, useCheckbox } from '@jarl/react/checkbox';
 ```
 
-## Disabled
+Load the theme once, at the root of your application, if you want the default styles:
 
-<PreviewBox>
-  <Checkbox disabled>Click me</Checkbox>
-</PreviewBox>
+```css
+@import '@jarl/theme/index.css';
+```
+
+## Anatomy
+
+`Checkbox` renders an `<input type="checkbox">` with the `jarl-checkbox` class. When it has children, they are its label: the input and the children are wrapped in a `<label>` with the `jarl-checkbox-label` class.
 
 ```tsx
-<Checkbox disabled>Click me</Checkbox>
+<Checkbox name="terms">I accept the terms</Checkbox>
 ```
 
-## Disabled + Focusable
+```html
+<label class="jarl-checkbox-label">
+  <input type="checkbox" class="jarl-checkbox" name="terms" />
+  I accept the terms
+</label>
+```
 
-<PreviewBox>
-  <Checkbox disabled focusable>Click me</Checkbox>
-</PreviewBox>
+`ref`, `className` and every other prop always go to the `<input>`, with or without a label: the input is the checkbox. Your `className` is appended after `jarl-checkbox`.
+
+Without children, only the input is rendered. Use it when the label lives elsewhere: a `<label htmlFor>`, an `aria-label`, or a [card](#checkbox-card).
+
+The behavior also exists on its own as the `useCheckbox` hook, for elements that are not an `<input>`. See [Custom element](#custom-element).
+
+## Examples
+
+### Basic usage
+
+Pass the label as children. It becomes the accessible name, and clicking it toggles the checkbox, which gives a larger target than the box alone. A link inside the label still works as a link: clicking it follows the link and does not toggle the checkbox. Its text is part of the accessible name.
+
+<Example preview={<Checkbox name="terms">I accept the terms</Checkbox>}>
 
 ```tsx
-<Checkbox disabled focusable>Click me</Checkbox>
+<Checkbox name="terms">I accept the terms</Checkbox>
 ```
 
-## Invalid
+</Example>
 
-<PreviewBox>
-  <Checkbox invalid>Click me</Checkbox>
-</PreviewBox>
+### Checked by default
+
+`defaultChecked` sets the initial state and lets the browser keep it (uncontrolled). Read the value from the form when it is submitted, or with `onCheckedChange`.
+
+<Example preview={<Checkbox defaultChecked name="updates">Product updates</Checkbox>}>
 
 ```tsx
-<Checkbox invalid>Click me</Checkbox>
+<Checkbox defaultChecked name="updates">
+  Product updates
+</Checkbox>
 ```
 
-## Indeterminate
+</Example>
 
-<PreviewBox>
-  <Checkbox indeterminate>Click me</Checkbox>
-</PreviewBox>
+### Controlled
+
+Pass `checked` and update it in `onCheckedChange`, which receives the new state as a boolean. The native `onChange` also works and runs first, with the change event.
+
+<Example preview={<ControlledExample />}>
 
 ```tsx
-<Checkbox indeterminate>Click me</Checkbox>
+'use client';
+
+import { useState } from 'react';
+
+import { Checkbox } from '@jarl/react/checkbox';
+
+export const ControlledExample = () => {
+  const [subscribed, setSubscribed] = useState(false);
+
+  return (
+    <div>
+      <Checkbox checked={subscribed} onCheckedChange={setSubscribed}>
+        Send me the newsletter
+      </Checkbox>
+      <p aria-live="polite">
+        {subscribed ? 'You will get the newsletter.' : 'You will not get the newsletter.'}
+      </p>
+    </div>
+  );
+};
 ```
 
+</Example>
 
+### Forms
+
+`Checkbox` is a native input, so it takes part in forms as usual: a checked checkbox sends its `name` and `value` (`"on"` when there is no `value`), an unchecked one sends nothing, and `form.reset()` restores `defaultChecked`. Several checkboxes with the same `name` send one value each; read them with `formData.getAll(name)`, as in the [Checkbox card](#checkbox-card) example.
+
+It also works with the rest of the browser's form features:
+
+- `required` takes part in constraint validation: the form does not submit until the checkbox is checked.
+- `disabled` leaves the checkbox out of the submitted data. With `focusable`, the checkbox is only `aria-disabled`, so its value is still sent when it is checked.
+- An indeterminate checkbox sends what `checked` says: the mixed state is visual.
+- Form actions (`<form action={fn}>`) get the same `FormData`.
+
+Group related checkboxes in a `<fieldset>` with a `<legend>`, so screen readers announce what the group is about.
+
+### Form libraries
+
+`Checkbox` is the native input, so form libraries handle it as they handle an `<input type="checkbox">`:
+
+- Libraries that keep fields uncontrolled spread `name`, `onChange`, `onBlur` and a `ref` on the input. The `ref` reaches the `<input>` (also when it changes on every render), `onChange` gets the native event with `event.target.checked`, and a value the library writes on the element itself (on reset, for example) stays.
+- Libraries that control the field pass `checked` and `onChange`, and read `event.target.checked`. If the library gives you a value and an `onChange(value)` instead, pass them as `checked` and `onCheckedChange`.
+
+```tsx
+// Uncontrolled: the library registers the input
+<Checkbox {...register('terms')}>I accept the terms</Checkbox>
+
+// Controlled, with a boolean value and onChange(value)
+<Checkbox checked={field.value} onCheckedChange={field.onChange}>
+  I accept the terms
+</Checkbox>
+```
+
+Show the library's error message as text and link it with `aria-describedby`, and pass `invalid` so the checkbox is announced and styled as invalid.
+
+### Select all (indeterminate)
+
+A checkbox that controls a group is checked when all the items are, unchecked when none are, and indeterminate ("mixed") when only some are. `indeterminate` only changes how the checkbox looks and is announced: it does not change `checked`, so compute both from the items.
+
+<Example preview={<SelectAllExample />}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Checkbox } from '@jarl/react/checkbox';
+
+const TOPPINGS = ['Cheese', 'Mushrooms', 'Olives'];
+
+export const SelectAllExample = () => {
+  const [selected, setSelected] = useState(['Cheese']);
+
+  const all = selected.length === TOPPINGS.length;
+  const some = selected.length > 0 && !all;
+
+  const toggle = (topping: string, checked: boolean) =>
+    setSelected((current) =>
+      checked ? [...current, topping] : current.filter((each) => each !== topping),
+    );
+
+  return (
+    <fieldset className="toppings">
+      <legend>Toppings</legend>
+      <Checkbox
+        checked={all}
+        indeterminate={some}
+        onCheckedChange={(checked) => setSelected(checked ? TOPPINGS : [])}
+      >
+        All toppings
+      </Checkbox>
+      <ul>
+        {TOPPINGS.map((topping) => (
+          <li key={topping}>
+            <Checkbox
+              checked={selected.includes(topping)}
+              onCheckedChange={(checked) => toggle(topping, checked)}
+            >
+              {topping}
+            </Checkbox>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  );
+};
+```
+
+```css
+.toppings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline-start: 1.5rem;
+    margin: 0;
+    list-style: none;
+  }
+}
+```
+
+</Example>
+
+Keep `checked` false while the group is mixed: activating the checkbox then checks it, and selects every item, as the WAI-ARIA tri-state checkbox does. The browser clears the mixed state on every click; `Checkbox` sets it again right away, so the `indeterminate` prop is always what is shown.
+
+The tri-state checkbox in the WAI-ARIA Authoring Practices can also go back to the mixed state and restore the previous selection. `Checkbox` does not do that on its own: keep the previous selection in your state if you need it.
+
+### Disabled
+
+`disabled` ignores clicks and the keyboard, sets the native `disabled` attribute and removes the checkbox from the tab order and from the submitted form data.
+
+<Example preview={<Checkbox disabled>Two-factor authentication</Checkbox>}>
+
+```tsx
+<Checkbox disabled>Two-factor authentication</Checkbox>
+```
+
+</Example>
+
+The input gets `data-disabled`, and the theme dims the whole label.
+
+### Disabled but focusable
+
+Add `focusable` to keep a disabled checkbox in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and Space still do nothing.
+
+<Example preview={<Checkbox disabled focusable>Two-factor authentication</Checkbox>}>
+
+```tsx
+<Checkbox disabled focusable>
+  Two-factor authentication
+</Checkbox>
+```
+
+</Example>
+
+Prefer it when users need to discover the option, for example next to a hint that explains why it is not available. Unlike `disabled`, the checkbox still sends its value with the form when it is checked.
+
+### Invalid
+
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`.
+
+<Example preview={<div><Checkbox aria-describedby="terms-error" invalid>I accept the terms</Checkbox><p id="terms-error">Accept the terms to continue.</p></div>}>
+
+```tsx
+<div>
+  <Checkbox aria-describedby="terms-error" invalid>
+    I accept the terms
+  </Checkbox>
+  <p id="terms-error">Accept the terms to continue.</p>
+</div>
+```
+
+</Example>
+
+### Checkbox card
+
+For a card that is checked as a whole, render the `Checkbox` without children inside your own `<label>`, with any content. The card stays a native checkbox, so it submits its value, and clicking anywhere on it toggles the checkbox. Style the card from the state of the input with `:has()`.
+
+<Example preview={<CardExample />}>
+
+```tsx
+'use client';
+
+import { type FormEvent, useState } from 'react';
+
+import { Button } from '@jarl/react/button';
+import { Checkbox } from '@jarl/react/checkbox';
+
+export const CardExample = () => {
+  const [status, setStatus] = useState('');
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const addons = new FormData(event.currentTarget).getAll('addons');
+    setStatus(addons.length > 0 ? `Submitted: ${addons.join(', ')}.` : 'Submitted: no add-ons.');
+  };
+
+  return (
+    <form className="addons" onSubmit={submit}>
+      <label className="addon-card">
+        <Checkbox defaultChecked name="addons" value="backups" />
+        <span>
+          <strong>Daily backups</strong>
+          <span>Kept for 30 days.</span>
+        </span>
+      </label>
+      <label className="addon-card">
+        <Checkbox name="addons" value="support" />
+        <span>
+          <strong>Priority support</strong>
+          <span>Answers within 4 hours.</span>
+        </span>
+      </label>
+      <Button type="submit">Submit</Button>
+      <p aria-live="polite">{status}</p>
+    </form>
+  );
+};
+```
+
+```css
+.addons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.addon-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  inline-size: 17rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border: 1px solid light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700));
+  border-radius: 0.375rem;
+
+  .jarl-checkbox {
+    margin-block-start: 0.25rem;
+  }
+
+  strong,
+  span span {
+    display: block;
+  }
+
+  &:has(.jarl-checkbox:checked) {
+    border-color: light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+  }
+}
+```
+
+</Example>
+
+The whole text of the label becomes the accessible name, so keep it short. A link inside the card works as a link and does not toggle the checkbox, but avoid other controls: a label names one control.
+
+### Custom element
+
+When the checkbox cannot be an `<input>`, for example a settings card that saves as soon as it changes, apply the behavior with `useCheckbox` and spread the returned props on your element. The hook cannot see which element you render, so tell it with `nativeInput`:
+
+- `true` (default): a native `<input type="checkbox">`. The browser keeps the state and handles the keyboard; the hook adds `type`, the disabled, focusable and invalid semantics, and sets `indeterminate`.
+- `false`: any other element. The hook adds `role="checkbox"`, `aria-checked`, `data-state` and `tabIndex`, keeps the checked state (controlled or not) and toggles it on click and on Space.
+
+<Example preview={<HookExample />}>
+
+```tsx
+'use client';
+
+import { useId, useState } from 'react';
+
+import { useCheckbox } from '@jarl/react/checkbox';
+
+interface SettingCardProps {
+  description: string;
+  title: string;
+}
+
+const SettingCard = ({ description, title }: SettingCardProps) => {
+  const [enabled, setEnabled] = useState(false);
+  const titleId = useId();
+  const descriptionId = useId();
+  const checkboxProps = useCheckbox({
+    'aria-describedby': descriptionId,
+    'aria-labelledby': titleId,
+    checked: enabled,
+    nativeInput: false,
+    onCheckedChange: setEnabled,
+  });
+
+  return (
+    <div className="setting-card" {...checkboxProps}>
+      <span aria-hidden="true" className="jarl-checkbox" data-state={checkboxProps['data-state']} />
+      <span>
+        <strong id={titleId}>{title}</strong>
+        <span id={descriptionId}>{description}</span>
+      </span>
+    </div>
+  );
+};
+
+export const HookExample = () => (
+  <div className="settings">
+    <SettingCard description="When someone mentions you." title="Email alerts" />
+    <SettingCard description="A summary every Monday." title="Weekly digest" />
+  </div>
+);
+```
+
+```css
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.setting-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  inline-size: 17rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border: 1px solid light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700));
+  border-radius: 0.375rem;
+
+  .jarl-checkbox {
+    margin-block-start: 0.25rem;
+  }
+
+  strong,
+  span span {
+    display: block;
+  }
+
+  &[aria-checked="true"] {
+    border-color: light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+  }
+
+  &:focus-visible {
+    outline: 2px solid light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-100));
+    outline-offset: 2px;
+  }
+}
+```
+
+</Example>
+
+The box inside the card is a `<span>` with the `jarl-checkbox` class and the `data-state` the hook returns: the theme draws the same box for any element, not only inputs. Hide it with `aria-hidden`, because the card already announces its state.
+
+A non-native checkbox does not take part in forms: it sends no value and ignores `form.reset()`. Its role makes everything inside it presentational, so point `aria-labelledby` and `aria-describedby` at the parts of the content that name and describe it, and do not put links or other controls inside. Inside a form, prefer the [Checkbox card](#checkbox-card).
+
+## Theming
+
+`Checkbox` has no `color`, `size` or label `position` props: design decisions belong to the theme. `@jarl/theme` styles the box through the `jarl-checkbox` class and these states:
+
+| State | Native input | Other elements (`useCheckbox`) |
+| --- | --- | --- |
+| Checked | `:checked` | `[data-state="checked"]` |
+| Indeterminate | `:indeterminate`, or `[data-indeterminate]` | `[data-state="indeterminate"]` |
+| Disabled | `[data-disabled]` | `[data-disabled]` |
+| Invalid | `[data-invalid]` | `[data-invalid]` |
+
+A native input has no `data-state`: the browser already knows its state, including after `form.reset()`, which a copy in a `data-*` attribute would miss. Style `:checked` and `:indeterminate`, or `:has(.jarl-checkbox:checked)` on a container.
+
+The mixed state is the exception: it has no HTML attribute, so `:indeterminate` only matches once the page is hydrated. `Checkbox` also renders `data-indeterminate` from the prop, so the server-rendered HTML already shows it. Style both, as the theme does: see [Styling the mixed state](#styling-the-mixed-state).
+
+The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line, and follows the state of its checkbox: dimmed when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
+
+### Customizing the theme
+
+The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them on `.jarl-checkbox` for every checkbox, or on a single one:
+
+```css
+/* A larger box and a brand color */
+.jarl-checkbox {
+  --jarl-checkbox-size: 1.25rem;
+  --jarl-checkbox-checked-bg: #5b21b6;
+}
+
+/* No preview of the mark on hover */
+.jarl-checkbox {
+  --jarl-checkbox-hover-indicator-opacity: 0;
+}
+
+/* Another check mark: any image works as a mask */
+.jarl-checkbox {
+  --jarl-checkbox-check-icon: url('/icons/check.svg');
+}
+```
+
+To put the text before the box, or below it, change the layout of the label: `.jarl-checkbox-label { flex-direction: row-reverse; }`.
+
+The mark is the `::before` of the box, drawn with `mask`, so it takes the color of `--jarl-checkbox-indicator-color`. The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without raising specificity. Check contrast when you change colors: the accessibility guarantees below only hold for the built-in palette. See [CSS variables](#css-variables) for the full list.
+
+### Your own styles
+
+Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-checkbox` and `jarl-checkbox-label` classes, the states in the table above and `:focus-visible`. Without any CSS, `Checkbox` is the browser's own checkbox. See [Data attributes](#data-attributes).
+
+### Styling the mixed state
+
+`indeterminate` is a DOM property with no HTML attribute, so the HTML rendered on the server cannot carry it: `:indeterminate` only matches once React has hydrated the page. Until then, a selector with only `:indeterminate` shows the checkbox empty, and the mixed state appears a moment later.
+
+`Checkbox` also renders `data-indeterminate` while the prop is `true`, and that attribute is in the server HTML. Select both, and put the mixed rules after the checked ones: an indeterminate checkbox can also be `:checked`, and the mixed state is what it shows.
+
+```css
+.jarl-checkbox:is(:checked, :indeterminate, [data-indeterminate]) {
+  background: currentColor;
+}
+
+.jarl-checkbox:checked::before {
+  mask-image: url("check.svg");
+}
+
+/* After the checked rule: the mixed state wins. */
+.jarl-checkbox:is(:indeterminate, [data-indeterminate])::before {
+  mask-image: url("dash.svg");
+}
+```
+
+An app that renders only on the client does not need `[data-indeterminate]`: the property is set before the first paint. It does no harm either. With `useCheckbox({ nativeInput: false })` there is no property at all: style `[data-state="indeterminate"]`.
+
+## Accessibility
+
+`Checkbox` follows the [WAI-ARIA Authoring Practices Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The component and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to or away from the checkbox. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+| `Space` | Toggles the checkbox. |
+
+Native inputs get this from the browser. With `useCheckbox({ nativeInput: false })` the hook reproduces it: Space toggles on key up, only if the key went down on the same element, and it does not scroll the page. Enter does nothing, as on a native checkbox.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role `checkbox` | A native checkbox input has it. With `nativeInput: false` the hook adds `role="checkbox"`. |
+| Checked state | Native `checked`. With `nativeInput: false`, `aria-checked="true"` or `"false"`. |
+| Mixed state | The native `indeterminate` property. With `nativeInput: false`, `aria-checked="mixed"`. |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` instead, and the checkbox stays reachable. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby`. |
+| Accessible name | The children, through the `<label>`. Without children: your `<label htmlFor>`, `aria-label` or `aria-labelledby`. |
+| Group | A `<fieldset>` and `<legend>`, or `role="group"` with `aria-labelledby`, yours. |
+
+### Visual accessibility
+
+The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, which fails if the palette drops below them.
+
+| WCAG 2.2 criterion | What `@jarl/theme` does |
+| --- | --- |
+| 1.4.3 Contrast (Minimum) | The red text of an invalid label is at least 4.5:1, in light and dark mode. |
+| 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away). |
+| 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
+| 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. Invalid needs your error text. |
+| Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. |
+| Reduced motion | The short transitions of the box and the mark are removed with `prefers-reduced-motion: reduce`. |
+
+The hover preview of the mark is a hint, not a state: it only appears where the primary pointer can hover, never on a checked, indeterminate or disabled checkbox. Contrast depends on what is behind the checkbox: the numbers assume `--jarl-colors-white` in light mode and `--jarl-colors-black` in dark mode.
+
+### Left to you
+
+- A label for every checkbox: children, or your own `<label>` when you render it without them.
+- A `<fieldset>` with a `<legend>` for groups.
+- Spacing (WCAG 2.5.8): the click areas of two checkboxes should not overlap, so keep at least 24 pixels between the centers of their boxes.
+- An error message for invalid checkboxes, linked with `aria-describedby`.
+
+## Known limitations
+
+- `nativeInput` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders an element with no checkbox role, and `false` on an `<input>` adds a redundant `role`.
+- A non-native checkbox (`nativeInput: false`) does not take part in forms: no value is submitted and `form.reset()` does not affect it.
+- `useCheckbox` returns props, not a `checked` boolean. On a non-native element, read the state from the returned `aria-checked` or `data-state`, or use the hook controlled.
+- The `<label>` that `Checkbox` renders with children takes no props of its own: style it through `jarl-checkbox-label`, or render the checkbox without children inside your own `<label>`.
+- Before hydration, the mixed state is only visual: `data-indeterminate` draws it, but assistive technologies read the native state, unchecked, until React sets the property. The checkbox does not respond to clicks before hydration either.
+- There is no checkbox group component yet: group checkboxes with a `<fieldset>` and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
+
+## API reference
+
+### Checkbox
+
+Renders an `<input type="checkbox">` with the `jarl-checkbox` class, wrapped in a `<label class="jarl-checkbox-label">` when it has children.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | - | The label. Wraps the input and the children in a `<label>`. Without it, only the input is rendered. |
+| `checked` | `boolean` | - | Checked state (controlled). |
+| `defaultChecked` | `boolean` | `false` | Initial checked state (uncontrolled). |
+| `indeterminate` | `boolean` | `false` | Shows and announces the mixed state. Does not change `checked`. |
+| `invalid` | `boolean` | `false` | Sets `aria-invalid="true"` and `data-invalid`. |
+| `disabled` | `boolean` | `false` | Ignores clicks and the keyboard and sets `data-disabled`. Without `focusable`, also sets the native `disabled` attribute, which removes the checkbox from the tab order and the form data. |
+| `focusable` | `boolean` | - | `true` keeps a disabled checkbox focusable (`aria-disabled` instead of `disabled`). `false` removes it from the tab order, but it stays clickable. |
+| `onCheckedChange` | `(checked: boolean, event) => void` | - | Called with the new state when the user changes it. Not called while disabled. |
+| `onChange` | `ChangeEventHandler` | - | The native change event, called before `onCheckedChange`. Not called while disabled or when `onClick` cancelled the click. |
+| `onClick`, `onKeyDown`, `onKeyUp` | Event handlers | - | Passed to the `<input>`. Not called while disabled. Call `event.preventDefault()` in `onClick` to cancel the change. |
+| `className` | `string` | - | Appended after `jarl-checkbox`, on the `<input>`. |
+| `ref` | `Ref<HTMLInputElement>` | - | Forwarded to the `<input>`. |
+
+Every other prop of a native `<input>` (`name`, `value`, `required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `checkbox`.
+
+### useCheckbox
+
+```tsx
+const checkboxProps = useCheckbox(options);
+```
+
+Takes the options below and returns the props to spread on your element. Any other option is returned untouched, so you can pass all your props through it.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `nativeInput` | `boolean` | `true` | Whether the element you spread the props on is a native `<input type="checkbox">`. Set it to `false` for any other element. |
+| `checked`, `defaultChecked` | `boolean` | - | Same as in `Checkbox`. With `nativeInput: false`, the hook keeps the state when `checked` is not set. |
+| `indeterminate` | `boolean` | `false` | Same as in `Checkbox`. |
+| `invalid` | `boolean` | `false` | Same as in `Checkbox`. |
+| `disabled` | `boolean` | `false` | Same as in `Checkbox`. |
+| `focusable` | `boolean` | - | Same as in `Checkbox`. |
+| `onCheckedChange` | `(checked: boolean, event) => void` | - | Called with the new state on click, or on Space for non-native elements. Not called while disabled. |
+| `onChange` | `ChangeEventHandler` | - | Native input only. Dropped on other elements, which have no change event. |
+| `onClick`, `onKeyDown`, `onKeyUp` | Event handlers | - | Run before the built-in handling. Call `event.preventDefault()` to cancel the change. Not called while disabled. |
+| `onBlur` | `FocusEventHandler` | - | Always called, even when disabled. |
+| `ref` | `Ref` | - | Your ref. It is returned merged with the hook's own, which sets `indeterminate`. |
+
+The hook does not render a label: `children` is returned untouched like any other prop.
+
+Returned props:
+
+| Prop | Present when | Description |
+| --- | --- | --- |
+| `role="checkbox"`, `aria-checked` | `nativeInput` is `false` | Checkbox semantics and state (`true`, `false` or `mixed`). |
+| `type="checkbox"`, `checked`, `defaultChecked`, `onChange`, `data-indeterminate` | `nativeInput` is `true` | The native input props, and the mixed state as an attribute. |
+| `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when disabled and not focusable. |
+| `aria-disabled` | Disabled and focusable, or disabled on a non-native element | `true` while disabled. |
+| `disabled` | Native input | `true` when disabled and not `focusable`. |
+| `aria-invalid` | `invalid` | `true`. Yours wins if you pass it. |
+| `data-disabled`, `data-invalid`, `data-state` | See [Data attributes](#data-attributes) | |
+| `ref` | Always | Merged ref. |
+| `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
+
+### Data attributes
+
+`@jarl/react/checkbox` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+
+| Selector | When |
+| --- | --- |
+| `.jarl-checkbox` | Always, on the `<input>`. Your `className` is appended after it. |
+| `.jarl-checkbox-label` | On the `<label>` that wraps the input, when `Checkbox` has children. |
+| `:checked`, `:indeterminate` | Native input, checked or mixed. |
+| `[data-indeterminate]` | Native input, while the `indeterminate` prop is `true`. Present in the server-rendered HTML, before `:indeterminate` can match. |
+| `[data-state]` | Only with `useCheckbox({ nativeInput: false })`: `checked`, `unchecked` or `indeterminate`. |
+| `[data-disabled]` | Disabled, also when it is `focusable`. |
+| `[data-invalid]` | `invalid` is set. |
+
+Any other `data-*` attribute you pass is forwarded to the `<input>` untouched.
+
+### CSS variables
+
+Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-checkbox-size` | `1rem` | Width and height of the box. |
+| `--jarl-checkbox-radius` | `0.25rem` | Border radius. |
+| `--jarl-checkbox-border-width`, `--jarl-checkbox-border-style` | `1px`, `solid` | Border. |
+| `--jarl-checkbox-bg` | White (light) or black (dark) | Fill of the unchecked box. |
+| `--jarl-checkbox-border-color` | Gray 600 (light) or gray 300 (dark) | Border of the unchecked box. |
+| `--jarl-checkbox-hover-border-color` | Gray 950 (light) or gray 100 (dark) | Border on hover, unless disabled or invalid. |
+| `--jarl-checkbox-hover-indicator-color` | Gray 950 (light) or gray 100 (dark) | Color of the mark previewed on hover. |
+| `--jarl-checkbox-hover-indicator-opacity` | `0.5` | Opacity of the mark previewed on hover. `0` turns the preview off. |
+| `--jarl-checkbox-checked-bg` | Gray 900 (light) or gray 100 (dark) | Fill and border when checked or indeterminate. |
+| `--jarl-checkbox-indicator-color` | White (light) or black (dark) | Color of the mark. |
+| `--jarl-checkbox-invalid-color` | Red 500 (light) or red 300 (dark) | Border, and fill when checked, of an invalid checkbox. |
+| `--jarl-checkbox-check-icon`, `--jarl-checkbox-indeterminate-icon` | A check and a dash | Images used as the mask of the mark. |
+| `--jarl-checkbox-disabled-opacity` | `0.5` | Opacity of a disabled checkbox, or of its whole label. |
+| `--jarl-checkbox-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, gray 950 (light) or gray 100 (dark), `2px` | Focus ring. |
+| `--jarl-checkbox-label-focus-outline-offset` | `4px` | Distance of the focus ring from the label. |
+| `--jarl-checkbox-min-target-size` | `max(1.5rem, 24px)` | Minimum click area around the box. It is invisible and does not change the size of the box. |
+| `--jarl-checkbox-label-gap` | `0.5rem` | Space between the box and the label text. |
+| `--jarl-checkbox-label-invalid-color` | Red 500 (light) or red 300 (dark) | Text color of the label of an invalid checkbox. |
