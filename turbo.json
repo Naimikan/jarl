@@ -16,6 +16,10 @@
     "test": {
       "outputs": []
     },
+    "@jarl/react#test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/theme/src/components/**/styles.css"],
+      "outputs": []
+    },
     "test:coverage": {
       "outputs": ["coverage/**"]
     },
