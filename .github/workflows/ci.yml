@@ -111,5 +111,6 @@ jobs:
       - name: Build packages
         run: pnpm devbuild
 
+      # Uploads to pkg.pr.new, not npm: trusted publishing does not apply.
       - name: Publish previews
-        run: pnpm dlx pkg-pr-new@0.0.96 publish --pnpm ./packages/react ./packages/theme
+        run: pnpm dlx pkg-pr-new@0.0.96 publish --pnpm ./packages/react ./packages/theme # zizmor: ignore[use-trusted-publishing]
