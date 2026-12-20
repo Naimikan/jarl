@@ -32,13 +32,13 @@ jobs:
       mode: ${{ steps.select-mode.outputs.mode }}
       publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Select Changesets mode
         id: select-mode
-        uses: changesets/action/select-mode@v2
+        uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
 
   version:
     name: Open or update the release PR
@@ -59,13 +59,13 @@ jobs:
       contents: write # push the release branch
       pull-requests: write # open the release PR
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
@@ -73,7 +73,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Version packages
-        uses: changesets/action/version@v2
+        uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           pr-title: 'chore: release packages'
           commit-message: 'chore: release packages'
@@ -89,13 +89,13 @@ jobs:
     outputs:
       pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
@@ -107,7 +107,7 @@ jobs:
 
       - name: Pack packages
         id: pack
-        uses: changesets/action/pack@v2
+        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
 
@@ -122,21 +122,28 @@ jobs:
     outputs:
       published: ${{ steps.publish.outputs.published }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # No registry-url: it writes an .npmrc that reads NODE_AUTH_TOKEN, which takes precedence over
       # OIDC.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
-      # Trusted publishing needs npm 11.5.1 or later.
-      - name: Install an npm that supports trusted publishing
-        run: npm install --global npm@^11.5.1
+      # Trusted publishing needs npm 11.5.1 or later. Recent Node 24 releases bundle it; this fails
+      # instead of downloading another npm into a job that can mint an npm token.
+      - name: Check npm supports trusted publishing
+        run: |
+          npm_version="$(npm --version)"
+          lowest="$(printf '%s\n' 11.5.1 "$npm_version" | sort -V | head -n 1)"
+          if [ "$lowest" != 11.5.1 ]; then
+            echo "::error::npm $npm_version cannot use trusted publishing; it needs 11.5.1 or later."
+            exit 1
+          fi
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -145,7 +152,7 @@ jobs:
       # the website's Releases page is the release notes.
       - name: Publish packages
         id: publish
-        uses: changesets/action/publish@v2
+        uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
           create-github-releases: false
@@ -156,5 +163,7 @@ jobs:
     needs: publish
     if: needs.publish.outputs.published == 'true'
     permissions:
-      contents: write
-    uses: ./.github/workflows/deploy-docs.yml
+      contents: read
+      pages: write
+      id-token: write
+    uses: $/.github/workflows/deploy-docs.yml

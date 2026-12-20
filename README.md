@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="160" src="./apps/website/public/jarl.svg" alt="" />
+  <img width="160" src="./apps/website/public/jarl.png" alt="" />
 </p>
 
 <h1 align="center">Jarl</h1>

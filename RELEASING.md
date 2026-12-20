@@ -63,8 +63,18 @@ These steps happen outside the repository and only once.
    secret is needed in GitHub; do not add one (or a `NODE_AUTH_TOKEN`), as it would take precedence.
 4. **pkg.pr.new.** Install the [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new) on the
    repository. Without it, the "Preview packages" CI job fails.
-5. **GitHub settings.** In Settings → Actions → General, allow GitHub Actions to create pull requests (the
-   release PR). Protect `main` so changes only land through PRs with passing checks.
+5. **GitHub settings.**
+   - Settings → Actions → General: allow GitHub Actions to create pull requests (the release PR), set
+     the default workflow permissions to read, and require actions to be pinned to a full commit SHA.
+   - Settings → Pages: source "GitHub Actions" ([deploy-docs.yml](.github/workflows/deploy-docs.yml)
+     uploads the site and does not use a `gh-pages` branch). With another source the deploy job fails.
+   - Settings → Rules: a ruleset on `main` that requires a pull request and the "Lint", "Build,
+     typecheck and test" and "Audit workflows" checks, blocks force pushes and deletion, and lets
+     admins bypass it only through a pull request. The release PR is opened with the workflow's own
+     token, and GitHub runs no workflows for it, so its checks never report: an admin merges it with
+     that bypass.
+   - Settings → Advanced Security: Dependabot alerts and security updates, secret scanning and push
+     protection, and private vulnerability reporting ([SECURITY.md](SECURITY.md) links to it).
 6. **Turn publishing on.** In Settings → Secrets and variables → Actions → Variables, create
    `NPM_PUBLISH` with the value `true`. Without it, [release.yml](.github/workflows/release.yml) still
    opens and updates the release PR, but skips publishing. Delete the variable, or set it to anything
