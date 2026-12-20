@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { formatReleaseDate, type Release } from '@/lib/releases';
 import { JARL_VERSION } from '@/lib/version';
+
 import { InlineMarkdown } from './InlineMarkdown';
 
 import './ReleaseTimeline.css';

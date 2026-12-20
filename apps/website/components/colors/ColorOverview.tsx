@@ -4,6 +4,7 @@ import { Button } from '@jarl/react/button';
 import { buttonTheme } from '@jarl/theme';
 
 import { BASE_COLORS, PALETTES } from '@/lib/colors';
+
 import { setColorSelection } from './selection';
 
 import './ColorOverview.css';

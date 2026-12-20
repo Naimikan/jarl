@@ -1,6 +1,7 @@
 'use client';
 
-import { withClassName } from '../../../utils/css/withClassName';
+import { withClassName } from '@/utils/css/withClassName';
+
 import { useButton } from '../hooks/useButton';
 import type { ButtonProps } from '../types/Button.types';
 

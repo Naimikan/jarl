@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, mergeConfig } from 'vitest/config';
 
 export const baseConfig = defineConfig({
+  resolve: { tsconfigPaths: true },
   test: {
     environment: 'happy-dom',
     // happy-dom 21 refuses to load iframes by default and logs an error for every one a test adds
