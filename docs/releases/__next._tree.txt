@@ -1,10 +1,10 @@
-:HL["/jarl/_next/static/media/24f44be2cf98e6f7-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/jarl/_next/static/media/26d4368bf94c0ec4-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/jarl/_next/static/media/1368b09cfe64ae25-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/jarl/_next/static/media/af5dd2b5d3f396f3-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/jarl/_next/static/media/cdec7fa3927eb560-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/jarl/_next/static/css/bdb2cfe872bf9e1b.css","style"]
+:HL["/jarl/_next/static/media/deafa57f5e332b58-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/jarl/_next/static/css/1d41ddbe6d2eb7aa.css","style"]
 :HL["/jarl/_next/static/css/514398673aef3b51.css","style"]
-:HL["/jarl/_next/static/css/970a9ce9c15440af.css","style"]
+:HL["/jarl/_next/static/css/1b4d2783036f335f.css","style"]
 :HL["/jarl/_next/static/css/96d7e471bd3686dc.css","style"]
 :HL["/jarl/_next/static/css/833b33bc12044aa6.css","style"]
 :HL["/jarl/_next/static/css/4350b4851b42c638.css","style"]
@@ -14,4 +14,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"releases","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"docs","h":96,"c":"$Q2"}]]
-0:{"b":"55R7mwrS90Qbr6YFsHxHm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ibSA1SKOGO2UuKklz6Gge","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
