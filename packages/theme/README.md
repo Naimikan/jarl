@@ -58,6 +58,19 @@ export const SaveButton = () => (
 );
 ```
 
+With Tailwind CSS v4, place the `jarl` layer between Tailwind's `base` and `components` layers, before
+the imports:
+
+```css
+@layer theme, base, jarl, components, utilities;
+
+@import "tailwindcss";
+@import "@jarl/theme/index.css";
+```
+
+See [Using with other CSS](https://naimikan.github.io/jarl/docs/theme/integration) for other layers and
+ways to adjust the theme.
+
 ## Browser support
 
 Plain CSS with native nesting, cascade layers, `color-mix()` and `light-dark()`: Chrome and Edge 123,
