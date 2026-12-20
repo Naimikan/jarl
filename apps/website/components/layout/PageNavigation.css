@@ -25,7 +25,14 @@ a.page-nav__link {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding-block: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--site-border);
+  border-radius: 0.75rem;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: var(--site-accent);
+  }
 
   &:hover .page-nav__title {
     text-decoration: underline;

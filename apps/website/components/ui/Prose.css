@@ -31,11 +31,17 @@
     color: var(--site-text-muted);
   }
 
+  /* Each section opens with a rule, and a short accent stroke over its start. */
   h2 {
+    padding-block-start: 1.5rem;
     margin-block: 3.5rem 1rem;
     font-size: 1.625rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
+    letter-spacing: -0.02em;
+    background:
+      linear-gradient(var(--site-accent), var(--site-accent)) 0 0 / 2.5rem 2px no-repeat,
+      linear-gradient(var(--site-border-subtle), var(--site-border-subtle)) 0 0 / 100% 1px no-repeat;
   }
 
   h3 {
