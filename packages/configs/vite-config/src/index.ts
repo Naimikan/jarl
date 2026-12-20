@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -22,6 +22,52 @@ const OUTPUT_COMMENTS = { comments: { legal: true, annotation: true, jsdoc: fals
 
 const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
 const RELATIVE_SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
+const BARE_SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(\s*)(['"])([^'".][^'"]*)\1/g;
+
+/** The packages the output may import: the package's dependencies and peer dependencies. */
+const readAllowedPackages = (root: string) => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+  };
+
+  return new Set([
+    ...Object.keys(pkg.dependencies ?? {}),
+    ...Object.keys(pkg.peerDependencies ?? {}),
+  ]);
+};
+
+/** `react/jsx-runtime` → `react`, `@scope/name/sub` → `@scope/name`. */
+const packageName = (specifier: string) =>
+  specifier
+    .split('/')
+    .slice(0, specifier.startsWith('@') ? 2 : 1)
+    .join('/');
+
+const notAllowedMessage = (file: string, specifier: string) =>
+  `${file} imports "${specifier}", which is neither a relative path nor a dependency or peer ` +
+  'dependency of the package. A source alias (`@/...`) that was not rewritten ends up like this.';
+
+/**
+ * Fails the build when the JavaScript output imports something that is not one of the package's
+ * dependencies, such as a source alias the bundler did not resolve: consumers could not load it.
+ */
+const checkOutputImports = (allowed: Set<string>): Plugin => ({
+  name: 'jarl:check-output-imports',
+  generateBundle(_options, bundle) {
+    for (const output of Object.values(bundle)) {
+      if (output.type !== 'chunk') {
+        continue;
+      }
+
+      for (const specifier of [...output.imports, ...output.dynamicImports]) {
+        if (!(specifier in bundle || allowed.has(packageName(specifier)))) {
+          this.error(notAllowedMessage(output.fileName, specifier));
+        }
+      }
+    }
+  },
+});
 
 /**
  * TypeScript writes relative imports in declaration files as they are in the source, without an
@@ -32,8 +78,15 @@ const RELATIVE_SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\
 const addDeclarationExtensions = (root: string) => {
   const srcDir = resolve(root, 'src');
   const outDir = resolve(root, 'dist');
+  const allowed = readAllowedPackages(root);
 
   return (filePath: string, content: string) => {
+    for (const [, , specifier = ''] of content.matchAll(BARE_SPECIFIER)) {
+      if (!allowed.has(packageName(specifier))) {
+        throw new Error(notAllowedMessage(filePath, specifier));
+      }
+    }
+
     // The declaration's directory in `src`, where its imports resolve.
     const sourceDir = join(srcDir, relative(outDir, dirname(filePath)));
 
@@ -78,7 +131,12 @@ export function createReactLibConfig({
   const root = process.cwd();
 
   return defineConfig({
-    plugins: [react(), libInjectCss(), declarations(root)],
+    plugins: [
+      react(),
+      libInjectCss(),
+      declarations(root),
+      checkOutputImports(readAllowedPackages(root)),
+    ],
     resolve: { tsconfigPaths: true },
     build: {
       lib: { entry, formats: ['es'] },
@@ -108,7 +166,7 @@ export function createLibConfig({
   const root = process.cwd();
 
   return defineConfig({
-    plugins: [declarations(root), ...plugins],
+    plugins: [declarations(root), checkOutputImports(readAllowedPackages(root)), ...plugins],
     build: {
       lib: { entry, formats: ['es'], fileName: 'index' },
       minify: false,

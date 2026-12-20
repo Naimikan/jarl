@@ -99,7 +99,8 @@ outside the `jarl` layer. They move into the layer along with the styles that co
   (`@/utils/dom/getFocusableElements`, `@/hooks/useFocusable`). Imports inside the same primitive stay
   relative (`../hooks/useButton`, `../types/Button.types`). In `hooks/` and `utils/`, an import from
   another top-level folder or another utils domain uses `@/` too. The build rewrites the alias to
-  relative paths in the JavaScript and the declarations, so `@/` never reaches `dist`.
+  relative paths in the JavaScript and the declarations, and fails if any import in `dist` is neither
+  relative nor a dependency or peer dependency, so `@/` never reaches consumers.
 - Hooks receive refs only (not elements, not "element or ref"). Pending: `useClickOutside`,
   `useDisableBackgroundScroll` and `useFocusTrap` still accept either, through `extractElementFromRef`,
   which `useMutationObserver` and `Modal` also use. It is pending removal; do not use it in new code.
