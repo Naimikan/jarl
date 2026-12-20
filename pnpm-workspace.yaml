@@ -12,6 +12,21 @@ ignoredBuiltDependencies:
   - esbuild
 strictDepBuilds: true
 
+# Supply chain. A compromised release is usually caught and unpublished within hours, so new versions
+# wait 3 days (Dependabot's cooldown matches). A version published with less trust than an earlier one
+# (no provenance where there was) and dependencies of dependencies from git or a URL fail the install.
+# A security fix that cannot wait 3 days goes in minimumReleaseAgeExclude, with its exact version.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  # Pinned by hand in ci.yml (`pnpm dlx`), where Dependabot does not update it.
+  - 'pkg-pr-new@0.0.96'
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+# Exact versions checked by hand. undici-types 6.21.0 (from @types/node 22): published in Nov 2024 by
+# its usual maintainer, without provenance.
+trustPolicyExclude:
+  - 'undici-types@6.21.0'
+
 # Versions shared by more than one package, and packages that must move together. A dependency used
 # by one package only, with nothing to stay in step with, keeps its range in that package.json.
 catalog:

@@ -66,8 +66,9 @@ npx biome check .                          # lint and formatting; `--write` fixe
 pnpm --filter @jarl/theme check:contrast   # if you changed theme colors
 ```
 
-CI runs Biome, the build, the typecheck and the tests on every pull request, and publishes a preview of
-both packages you can install to try the change. Biome errors and unformatted files fail the check;
+CI runs Biome, the build, the typecheck and the tests on every pull request, audits the workflows in
+`.github/workflows` with [zizmor](https://docs.zizmor.sh), and publishes a preview of both packages you
+can install to try the change. Biome errors and unformatted files fail the check;
 warnings do not, but do not add new ones.
 
 Some changes are breaking even when they look small: removing or renaming a prop, a `jarl-*` class or a
