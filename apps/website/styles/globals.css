@@ -33,6 +33,9 @@
 html {
   color: var(--site-text);
   background-color: var(--site-bg);
+  /* Thumb on the page background, so the viewport scrollbar has no separate gutter. */
+  scrollbar-color: light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700))
+    var(--site-bg);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 
