@@ -68,6 +68,9 @@
   --jarl-button-border-width: 0;
   --jarl-button-tint-hover: transparent;
 
+  /* Eleven 44px touch targets do not fit a phone; 24px still meets WCAG 2.5.8. */
+  --jarl-button-min-size: 24px;
+
   display: block;
   width: 100%;
 
@@ -92,6 +95,10 @@
   .color-overview__row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
+  }
+
+  .prose .color-overview__shades {
+    gap: 0.125rem;
   }
 
   .color-overview__steps > span {
