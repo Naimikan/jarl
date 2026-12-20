@@ -246,8 +246,16 @@
     gap: 1rem;
   }
 
+  .color-detail__sample {
+    padding: 0.5rem;
+  }
+
+  .color-detail__sample-text {
+    font-size: 1.5rem;
+  }
+
   .color-detail__sample-caption {
-    display: none;
+    font-size: 0.6875rem;
   }
 
   .color-detail__tokens {

@@ -72,10 +72,6 @@
       border-radius: 0;
     }
   }
-
-  .code-block__copy {
-    display: none;
-  }
 }
 
 .example__rows {
