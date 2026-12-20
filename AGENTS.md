@@ -80,14 +80,16 @@ Removing or renaming any of these props is a breaking change once the packages a
 
 ### @jarl/theme
 
-- Plain CSS, inside the `jarl` cascade layer, so the consumer's unlayered CSS always wins.
+- Plain CSS, inside the `jarl` cascade layer, tokens included, so the consumer's unlayered CSS always wins.
+  The build fails on a rule outside it.
 - Colors come from the tokens in `src/tokens.ts`, exposed as `--jarl-colors-<palette>-<shade>`.
 - Light and dark mode with `light-dark()`; the consumer's `color-scheme` decides.
 - Every text and border color meets WCAG 2.2 AA in both modes (`check:contrast`).
 - ESM only.
 
 Pending migration: the `Modal` and `AnchoredElement` files only define variables in `:root`,
-outside the `jarl` layer. They move into the layer along with the styles that come from `@jarl/react`.
+outside the `jarl` layer, and the build exempts them. They move into the layer along with the styles
+that come from `@jarl/react`.
 
 ### Folder structure
 
