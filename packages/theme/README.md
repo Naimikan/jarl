@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="120" src="https://raw.githubusercontent.com/Naimikan/jarl/main/apps/website/public/jarl.svg" alt="" />
+  <img width="120" src="https://raw.githubusercontent.com/Naimikan/jarl/main/apps/website/public/jarl.png" alt="" />
 </p>
 
 <h1 align="center">@jarl/theme</h1>
