@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Header } from '@/components/layout/Header';
 import { ROOT_METADATA, VIEWPORT } from '@/lib/metadata';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 import '@/styles/globals.css';
 
@@ -36,22 +37,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
     >
       <head>
         <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: needed to avoid FOUC
-          dangerouslySetInnerHTML={{
-            // biome-ignore lint/style/useNamingConvention: React's API name.
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('theme');
-                  if (theme) {
-                    document.documentElement.setAttribute('data-theme', theme);
-                  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: applies a stored theme before the first paint.
+          // biome-ignore lint/style/useNamingConvention: React's API name.
+          dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
         />
       </head>
       <body>
