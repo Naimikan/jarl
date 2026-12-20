@@ -156,6 +156,19 @@
       }
     },
     {
+      "includes": [
+        "packages/react/src/components/modal/components/Modal.tsx",
+        "packages/react/src/internals/anchored-element/components/AnchoredElement.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.{test,spec}.{ts,tsx}"],
       "linter": {
         "rules": {

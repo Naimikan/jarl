@@ -1,5 +1,6 @@
-import { createContext } from 'react';
+import { type Context, createContext } from 'react';
 
 import type { ModalContextType } from '../types/Modal.types';
 
-export const ModalContext = createContext<ModalContextType | null>(null);
+export const ModalContext: Context<ModalContextType | null> =
+  createContext<ModalContextType | null>(null);

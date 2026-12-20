@@ -3,7 +3,7 @@ export type UseAriaAttributesPropsParam = Record<string, unknown>;
 export const useAriaAttributes = (
   props: UseAriaAttributesPropsParam,
   excludedAttributes?: string[],
-) => {
+): Record<string, unknown> => {
   const ariaAttributes = Object.fromEntries(
     Object.entries(props)
       .filter(

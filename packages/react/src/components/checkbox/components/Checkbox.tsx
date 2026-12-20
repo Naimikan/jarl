@@ -1,6 +1,7 @@
 'use client';
 
 import { withClassName } from '@/utils/css/withClassName';
+import type { JarlComponent } from '@/utils/types/types';
 
 import { useCheckbox } from '../hooks/useCheckbox';
 import type { CheckboxProps } from '../types/Checkbox.types';
@@ -20,7 +21,7 @@ import type { CheckboxProps } from '../types/Checkbox.types';
  *
  * @see https://naimikan.github.io/jarl/docs/components/checkbox
  */
-export const Checkbox = ({ children, className, ref, ...props }: CheckboxProps) => {
+export const Checkbox: JarlComponent<CheckboxProps> = ({ children, className, ref, ...props }) => {
   const checkboxProps = useCheckbox({ ...props, ref });
 
   const inputClassName = withClassName('jarl-checkbox', className);

@@ -10,7 +10,7 @@ export interface UseSyncElementPropsParams {
   props: NoReservedPortalProps;
 }
 
-export const useSyncElementProps = ({ element, props }: UseSyncElementPropsParams) => {
+export const useSyncElementProps = ({ element, props }: UseSyncElementPropsParams): void => {
   const listenersRef = useRef<Record<string, EventListener>>({});
 
   useEffect(() => {

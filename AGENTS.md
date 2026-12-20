@@ -67,8 +67,10 @@ Pending migration: only `Button` and `Checkbox` follow these rules today. Do not
 component moves to the `Button` model:
 
 - `Input` (`BaseInput`, `InputNumberSuffix`), `Modal` and `AnchoredElement` import their own CSS. Their styles move to `@jarl/theme`.
-- `Modal.Title` has an `as` prop.
-- `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports.
+- `Modal.Title` has an `as` prop, so it has its own generic `TitleComponent` type instead of `JarlComponent`.
+- `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports. `AnchoredElement`
+  has static `Positions` and `TriggerEvents`. Both declare them in a local `ModalComponent` /
+  `AnchoredElementComponent` type, and `biome.json` turns off `useNamingConvention` in those two files for it.
 - `Modal` has an `align` prop: a design prop that belongs to the theme (as a `data-*` attribute). `AnchoredElement`'s `position` is behavior and stays.
 - `AnchoredElement`'s trigger sets an inline `pointer-events: none` when disabled.
 - `Input` and `Modal` have no axe-core or keyboard tests.

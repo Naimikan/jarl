@@ -9,7 +9,11 @@ export interface UseClickOutsideParams {
   rootElement: RefObject<HTMLElement | null> | HTMLElement | null;
 }
 
-export const useClickOutside = ({ callback, disabled, rootElement }: UseClickOutsideParams) => {
+export const useClickOutside = ({
+  callback,
+  disabled,
+  rootElement,
+}: UseClickOutsideParams): void => {
   const onClickOutsideRef = useLatest(callback);
 
   useEffect(() => {

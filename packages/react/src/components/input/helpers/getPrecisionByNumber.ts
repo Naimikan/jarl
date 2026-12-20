@@ -1,4 +1,4 @@
-export const getPrecisionByNumber = (number: number) => {
+export const getPrecisionByNumber = (number: number): number => {
   if (!number) {
     return 0;
   }

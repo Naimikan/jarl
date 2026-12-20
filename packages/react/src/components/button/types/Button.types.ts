@@ -2,6 +2,7 @@ import type {
   ComponentPropsWithRef,
   FocusEventHandler,
   KeyboardEventHandler,
+  MouseEvent,
   MouseEventHandler,
 } from 'react';
 
@@ -82,3 +83,31 @@ export interface UseButtonProps extends ButtonBaseProps {
    */
   nativeButton?: boolean;
 }
+
+/**
+ * What `useButton` returns: the props you passed, without the ones it handles, plus the behavior.
+ * Spread it on your element.
+ */
+export type UseButtonReturn<P extends UseButtonProps> = Omit<
+  P & UseButtonProps,
+  | 'onBlur'
+  | 'onKeyDown'
+  | 'onKeyUp'
+  | 'onClick'
+  | 'disabled'
+  | 'focusable'
+  | 'type'
+  | 'nativeButton'
+> & {
+  role?: 'button';
+  'aria-disabled': boolean | undefined;
+  disabled: boolean | undefined;
+  tabIndex: number | undefined;
+  type?: ComponentPropsWithRef<'button'>['type'];
+  'data-disabled': true | undefined;
+  'data-active': true | undefined;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
+  onKeyDown: KeyboardEventHandler<HTMLElement> | undefined;
+  onKeyUp: KeyboardEventHandler<HTMLElement> | undefined;
+  onBlur: FocusEventHandler<HTMLElement> | undefined;
+};

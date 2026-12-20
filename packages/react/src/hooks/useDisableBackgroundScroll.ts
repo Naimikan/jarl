@@ -14,7 +14,7 @@ export const useDisableBackgroundScroll = ({
   rootElement,
   disabled = false,
   recursive = false,
-}: UseDisableBackgroundScrollParams) => {
+}: UseDisableBackgroundScrollParams): void => {
   useLayoutEffect(() => {
     const finalRootElement = extractElementFromRef(rootElement);
 

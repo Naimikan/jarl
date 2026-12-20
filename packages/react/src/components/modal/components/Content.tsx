@@ -2,6 +2,8 @@
 
 import { type ReactNode, useCallback, useRef } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { useClickOutside } from '../../../hooks/useClickOutside';
 import { useEscape } from '../../../hooks/useEscape';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
@@ -18,7 +20,7 @@ export interface ContentProps {
   className?: string;
 }
 
-export const Content = ({ className, children }: ContentProps) => {
+export const Content: JarlComponent<ContentProps> = ({ className, children }) => {
   const {
     appendTo,
     titleId,

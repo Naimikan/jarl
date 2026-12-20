@@ -2,6 +2,8 @@
 
 import { type ReactNode, useCallback } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { withClassName } from '../../../utils/css/withClassName';
 import { AnimationStates } from '../../animation-state';
 import { Portal } from '../../portal';
@@ -22,7 +24,7 @@ export interface AnchorContentProps {
   children: ReactNode | ChildrenAsFunction;
 }
 
-export const AnchorContent = ({ children }: AnchorContentProps) => {
+export const AnchorContent: JarlComponent<AnchorContentProps> = ({ children }) => {
   const context = useAnchoredContext();
   const {
     id,

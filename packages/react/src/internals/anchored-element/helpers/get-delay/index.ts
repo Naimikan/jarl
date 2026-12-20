@@ -1,4 +1,4 @@
-export const getDelay = (delay: number | [number, number]) => {
+export const getDelay = (delay: number | [number, number]): { start: number; end: number } => {
   if (typeof delay === 'number' && Number.isInteger(delay)) {
     return {
       start: delay,

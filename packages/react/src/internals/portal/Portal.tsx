@@ -3,13 +3,15 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { createElementWithProps } from './helpers/createElementWithProps';
 import { useParentElement } from './hooks/useParentElement';
 import { useSyncElementProps } from './hooks/useSyncElementProps';
 import { PortalContext } from './Portal.context';
 import type { PortalProps } from './Portal.types';
 
-export const Portal = ({ appendTo, children, ref, ...props }: PortalProps) => {
+export const Portal: JarlComponent<PortalProps> = ({ appendTo, children, ref, ...props }) => {
   const parentElementInContext = useParentElement(appendTo);
   const portalElementRef = useRef<HTMLElement | null>(null);
 

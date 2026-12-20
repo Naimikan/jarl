@@ -11,7 +11,7 @@ export interface UseEscapeParams {
 const isEscapeKeyPressed = (event: KeyboardEvent) =>
   event.key === 'Escape' || event.code === 'Escape';
 
-export const useEscape = ({ callback, disabled, capture = false }: UseEscapeParams) => {
+export const useEscape = ({ callback, disabled, capture = false }: UseEscapeParams): void => {
   const onEscapeRef = useLatest(callback);
 
   useEffect(() => {

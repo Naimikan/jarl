@@ -1,6 +1,7 @@
 'use client';
 
 import { withClassName } from '@/utils/css/withClassName';
+import type { JarlComponent } from '@/utils/types/types';
 
 import { useButton } from '../hooks/useButton';
 import type { ButtonProps } from '../types/Button.types';
@@ -21,7 +22,7 @@ import type { ButtonProps } from '../types/Button.types';
  *
  * @see https://naimikan.github.io/jarl/docs/components/button
  */
-export const Button = ({ children, className, ref, ...props }: ButtonProps) => {
+export const Button: JarlComponent<ButtonProps> = ({ children, className, ref, ...props }) => {
   const buttonProps = useButton(props);
 
   return (

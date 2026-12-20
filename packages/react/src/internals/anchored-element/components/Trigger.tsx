@@ -1,6 +1,8 @@
 'use client';
 
-import { type ComponentPropsWithRef, cloneElement, type Ref } from 'react';
+import { type ComponentPropsWithRef, cloneElement, type ReactNode, type Ref } from 'react';
+
+import type { JarlComponent } from '@/utils/types/types';
 
 import { AnimationStates } from '../../animation-state';
 import { TriggerEvents } from '../constants';
@@ -21,13 +23,13 @@ export interface WrapperProps extends ComponentPropsWithRef<'span'> {
   children: ElementWithRef;
 }
 
-export const Wrapper = ({ children, ref, ...props }: WrapperProps) => (
+export const Wrapper = ({ children, ref, ...props }: WrapperProps): ReactNode => (
   <span ref={ref} {...props}>
     {children}
   </span>
 );
 
-export const AnchorTrigger = ({ children }: AnchorTriggerProps) => {
+export const AnchorTrigger: JarlComponent<AnchorTriggerProps> = ({ children }) => {
   const context = useAnchoredContext();
   const { id, contentId, triggerId, disabledTrigger, animationState, triggerEvents } = context;
 

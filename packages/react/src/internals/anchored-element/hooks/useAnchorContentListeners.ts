@@ -7,7 +7,7 @@ import { TriggerEvents } from '../constants';
 import { getPosition } from '../helpers/get-position';
 import { useAnchoredContext } from './useAnchoredContext';
 
-export const useContentListeners = () => {
+export const useContentListeners = (): void => {
   const context = useAnchoredContext();
   const {
     allowedPositions,

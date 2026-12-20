@@ -1,1 +1,2 @@
-export const isDefined = (value?: unknown) => typeof value !== 'undefined';
+export const isDefined = (value?: unknown): value is NonNullable<unknown> | null =>
+  typeof value !== 'undefined';

@@ -1,5 +1,7 @@
 'use client';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { Button } from '../../../components/button';
 import { withClassName } from '../../../utils/css/withClassName';
 import { useModalContext } from '../hooks/useModalContext';
@@ -10,7 +12,7 @@ export interface CloseButtonProps {
   className?: string;
 }
 
-export const CloseButton = ({ className }: CloseButtonProps) => {
+export const CloseButton: JarlComponent<CloseButtonProps> = ({ className }) => {
   const { onCloseRequested } = useModalContext();
 
   return (

@@ -1,7 +1,11 @@
 {
   "extends": "@jarl/typescript-config/browser",
   "compilerOptions": {
-    "rootDir": "src"
+    "rootDir": "src",
+    // Public types are written, not inferred: a change in an implementation cannot change a .d.ts
+    // unnoticed, and declarations can be emitted file by file.
+    "declaration": true,
+    "isolatedDeclarations": true
   },
   "include": ["src"],
   "exclude": ["dist", "node_modules"]

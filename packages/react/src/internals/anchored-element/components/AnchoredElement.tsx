@@ -1,6 +1,17 @@
 'use client';
 
-import { createContext, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  type Context,
+  createContext,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import type { JarlComponent } from '@/utils/types/types';
 
 import { useClickOutside } from '../../../hooks/useClickOutside';
 import { useDisableBackgroundScroll } from '../../../hooks/useDisableBackgroundScroll';
@@ -18,9 +29,15 @@ import type {
   AnchoredElementProps,
 } from '../types/AnchoredElement.types';
 
-export const AnchoredElementContext = createContext<AnchoredElementContextType | null>(null);
+export const AnchoredElementContext: Context<AnchoredElementContextType | null> =
+  createContext<AnchoredElementContextType | null>(null);
 
-export const AnchoredElement = ({
+type AnchoredElementComponent = JarlComponent<AnchoredElementProps> & {
+  Positions: typeof Positions;
+  TriggerEvents: typeof TriggerEvents;
+};
+
+export const AnchoredElement: AnchoredElementComponent = ({
   allowedPositions,
   appendTo,
   avoidPositionRecalculation = false,
@@ -50,7 +67,7 @@ export const AnchoredElement = ({
   onStartClose,
   onClosed,
   onPositionChanged,
-}: AnchoredElementProps) => {
+}) => {
   const anchoredElementId = useId();
   const anchoredElementContentId = `${anchoredElementId}:content`;
   const triggerElementId = `${anchoredElementId}:trigger`;

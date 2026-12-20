@@ -48,6 +48,9 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
     native props (`checked`/`value` and `onChange`) and with the component's own callback
     (`onCheckedChange`...). Cover this in `<Name>.form.test.tsx`, as in Checkbox, without depending on
     any form library.
+14. Public types are written, not inferred (`isolatedDeclarations` is on). A component is typed as
+    `JarlComponent<NameProps>` and sets `displayName` to `Jarl.<Name>`. A hook's return type is named
+    `Use<Name>Return` and exported next to `Use<Name>Props`.
 
 ## Documentation page
 
@@ -111,6 +114,7 @@ Button: Only activate on Space key up when the key went down on the same element
 ## Checklist for a component PR
 
 - [ ] Hook exported from the component's `index.ts`
+- [ ] Component typed `JarlComponent<NameProps>`; hook return typed `Use<Name>Return` and exported from `index.ts` (rule 14)
 - [ ] Imports from outside the component's folder use the `@/` alias; imports inside it stay relative
 - [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)

@@ -9,7 +9,7 @@ type EventHandlers = {
   [key: string]: EventListener;
 };
 
-export const useTriggerListeners = () => {
+export const useTriggerListeners = (): void => {
   const context = useAnchoredContext();
   const { animationState, interactive, disableBackgroundScroll, triggerEvents, show, hide } =
     context;

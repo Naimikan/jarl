@@ -3,7 +3,17 @@ export interface GetOffsetFromParent {
   parentElement: HTMLElement;
 }
 
-export const getOffsetFromParent = ({ parentElement, element }: GetOffsetFromParent) => {
+export const getOffsetFromParent = ({
+  parentElement,
+  element,
+}: GetOffsetFromParent): {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  width: number;
+  height: number;
+} => {
   const parentElementPosition = parentElement.getBoundingClientRect();
   const elementPosition = element.getBoundingClientRect();
 

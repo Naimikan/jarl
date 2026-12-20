@@ -8,7 +8,7 @@ interface GetArrowHeightParams {
   position: PositionWithoutAuto;
 }
 
-export const getArrowHeight = ({ arrowElement, position }: GetArrowHeightParams) => {
+export const getArrowHeight = ({ arrowElement, position }: GetArrowHeightParams): number => {
   if (arrowElement) {
     const arrowStyles = window.getComputedStyle(arrowElement);
 

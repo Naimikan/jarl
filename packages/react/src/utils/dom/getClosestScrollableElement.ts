@@ -1,4 +1,4 @@
-export const getClosestScrollableElement = (element: HTMLElement | null) => {
+export const getClosestScrollableElement = (element: HTMLElement | null): HTMLElement | null => {
   if (element && element !== document.documentElement) {
     let { parentElement } = element;
 
