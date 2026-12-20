@@ -91,7 +91,7 @@ In older browsers the component styles break, fully or in part. The components t
 
 ## Overriding the theme
 
-The component styles live in the `jarl` cascade layer. Any CSS of yours that is not in a layer wins over them, whatever its specificity, so you can restyle a component with a plain class.
+The tokens and the component styles live in the `jarl` cascade layer. Any CSS of yours that is not in a layer wins over them, whatever its specificity and wherever you import it, so you can restyle a component with a plain class. CSS in a layer of yours wins when that layer comes after `jarl` in the layer order. The Modal and AnchoredElement variables are still outside the layer: they move into it when those components are reworked.
 
 For smaller changes, each component reads CSS variables you can set on the component or on any ancestor. Button's are listed in [Customizing the theme](/docs/components/button#customizing-the-theme).
 

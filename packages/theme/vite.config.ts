@@ -37,6 +37,52 @@ export const generateCssVars = ({ tokensObj, prefix }: GenerateCssVarsParams) =>
 const DIST_DIR = path.resolve(import.meta.dirname, 'dist');
 const COMPONENTS_DIR = path.resolve(import.meta.dirname, 'src/components');
 
+// Still define variables in `:root` outside the layer: they move in with their migration (AGENTS.md).
+const UNLAYERED_PENDING_MIGRATION = new Set(['anchored-element', 'modal']);
+
+// Everything the theme defines lives in the `jarl` layer, so the consumer's unlayered CSS always wins.
+// Braces inside strings are not understood: unbalanced braces fail too, so nothing is skipped silently.
+const assertLayered = (css: string, source: string) => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let depth = 0;
+  let statement = '';
+
+  for (const char of withoutComments) {
+    if (depth === 0) {
+      statement += char;
+    }
+
+    if (char === '{' || char === ';') {
+      if (depth === 0 && !/^@layer jarl\s*[{;]$/.test(statement.trim())) {
+        throw new Error(`${source}: \`${statement.trim()}\` is outside \`@layer jarl\``);
+      }
+
+      if (depth === 0) {
+        statement = '';
+      }
+    }
+
+    if (char === '{') {
+      depth += 1;
+    } else if (char === '}') {
+      depth -= 1;
+      statement = depth === 0 ? '' : statement;
+
+      if (depth < 0) {
+        throw new Error(`${source}: unbalanced braces`);
+      }
+    }
+  }
+
+  if (depth !== 0) {
+    throw new Error(`${source}: unbalanced braces`);
+  }
+
+  if (statement.trim()) {
+    throw new Error(`${source}: \`${statement.trim()}\` is outside \`@layer jarl\``);
+  }
+};
+
 const buildCssFiles = () => {
   if (!fs.existsSync(DIST_DIR)) {
     fs.mkdirSync(DIST_DIR, { recursive: true });
@@ -44,7 +90,9 @@ const buildCssFiles = () => {
 
   const colorsCssVars = generateCssVars({ tokensObj: colors, prefix: '--jarl-colors' });
 
-  const tokensCss = `:root {\n${colorsCssVars}}\n`;
+  const tokensCss = `@layer jarl {\n:root {\n${colorsCssVars}}\n}\n`;
+
+  assertLayered(tokensCss, 'tokens.css');
   fs.writeFileSync(path.join(DIST_DIR, 'tokens.css'), tokensCss, 'utf8');
 
   let componentsCss = '';
@@ -62,6 +110,10 @@ const buildCssFiles = () => {
 
     if (fs.existsSync(stylesRoute)) {
       const componentCss = fs.readFileSync(`${each.parentPath}/${each.name}/styles.css`, 'utf-8');
+
+      if (!UNLAYERED_PENDING_MIGRATION.has(each.name)) {
+        assertLayered(componentCss, `${each.name}/styles.css`);
+      }
 
       componentsCss += `${componentCss}`;
     }
