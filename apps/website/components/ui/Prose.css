@@ -145,3 +145,61 @@
     overflow-wrap: normal;
   }
 }
+
+/* On a phone the last columns of a table end up off screen or a few words wide: each row becomes a block.
+ * `bin/rehype-table-layout.mjs` sets the attributes this relies on. */
+@media (max-width: 36rem) {
+  .prose table[data-compact] {
+    min-width: 0;
+  }
+
+  .prose table:not([data-compact]) {
+    display: block;
+    min-width: 0;
+
+    thead,
+    td[data-empty] {
+      /* Hidden from view only, so screen readers keep each cell under its header. */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem 0.75rem;
+      align-items: baseline;
+      padding-block: 0.875rem;
+      border-block-end: 1px solid var(--site-border-subtle);
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    td:first-child,
+    td:last-child {
+      flex-basis: 100%;
+    }
+
+    td:first-child {
+      font-weight: 600;
+      color: var(--site-text-strong);
+    }
+
+    td[data-label]::before {
+      color: var(--site-text-muted);
+      /* Screen readers already announce the header, so the label is for the eye only. */
+      content: attr(data-label) " " / "";
+    }
+  }
+}

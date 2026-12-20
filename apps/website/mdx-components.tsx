@@ -14,11 +14,20 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     a: ({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) =>
       href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />,
     pre: CodeBlock,
+    // Explicit roles: Safari drops table semantics when CSS changes `display`, as tables do on phones.
+    /* biome-ignore-start lint/a11y/noRedundantRoles: see above. */
     table: (props: ComponentPropsWithoutRef<'table'>) => (
       <div className="table-scroll">
-        <table {...props} />
+        <table role="table" {...props} />
       </div>
     ),
+    thead: (props: ComponentPropsWithoutRef<'thead'>) => <thead role="rowgroup" {...props} />,
+    tbody: (props: ComponentPropsWithoutRef<'tbody'>) => <tbody role="rowgroup" {...props} />,
+    tr: (props: ComponentPropsWithoutRef<'tr'>) => <tr role="row" {...props} />,
+    // biome-ignore lint/a11y/useSemanticElements: it is a <th>; the role is explicit for the same reason.
+    th: (props: ComponentPropsWithoutRef<'th'>) => <th role="columnheader" {...props} />,
+    td: (props: ComponentPropsWithoutRef<'td'>) => <td role="cell" {...props} />,
+    /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
     Example,
     ...components,
   };
