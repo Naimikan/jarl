@@ -63,7 +63,10 @@
         "noUnusedFunctionParameters": "error",
         "noUnusedImports": "error",
         "noUnusedVariables": "error",
-        "useExhaustiveDependencies": "error"
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": { "hooks": [{ "name": "useLatest", "stableResult": true }] }
+        }
       },
       "security": {
         "noDangerouslySetInnerHtml": "error",
@@ -203,14 +206,7 @@
       }
     },
     {
-      "includes": [
-        "packages/react/src/components/modal/**",
-        "packages/react/src/internals/anchored-element/**",
-        "packages/react/src/hooks/useClickOutside.ts",
-        "packages/react/src/hooks/useEscape.ts",
-        "packages/react/src/hooks/useFocusTrap.ts",
-        "packages/react/src/hooks/useInterval.ts"
-      ],
+      "includes": ["packages/react/src/internals/anchored-element/**"],
       "linter": {
         "rules": {
           "correctness": {

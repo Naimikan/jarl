@@ -93,7 +93,7 @@ describe('isDefined', () => {
 
     it('returns false for a missing object property', () => {
       const obj: Record<string, unknown> = {};
-      expect(isDefined(obj['missing'])).toBe(false);
+      expect(isDefined(obj.missing)).toBe(false);
     });
   });
 });

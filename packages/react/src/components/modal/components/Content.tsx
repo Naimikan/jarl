@@ -64,7 +64,7 @@ export const Content: JarlComponent<ContentProps> = ({ className, children }) =>
 
       onClosed?.();
     }
-  }, [animationState, onClosed, onOpened, setAnimationState]);
+  }, [animationState, onClosed, onOpened, restoreToTriggerFocusRef, setAnimationState]);
 
   const closeCallback = useCallback(() => {
     if (isOpened) {

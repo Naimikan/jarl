@@ -92,7 +92,7 @@ describe('isNull', () => {
 
     it('returns false for a missing object property', () => {
       const obj: Record<string, unknown> = {};
-      expect(isNull(obj['missing'])).toBe(false);
+      expect(isNull(obj.missing)).toBe(false);
     });
   });
 });

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { JarlComponent } from '@/utils/types/types';
 
 import { useDisableBackgroundScroll } from '../../../hooks/useDisableBackgroundScroll';
-import { useLatest } from '../../../hooks/useLatest';
 import { type AnimationState, AnimationStates } from '../../../internals/animation-state';
 import { extractElementFromRef } from '../../../utils/react/extractElementFromRef';
 import { Positions } from '../constants';
@@ -56,12 +55,6 @@ export const Modal: ModalComponent = ({
   const modalContentId = `${modalId}:content`;
 
   const restoreToTriggerFocusRef = useRef<HTMLElement | null>(null);
-
-  const onOpenedRef = useLatest(onOpened);
-  const onClosedRef = useLatest(onClosed);
-  const onCloseRequestedRef = useLatest(onCloseRequested);
-  const onEscapeRef = useLatest(onEscapeProp);
-  const onClickOutsideRef = useLatest(onClickOutsideProp);
 
   const [animationState, setAnimationState] = useState<AnimationState>(
     opened ? AnimationStates.opening : AnimationStates.closed,
@@ -126,11 +119,11 @@ export const Modal: ModalComponent = ({
       initialFocusRef,
       restoreToTriggerFocusRef,
       setAnimationState,
-      onOpened: onOpenedRef.current,
-      onClosed: onClosedRef.current,
-      onCloseRequested: onCloseRequestedRef.current,
-      onEscape: onEscapeRef.current,
-      onClickOutside: onClickOutsideRef.current,
+      onOpened,
+      onClosed,
+      onCloseRequested,
+      onEscape: onEscapeProp,
+      onClickOutside: onClickOutsideProp,
     }),
     [
       modalId,
@@ -145,6 +138,12 @@ export const Modal: ModalComponent = ({
       justify,
       avoidCloseOnClickOutside,
       avoidCloseOnEscape,
+      initialFocusRef,
+      onOpened,
+      onClosed,
+      onCloseRequested,
+      onEscapeProp,
+      onClickOutsideProp,
     ],
   );
 
