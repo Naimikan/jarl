@@ -12,7 +12,8 @@ release branches: every PR targets `main`.
    the first release reaches npm, skip this step: the first release publishes the version in
    `package.json` as it is.
 2. **CI builds a preview.** Every PR gets installable builds from [pkg.pr.new](https://pkg.pr.new); a bot
-   comments the install commands on the PR. Nothing is published to npm.
+   comments the install commands on the PR, with links that open the apps in `examples` in StackBlitz with
+   those builds. Nothing is published to npm.
 3. **Merging to `main` updates the release PR.** [release.yml](.github/workflows/release.yml) collects
    the pending changesets into one PR, "chore: release packages", that bumps the versions and writes the
    changelogs. Several PRs go into the same release until that PR is merged.

@@ -12,8 +12,8 @@ Two packages, released together with the same version number:
 - [`@jarl/theme`](packages/theme): the official theme, in plain CSS. It styles the `jarl-*` classes and
   `data-*` attributes the components render.
 
-The repository also holds the documentation website (`apps/website`) and a Storybook playground
-(`apps/playground`).
+The repository also holds the documentation website (`apps/website`), a Storybook playground
+(`apps/playground`) and two small apps that use both packages, with Vite and with Next.js (`examples`).
 
 ## Setting up
 
@@ -34,6 +34,7 @@ pnpm docs:dev                              # the website, with the docs pages
 pnpm --filter @jarl/playground storybook   # Storybook
 pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch mode
 pnpm test:website                          # builds the website and tests every page in Chromium
+pnpm --filter @jarl/example-vite dev       # an example (or `example-next`), after `pnpm devbuild`
 ```
 
 ## Making a change
@@ -56,7 +57,7 @@ pnpm test:website                          # builds the website and tests every 
    ```
 
    Start the description with the component it is about (`Button: ...`). Changes to the website, the
-   playground or the tooling do not need one. [RELEASING.md](RELEASING.md) explains what happens after
+   playground, the examples or the tooling do not need one. [RELEASING.md](RELEASING.md) explains what happens after
    the merge.
 
 Everything in the repository is written in English: code, comments, tests, commits and docs.
@@ -79,8 +80,8 @@ CI runs Biome, the build, the typecheck, the tests, the theme's contrast check, 
 check ([publint](https://publint.dev) and [attw](https://arethetypeswrong.github.io)) and the bundle
 sizes on every pull request, audits the workflows in
 `.github/workflows` with [zizmor](https://docs.zizmor.sh), and publishes a preview of both packages you
-can install to try the change. Biome errors and unformatted files fail the check;
-warnings do not, but do not add new ones.
+can install to try the change, or open in StackBlitz with the apps in `examples`. Biome errors and
+unformatted files fail the check; warnings do not, but do not add new ones.
 
 Some changes are breaking even when they look small: removing or renaming a prop, a `jarl-*` class or a
 `data-*` attribute breaks code that uses `@jarl/react` and styles written for `@jarl/theme`. Say so in

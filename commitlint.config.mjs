@@ -5,7 +5,18 @@ export default {
     'scope-enum': [
       2,
       'always',
-      ['react', 'theme', 'website', 'playground', 'configs', 'ci', 'deps', 'deps-dev', 'release'],
+      [
+        'react',
+        'theme',
+        'website',
+        'playground',
+        'examples',
+        'configs',
+        'ci',
+        'deps',
+        'deps-dev',
+        'release',
+      ],
     ],
   },
 };

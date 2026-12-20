@@ -2,6 +2,7 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'packages/configs/*'
+  - 'examples/*'
 
 # Dependency install scripts. pnpm runs none unless allowed (onlyBuiltDependencies). These two
 # only verify, or build from source, a native binary that pnpm already installs prebuilt for the
