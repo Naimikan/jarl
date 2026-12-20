@@ -143,7 +143,6 @@
       "includes": [
         "packages/react/src/index.ts",
         "packages/react/src/{components,internals}/*/index.ts",
-        "packages/react/src/utils/index.ts",
         "packages/theme/src/index.ts",
         "packages/react/src/internals/animation-state/index.ts"
       ],
