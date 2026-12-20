@@ -1,0 +1,131 @@
+# Using with other CSS
+
+`@jarl/theme` puts all its rules in the `jarl` cascade layer. Where that layer sits among the rest of your CSS decides who wins a conflict. This page shows how to place it next to Tailwind CSS, other layered CSS and plain CSS, and how to adjust the theme from each.
+
+## How the layer decides
+
+Two rules of the cascade apply, whatever the specificity of the selectors:
+
+- CSS that is not in any layer wins over CSS in a layer.
+- Between layers, the one declared later wins.
+
+Both apply to normal declarations. The theme uses no `!important`, so an `!important` declaration of yours wins over it in any case.
+
+A layer is declared the first time it appears: in an `@layer` statement, an `@layer` block or an `@import ... layer()`. A `@layer` statement at the top of your stylesheet fixes the order of every layer it names, before any of them has content:
+
+```css
+@layer reset, jarl, app;
+```
+
+Here `app` wins over `jarl`, and `jarl` wins over `reset`.
+
+## Tailwind CSS v4
+
+Tailwind declares its own layers: `theme`, `base`, `components` and `utilities`. Place `jarl` between `base` and `components` with a statement before the imports:
+
+```css
+@layer theme, base, jarl, components, utilities;
+
+@import 'tailwindcss';
+@import '@jarl/theme/index.css';
+```
+
+Both neighbors matter:
+
+- After `base`: Tailwind's preflight resets buttons and form controls (no border, transparent background). If `jarl` came before `base`, the reset would remove the theme's styles. This happens if you import the theme before Tailwind without the statement.
+- Before `utilities`: a utility class on a Jarl component overrides the theme. If `jarl` came after `utilities`, it would win and the classes would do nothing. This happens if you import the theme after Tailwind without the statement.
+
+In Next.js, put the statement and both imports in the same stylesheet, such as `app/globals.css`, and import only that file from your layout.
+
+### Utilities on Jarl components
+
+With that order, utilities apply as on any other element:
+
+```tsx
+<Button className="rounded-full px-6">Save</Button>
+```
+
+To change a value the theme keeps in a CSS variable, set the variable with an arbitrary property:
+
+```tsx
+<Button className="[--jarl-button-radius:9999px]">Save</Button>
+```
+
+### Dark mode
+
+The theme follows the page's `color-scheme` (see [Light and dark mode](/docs/theme#light-and-dark-mode)). Tailwind's `dark:` variant follows the operating system by default. Set `color-scheme` to the same signal so both change together:
+
+```css
+:root {
+  color-scheme: light dark;
+}
+```
+
+If your site has its own switch, point both at the same attribute:
+
+```css
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+```
+
+## Other layered CSS
+
+A reset, another component library or your own layers work the same way: name them all in one statement at the top of your entry stylesheet, in the order they should win, and put `jarl` where it belongs. A reset goes before it; anything meant to override the theme goes after:
+
+```css
+@layer reset, jarl, components;
+
+@import './reset.css' layer(reset);
+@import '@jarl/theme/index.css';
+@import './components.css' layer(components);
+```
+
+## Plain CSS, CSS Modules and CSS-in-JS
+
+CSS outside any layer always wins over the theme, wherever it is imported. Plain stylesheets, CSS Modules and most CSS-in-JS libraries produce unlayered CSS, so they need no setup. If a library puts its styles in a layer of its own, declare its order as above.
+
+## Ways to adjust the theme
+
+From the smallest change to the largest:
+
+1. **Component variables.** Each component reads CSS variables at the element. Set them on the component or on a class of yours. A variable set on an ancestor reaches the component only when the theme does not set it on the element itself: Button sets its colors on the button, so [select the buttons](/docs/components/button#customizing-the-theme) to change those. Sizes and spacing reach it from a container:
+
+   ```css
+   .toolbar {
+     --jarl-button-radius: 9999px;
+     --jarl-button-px: 1rem;
+   }
+   ```
+
+   The variables of each component are listed on its page: [Button](/docs/components/button#css-variables), [Checkbox](/docs/components/checkbox#css-variables).
+
+2. **Tokens.** Redefine a color token, and every component that uses it changes with it:
+
+   ```css
+   :root {
+     --jarl-colors-blue-500: #1d4ed8;
+   }
+   ```
+
+3. **Your own rules.** Select the theme's classes and the `data-*` attributes it styles, those the components render and those you pass, with any specificity, since your CSS is outside the layer:
+
+   ```css
+   .jarl-button[data-variant='outline'] {
+     border-style: dashed;
+   }
+
+   .jarl-checkbox-label:has(.jarl-checkbox[data-disabled]) {
+     cursor: not-allowed;
+   }
+   ```
+
+The theme checks the contrast of its own colors. When you change colors, check the contrast of yours: the [color explorer](/docs/theme#colors) shows the ratio of each shade with `white` and `black`.
+
+The Modal and AnchoredElement variables are still outside the `jarl` layer: they move into it when those components are reworked.

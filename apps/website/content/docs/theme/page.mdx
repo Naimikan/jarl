@@ -97,16 +97,4 @@ In older browsers the component styles break, fully or in part. The components t
 
 ## Overriding the theme
 
-The tokens and the component styles live in the `jarl` cascade layer. Any CSS of yours that is not in a layer wins over them, whatever its specificity and wherever you import it, so you can restyle a component with a plain class. CSS in a layer of yours wins when that layer comes after `jarl` in the layer order. The Modal and AnchoredElement variables are still outside the layer: they move into it when those components are reworked.
-
-For smaller changes, each component reads CSS variables you can set on the component or on any ancestor. Button's are listed in [Customizing the theme](/docs/components/button#customizing-the-theme).
-
-You can also redefine a token, and every component that uses it changes with it:
-
-```css
-:root {
-  --jarl-colors-blue-500: #1d4ed8;
-}
-```
-
-The theme checks the contrast of its own colors. If you change them, check yours: the explorer above shows the ratio of each shade with `white` and `black`.
+The tokens and the component styles live in the `jarl` cascade layer, so any CSS of yours that is not in a layer wins over them without extra specificity. If your project uses Tailwind CSS or other cascade layers, the order of the layers decides who wins: see [Using with other CSS](/docs/theme/integration), which also shows how to adjust the theme through its variables, its tokens or your own rules.
