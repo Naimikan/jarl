@@ -27,6 +27,13 @@ Load the theme once, at the root of your application, if you want the default st
 @import '@jarl/theme/index.css';
 ```
 
+Or only the tokens and the Button styles, if every component you use has its own file (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl/theme/tokens.css';
+@import '@jarl/theme/button.css';
+```
+
 ## Anatomy
 
 `Button` is a single part. It renders one `<button>` element, forwards `ref` to it, appends your `className` after `jarl-button` and passes every other prop through.
