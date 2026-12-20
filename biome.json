@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.svg", "!.changeset/*.md", "!**/CHANGELOG.md", "!pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!**/*.svg",
+      "!.changeset/*.md",
+      "!**/CHANGELOG.md",
+      "!pnpm-lock.yaml",
+      "!.claude/agents"
+    ]
   },
   "assist": {
     "actions": {
