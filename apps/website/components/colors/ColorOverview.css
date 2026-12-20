@@ -82,6 +82,19 @@
       0 0 0 2px var(--site-bg),
       0 0 0 3px var(--site-text-muted);
   }
+
+  /* The theme's ring sits 6px out and covers half of each neighbor; this one hugs the swatch. */
+  &:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: none;
+
+    .color-overview__swatch {
+      box-shadow:
+        0 0 0 2px var(--site-bg),
+        0 0 0 4px var(--site-text-strong);
+    }
+  }
 }
 
 .prose .color-overview__steps li {
