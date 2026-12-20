@@ -166,4 +166,4 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: ./.github/workflows/deploy-docs.yml
+    uses: $/.github/workflows/deploy-docs.yml

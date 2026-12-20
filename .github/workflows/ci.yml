@@ -83,6 +83,8 @@ jobs:
         with:
           advanced-security: false
           annotations: true
+          # Pinned: a new zizmor release can add audits that fail this check. Update it by hand.
+          version: 1.33.1
 
   # Installable builds of this PR, without publishing to npm: https://pkg.pr.new
   # Needs the pkg.pr.new GitHub App installed on the repository. See RELEASING.md.
