@@ -89,7 +89,7 @@ describe('isDefinedAndNotNull', () => {
 
     it('returns false for a missing object property', () => {
       const obj: Record<string, unknown> = {};
-      expect(isDefinedAndNotNull(obj['missing'])).toBe(false);
+      expect(isDefinedAndNotNull(obj.missing)).toBe(false);
     });
 
     it('returns true for an object property set to an explicit value', () => {
