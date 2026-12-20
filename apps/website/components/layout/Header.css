@@ -6,9 +6,8 @@
   border-block-end: 1px solid var(--site-border-subtle);
 
   /*
-   * Translucent: the page shows through, blurred, as it scrolls under the header. The blur is on a
-   * pseudo-element: on the header itself, `backdrop-filter` would make it the containing block of the
-   * mobile menu's fixed panel, which would then be cut to the header's height.
+   * On the header itself, `backdrop-filter` would make it the containing block of the mobile menu's
+   * fixed panel, cutting the panel to the header's height.
    */
   &::before {
     position: absolute;
@@ -85,7 +84,6 @@ a.header__nav-link {
   align-items: center;
 }
 
-/* Icon-only Jarl ghost buttons: square, 36px (above the 24px target minimum). */
 .header__icon-button {
   --jarl-button-min-size: 2.25rem;
   --jarl-button-px: 0;
@@ -106,7 +104,6 @@ a.header__nav-link {
   }
 }
 
-/* On phones, Docs and Guides move into the menu. */
 @media (max-width: 36rem) {
   .header__nav {
     display: none;

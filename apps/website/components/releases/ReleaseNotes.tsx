@@ -36,7 +36,6 @@ const Entry = ({ entry }: { entry: ChangeEntry }) => (
   </li>
 );
 
-/** The full notes of one release, grouped by component. */
 export const ReleaseNotes = ({ release }: { release: Release }) => (
   <>
     <h1>v{release.version}</h1>

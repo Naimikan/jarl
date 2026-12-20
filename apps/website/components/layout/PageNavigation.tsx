@@ -9,7 +9,6 @@ export interface PageNavigationProps {
   href: string;
 }
 
-/** Previous and next docs pages, in sidebar order. */
 export const PageNavigation = ({ href }: PageNavigationProps) => {
   const pages = NAVIGATION.flatMap((section) => section.items);
   const index = pages.findIndex((page) => page.href === href);

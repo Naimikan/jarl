@@ -1,26 +1,4 @@
 @layer jarl {
-  /*
-   * Checkbox theme for @jarl/react.
-   *
-   * The headless Checkbox renders `<input type="checkbox" class="jarl-checkbox">`, wrapped in
-   * `<label class="jarl-checkbox-label">` when it has children. The theme reads:
-   *   - `:checked` / `:indeterminate` on a native input (plus `data-indeterminate`, which the mixed state
-   *     has before hydration), `data-state` (checked | unchecked | indeterminate)
-   *     on an element driven by `useCheckbox({ nativeInput: false })`.
-   *   - `data-disabled` and `data-invalid`, set by the component in both cases.
-   * `.jarl-checkbox-label` lays out the box and the text, and follows the state of its checkbox (`:has`).
-   *
-   * Accessibility notes (WCAG 2.2, assuming the page background is `--jarl-colors-white` / `black`):
-   *   - Box border, checked fill, check mark and focus ring reach 3:1 against what they sit on, in light
-   *     and dark (1.4.11), and the invalid label text 4.5:1 (1.4.3) (`pnpm --filter @jarl/theme check:contrast`).
-   *   - The box is 1rem, but its click target is at least 24px (2.5.8), and the label adds its text.
-   *   - On hover, an unchecked box previews the mark at half opacity, only where the primary pointer can
-   *     hover. Set `--jarl-checkbox-hover-indicator-opacity: 0` to turn it off.
-   *   - The focus ring is 2px, around the label (4px away) or, without one, around the box (2px away)
-   *     (2.4.7, 2.4.13).
-   *   - Invalid is not only a color: describe the error with text (`aria-describedby`).
-   *   - Forced colors keep the box, the mark and the disabled state visible with system colors.
-   */
   .jarl-checkbox {
     position: relative;
     box-sizing: border-box;
@@ -59,10 +37,7 @@
         transform 120ms ease;
     }
 
-    /*
-     * The target: at least 24px around the box (WCAG 2.5.8), without changing its size. Transparent, so
-     * it only widens the area that receives the click.
-     */
+    /* A 24px click target (WCAG 2.5.8) without changing the box size. */
     &::after {
       position: absolute;
       inset: min(
@@ -135,7 +110,6 @@
     }
   }
 
-  /* Hover on the box or on its label: a darker border and a preview of the mark. */
   @media (hover: hover) {
     :is(.jarl-checkbox:hover, .jarl-checkbox-label:hover > .jarl-checkbox):not([data-disabled]) {
       &:not([data-invalid]) {
@@ -156,10 +130,6 @@
     }
   }
 
-  /*
-   * The label `Checkbox` renders around the input when it has children. It takes the color and font of
-   * its parent, and follows the state of the checkbox inside it (`:has`).
-   */
   .jarl-checkbox-label {
     display: inline-flex;
     gap: var(--jarl-checkbox-label-gap, 0.5rem);
@@ -168,7 +138,6 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 
-    /* Centers the box on the first line of text, also when the label wraps. */
     > .jarl-checkbox {
       margin-block-start: calc((1lh - var(--jarl-checkbox-size, 1rem)) / 2);
       font: inherit;
@@ -179,7 +148,6 @@
       color: var(--jarl-checkbox-label-invalid-color);
     }
 
-    /* The focus ring surrounds the box and the text, as one control. */
     &:has(> .jarl-checkbox:focus-visible) {
       outline: var(--jarl-checkbox-focus-outline-width, 2px)
         var(--jarl-checkbox-focus-outline-style, solid) var(--jarl-checkbox-focus-outline-color);
@@ -201,10 +169,7 @@
     }
   }
 
-  /*
-   * Neutral palette. The color variables have no fallback in the rules above because this block always
-   * defines them.
-   */
+  /* Always defined, so the rules above need no fallback for these variables. */
   :root {
     --jarl-checkbox-bg: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
     --jarl-checkbox-border-color: light-dark(
@@ -240,7 +205,6 @@
     --jarl-checkbox-indeterminate-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
-  /* Forced colors (Windows High Contrast): system colors, and the mark stays visible. */
   @media (forced-colors: active) {
     .jarl-checkbox {
       border-color: ButtonText;

@@ -12,10 +12,6 @@ import { NavLinks } from './HeaderNavLinks';
 
 import './MobileNav.css';
 
-/**
- * The docs navigation on small screens: a disclosure button in the header that shows the list below it.
- * Closes on navigation and on Escape, and returns focus to the button.
- */
 export const MobileNav = () => {
   const [opened, setOpened] = useState(false);
   const pathname = usePathname();
@@ -61,7 +57,6 @@ export const MobileNav = () => {
         {opened ? <IconX aria-hidden size={20} /> : <IconMenu2 aria-hidden size={20} />}
       </Button>
       <nav aria-label="Documentation" className="mobile-nav__panel" hidden={!opened} id={panelId}>
-        {/* The header hides these links on narrow screens. */}
         <div className="mobile-nav__main">
           <NavLinks />
         </div>

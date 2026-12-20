@@ -11,18 +11,12 @@
   }
 }
 
-/*
- * Room at the end of every line for the copy button: scrolled to the end, no text stays under it.
- * Not in `Example`, whose copy button sits in the toolbar.
- */
+/* Room for the copy button at the end of every line. */
 :not(.example__code) > figure[data-rehype-pretty-code-figure] .code-block pre span[data-line] {
   padding-inline-end: 3rem;
 }
 
-/*
- * With a mouse, the button shows on hover or when it takes focus, so it does not cover the code.
- * Hidden with opacity, not `display`, so it stays in the tab order. Touch screens always show it.
- */
+/* Hidden with opacity, not `display`, so it stays in the tab order. */
 @media (hover: hover) and (pointer: fine) {
   .code-block .code-block__copy {
     opacity: 0;

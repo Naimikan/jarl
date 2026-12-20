@@ -19,20 +19,8 @@ import type { UseCheckboxProps } from '../types/Checkbox.types';
 /**
  * The behavior of `Checkbox` with no markup and no styles. Spread the result on your element.
  *
- * Tell it which element you render with `nativeInput`:
- * - `true` (default): a native `<input type="checkbox">`. The browser owns the checked state, the
- *   keyboard and the form data; the hook adds `type`, the disabled/focusable/invalid semantics and sets
- *   the `indeterminate` property.
- * - `false`: any other element (a card, a list row...). The hook adds `role="checkbox"`, `aria-checked`,
- *   `tabIndex`, `data-state`, keeps the checked state (controlled or not) and toggles it on click and on
- *   Space (on key up, like a native checkbox). It does not take part in forms.
- *
- * Returned props: `role`, `aria-checked` and `data-state` (non-native only), `type`, `checked`,
- * `defaultChecked` and `onChange` (native only), `tabIndex`, `aria-disabled`, `disabled`, `aria-invalid`,
- * `data-disabled`, `data-invalid`, `ref`, `onClick`, `onKeyDown`, `onKeyUp`, `onBlur`, plus every prop you
- * passed that the hook does not own.
- *
- * `nativeInput` is not checked at runtime: it must match the element you render.
+ * Set `nativeInput: false` when the element is not an `<input type="checkbox">`: the hook then adds
+ * the role, the checked state and the keyboard. It is not checked at runtime.
  *
  * @example
  * const PlanCard = ({ children, ...props }) => {
@@ -60,27 +48,22 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onKeyDown,
     onKeyUp,
     onBlur,
-    // Only a native input has a change event: it is dropped on other elements.
     onChange,
     ...rest
   } = props;
 
-  // The state of a non-native checkbox. A native input keeps its own.
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
   const isControlled = checked !== undefined;
   const currentChecked = isControlled ? checked : uncontrolledChecked;
 
-  // A non-native checkbox only toggles on Space key up when the key went down on that same element.
   const spacePressed = useRef(false);
   const elementRef = useRef<E | null>(null);
-  // React derives a checkbox's `onChange` from its click and fires it even when the click was cancelled
-  // (the browser reverts `checked` afterwards). This marks that click so the change is ignored.
+  // React fires a checkbox's `onChange` even when its click was cancelled.
   const clickCancelled = useRef(false);
 
   const focusableProps = useFocusable(nativeInput ? 'input' : 'div', { disabled, focusable });
 
-  // `indeterminate` only exists as a DOM property. The browser clears it on every click, so it is set
-  // again after each render: the prop is the source of truth.
+  // `indeterminate` is a DOM property only, and the browser clears it on every click.
   useLayoutEffect(() => {
     const element = elementRef.current;
 
@@ -125,8 +108,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
   };
 
   const handleClick = (event: MouseEvent<E>) => {
-    // Covers `disabled` + `focusable` on a native input: without the `disabled` attribute, the browser
-    // would still toggle it. Cancelling the click reverts that.
+    // `disabled` + `focusable` leaves out the `disabled` attribute, so the browser would still toggle it.
     if (disabled) {
       event.preventDefault();
       clickCancelled.current = true;
@@ -156,7 +138,6 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
 
     if (event.currentTarget instanceof HTMLInputElement) {
       onCheckedChange?.(event.currentTarget.checked, event);
-      // The browser has just cleared the mixed state. Until the next render, the prop still decides.
       event.currentTarget.indeterminate = indeterminate;
     }
   };
@@ -185,8 +166,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     spacePressed.current = false;
   });
 
-  // While disabled the consumer's handlers do not run and nothing changes, but Space must not scroll
-  // the page (as on a native checkbox).
+  // Space must not scroll the page, as on a disabled native checkbox.
   const handleDisabledKeyDown = (event: KeyboardEvent<E>) => {
     if (event.target === event.currentTarget && event.key === ' ') {
       event.preventDefault();
@@ -197,7 +177,6 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     spacePressed.current = false;
   };
 
-  // A native input gets its keyboard behavior from the browser: only the consumer's handlers apply.
   const nativeKeyboardHandlers = disabled
     ? { onKeyDown: undefined, onKeyUp: undefined }
     : { onKeyDown, onKeyUp };

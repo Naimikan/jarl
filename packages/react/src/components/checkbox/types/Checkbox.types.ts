@@ -93,9 +93,8 @@ interface CheckboxOwnProps {
 }
 
 /**
- * Props of `Checkbox`: everything a native `<input type="checkbox">` accepts (except `type`), plus
- * `children` (the label), `focusable`, `indeterminate`, `invalid` and `onCheckedChange`. `ref`,
- * `className` and every other prop go to the `<input>`; the class is appended after `jarl-checkbox`.
+ * Props of `Checkbox`: everything a native `<input type="checkbox">` accepts except `type`.
+ * `ref` and `className` go to the `<input>`; the class is appended after `jarl-checkbox`.
  */
 export type CheckboxProps = CheckboxBaseProps<HTMLInputElement> &
   CheckboxOwnProps &

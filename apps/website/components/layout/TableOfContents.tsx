@@ -76,7 +76,6 @@ const useActiveId = (ids: string[]) => {
 };
 
 export const TableOfContents = ({ contents }: TableOfContentsProps) => {
-  // The page title (h1) is not listed: only its sections (h2) and their subsections (h3).
   const sections = contents.flatMap((node) => node.children ?? []);
   const entries = sections.flatMap((section) => [section, ...(section.children ?? [])]);
   const ids = useHeadingIds(entries.map(toId));

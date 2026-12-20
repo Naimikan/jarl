@@ -56,10 +56,6 @@ const Contrast = ({ hex, against }: { hex: string; against: (typeof BASE_COLORS)
   );
 };
 
-/**
- * Pick a palette (tabs) and a shade (radio group) and see its value, contrast and CSS variable, plus
- * Jarl buttons in that palette.
- */
 export const ColorExplorer = () => {
   const { palette: paletteName, step, focus } = useColorSelection();
   const id = useId();
@@ -73,7 +69,6 @@ export const ColorExplorer = () => {
     (palette.shades[0] as (typeof palette.shades)[0]);
   const textColor = readableOn(shade.hex);
 
-  // Selected from the "All colors" overview: bring the explorer into view on the chosen shade.
   useEffect(() => {
     if (focus) {
       shadeRefs.current[step]?.focus({ preventScroll: true });

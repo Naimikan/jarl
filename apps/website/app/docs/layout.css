@@ -1,7 +1,3 @@
-/*
- * Docs layout: navigation | content | table of contents.
- * The content column is capped at a reading width and centered in its track.
- */
 .docs-layout {
   display: grid;
   flex: 1;

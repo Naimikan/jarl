@@ -1,18 +1,6 @@
 /**
- * Release data for the website, read at build time from the packages' own files.
- *
- * Changesets (`pnpm changeset version`) writes a CHANGELOG.md per package with
- * `@changesets/changelog-github`. This module parses those files into releases: one per version
- * number, with its changes grouped by component.
- *
- * Writing a changeset so it lands in the right group: start the description with the component name
- * and a colon (`Button: Fix Space activation on key up.`). Anything else goes to "General changes".
- *
- * A release can have hand-written highlights for the timeline in
- * `apps/website/content/releases/<version>.md` (a Markdown list). Without them, the timeline shows its
- * first changes, breaking changes and features first.
- *
- * Until the first release the changelogs do not exist and `getReleases()` returns an empty list.
+ * Releases parsed at build time from the packages' CHANGELOG.md files. Optional hand-written highlights
+ * for the timeline live in `content/releases/<version>.md`.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';

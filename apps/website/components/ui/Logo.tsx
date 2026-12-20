@@ -4,44 +4,6 @@ export interface LogoProps {
   size?: number;
 }
 
-// export const Logo = ({ size = 50 }: LogoProps) => (
-//   <svg height={size} viewBox="0 0 540 200" width={size} xmlns="http://www.w3.org/2000/svg">
-//     <title>Jarl logo</title>
-//     <g stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
-//       <title>Layer 1</title>
-//       <path
-//         d="m80,20l0,110l-10,10l-50,0l0,40l80,0l20,-20l0,-140l-40,0z"
-//         fill="var(--jarl-primary, #2c52d4)"
-//         id="svg_j"
-//         stroke="#1034a6"
-//         transition="fill
-// 0.3s ease"
-//       />
-//       <path
-//         d="m180,20l40,0l40,160l-40,0l-20,-100l-20,100l-40,0l40,-160z"
-//         fill="var(--jarl-secondary, #3b66f5)"
-//         id="svg_a"
-//         stroke="#1034a6"
-//         transition="fill 0.3s ease"
-//       />
-//       <path
-//         d="m300,20l80,0l20,20l0,60l-20,20l20,60l-40,0l-20,-60l0,-20l20,-20l0,-15l-5,-5l-35,0l-5,5l0,115l-40,0l0,-140l20,-20l5,0z"
-//         fill="var(--jarl-primary, #2c52d4)"
-//         id="svg_r"
-//         stroke="#1034a6"
-//         transition="fill 0.3s ease"
-//       />
-//       <path
-//         d="m420,20l40,0l0,110l10,10l50,0l0,40l-80,0l-20,-20l0,-140z"
-//         fill="var(--jarl-secondary, #3b66f5)"
-//         id="svg_l"
-//         stroke="#1034a6"
-//         transition="fill 0.3s ease"
-//       />
-//     </g>
-//   </svg>
-// );
-
 export const Logo = ({ size = 50 }: LogoProps) => (
   <svg
     aria-hidden="true"
