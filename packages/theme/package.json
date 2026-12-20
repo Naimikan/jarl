@@ -38,7 +38,9 @@
       "default": "./dist/index.js"
     },
     "./index.css": "./dist/index.css",
-    "./tokens.css": "./dist/tokens.css"
+    "./tokens.css": "./dist/tokens.css",
+    "./button.css": "./dist/button.css",
+    "./checkbox.css": "./dist/checkbox.css"
   },
   "scripts": {
     "build": "vite build",
@@ -46,7 +48,7 @@
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo",
-    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css"
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css"
   },
   "devDependencies": {
     "@jarl/typescript-config": "workspace:*",

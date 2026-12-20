@@ -44,6 +44,24 @@ export default [
     rolldown: false,
   },
   {
+    name: '@jarl/theme/tokens.css',
+    path: 'packages/theme/dist/tokens.css',
+    limit: '750 B',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme/button.css',
+    path: 'packages/theme/dist/button.css',
+    limit: '1.6 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme/checkbox.css',
+    path: 'packages/theme/dist/checkbox.css',
+    limit: '1.7 kB',
+    rolldown: false,
+  },
+  {
     name: '@jarl/theme: tokens (JS)',
     path: 'packages/theme/dist/index.js',
     limit: '650 B',

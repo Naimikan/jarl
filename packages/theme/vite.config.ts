@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { createLibConfig } from '@jarl/vite-config';
 
+import pkg from './package.json' with { type: 'json' };
 import { colors } from './src/tokens.ts';
 
 export type TokenObject = {
@@ -96,6 +97,7 @@ const buildCssFiles = () => {
   fs.writeFileSync(path.join(DIST_DIR, 'tokens.css'), tokensCss, 'utf8');
 
   let componentsCss = '';
+  const componentEntries: string[] = [];
 
   const componentsFolder = fs.readdirSync(COMPONENTS_DIR, {
     encoding: 'utf-8',
@@ -113,6 +115,8 @@ const buildCssFiles = () => {
 
       if (!UNLAYERED_PENDING_MIGRATION.has(each.name)) {
         assertLayered(componentCss, `${each.name}/styles.css`);
+        fs.writeFileSync(path.join(DIST_DIR, `${each.name}.css`), componentCss, 'utf8');
+        componentEntries.push(`./${each.name}.css`);
       }
 
       componentsCss += `${componentCss}`;
@@ -120,6 +124,22 @@ const buildCssFiles = () => {
   });
 
   fs.writeFileSync(path.join(DIST_DIR, 'index.css'), `${tokensCss}${componentsCss}`, 'utf8');
+
+  // A component's CSS is published only through an explicit `./<name>.css` entry in `exports`, pointing
+  // to `./dist/<name>.css`: a new component fails here until it is added there.
+  const exports: Record<string, unknown> = pkg.exports;
+  const exportedCss = Object.keys(exports).filter(
+    (entry) => entry.endsWith('.css') && !['./index.css', './tokens.css'].includes(entry),
+  );
+  const missing = componentEntries.filter((entry) => !exportedCss.includes(entry));
+  const stale = exportedCss.filter((entry) => !componentEntries.includes(entry));
+  const misdirected = exportedCss.filter((entry) => exports[entry] !== `./dist${entry.slice(1)}`);
+
+  if (missing.length > 0 || stale.length > 0 || misdirected.length > 0) {
+    throw new Error(
+      `package.json exports do not match the component CSS: missing ${missing.join(', ') || 'none'}, not built ${stale.join(', ') || 'none'}, wrong path ${misdirected.join(', ') || 'none'}`,
+    );
+  }
 };
 
 export default createLibConfig({
