@@ -3,14 +3,25 @@
   top: 0;
   z-index: 101;
   height: var(--jarl-header-height);
-  /* Translucent: the page shows through, blurred, as it scrolls under the header. */
-  background-color: color-mix(in srgb, var(--site-bg) 88%, transparent);
   border-block-end: 1px solid var(--site-border-subtle);
-  backdrop-filter: blur(12px) saturate(1.4);
+
+  /*
+   * Translucent: the page shows through, blurred, as it scrolls under the header. The blur is on a
+   * pseudo-element: on the header itself, `backdrop-filter` would make it the containing block of the
+   * mobile menu's fixed panel, which would then be cut to the header's height.
+   */
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background-color: color-mix(in srgb, var(--site-bg) 88%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
 }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .header {
+  .header::before {
     background-color: var(--site-bg);
   }
 }
