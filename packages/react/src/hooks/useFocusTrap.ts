@@ -18,7 +18,7 @@ export const useFocusTrap = ({
   initialFocusedElement,
   disabled,
   rootElement,
-}: UseFocusTrapParams) => {
+}: UseFocusTrapParams): void => {
   const focusOnMountRef = useLatest(focusOnMount);
   const initialFocusedElementRef = useLatest(initialFocusedElement);
 

@@ -13,6 +13,8 @@ import {
   useState,
 } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { useControlledField } from '../../../../hooks/useControlledField';
 import { isDefined } from '../../../../utils/assert/isDefined';
 import { isDefinedAndNotNull } from '../../../../utils/assert/isDefinedAndNotNull';
@@ -24,7 +26,7 @@ import { BaseInput } from '../BaseInput/BaseInput';
 import { InputNumberSuffix } from './InputNumberSuffix';
 import type { InputNumberProps } from '../../types/InputNumber.types';
 
-export const InputNumber = ({
+export const InputNumber: JarlComponent<InputNumberProps> = ({
   inputMode = 'numeric',
   min = Number.MIN_SAFE_INTEGER,
   max = Number.MAX_SAFE_INTEGER,
@@ -49,7 +51,7 @@ export const InputNumber = ({
   onChange,
   onKeyDown,
   ...otherProps
-}: InputNumberProps) => {
+}) => {
   const defaultId = useId();
   const idToUse = id || defaultId;
 

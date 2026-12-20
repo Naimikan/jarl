@@ -1,6 +1,13 @@
 'use client';
 
-import { type MouseEvent, type TouchEvent, useCallback, useEffect, useRef } from 'react';
+import {
+  type MouseEvent,
+  type ReactNode,
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { useInterval } from '../../../../hooks/useInterval';
 import { isDefined } from '../../../../utils/assert/isDefined';
@@ -27,7 +34,7 @@ export const InputNumberSuffix = ({
   max,
   increase,
   decrease,
-}: InputNumberSuffixProps) => {
+}: InputNumberSuffixProps): ReactNode => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actionRef = useRef<'increase' | 'decrease' | null>(null);
 

@@ -15,7 +15,7 @@ import {
 import { useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
-import type { UseCheckboxProps } from '../types/Checkbox.types';
+import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.types';
 
 /**
  * The behavior of `Checkbox` with no markup and no styles. Spread the result on your element.
@@ -34,7 +34,7 @@ import type { UseCheckboxProps } from '../types/Checkbox.types';
  */
 export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>>(
   props: P & UseCheckboxProps<E>,
-) => {
+): UseCheckboxReturn<E, P> => {
   const {
     nativeInput = true,
     checked,
@@ -188,7 +188,11 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
       : { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp };
 
   const ariaChecked = indeterminate ? ('mixed' as const) : currentChecked;
-  const dataState = indeterminate ? 'indeterminate' : currentChecked ? 'checked' : 'unchecked';
+  const dataState = indeterminate
+    ? ('indeterminate' as const)
+    : currentChecked
+      ? ('checked' as const)
+      : ('unchecked' as const);
 
   return {
     ...(!nativeInput && { role: 'checkbox' as const, 'aria-checked': ariaChecked }),

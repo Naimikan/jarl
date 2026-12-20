@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { withClassName } from '../../../utils/css/withClassName';
 
 import './Footer.styles.css';
@@ -9,7 +11,7 @@ export interface FooterProps {
   className?: string;
 }
 
-export const Footer = ({ children, className }: FooterProps) => (
+export const Footer: JarlComponent<FooterProps> = ({ children, className }) => (
   <div className={withClassName('jarl-modal__footer', className)}>{children}</div>
 );
 

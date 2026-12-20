@@ -1,8 +1,10 @@
 import type {
+  ChangeEvent,
   ChangeEventHandler,
   ComponentPropsWithRef,
   FocusEventHandler,
   KeyboardEventHandler,
+  MouseEvent,
   MouseEventHandler,
   ReactNode,
   Ref,
@@ -128,3 +130,45 @@ export interface UseCheckboxProps<E extends HTMLElement = HTMLElement>
   /** The ref of the element. The hook returns it merged with its own (needed for `indeterminate`). */
   ref?: Ref<E>;
 }
+
+/**
+ * What `useCheckbox` returns: the props you passed, without the ones it handles, plus the behavior.
+ * Spread it on your element.
+ */
+export type UseCheckboxReturn<E extends HTMLElement, P extends UseCheckboxProps<E>> = Omit<
+  P & UseCheckboxProps<E>,
+  | 'ref'
+  | 'defaultChecked'
+  | 'onBlur'
+  | 'onChange'
+  | 'onKeyDown'
+  | 'onKeyUp'
+  | 'onClick'
+  | 'invalid'
+  | 'disabled'
+  | 'focusable'
+  | 'checked'
+  | 'indeterminate'
+  | 'onCheckedChange'
+  | 'nativeInput'
+> & {
+  role?: 'checkbox';
+  'aria-checked'?: boolean | 'mixed';
+  'aria-invalid': true | undefined;
+  'aria-disabled': boolean | undefined;
+  disabled: boolean | undefined;
+  tabIndex: number | undefined;
+  type?: 'checkbox';
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onChange?: (event: ChangeEvent<E>) => void;
+  'data-state'?: 'checked' | 'unchecked' | 'indeterminate';
+  'data-indeterminate'?: true;
+  'data-disabled': true | undefined;
+  'data-invalid': true | undefined;
+  ref: (node: E | null) => () => void;
+  onClick: (event: MouseEvent<E>) => void;
+  onKeyDown: KeyboardEventHandler<E> | undefined;
+  onKeyUp: KeyboardEventHandler<E> | undefined;
+  onBlur: FocusEventHandler<E> | undefined;
+};

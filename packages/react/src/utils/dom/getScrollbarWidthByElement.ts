@@ -1,4 +1,4 @@
-export const getScrollbarWidthByElement = (rootElement: HTMLElement | null) => {
+export const getScrollbarWidthByElement = (rootElement: HTMLElement | null): number => {
   if (!rootElement || typeof window === 'undefined') {
     return 0;
   }

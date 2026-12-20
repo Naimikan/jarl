@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { withClassName } from '../../../utils/css/withClassName';
 
 import './Body.styles.css';
@@ -9,7 +11,7 @@ export interface BodyProps {
   className?: string;
 }
 
-export const Body = ({ children, className }: BodyProps) => (
+export const Body: JarlComponent<BodyProps> = ({ children, className }) => (
   <div className={withClassName('jarl-modal__body', className)}>{children}</div>
 );
 

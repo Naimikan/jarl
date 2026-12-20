@@ -6,7 +6,11 @@ interface GetValidatedValueParams {
   value?: number;
 }
 
-export const getValidatedValue = ({ value, min, max }: GetValidatedValueParams) => {
+export const getValidatedValue = ({
+  value,
+  min,
+  max,
+}: GetValidatedValueParams): number | undefined => {
   if (isDefinedAndNotNull(value)) {
     return Math.max(min, Math.min(max, value));
   }

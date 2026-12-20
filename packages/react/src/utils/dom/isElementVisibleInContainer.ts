@@ -6,7 +6,7 @@ export interface IsElementVisibleInContainerParams {
 export const isElementVisibleInContainer = ({
   element,
   container,
-}: IsElementVisibleInContainerParams) => {
+}: IsElementVisibleInContainerParams): boolean => {
   const {
     top: elementTop,
     bottom: elementBottom,

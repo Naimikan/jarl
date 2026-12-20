@@ -1,7 +1,7 @@
 import { getOffsetFromParent } from '../../../../../utils/dom/getOffsetFromParent';
 import { Positions } from '../../../constants';
 import { getArrowHeight } from '../../get-arrow-height';
-import type { GetBasicPositionParams } from '../index.types';
+import type { GetBasicPositionParams, GetBasicPositionReturn } from '../index.types';
 
 type GetTopPositionParams = Omit<GetBasicPositionParams, 'position'>;
 
@@ -12,7 +12,7 @@ export const getTopPosition = ({
   boundary,
   withAppendTo,
   sameWithAsTrigger,
-}: GetTopPositionParams) => {
+}: GetTopPositionParams): GetBasicPositionReturn => {
   let finalTop = null;
   let finalLeft = null;
   let finalWidth = null;

@@ -10,7 +10,7 @@ export const useInterval = (
   callback: UseIntervalCallbackProp,
   duration?: UseIntervalDurationProp,
   immediate?: UseIntervalImmediate,
-) => {
+): { start: () => void; stop: () => void; isRunning: boolean } => {
   const [isRunning, setIsRunning] = useState<boolean>(!!immediate);
 
   const intervalIdRef = useRef<ReturnType<typeof setInterval> | null>(null);

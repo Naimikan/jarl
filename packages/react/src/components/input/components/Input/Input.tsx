@@ -2,12 +2,20 @@
 
 import { type ChangeEvent, useCallback } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { useControlledField } from '../../../../hooks/useControlledField';
 import { isDefinedAndNotNull } from '../../../../utils/assert/isDefinedAndNotNull';
 import { BaseInput } from '../BaseInput/BaseInput';
 import type { InputProps } from '../../types/Input.types';
 
-export const Input = ({ value, defaultValue, onChange, name, ...otherProps }: InputProps) => {
+export const Input: JarlComponent<InputProps> = ({
+  value,
+  defaultValue,
+  onChange,
+  name,
+  ...otherProps
+}) => {
   const { isControlledField, fieldValue, setFieldValue } = useControlledField<
     typeof value | undefined
   >({

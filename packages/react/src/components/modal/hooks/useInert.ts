@@ -8,7 +8,7 @@ export interface UseInertParams {
   modalElement: HTMLElement | null;
 }
 
-export const useInert = ({ isOpened, modalElement }: UseInertParams) => {
+export const useInert = ({ isOpened, modalElement }: UseInertParams): void => {
   useEffect(() => {
     if (!(isOpened && modalElement)) {
       return;

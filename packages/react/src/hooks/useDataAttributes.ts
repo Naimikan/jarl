@@ -3,7 +3,7 @@ export type UseDataAttributesPropsParam = Record<string, unknown>;
 export const useDataAttributes = (
   props: UseDataAttributesPropsParam,
   excludedAttributes?: string[],
-) => {
+): Record<string, unknown> => {
   const dataAttributes = Object.fromEntries(
     Object.entries(props)
       .filter(

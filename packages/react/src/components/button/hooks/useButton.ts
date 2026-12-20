@@ -5,7 +5,7 @@ import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState 
 import { useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
-import type { UseButtonProps } from '../types/Button.types';
+import type { UseButtonProps, UseButtonReturn } from '../types/Button.types';
 
 /**
  * The behavior of `Button` with no markup and no styles. Spread the result on your element.
@@ -27,7 +27,9 @@ import type { UseButtonProps } from '../types/Button.types';
  *
  * @see https://naimikan.github.io/jarl/docs/components/button
  */
-export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) => {
+export const useButton = <P extends UseButtonProps>(
+  props: P & UseButtonProps,
+): UseButtonReturn<P> => {
   const {
     nativeButton = true,
     disabled = false,

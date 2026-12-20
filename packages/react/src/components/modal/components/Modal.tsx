@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { useDisableBackgroundScroll } from '../../../hooks/useDisableBackgroundScroll';
 import { useLatest } from '../../../hooks/useLatest';
 import { type AnimationState, AnimationStates } from '../../../internals/animation-state';
@@ -19,7 +21,18 @@ import { Title } from './Title';
 import type { AppendTo } from '../../../internals/portal';
 import type { ModalContextType, ModalProps } from '../types/Modal.types';
 
-export const Modal = ({
+type ModalComponent = JarlComponent<ModalProps> & {
+  Positions: typeof Positions;
+  Backdrop: typeof Backdrop;
+  Content: typeof Content;
+  CloseButton: typeof CloseButton;
+  Header: typeof Header;
+  Title: typeof Title;
+  Body: typeof Body;
+  Footer: typeof Footer;
+};
+
+export const Modal: ModalComponent = ({
   appendTo,
   avoidCloseOnClickOutside = false,
   avoidCloseOnEscape = false,
@@ -36,7 +49,7 @@ export const Modal = ({
   align = Positions.center,
   justify = Positions.center,
   role = 'dialog',
-}: ModalProps) => {
+}) => {
   const modalId = useId();
   const modalBackdropId = `${modalId}:backdrop`;
   const modalTitleId = `${modalId}:title`;

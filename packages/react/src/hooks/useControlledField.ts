@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from 'react';
 
 import { isDefinedAndNotNull } from '../utils/assert/isDefinedAndNotNull';
 
@@ -11,7 +11,10 @@ export type UseControlledFieldParams<T> = IsControlledStateParams<T> & {
   initialitator: () => T;
 };
 
-export const isControlledState = <T>({ value, defaultValue }: IsControlledStateParams<T>) => {
+export const isControlledState = <T>({
+  value,
+  defaultValue,
+}: IsControlledStateParams<T>): boolean => {
   const isValueDefinedAndNotNull = isDefinedAndNotNull(value);
   const isDefaultValueDefinedAndNotNull = isDefinedAndNotNull(defaultValue);
 
@@ -29,7 +32,11 @@ export const useControlledField = <T>({
   value,
   defaultValue,
   initialitator,
-}: UseControlledFieldParams<T>) => {
+}: UseControlledFieldParams<T>): {
+  fieldValue: T;
+  setFieldValue: Dispatch<SetStateAction<T>>;
+  isControlledField: boolean;
+} => {
   const [fieldValue, setFieldValue] = useState<T>(initialitator());
 
   useEffect(() => {

@@ -8,7 +8,11 @@ export type UseMutationObserverParams = {
   options?: MutationObserverInit;
 };
 
-export const useMutationObserver = ({ element, callback, options }: UseMutationObserverParams) => {
+export const useMutationObserver = ({
+  element,
+  callback,
+  options,
+}: UseMutationObserverParams): void => {
   useEffect(() => {
     const elementToUse = extractElementFromRef(element);
 

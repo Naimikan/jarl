@@ -12,7 +12,7 @@ const focusableElementsSelectors = [
   'iframe',
 ];
 
-export const getFocusableElements = (rootElement?: HTMLElement | null) => {
+export const getFocusableElements = (rootElement?: HTMLElement | null): NodeListOf<HTMLElement> => {
   const rootElementToUse = rootElement ?? document.body;
 
   return rootElementToUse.querySelectorAll<HTMLElement>(focusableElementsSelectors.join(','));

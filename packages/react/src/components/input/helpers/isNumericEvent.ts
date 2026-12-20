@@ -28,7 +28,7 @@ const isValidDecimalPosition = (target: HTMLInputElement): boolean => {
   return true;
 };
 
-export const isNumericEvent = (event: KeyboardEvent<HTMLInputElement>) => {
+export const isNumericEvent = (event: KeyboardEvent<HTMLInputElement>): boolean => {
   const { key: keyPressed, ctrlKey, altKey, metaKey } = event;
   const eventTarget = event.target as HTMLInputElement;
 

@@ -1,8 +1,9 @@
 import { useContext } from 'react';
 
 import { AnchoredElementContext } from '../components/AnchoredElement';
+import type { AnchoredElementContextType } from '../types/AnchoredElement.types';
 
-export const useAnchoredContext = () => {
+export const useAnchoredContext = (): AnchoredElementContextType => {
   const anchoredContext = useContext(AnchoredElementContext);
 
   if (!anchoredContext) {

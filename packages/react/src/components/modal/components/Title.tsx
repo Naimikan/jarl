@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps, ElementType, PropsWithChildren } from 'react';
+import type { ComponentProps, ElementType, PropsWithChildren, ReactNode } from 'react';
 
 import { withClassName } from '../../../utils/css/withClassName';
 import { useModalContext } from '../hooks/useModalContext';
@@ -19,11 +19,13 @@ export type TitleProps<T extends ElementType = typeof DEFAULT_TAG> =
       as?: T;
     };
 
-export const Title = <T extends ElementType = typeof DEFAULT_TAG>({
-  as,
-  children,
-  className,
-}: TitleProps<T>) => {
+// Generic over `as`, so it cannot use JarlComponent. `as` goes in the Modal migration (AGENTS.md).
+type TitleComponent = {
+  <T extends ElementType = typeof DEFAULT_TAG>(props: TitleProps<T>): ReactNode;
+  displayName: string;
+};
+
+export const Title: TitleComponent = ({ as, children, className }) => {
   const { titleId } = useModalContext();
 
   const ComponentTag = as || DEFAULT_TAG;

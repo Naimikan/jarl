@@ -2,6 +2,8 @@
 
 import { type ChangeEvent, useCallback, useId } from 'react';
 
+import type { JarlComponent } from '@/utils/types/types';
+
 import { useAriaAttributes } from '../../../../hooks/useAriaAttributes';
 import { useDataAttributes } from '../../../../hooks/useDataAttributes';
 import { useFocusable } from '../../../../hooks/useFocusable';
@@ -10,7 +12,7 @@ import type { BaseInputProps } from '../../types/BaseInput.types';
 
 import './BaseInput.styles.css';
 
-export const BaseInput = ({
+export const BaseInput: JarlComponent<BaseInputProps> = ({
   inputClassName,
   containerClassName,
   invalid,
@@ -24,7 +26,7 @@ export const BaseInput = ({
   renderSuffix,
   onChange,
   ...inputProps
-}: BaseInputProps) => {
+}) => {
   const defaultId = useId();
   const idToUse = id || defaultId;
 
