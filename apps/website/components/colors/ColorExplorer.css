@@ -5,7 +5,6 @@
   border-radius: 0.25rem;
 }
 
-/* Palette tabs: they scroll sideways on narrow screens instead of wrapping. */
 .color-explorer__tabs {
   display: flex;
   gap: 0.125rem;
@@ -53,7 +52,6 @@
   padding: 1.5rem;
 }
 
-/* Eleven shades in one row; each is a radio with the color on top and its step below. */
 .color-explorer__shades {
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
@@ -239,7 +237,6 @@
     padding: 1rem;
   }
 
-  /* Two rows of shades on phones. */
   .color-explorer__shades {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

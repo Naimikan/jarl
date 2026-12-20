@@ -32,7 +32,6 @@
   }
 }
 
-/* The active link draws its marker over the list border. */
 a.toc__link {
   display: block;
   padding-block: 0.25rem;

@@ -24,7 +24,6 @@
   border-block-end: 1px solid var(--site-border-subtle);
 }
 
-/* The page behind the open menu does not scroll. */
 body.mobile-nav-opened {
   overflow: hidden;
 }

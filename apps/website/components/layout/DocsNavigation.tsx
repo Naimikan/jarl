@@ -9,7 +9,6 @@ import './DocsNavigation.css';
 
 const normalize = (path: string) => (path.endsWith('/') ? path.slice(0, -1) : path);
 
-/** The list of docs pages, shared by the sidebar and the mobile menu. */
 export const DocsNavigation = () => {
   const pathname = normalize(usePathname());
 

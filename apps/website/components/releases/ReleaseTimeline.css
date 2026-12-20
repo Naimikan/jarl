@@ -1,7 +1,3 @@
-/*
- * A vertical timeline: a line down the middle, cards alternating on each side, a dot where each card
- * meets the line. On narrow screens the line moves to the left and every card goes on its right.
- */
 .prose .release-timeline {
   --timeline-dot: 0.625rem;
   --timeline-gap: 2.5rem;
@@ -29,7 +25,6 @@
   padding: 0;
   margin: 0 0 1.5rem;
 
-  /* Left column: odd items. Right column: even items, shifted down so cards interleave. */
   &:nth-child(odd) {
     grid-column: 1;
   }
@@ -39,7 +34,6 @@
     margin-block-start: 4rem;
   }
 
-  /* The dot on the line, level with the card's title. */
   &::before {
     position: absolute;
     inset-block-start: 1.375rem;

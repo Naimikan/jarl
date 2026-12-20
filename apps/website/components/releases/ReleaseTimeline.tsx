@@ -10,7 +10,6 @@ export interface ReleaseTimelineProps {
   releases: Release[];
 }
 
-/** Every release as a card on a vertical timeline, newest first, linking to its full notes. */
 export const ReleaseTimeline = ({ releases }: ReleaseTimelineProps) => {
   if (releases.length === 0) {
     return (

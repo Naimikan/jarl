@@ -1,22 +1,4 @@
 @layer jarl {
-  /*
-   * Button theme for @jarl/react.
-   *
-   * The headless Button only renders `<button class="jarl-button">` (plus `data-disabled`, `data-active`
-   * and whatever `data-*` you pass). This file owns the whole visual vocabulary:
-   *   - `data-color`   gray | blue | cyan | red | orange | green | purple | pink | yellow
-   *   - `data-variant` solid | outline | ghost
-   * With neither attribute you get the neutral button.
-   *
-   * Accessibility notes (WCAG 2.2, assuming the page background is `--jarl-colors-white` / `black`):
-   *   - Text contrast is at least 4.5:1 in every state, in light and dark (`pnpm --filter @jarl/theme check:contrast`).
-   *   - Target size (2.5.8, AA) is 1.5rem, and 2.75rem when the primary pointer is coarse (touch: 2.5.5, AAA).
-   *     Both scale with the browser's font size and never drop below the WCAG floors (24px and 44px).
-   *   - On touch, a double tap does not zoom (`touch-action: manipulation`), and the browser's tap
-   *     highlight is hidden because `:active` already shows the press.
-   *   - The focus ring is 2px and 4px away from the button, with high contrast on the page (2.4.7, 2.4.13).
-   *   - Windows High Contrast / forced colors keep borders and use system colors.
-   */
   .jarl-button {
     box-sizing: border-box;
     display: inline-flex;
@@ -76,10 +58,7 @@
     }
   }
 
-  /*
-   * Neutral palette: used when there is no `data-color`. The color variables have no fallback in the
-   * rules above because this block always defines them.
-   */
+  /* Always defined, so the rules above need no fallback for these variables. */
   :root {
     --jarl-button-bg: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
     --jarl-button-border-color: light-dark(
@@ -103,7 +82,6 @@
       var(--jarl-colors-gray-100)
     );
 
-    /* Palette consumed by the variants below. A `data-color` rule overrides all of these. */
     --jarl-button-accent: light-dark(var(--jarl-colors-gray-900), var(--jarl-colors-gray-100));
     --jarl-button-accent-hover: light-dark(
       var(--jarl-colors-gray-800),
@@ -119,7 +97,6 @@
     --jarl-button-tint-active: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
   }
 
-  /* Colors only define a palette. Variants decide how the palette is used. */
   .jarl-button[data-color="gray"] {
     --jarl-button-accent: light-dark(var(--jarl-colors-gray-500), var(--jarl-colors-gray-400));
     --jarl-button-accent-hover: light-dark(
@@ -279,7 +256,6 @@
     );
   }
 
-  /* solid: a color (or `data-variant="solid"`) fills the button with the accent. */
   .jarl-button[data-color],
   .jarl-button[data-variant="solid"] {
     --jarl-button-bg: var(--jarl-button-accent);
@@ -292,7 +268,6 @@
     --jarl-button-active-color: var(--jarl-button-on-accent);
   }
 
-  /* outline: transparent fill, accent text and border (ghost shares these and hides the border). */
   .jarl-button[data-variant="outline"],
   .jarl-button[data-variant="ghost"] {
     --jarl-button-bg: transparent;
@@ -305,12 +280,11 @@
     --jarl-button-active-color: var(--jarl-button-ink);
   }
 
-  /* ghost: like outline, with a transparent border (it keeps the size of the other variants). */
+  /* A transparent border, not none, keeps the size of the other variants. */
   .jarl-button[data-variant="ghost"] {
     --jarl-button-border-color: transparent;
   }
 
-  /* Forced colors (Windows High Contrast): let the system colors win, keep state cues. */
   @media (forced-colors: active) {
     .jarl-button {
       border-color: ButtonBorder;
@@ -327,7 +301,6 @@
     }
   }
 
-  /* Touch as the primary pointer: larger default target. `--jarl-button-min-size` still wins. */
   @media (pointer: coarse) {
     .jarl-button {
       min-inline-size: var(--jarl-button-min-size, max(2.75rem, 44px));

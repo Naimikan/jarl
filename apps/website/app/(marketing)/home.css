@@ -90,7 +90,6 @@
   border: 0;
 }
 
-/* The pressed mode is marked by a bar under it, as the tabs of the docs examples (not by color alone). */
 .demo__mode {
   --jarl-button-radius: 0;
   --jarl-button-ink: var(--site-text-muted);
@@ -120,10 +119,7 @@
   min-height: 9rem;
   padding: 2.5rem 1.5rem;
 
-  /*
-   * Without the theme: the drafting-table dots, and the buttons as the browser draws them. This rule
-   * is unlayered, so it wins over the theme's `jarl` layer and `revert` goes back to the browser styles.
-   */
+  /* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. */
   &[data-mode="unstyled"] {
     background-image: radial-gradient(
       circle,

@@ -8,7 +8,6 @@ export const dynamic = 'force-static';
 
 const toUrl = (path: string) => `${SITE_URL}${path}${path.endsWith('/') ? '' : '/'}`;
 
-/** Every indexable page: the home page, the docs in the navigation and each release. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/',

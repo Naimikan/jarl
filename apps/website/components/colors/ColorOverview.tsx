@@ -8,7 +8,6 @@ import { setColorSelection } from './selection';
 
 import './ColorOverview.css';
 
-/** Every token at a glance. A shade opens in the explorer above. */
 export const ColorOverview = () => (
   <div className="color-overview">
     <div className="color-overview__row">

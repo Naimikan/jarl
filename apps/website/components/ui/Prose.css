@@ -1,7 +1,3 @@
-/*
- * Long-form typography for the docs. Body text uses a 1.7 line height and a reading measure of about
- * 75 characters; headings get more space above than below, so each one belongs to the text after it.
- */
 .prose {
   font-size: 1rem;
   line-height: 1.7;
@@ -23,7 +19,6 @@
     margin-block: 1rem;
   }
 
-  /* The paragraph right after the title is the lead. */
   h1 + p {
     margin-block-end: 2rem;
     font-size: 1.125rem;
@@ -31,7 +26,6 @@
     color: var(--site-text-muted);
   }
 
-  /* Each section opens with a rule, and a short accent stroke over its start. */
   h2 {
     padding-block-start: 1.5rem;
     margin-block: 3.5rem 1rem;
@@ -57,7 +51,6 @@
     font-weight: 600;
   }
 
-  /* No double gap when a heading follows another. */
   h2 + h3 {
     margin-block-start: 1.5rem;
   }
@@ -143,7 +136,6 @@
     border-radius: 0.25rem;
   }
 
-  /* A link whose text is code keeps the link color. */
   a > code {
     color: inherit;
   }

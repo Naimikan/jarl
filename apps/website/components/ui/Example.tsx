@@ -21,10 +21,7 @@ type Tab = (typeof TABS)[number];
 
 const LABELS: Record<Tab, string> = { preview: 'Preview', code: 'Code' };
 
-/**
- * A documentation example: a live preview and its source, in two tabs (WAI-ARIA Tabs pattern,
- * automatic activation). Both panels stay mounted, so the state of the preview survives a tab switch.
- */
+/** Both panels stay mounted, so the state of the preview survives a tab switch. */
 export const Example = ({ children, preview }: ExampleProps) => {
   const [selected, setSelected] = useState<Tab>('preview');
   const id = useId();

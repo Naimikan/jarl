@@ -14,10 +14,6 @@ import type { UseButtonProps } from '../types/Button.types';
  * - `false`: any other element. The hook adds `role="button"`, `tabIndex` and keyboard activation
  *   (Enter on key down, Space on key up, like a native button).
  *
- * Returned props: `role` and keyboard handlers (non-native only), `tabIndex`, `aria-disabled`,
- * `disabled` and `type` (native only), `data-disabled`, `data-active` (keyboard press, non-native only),
- * `onClick`, `onKeyDown`, `onKeyUp`, `onBlur`, plus every prop you passed that the hook does not own.
- *
  * `nativeButton` is not checked at runtime: it must match the element you render, or the button
  * will not be focusable (`true` on a `<div>`) or will carry a redundant `role` (`false` on a `<button>`).
  *
@@ -44,7 +40,6 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
   } = props;
 
   const [active, setActive] = useState(false);
-  // A native button only activates on Space key up when the key went down on that same button.
   const spacePressed = useRef(false);
 
   const focusableProps = useFocusable(nativeButton ? 'button' : 'div', { disabled, focusable });
@@ -111,7 +106,6 @@ export const useButton = <P extends UseButtonProps>(props: P & UseButtonProps) =
     setActive(false);
   };
 
-  // A native button gets its keyboard behavior from the browser: only the consumer's handlers apply.
   const nativeKeyboardHandlers = disabled
     ? { onKeyDown: undefined, onKeyUp: undefined }
     : { onKeyDown, onKeyUp };

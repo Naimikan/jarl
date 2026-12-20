@@ -28,10 +28,6 @@ const MODES: { mode: Mode; label: string }[] = [
   { mode: 'themed', label: 'Themed' },
 ];
 
-/**
- * The same buttons with and without @jarl/theme, next to their code. Without the theme they render as
- * the browser draws a native `<button>`: what `@jarl/react` ships on its own.
- */
 export const ButtonDemo = () => {
   const [mode, setMode] = useState<Mode>('themed');
   const themed = mode === 'themed';
