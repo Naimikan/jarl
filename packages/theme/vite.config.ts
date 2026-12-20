@@ -1,7 +1,8 @@
-import { createLibConfig } from '@jarl/vite-config';
-
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { createLibConfig } from '@jarl/vite-config';
+
 import { colors } from './src/tokens.ts';
 
 export type TokenObject = {

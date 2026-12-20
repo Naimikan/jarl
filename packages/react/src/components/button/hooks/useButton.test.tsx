@@ -2,8 +2,8 @@ import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { type ComponentProps, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { UseButtonProps } from '../types/Button.types';
 import { useButton } from './useButton';
+import type { UseButtonProps } from '../types/Button.types';
 
 type NativeProps = UseButtonProps & Omit<ComponentProps<'button'>, keyof UseButtonProps>;
 type NonNativeProps = UseButtonProps & Omit<ComponentProps<'div'>, keyof UseButtonProps>;

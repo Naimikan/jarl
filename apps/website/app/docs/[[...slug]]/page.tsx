@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { notFound, redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { TableOfContents } from '@/components/layout/TableOfContents';
 import { NAVIGATION } from '@/constants';

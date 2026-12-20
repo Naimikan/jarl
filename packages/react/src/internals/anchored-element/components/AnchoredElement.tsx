@@ -10,13 +10,13 @@ import { useMutationObserver } from '../../../hooks/useMutationObserver';
 import { type AnimationState, AnimationStates } from '../../animation-state';
 import { Positions, TriggerEvents } from '../constants';
 import { getDelay } from '../helpers/get-delay';
+import { AnchorContent } from './Content';
+import { AnchorTrigger } from './Trigger';
 import type {
   AnchoredElementContextType,
   AnchoredElementPosition,
   AnchoredElementProps,
 } from '../types/AnchoredElement.types';
-import { AnchorContent } from './Content';
-import { AnchorTrigger } from './Trigger';
 
 export const AnchoredElementContext = createContext<AnchoredElementContextType | null>(null);
 

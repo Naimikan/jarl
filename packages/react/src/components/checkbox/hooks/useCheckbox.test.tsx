@@ -2,8 +2,8 @@ import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { type ComponentProps, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { UseCheckboxProps } from '../types/Checkbox.types';
 import { useCheckbox } from './useCheckbox';
+import type { UseCheckboxProps } from '../types/Checkbox.types';
 
 type NativeProps = UseCheckboxProps<HTMLInputElement> &
   Omit<ComponentProps<'input'>, keyof UseCheckboxProps>;

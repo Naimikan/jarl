@@ -101,6 +101,10 @@ outside the `jarl` layer. They move into the layer along with the styles that co
 
 - `Button` is the reference component: new components follow its API shape, prop naming, ref
   forwarding, typing, tests and documentation page. When unsure, look at `Button` first.
+- Imports: Biome sorts them (external, `@jarl`, relative; values before types in each block) and
+  enforces `import type`. Two things it cannot fix, so keep them by hand: a type and a value from the
+  same module go in one import (`import { type ReactNode, useState } from 'react'`), and CSS imports go
+  last.
 - No polymorphic `as` prop. A component renders one fixed element; a non-native element goes through
   the hook with an explicit signal (`nativeButton: false`), and a link is an `<a>` with the theme's
   class.

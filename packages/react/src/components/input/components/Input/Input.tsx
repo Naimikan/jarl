@@ -4,8 +4,8 @@ import { type ChangeEvent, useCallback } from 'react';
 
 import { useControlledField } from '../../../../hooks/useControlledField';
 import { isDefinedAndNotNull } from '../../../../utils/assert/isDefinedAndNotNull';
-import type { InputProps } from '../../types/Input.types';
 import { BaseInput } from '../BaseInput/BaseInput';
+import type { InputProps } from '../../types/Input.types';
 
 export const Input = ({ value, defaultValue, onChange, name, ...otherProps }: InputProps) => {
   const { isControlledField, fieldValue, setFieldValue } = useControlledField<

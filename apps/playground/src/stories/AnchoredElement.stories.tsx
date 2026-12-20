@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { AnchoredElement } from '@jarl/react/anchored-element';
 import { Button } from '@jarl/react/button';

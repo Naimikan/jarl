@@ -1,7 +1,6 @@
 'use client';
 
-import type { ComponentPropsWithRef, Ref } from 'react';
-import { cloneElement } from 'react';
+import { type ComponentPropsWithRef, cloneElement, type Ref } from 'react';
 
 import { AnimationStates } from '../../animation-state';
 import { TriggerEvents } from '../constants';
