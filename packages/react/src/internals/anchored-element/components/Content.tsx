@@ -1,7 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { useCallback } from 'react';
+import { type ReactNode, useCallback } from 'react';
 
 import { withClassName } from '../../../utils/css/withClassName';
 import { AnimationStates } from '../../animation-state';

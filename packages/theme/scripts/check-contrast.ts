@@ -6,6 +6,7 @@
  * mode). Run it with `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
+
 import { colors } from '../src/tokens.ts';
 
 const readStyles = (component: string) =>

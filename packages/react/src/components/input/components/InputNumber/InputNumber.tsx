@@ -20,9 +20,9 @@ import { getPrecisionByNumber } from '../../helpers/getPrecisionByNumber';
 import { getValidatedValue } from '../../helpers/getValidatedValue';
 import { isIncompleteNumericValue } from '../../helpers/isIncompleteNumericValue';
 import { sanitizeInputValue } from '../../helpers/sanitizeNumericValue';
-import type { InputNumberProps } from '../../types/InputNumber.types';
 import { BaseInput } from '../BaseInput/BaseInput';
 import { InputNumberSuffix } from './InputNumberSuffix';
+import type { InputNumberProps } from '../../types/InputNumber.types';
 
 export const InputNumber = ({
   inputMode = 'numeric',

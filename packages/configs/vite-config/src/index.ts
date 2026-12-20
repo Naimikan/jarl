@@ -1,10 +1,9 @@
+import { existsSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
-
-import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
 
 interface ReactLibConfigOptions {
   entry?: string | string[];

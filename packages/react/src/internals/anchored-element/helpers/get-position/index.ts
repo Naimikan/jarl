@@ -1,19 +1,9 @@
 import { isNull } from '../../../../utils/assert/isNull';
 import { isElementVisibleInContainer } from '../../../../utils/dom/isElementVisibleInContainer';
 import { Positions } from '../../constants';
-import type { AnchoredElementPosition } from '../../types/AnchoredElement.types';
 import { getBottomLeftPosition } from './bottom-positions/getBottomLeftPosition';
 import { getBottomPosition } from './bottom-positions/getBottomPosition';
 import { getBottomRightPosition } from './bottom-positions/getBottomRightPosition';
-import type {
-  CheckInsideBoundaryParams,
-  CheckInsideViewportParams,
-  GetBasicPositionParams,
-  GetBasicPositionReturn,
-  GetPositionParams,
-  GetPositionReturn,
-  IsInsideViewportOrBoundaryParams,
-} from './index.types';
 import { getLeftBottomPosition } from './left-positions/getLeftBottomPosition';
 import { getLeftPosition } from './left-positions/getLeftPosition';
 import { getLeftTopPosition } from './left-positions/getLeftTopPosition';
@@ -23,6 +13,16 @@ import { getRightTopPosition } from './right-positions/getRightTopPosition';
 import { getTopLeftPosition } from './top-positions/getTopLeftPosition';
 import { getTopPosition } from './top-positions/getTopPosition';
 import { getTopRightPosition } from './top-positions/getTopRightPosition';
+import type { AnchoredElementPosition } from '../../types/AnchoredElement.types';
+import type {
+  CheckInsideBoundaryParams,
+  CheckInsideViewportParams,
+  GetBasicPositionParams,
+  GetBasicPositionReturn,
+  GetPositionParams,
+  GetPositionReturn,
+  IsInsideViewportOrBoundaryParams,
+} from './index.types';
 
 const checkInsideBoundary = ({
   anchoredElement,

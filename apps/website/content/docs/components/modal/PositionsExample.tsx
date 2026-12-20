@@ -3,8 +3,7 @@
 import { useState } from 'react';
 
 import { Button } from '@jarl/react/button';
-import type { ModalPosition } from '@jarl/react/modal';
-import { Modal } from '@jarl/react/modal';
+import { Modal, type ModalPosition } from '@jarl/react/modal';
 
 type PositionsExampleState = {
   isOpened: boolean;

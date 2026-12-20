@@ -2,8 +2,8 @@ import { useCallback, useEffect } from 'react';
 
 import { type AnimationState, AnimationStates } from '../../animation-state';
 import { Positions, TriggerEvents } from '../constants';
-import type { AnchoredElementPosition } from '../types/AnchoredElement.types';
 import { useAnchoredContext } from './useAnchoredContext';
+import type { AnchoredElementPosition } from '../types/AnchoredElement.types';
 
 type EventHandlers = {
   [key: string]: EventListener;

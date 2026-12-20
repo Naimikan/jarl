@@ -1,7 +1,7 @@
 import { IconArrowLeft } from '@tabler/icons-react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 
 import { type Heading, TableOfContents } from '@/components/layout/TableOfContents';
 import { ReleaseNotes, toGroupId } from '@/components/releases/ReleaseNotes';

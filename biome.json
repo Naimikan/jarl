@@ -22,26 +22,14 @@
           "level": "on",
           "options": {
             "groups": [
-              [":PACKAGE:", "!@jarl/**"],
+              { "type": false, "source": [":NODE:", ":PACKAGE:", "!@jarl/**"] },
+              { "type": true, "source": [":NODE:", ":PACKAGE:", "!@jarl/**"] },
               ":BLANK_LINE:",
-              ["@jarl/**"],
+              { "type": false, "source": ["@jarl/**"] },
+              { "type": true, "source": ["@jarl/**"] },
               ":BLANK_LINE:",
-              ["**", "!:STYLE:"],
-              ":BLANK_LINE:",
-              {
-                "type": true,
-                "source": ["**", "!@jarl/**"]
-              },
-              ":BLANK_LINE:",
-              {
-                "type": true,
-                "source": ["@jarl/**"]
-              },
-              ":BLANK_LINE:",
-              {
-                "type": true,
-                "source": ["**"]
-              },
+              { "type": false, "source": ["**", "!:STYLE:"] },
+              { "type": true, "source": ["**"] },
               ":BLANK_LINE:",
               [":STYLE:"]
             ]
@@ -99,7 +87,7 @@
         },
         "useForOf": "error",
         "useFragmentSyntax": "error",
-        "useImportType": "error",
+        "useImportType": { "level": "error", "options": { "style": "auto" } },
         "useNamingConvention": {
           "level": "error",
           "options": {

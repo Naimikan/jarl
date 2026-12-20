@@ -5,12 +5,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useDisableBackgroundScroll } from '../../../hooks/useDisableBackgroundScroll';
 import { useLatest } from '../../../hooks/useLatest';
 import { type AnimationState, AnimationStates } from '../../../internals/animation-state';
-import type { AppendTo } from '../../../internals/portal';
 import { extractElementFromRef } from '../../../utils/react/extractElementFromRef';
 import { Positions } from '../constants';
 import { ModalContext } from '../contexts/Modal.context';
 import { getClosestOpenedDialog } from '../helpers/getClosestOpenedDialog';
-import type { ModalContextType, ModalProps } from '../types/Modal.types';
 import { Backdrop } from './Backdrop';
 import { Body } from './Body';
 import { CloseButton } from './CloseButton';
@@ -18,6 +16,8 @@ import { Content } from './Content';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { Title } from './Title';
+import type { AppendTo } from '../../../internals/portal';
+import type { ModalContextType, ModalProps } from '../types/Modal.types';
 
 export const Modal = ({
   appendTo,
