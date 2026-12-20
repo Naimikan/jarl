@@ -1,0 +1,248 @@
+import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, inject, it } from 'vitest';
+import type { ReactElement } from 'react';
+
+import { Button, useButton } from './components/button';
+import { Checkbox, useCheckbox } from './components/checkbox';
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    // Component folder in @jarl/theme → its styles.css (see vitest.config.ts).
+    themeStyles: Record<string, string>;
+  }
+}
+
+// @jarl/theme styles the `jarl-*` classes, the `data-*` attributes and the DOM structure these
+// components render. Changing any of them is a breaking change for both packages: the snapshots make
+// it visible in review, and the second test fails when the theme styles an attribute or a value the
+// component never renders.
+
+type RenderedElement = {
+  className: string;
+  data: Record<string, string>;
+  children?: RenderedElement[];
+};
+
+const describeElement = (element: Element): RenderedElement => {
+  const children = Array.from(element.children, describeElement);
+
+  return {
+    className: element.className,
+    data: Object.fromEntries(
+      element
+        .getAttributeNames()
+        .flatMap((name) =>
+          name.startsWith('data-') ? [[name, element.getAttribute(name) ?? '']] : [],
+        ),
+    ),
+    ...(children.length > 0 && { children }),
+  };
+};
+
+const renderStates = (
+  states: Record<string, ReactElement>,
+  afterRender?: (element: Element) => void,
+) => {
+  const contract: Record<string, RenderedElement> = {};
+
+  for (const [state, element] of Object.entries(states)) {
+    const { container, unmount } = render(element);
+    const rendered = container.firstElementChild as Element;
+
+    afterRender?.(rendered);
+    contract[state] = describeElement(rendered);
+    unmount();
+  }
+
+  return contract;
+};
+
+// `name` and `name=value` for every data attribute rendered in any state, at any depth.
+const renderedAttributes = (contract: Record<string, RenderedElement>) => {
+  const attributes = new Set<string>();
+  const collect = ({ data, children = [] }: RenderedElement) => {
+    for (const [name, value] of Object.entries(data)) {
+      attributes.add(name).add(`${name}=${value}`);
+    }
+
+    children.forEach(collect);
+  };
+
+  Object.values(contract).forEach(collect);
+
+  return attributes;
+};
+
+// `name`, or `name=value` when the selector matches a value, for every data attribute in the styles.
+const themeAttributes = (component: string) => {
+  const css = inject('themeStyles')[component] ?? '';
+  const attributes = [
+    ...new Set(
+      Array.from(css.matchAll(/\[(data-[a-z-]+)(?:=["']([^"']*)["'])?\]/g), ([, name, value]) =>
+        value === undefined ? `${name}` : `${name}=${value}`,
+      ),
+    ),
+  ];
+
+  // Every theme file styles some state: none found means the file was not read as expected.
+  if (attributes.length === 0) {
+    throw new Error(`No data attributes found in the ${component} styles`);
+  }
+
+  return attributes.sort();
+};
+
+const unrendered = (
+  component: string,
+  contract: Record<string, RenderedElement>,
+  themeOwned: string[] = [],
+) => {
+  const rendered = renderedAttributes(contract);
+
+  return themeAttributes(component).filter(
+    (each) => !(rendered.has(each) || themeOwned.includes(each.split('=')[0] ?? each)),
+  );
+};
+
+const NonNativeButton = () => (
+  <div className="jarl-button" {...useButton({ nativeButton: false })}>
+    Save
+  </div>
+);
+
+const NonNativeCheckbox = (props: { checked?: boolean; indeterminate?: boolean }) => (
+  <div className="jarl-checkbox" {...useCheckbox({ nativeInput: false, ...props })} />
+);
+
+describe('theme contract', () => {
+  describe('Button', () => {
+    const buttonContract = () => ({
+      ...renderStates({
+        default: <Button>Save</Button>,
+        disabled: <Button disabled>Save</Button>,
+        'disabled and focusable': (
+          <Button disabled focusable>
+            Save
+          </Button>
+        ),
+      }),
+      ...renderStates({ 'non-native, pressed with Space': <NonNativeButton /> }, (element) =>
+        fireEvent.keyDown(element, { key: ' ' }),
+      ),
+    });
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(buttonContract()).toMatchInlineSnapshot(`
+        {
+          "default": {
+            "className": "jarl-button",
+            "data": {},
+          },
+          "disabled": {
+            "className": "jarl-button",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "disabled and focusable": {
+            "className": "jarl-button",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "non-native, pressed with Space": {
+            "className": "jarl-button",
+            "data": {
+              "data-active": "true",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
+      // Set by the consumer through `buttonTheme()` from @jarl/theme.
+      expect(unrendered('button', buttonContract(), ['data-color', 'data-variant'])).toEqual([]);
+    });
+  });
+
+  describe('Checkbox', () => {
+    const checkboxContract = () =>
+      renderStates({
+        unchecked: <Checkbox aria-label="Accept" />,
+        checked: <Checkbox aria-label="Accept" defaultChecked />,
+        indeterminate: <Checkbox aria-label="Accept" indeterminate />,
+        disabled: <Checkbox aria-label="Accept" disabled />,
+        invalid: <Checkbox aria-label="Accept" invalid />,
+        'non-native unchecked': <NonNativeCheckbox />,
+        'non-native checked': <NonNativeCheckbox checked />,
+        'non-native indeterminate': <NonNativeCheckbox indeterminate />,
+        'with a label': <Checkbox>Accept</Checkbox>,
+      });
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(checkboxContract()).toMatchInlineSnapshot(`
+        {
+          "checked": {
+            "className": "jarl-checkbox",
+            "data": {},
+          },
+          "disabled": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "indeterminate": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-indeterminate": "true",
+            },
+          },
+          "invalid": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-invalid": "true",
+            },
+          },
+          "non-native checked": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-state": "checked",
+            },
+          },
+          "non-native indeterminate": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-state": "indeterminate",
+            },
+          },
+          "non-native unchecked": {
+            "className": "jarl-checkbox",
+            "data": {
+              "data-state": "unchecked",
+            },
+          },
+          "unchecked": {
+            "className": "jarl-checkbox",
+            "data": {},
+          },
+          "with a label": {
+            "children": [
+              {
+                "className": "jarl-checkbox",
+                "data": {},
+              },
+            ],
+            "className": "jarl-checkbox-label",
+            "data": {},
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('checkbox', checkboxContract())).toEqual([]);
+    });
+  });
+});
