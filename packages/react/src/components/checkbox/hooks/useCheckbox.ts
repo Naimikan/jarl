@@ -12,8 +12,9 @@ import {
   useState,
 } from 'react';
 
-import { useFocusable } from '../../../hooks/useFocusable';
-import { composeEventHandlers } from '../../../utils/react/composeEventHandlers';
+import { useFocusable } from '@/hooks/useFocusable';
+import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
+
 import type { UseCheckboxProps } from '../types/Checkbox.types';
 
 /**

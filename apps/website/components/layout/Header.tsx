@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { BASE_PATH, REPOSITORY_URL } from '@/constants';
+
 import { NavLinks } from './HeaderNavLinks';
 import { MobileNav } from './MobileNav';
 import { ThemeSwitch } from './ThemeSwitch';

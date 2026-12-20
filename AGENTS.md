@@ -73,6 +73,8 @@ component moves to the `Button` model:
 - `AnchoredElement`'s trigger sets an inline `pointer-events: none` when disabled.
 - `Input` and `Modal` have no axe-core or keyboard tests.
 - `internals/animation-state/index.ts` is an internal barrel.
+- `Input`, `Modal`, `AnchoredElement`, `Portal` and some modules in `hooks/` and `utils/` reach other
+  folders of `src` through relative paths (`../../../utils/...`) instead of the `@/` alias.
 
 Removing or renaming any of these props is a breaking change once the packages are published.
 
@@ -93,6 +95,11 @@ outside the `jarl` layer. They move into the layer along with the styles that co
 - Utils are grouped in domain folders (`assert`, `css`, `dom`, `react`). No barrel files inside those
   folders; import from the concrete file. Barrels (`index.ts`) exist only at the public entry points
   listed in `exports` of `package.json`.
+- In `@jarl/react`, an import that leaves the primitive's folder uses the `@/` alias for `src/`
+  (`@/utils/dom/getFocusableElements`, `@/hooks/useFocusable`). Imports inside the same primitive stay
+  relative (`../hooks/useButton`, `../types/Button.types`). In `hooks/` and `utils/`, an import from
+  another top-level folder or another utils domain uses `@/` too. The build rewrites the alias to
+  relative paths in the JavaScript and the declarations, so `@/` never reaches `dist`.
 - Hooks receive refs only (not elements, not "element or ref"). Pending: `useClickOutside`,
   `useDisableBackgroundScroll` and `useFocusTrap` still accept either, through `extractElementFromRef`,
   which `useMutationObserver` and `Modal` also use. It is pending removal; do not use it in new code.
@@ -101,7 +108,7 @@ outside the `jarl` layer. They move into the layer along with the styles that co
 
 - `Button` is the reference component: new components follow its API shape, prop naming, ref
   forwarding, typing, tests and documentation page. When unsure, look at `Button` first.
-- Imports: Biome sorts them (external, `@jarl`, relative; values before types in each block) and
+- Imports: Biome sorts them (external, `@jarl`, `@/`, relative; values before types in each block) and
   enforces `import type`. Two things it cannot fix, so keep them by hand: a type and a value from the
   same module go in one import (`import { type ReactNode, useState } from 'react'`), and CSS imports go
   last.

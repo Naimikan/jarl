@@ -111,6 +111,7 @@ Button: Only activate on Space key up when the key went down on the same element
 ## Checklist for a component PR
 
 - [ ] Hook exported from the component's `index.ts`
+- [ ] Imports from outside the component's folder use the `@/` alias; imports inside it stay relative
 - [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)

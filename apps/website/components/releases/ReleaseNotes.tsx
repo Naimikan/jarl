@@ -1,4 +1,5 @@
 import { type ChangeEntry, formatReleaseDate, type Release } from '@/lib/releases';
+
 import { InlineMarkdown } from './InlineMarkdown';
 
 import './ReleaseNotes.css';

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
+
 import { ButtonDemo } from './_components/ButtonDemo';
 import { InstallCommand } from './_components/InstallCommand';
 

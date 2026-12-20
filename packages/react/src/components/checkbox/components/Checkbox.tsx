@@ -1,6 +1,7 @@
 'use client';
 
-import { withClassName } from '../../../utils/css/withClassName';
+import { withClassName } from '@/utils/css/withClassName';
+
 import { useCheckbox } from '../hooks/useCheckbox';
 import type { CheckboxProps } from '../types/Checkbox.types';
 

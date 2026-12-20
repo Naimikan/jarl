@@ -79,6 +79,7 @@ export function createReactLibConfig({
 
   return defineConfig({
     plugins: [react(), libInjectCss(), declarations(root)],
+    resolve: { tsconfigPaths: true },
     build: {
       lib: { entry, formats: ['es'] },
       // Readable output: the consumer's bundler minifies, and their stack traces keep our names.
