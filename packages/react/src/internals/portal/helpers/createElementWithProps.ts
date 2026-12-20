@@ -1,6 +1,7 @@
-import { isDefinedAndNotNull } from '../../../utils/assert/isDefinedAndNotNull';
+import { isDefinedAndNotNull } from '@/utils/assert/isDefinedAndNotNull';
+import { isEventHandler } from '@/utils/assert/isEventHandler';
+
 import { getEventName } from './getEventName';
-import { isEventHandler } from './isEventHandler';
 import type { NoReservedPortalProps } from '../Portal.types';
 
 export const createElementWithProps = (props: NoReservedPortalProps): HTMLElement => {

@@ -15,8 +15,8 @@ language.
 
 ## Layout
 
-- `packages/react`: `@jarl/react`. Headless components, generic React hooks and utils (previously
-  separate packages, now merged here). Published.
+- `packages/react`: `@jarl/react`. Headless components and their hooks. Published. The generic hooks
+  (`hooks/`) and utils (`utils/`) are internal: no entry point exports them.
 - `packages/theme`: `@jarl/theme`. All the styling: color tokens and component styles in plain CSS.
   Published.
 - `packages/configs/`: private shared configs. `vite-config` (`createReactLibConfig` builds
@@ -73,8 +73,8 @@ component moves to the `Button` model:
 - `AnchoredElement`'s trigger sets an inline `pointer-events: none` when disabled.
 - `Input` and `Modal` have no axe-core or keyboard tests.
 - `internals/animation-state/index.ts` is an internal barrel.
-- `Input`, `Modal`, `AnchoredElement`, `Portal` and some modules in `hooks/` and `utils/` reach other
-  folders of `src` through relative paths (`../../../utils/...`) instead of the `@/` alias.
+- `Input`, `Modal`, `AnchoredElement`, `Portal` and some modules in `hooks/` reach other folders of
+  `src` through relative paths (`../../../utils/...`) instead of the `@/` alias.
 
 Removing or renaming any of these props is a breaking change once the packages are published.
 
@@ -94,9 +94,9 @@ that come from `@jarl/react`.
 ### Folder structure
 
 - One folder per primitive (component, hook family, etc.).
-- Utils are grouped in domain folders (`assert`, `css`, `dom`, `react`). No barrel files inside those
-  folders; import from the concrete file. Barrels (`index.ts`) exist only at the public entry points
-  listed in `exports` of `package.json`.
+- Utils are internal and grouped in domain folders (`assert`, `css`, `dom`, `react`). No barrel files
+  inside those folders; import from the concrete file. Barrels (`index.ts`) exist only at the public
+  entry points listed in `exports` of `package.json`.
 - In `@jarl/react`, an import that leaves the primitive's folder uses the `@/` alias for `src/`
   (`@/utils/dom/getFocusableElements`, `@/hooks/useFocusable`). Imports inside the same primitive stay
   relative (`../hooks/useButton`, `../types/Button.types`). In `hooks/` and `utils/`, an import from

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
+import { isEventHandler } from '@/utils/assert/isEventHandler';
+
 import { getEventName } from '../helpers/getEventName';
-import { isEventHandler } from '../helpers/isEventHandler';
 import type { NoReservedPortalProps } from '../Portal.types';
 
 export interface UseSyncElementPropsParams {
