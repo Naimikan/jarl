@@ -146,21 +146,29 @@
   }
 }
 
-/* API tables (name, type, default, description) leave the description a few words wide on a phone: stack each row. */
+/* On a phone the last columns of a table end up off screen or a few words wide: each row becomes a block.
+ * `bin/rehype-table-layout.mjs` sets the attributes this relies on. */
 @media (max-width: 36rem) {
-  .prose .table-scroll:has(th:nth-child(4)) {
-    table,
-    tbody {
-      display: block;
-      min-width: 0;
-    }
+  .prose table[data-compact] {
+    min-width: 0;
+  }
 
-    thead {
+  .prose table:not([data-compact]) {
+    display: block;
+    min-width: 0;
+
+    thead,
+    td[data-empty] {
+      /* Hidden from view only, so screen readers keep each cell under its header. */
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+
+    tbody {
+      display: block;
     }
 
     tr {
@@ -178,15 +186,6 @@
       border: 0;
     }
 
-    /* Hidden from view only, so screen readers keep each cell under its header. */
-    td[data-empty] {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
     td:first-child,
     td:last-child {
       flex-basis: 100%;
@@ -194,12 +193,13 @@
 
     td:first-child {
       font-weight: 600;
+      color: var(--site-text-strong);
     }
 
-    td:nth-child(3)::before {
+    td[data-label]::before {
       color: var(--site-text-muted);
-      /* The header row is hidden; screen readers still announce it, so the label is for the eye only. */
-      content: "Default " / "";
+      /* Screen readers already announce the header, so the label is for the eye only. */
+      content: attr(data-label) " " / "";
     }
   }
 }

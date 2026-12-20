@@ -14,7 +14,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     a: ({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) =>
       href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />,
     pre: CodeBlock,
-    // Explicit roles: Safari drops table semantics when CSS changes `display`, as API tables do on phones.
+    // Explicit roles: Safari drops table semantics when CSS changes `display`, as tables do on phones.
     /* biome-ignore-start lint/a11y/noRedundantRoles: see above. */
     table: (props: ComponentPropsWithoutRef<'table'>) => (
       <div className="table-scroll">
@@ -26,10 +26,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     tr: (props: ComponentPropsWithoutRef<'tr'>) => <tr role="row" {...props} />,
     // biome-ignore lint/a11y/useSemanticElements: it is a <th>; the role is explicit for the same reason.
     th: (props: ComponentPropsWithoutRef<'th'>) => <th role="columnheader" {...props} />,
-    // `data-empty` marks a "-" (no value), which the stacked API table on phones leaves out.
-    td: (props: ComponentPropsWithoutRef<'td'>) => (
-      <td data-empty={props.children === '-' || undefined} role="cell" {...props} />
-    ),
+    td: (props: ComponentPropsWithoutRef<'td'>) => <td role="cell" {...props} />,
     /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
     Example,
     ...components,
