@@ -192,8 +192,12 @@ const isShown = (label: string) => screen.getByTestId(label).matches(':popover-o
 
 const toggle = (label: string) => fireEvent.click(screen.getByText(`Toggle ${label}`));
 
-const pressOutside = (target: Element = document.body, pointerType = 'mouse') =>
+// A press is decided when it ends: `pointerdown`, then `click` (`detail` 1, as from a pointer).
+const pressOutside = (target: Element = document.body, pointerType = 'mouse') => {
   fireEvent.pointerDown(target, { pointerType });
+  fireEvent.click(target, { detail: 1 });
+  fireEvent.click(target, { detail: 1 });
+};
 
 describe('useFloating', () => {
   it('renders a manual popover with an id, closed by default', () => {
@@ -377,6 +381,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.click(document.body, { detail: 1 });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('closed');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -386,6 +391,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
+      fireEvent.click(screen.getByText('Tooltip trigger'), { detail: 1 });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -399,17 +405,44 @@ describe('useFloating', () => {
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
-    it('decides a touch press on click, so a scroll does not close anything', () => {
+    it('closes when the press ends, not when it starts', () => {
       openBoth();
 
-      pressOutside(document.body, 'touch');
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
 
-      fireEvent.click(document.body);
+      fireEvent.click(document.body, { detail: 1 });
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('stays open when the press started inside, as a text selection dragged out', () => {
+      openBoth();
+
+      fireEvent.pointerDown(screen.getByText('Inside b'), { pointerType: 'mouse' });
+      fireEvent.click(document.body, { detail: 1 });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('stays open when the browser cancels the press, as when a touch scrolls', () => {
+      openBoth();
+
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+      fireEvent.pointerCancel(document.body, { pointerType: 'touch' });
+      fireEvent.click(document.body, { detail: 1 });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('ignores a click from the keyboard outside', () => {
+      openBoth();
+
+      fireEvent.click(document.body, { detail: 0 });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
     it('passes the reason and the event to onOpenChange', () => {

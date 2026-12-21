@@ -51,6 +51,21 @@ const Dialog = ({
   );
 };
 
+// A radio group is one Tab stop: here it is the last one in the dialog.
+const RadioDialog = () => {
+  const { getDialogProps, getTitleProps } = useDialog({ defaultOpen: true });
+
+  return (
+    <div {...getDialogProps()}>
+      <h2 {...getTitleProps()}>Size</h2>
+      <button type="button">Reset</button>
+      <input aria-label="Small" name="size" type="radio" />
+      <input aria-label="Medium" defaultChecked name="size" type="radio" />
+      <input aria-label="Large" name="size" type="radio" />
+    </div>
+  );
+};
+
 const open = (label = 'Settings') => fireEvent.click(screen.getByText(`Open ${label}`));
 
 const dialog = (label = 'Settings') => screen.getByTestId(label);
@@ -323,6 +338,7 @@ describe('useDialog', () => {
     );
 
     fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
+    fireEvent.click(screen.getByText('Page'), { detail: 1 });
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
@@ -347,6 +363,7 @@ describe('useDialog', () => {
 
     open();
     fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
+    fireEvent.click(screen.getByText('Page'), { detail: 1 });
 
     expect(dialog().dataset.state).toBe('closed');
   });
@@ -361,10 +378,12 @@ describe('useDialog', () => {
     );
 
     fireEvent.pointerDown(dialog(), { clientX: 150, clientY: 150, pointerType: 'mouse' });
+    fireEvent.click(dialog(), { clientX: 150, clientY: 150, detail: 1 });
 
     expect(dialog().dataset.state).toBe('open');
 
     fireEvent.pointerDown(dialog(), { clientX: 20, clientY: 20, pointerType: 'mouse' });
+    fireEvent.click(dialog(), { clientX: 20, clientY: 20, detail: 1 });
 
     expect(dialog().dataset.state).toBe('closed');
   });
@@ -383,6 +402,7 @@ describe('useDialog', () => {
     expect(dialog().getAttribute('aria-modal')).toBe('true');
 
     fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.click(document.body, { detail: 1 });
 
     expect(dialog().dataset.state).toBe('open');
 
@@ -460,6 +480,8 @@ describe('useDialog', () => {
 
     const press = fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
 
+    fireEvent.click(document.body, { detail: 1 });
+
     expect(press).toBe(false);
     expect(document.activeElement).toBe(screen.getByText('Open Settings'));
   });
@@ -494,6 +516,21 @@ describe('useDialog', () => {
     fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
 
     expect(document.activeElement).toBe(last);
+  });
+
+  it('wraps Tab from the checked radio of a group at the end, its only Tab stop', () => {
+    render(<RadioDialog />);
+
+    const medium = screen.getByLabelText('Medium');
+
+    medium.focus();
+    fireEvent.keyDown(medium, { key: 'Tab' });
+
+    expect(document.activeElement).toBe(screen.getByText('Reset'));
+
+    fireEvent.keyDown(screen.getByText('Reset'), { key: 'Tab', shiftKey: true });
+
+    expect(document.activeElement).toBe(medium);
   });
 
   it('does not keep Tab inside a dialog that is not modal', async () => {
@@ -534,6 +571,26 @@ describe('useDialog', () => {
     open();
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('accessible name'));
+  });
+
+  it('warns in development when an alert dialog has no description', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    render(
+      <>
+        <Dialog label="Bare" role="alertdialog" />
+        <Dialog label="Described" role="alertdialog" withDescription />
+      </>,
+    );
+
+    open('Described');
+
+    expect(warn).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Close Described'));
+    open('Bare');
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('description'));
   });
 
   it('does not warn when the dialog has a title or an aria-label', () => {
