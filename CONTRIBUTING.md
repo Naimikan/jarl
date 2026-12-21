@@ -38,8 +38,8 @@ pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch m
 
 1. **Read the conventions.** [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) has the rules
    for components, the structure of their documentation page and a checklist. `Button` is the reference
-   implementation: when in doubt, do what it does. Other components predate those rules and are being
-   migrated, so do not copy them.
+   implementation: when in doubt, do what it does. `Input` predates those rules and is being migrated,
+   so do not copy it.
 2. **Keep it accessible.** Interactive components follow the
    [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
    keyboard operable and have tests for it, including an axe-core check.
@@ -62,11 +62,14 @@ Everything in the repository is written in English: code, comments, tests, commi
 ```bash
 pnpm typecheck
 pnpm test
-npx biome check .                          # lint and formatting; `--write` fixes what it can
+pnpm lint                                  # Biome, lint and formatting; `pnpm lint:fix` fixes what it can
 pnpm --filter @jarl/theme check:contrast   # if you changed theme colors
+pnpm devbuild && pnpm size                 # if you changed what a package exports or imports
 ```
 
-CI runs Biome, the build, the typecheck and the tests on every pull request, audits the workflows in
+CI runs Biome, the build, the typecheck, the tests, the theme's contrast check, the published packages
+check ([publint](https://publint.dev) and [attw](https://arethetypeswrong.github.io)) and the bundle
+sizes on every pull request, audits the workflows in
 `.github/workflows` with [zizmor](https://docs.zizmor.sh), and publishes a preview of both packages you
 can install to try the change. Biome errors and unformatted files fail the check;
 warnings do not, but do not add new ones.

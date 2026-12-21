@@ -129,11 +129,13 @@ Button: Only activate on Space key up when the key went down on the same element
 - [ ] Hook exported from the component's `index.ts`
 - [ ] Component typed `JarlComponent<NameProps>`; hook return typed `Use<Name>Return` and exported from `index.ts` (rule 14)
 - [ ] Imports from outside the component's folder use the `@/` alias; imports inside it stay relative
-- [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`
+- [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`, with its `./<name>.css` entry in the theme's `exports`
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
+- [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx`, and its entry in `.size-limit.mjs`
+- [ ] A story in `apps/playground/src/stories`
 - [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables
 - [ ] A changeset, starting with the component name (see "Versioning and changesets")
-- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `npx biome check .`
+- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `pnpm lint`

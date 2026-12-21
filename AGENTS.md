@@ -68,8 +68,8 @@ Pending migration: every component but `Input` follows these rules. Do not copy 
 
 - `Input` (`BaseInput`, `InputNumberSuffix`) imports its own CSS. Its styles move to `@jarl/theme`.
 - `Input` has no axe-core or keyboard tests.
-- `Input` and some modules in `hooks/` reach other folders of `src` through relative paths
-  (`../../../utils/...`) instead of the `@/` alias.
+- `Input` reaches other folders of `src` through relative paths (`../../../../utils/...`) instead of
+  the `@/` alias.
 
 ### @jarl/theme
 
