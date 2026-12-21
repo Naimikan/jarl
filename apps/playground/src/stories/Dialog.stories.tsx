@@ -1,0 +1,108 @@
+import { fn } from 'storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { Button } from '@jarl/react/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  type DialogProps,
+  DialogTitle,
+  DialogTrigger,
+} from '@jarl/react/dialog';
+import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
+
+interface StoryProps extends DialogProps {
+  animation: DialogAnimation;
+  placement: DialogPlacement;
+}
+
+const StoryDialog = ({ animation, placement, ...props }: StoryProps) => (
+  <Dialog {...props}>
+    <DialogTrigger render={<Button />}>Open the dialog</DialogTrigger>
+    <DialogContent {...dialogTheme({ animation, placement })}>
+      <DialogTitle>Edit profile</DialogTitle>
+      <DialogDescription>The name is shown on your public page.</DialogDescription>
+      <label>
+        Name <input name="name" type="text" />
+      </label>
+      <div className="jarl-dialog-footer">
+        <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button data-variant="solid" />}>Save</DialogClose>
+      </div>
+    </DialogContent>
+  </Dialog>
+);
+
+const meta = {
+  title: 'JARL/Dialog',
+  component: StoryDialog,
+  parameters: { layout: 'centered' },
+  argTypes: {
+    animation: { control: 'select', options: ['fade', 'scale', 'none'] },
+    placement: {
+      control: 'select',
+      options: [
+        'center',
+        'top',
+        'bottom',
+        'start',
+        'end',
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end',
+      ],
+    },
+    role: { control: 'select', options: ['dialog', 'alertdialog'] },
+  },
+  args: {
+    animation: 'fade',
+    modal: true,
+    placement: 'center',
+    role: 'dialog',
+    onOpenChange: fn(),
+    onOpened: fn(),
+    onClosed: fn(),
+  },
+} satisfies Meta<typeof StoryDialog>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const NonModal: Story = { args: { modal: false, placement: 'bottom-end' } };
+
+export const AlertDialog: Story = { args: { animation: 'scale', role: 'alertdialog' } };
+
+/** An anti-pattern, but common: Escape and presses outside close one dialog at a time. */
+export const Nested: Story = {
+  render: (args) => (
+    <Dialog {...args}>
+      <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Settings</DialogTitle>
+        <DialogDescription>Resetting asks for confirmation in a second dialog.</DialogDescription>
+        <div className="jarl-dialog-footer">
+          <Dialog role="alertdialog">
+            <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>
+              Reset
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle>Reset every setting?</DialogTitle>
+              <DialogDescription>They go back to their default values.</DialogDescription>
+              <div className="jarl-dialog-footer">
+                <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
+                <DialogClose render={<Button data-color="red" />}>Reset</DialogClose>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <DialogClose render={<Button />}>Close</DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+};

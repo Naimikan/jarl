@@ -68,7 +68,7 @@ Or only the tokens and the Dialog styles (see [Theme](/docs/theme#import)):
 - `DialogTrigger` renders a `<button>` that opens and closes the dialog.
 - `DialogContent` renders the dialog: a `<div>` shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Its backdrop is its `::backdrop`, so there is no backdrop part.
 - `DialogTitle` renders an `<h2>` that names the dialog, and `DialogDescription` a `<p>` that describes it. The dialog points to them only while they are rendered.
-- `DialogClose` renders a `<button>` that closes the dialog. There can be several, inside the dialog or out of its box.
+- `DialogClose` renders a `<button>` that closes the dialog. There can be several. Outside `DialogContent` it only works with `modal={false}`: behind a modal dialog the page is inert.
 
 There are no header, body or footer parts: lay out the content with your own elements. The theme has a `jarl-dialog-footer` class for a row of actions.
 
@@ -93,7 +93,7 @@ A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. W
       <input name="name" />
     </label>
     <div className="jarl-dialog-footer">
-      <DialogClose render={<Button />}>Cancel</DialogClose>
+      <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
       <DialogClose render={<Button data-variant="solid" />}>Save</DialogClose>
     </div>
   </DialogContent>
@@ -127,7 +127,7 @@ An icon-only close button has no text, so give it an `aria-label` and hide the i
 
 </Example>
 
-Put it at the end of the content, as here, so Tab reaches the fields before it. Placed with CSS, it can also sit out of the dialog's box.
+Put it at the end of the content, as here, so Tab reaches the fields before it, and place it with CSS. Keep it inside the dialog's box: the theme's `overflow: auto` clips anything outside it.
 
 ### Forms and controlled state
 
@@ -153,8 +153,8 @@ const [open, setOpen] = useState(false);
         Email
         <input name="email" required type="email" />
       </label>
-      <DialogClose render={<Button />}>Cancel</DialogClose>
-      <Button type="submit">Subscribe</Button>
+      <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
+      <Button data-variant="solid" type="submit">Subscribe</Button>
     </form>
   </DialogContent>
 </Dialog>
@@ -179,7 +179,7 @@ const cancelRef = useRef<HTMLButtonElement>(null);
     <DialogTitle>Delete the project?</DialogTitle>
     <DialogDescription>Its files and its history are deleted. This cannot be undone.</DialogDescription>
     <div className="jarl-dialog-footer">
-      <DialogClose ref={cancelRef} render={<Button />}>Cancel</DialogClose>
+      <DialogClose ref={cancelRef} render={<Button data-variant="ghost" />}>Cancel</DialogClose>
       <DialogClose onClick={deleteProject} render={<Button data-color="red" />}>
         Delete
       </DialogClose>
@@ -192,7 +192,7 @@ const cancelRef = useRef<HTMLButtonElement>(null);
 
 ### Non-modal
 
-With `modal={false}` the page stays usable: it is not inert, Tab leaves the dialog and the page scrolls. There is no backdrop. Use it for content the user consults while working on the page. Here it also stays open on a press outside, and sits in a corner.
+With `modal={false}` the page stays usable: it is not inert, Tab leaves the dialog and the page scrolls. There is no backdrop. Use it for content the user consults while working on the page. Here it also stays open on a press outside, and sits in a corner. On a narrow screen it spans the screen but for its margin and can cover its trigger, so keep a way to close it inside.
 
 <Example preview={<NonModalExample />}>
 
@@ -222,11 +222,12 @@ Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a
   <DialogContent>
     <DialogTitle>Settings</DialogTitle>
     <Dialog role="alertdialog">
-      <DialogTrigger render={<Button />}>Reset</DialogTrigger>
+      <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>Reset</DialogTrigger>
       <DialogContent>
         <DialogTitle>Reset every setting?</DialogTitle>
-        <DialogClose render={<Button />}>Cancel</DialogClose>
-        <DialogClose onClick={reset} render={<Button />}>Reset</DialogClose>
+        <DialogDescription>They go back to their default values.</DialogDescription>
+        <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose onClick={reset} render={<Button data-color="red" />}>Reset</DialogClose>
       </DialogContent>
     </Dialog>
     <DialogClose render={<Button />}>Close</DialogClose>
@@ -344,7 +345,7 @@ In a modal dialog, Tab stops once in a radio group, on its checked radio, as the
 
 ### Pointer
 
-A press outside the dialog, or on its backdrop, closes it when the press ends, and only if it also started outside ([WCAG 2.5.2 Pointer Cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)): moving the pointer back into the dialog before releasing cancels it, and selecting text by dragging out of the dialog keeps it open. A touch that scrolls the page closes nothing.
+A press outside the dialog, or on its backdrop, closes it when the press ends, and only if it also started outside ([WCAG 2.5.2 Pointer Cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)): moving the pointer back into the dialog before releasing cancels it, and selecting text by dragging out of the dialog keeps it open. Only the main button counts: a right click opens the context menu. A touch that scrolls the page closes nothing, and the click that follows a tap on the backdrop does not reach the page under it.
 
 ### Roles and attributes
 

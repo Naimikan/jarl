@@ -45,10 +45,9 @@ export default function IndexPage() {
         <div>
           <h2>@jarl/react</h2>
           <p>
-            Components and hooks that follow the WAI-ARIA patterns. Button and Checkbox ship no
-            styles and expose every state as a <code>data-*</code> attribute you can target from
-            CSS. Input and Modal still ship some CSS of their own, which moves to{' '}
-            <code>@jarl/theme</code>.
+            Components and hooks that follow the WAI-ARIA patterns. Button, Checkbox and Dialog ship
+            no styles and expose every state as a <code>data-*</code> attribute you can target from
+            CSS. Input still ships some CSS of its own, which moves to <code>@jarl/theme</code>.
           </p>
         </div>
         <div>

@@ -19,9 +19,10 @@ To ship only the styles of the components you use, load the tokens and one file 
 @import '@jarl/theme/tokens.css';
 @import '@jarl/theme/button.css';
 @import '@jarl/theme/checkbox.css';
+@import '@jarl/theme/dialog.css';
 ```
 
-Button and Checkbox have their own file. The styles of the other components are only in `index.css` for now. Loading `index.css` and a component file together repeats that component's rules; the result is the same.
+Each component the theme styles has its own file: `button.css`, `checkbox.css` and `dialog.css`. Loading `index.css` and a component file together repeats that component's rules; the result is the same.
 
 If you write your own component styles and only want the tokens, load `tokens.css` alone.
 

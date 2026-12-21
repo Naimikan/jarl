@@ -368,6 +368,134 @@ describe('useDialog', () => {
     expect(dialog().dataset.state).toBe('closed');
   });
 
+  it('keeps the click that follows a tap closing it from reaching the page', () => {
+    const onPageClick = vi.fn();
+
+    render(
+      <>
+        <button onClick={onPageClick} type="button">
+          Page
+        </button>
+        <Dialog />
+      </>,
+    );
+    const page = screen.getByText('Page');
+
+    open();
+    // On touch, `click` comes after `pointerup`, once the page is no longer inert.
+    fireEvent.pointerDown(page, { pointerType: 'touch' });
+    fireEvent.pointerUp(page, { pointerType: 'touch' });
+    fireEvent.click(page, { detail: 1 });
+
+    expect(dialog().dataset.state).toBe('closed');
+    expect(onPageClick).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(page, { pointerType: 'touch' });
+    fireEvent.pointerUp(page, { pointerType: 'touch' });
+    fireEvent.click(page, { detail: 1 });
+
+    expect(onPageClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the click when the press closes nothing modal, or the dialog stays open', () => {
+    const onPageClick = vi.fn();
+    const tap = (target: Element) => {
+      fireEvent.pointerDown(target, { pointerType: 'touch' });
+      fireEvent.pointerUp(target, { pointerType: 'touch' });
+      fireEvent.click(target, { detail: 1 });
+    };
+
+    const { rerender } = render(
+      <>
+        <button onClick={onPageClick} type="button">
+          Page
+        </button>
+        <Dialog modal={false} />
+      </>,
+    );
+    const page = screen.getByText('Page');
+
+    open();
+    tap(page);
+
+    expect(dialog().dataset.state).toBe('closed');
+    expect(onPageClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <>
+        <button onClick={onPageClick} type="button">
+          Page
+        </button>
+        <Dialog onOpenChange={() => undefined} open />
+      </>,
+    );
+    tap(page);
+
+    expect(dialog().dataset.state).toBe('open');
+    expect(onPageClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not close on a press with another button than the main one', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog />
+      </>,
+    );
+
+    open();
+    fireEvent.pointerDown(screen.getByText('Page'), { button: 2, pointerType: 'mouse' });
+    fireEvent.pointerUp(screen.getByText('Page'), { button: 2, pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('open');
+  });
+
+  it('keeps the click of a tap closing a nested dialog from reaching the dialog below', () => {
+    const onOuterClick = vi.fn();
+
+    render(
+      <Dialog label="Outer">
+        <button onClick={onOuterClick} type="button">
+          In Outer
+        </button>
+        <Dialog label="Inner" />
+      </Dialog>,
+    );
+    const below = screen.getByText('In Outer');
+
+    open('Outer');
+    open('Inner');
+    fireEvent.pointerDown(below, { pointerType: 'touch' });
+    fireEvent.pointerUp(below, { pointerType: 'touch' });
+    fireEvent.click(below, { detail: 1 });
+
+    expect(dialog('Inner').dataset.state).toBe('closed');
+    expect(dialog('Outer').dataset.state).toBe('open');
+    expect(onOuterClick).not.toHaveBeenCalled();
+  });
+
+  it('lets a keyboard click through after a press closes it', () => {
+    const onPageClick = vi.fn();
+
+    render(
+      <>
+        <button onClick={onPageClick} type="button">
+          Page
+        </button>
+        <Dialog />
+      </>,
+    );
+    const page = screen.getByText('Page');
+
+    open();
+    fireEvent.pointerDown(page, { pointerType: 'mouse' });
+    fireEvent.pointerUp(page, { pointerType: 'mouse' });
+    // No click followed the press: a click from the keyboard has `detail` 0.
+    fireEvent.click(page, { detail: 0 });
+
+    expect(onPageClick).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on a press on its backdrop, but not on a press inside its box', () => {
     render(<Dialog />);
 
