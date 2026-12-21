@@ -11,7 +11,6 @@ export interface UseFocusableReturn {
   tabIndex: number | undefined;
 }
 
-// Built once, not on every render.
 const NATIVE_TABBABLE = new Set(['button', 'input', 'select', 'textarea']);
 const SUPPORTS_DISABLED = new Set([...NATIVE_TABBABLE, 'fieldset', 'optgroup', 'option']);
 

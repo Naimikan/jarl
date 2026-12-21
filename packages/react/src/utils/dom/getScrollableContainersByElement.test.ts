@@ -10,7 +10,6 @@ describe('getScrollableContainersByElement', () => {
   });
 
   it('should return an empty array if the element is null', () => {
-    // Force the underlying utility to return null
     vi.spyOn(scrollUtils, 'getClosestScrollableElement').mockReturnValue(null);
 
     const result = getScrollableContainersByElement(null);
@@ -25,7 +24,7 @@ describe('getScrollableContainersByElement', () => {
       if (el === child) {
         return parent;
       }
-      return null; // When called on the parent, no more scrollable parents are found
+      return null;
     });
 
     const result = getScrollableContainersByElement(child);
@@ -39,7 +38,6 @@ describe('getScrollableContainersByElement', () => {
     const parent = document.createElement('div');
     const child = document.createElement('span');
 
-    // Simulate a deep tree where multiple elements are scrollable
     vi.spyOn(scrollUtils, 'getClosestScrollableElement').mockImplementation((el) => {
       if (el === child) {
         return parent;
@@ -50,12 +48,11 @@ describe('getScrollableContainersByElement', () => {
       if (el === grandParent) {
         return greatGrandParent;
       }
-      return null; // Stops at the top
+      return null;
     });
 
     const result = getScrollableContainersByElement(child);
 
-    // Should preserve the order from closest to furthest ancestor
     expect(result).toEqual([parent, grandParent, greatGrandParent]);
     expect(result.length).toBe(3);
   });

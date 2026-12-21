@@ -4,7 +4,6 @@ import { getClosestScrollableElement } from './getClosestScrollableElement';
 
 describe('getClosestScrollableElement', () => {
   beforeEach(() => {
-    // Clear the DOM before each test to prevent pollution
     document.body.innerHTML = '';
   });
 
@@ -17,7 +16,6 @@ describe('getClosestScrollableElement', () => {
   });
 
   it('should return document.documentElement if no scrollable ancestor is found', () => {
-    // Structure: body -> container -> target
     const container = document.createElement('div');
     const target = document.createElement('span');
 
@@ -28,7 +26,6 @@ describe('getClosestScrollableElement', () => {
   });
 
   it('should find the closest parent with overflow set to "auto" or "scroll"', () => {
-    // Structure: body -> scrollable (overflow: scroll) -> container -> target
     const scrollable = document.createElement('div');
     scrollable.style.overflow = 'scroll';
 
@@ -43,7 +40,6 @@ describe('getClosestScrollableElement', () => {
   });
 
   it('should support shorthand or combined overflow values (e.g., "hidden auto")', () => {
-    // Structure: body -> scrollable (overflow: hidden auto) -> target
     const scrollable = document.createElement('div');
     scrollable.style.overflow = 'hidden auto';
 
@@ -55,7 +51,6 @@ describe('getClosestScrollableElement', () => {
   });
 
   it('should skip ancestors with overflow "hidden" or "visible"', () => {
-    // Structure: body -> scrollable (scroll) -> nonScrollable (hidden) -> target
     const scrollable = document.createElement('div');
     scrollable.style.overflow = 'scroll';
 
@@ -72,8 +67,6 @@ describe('getClosestScrollableElement', () => {
   });
 
   it('should work correctly using window.getComputedStyle via mocking if environment styles are strict', () => {
-    // Safety test in case the happy-dom engine handles calculated styles strictly.
-    // We force the value that getComputedStyle will return using a spy.
     const scrollable = document.createElement('div');
     const target = document.createElement('div');
     scrollable.appendChild(target);
@@ -88,7 +81,6 @@ describe('getClosestScrollableElement', () => {
 
     expect(getClosestScrollableElement(target)).toBe(scrollable);
 
-    // Restore original getComputedStyle behavior
     vi.restoreAllMocks();
   });
 });

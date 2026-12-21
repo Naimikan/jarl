@@ -13,8 +13,8 @@ renders plain HTML. Style it with your own CSS, or with
 ES modules only, no runtime dependencies, and one module per file, so your bundler keeps only what you
 import.
 
-> `Button` and `Checkbox` render no styles at all. `Input` and `Modal` still ship some CSS of their own;
-> it moves to `@jarl/theme` before 1.0.
+> `Button`, `Checkbox`, `useFloating` and `useAnchored` render no styles at all. `Input` and `Modal` still
+> ship some CSS of their own; it moves to `@jarl/theme` before 1.0.
 
 > Jarl is in early development. Until 1.0, minor versions can include breaking changes.
 

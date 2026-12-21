@@ -4,7 +4,6 @@ import { getFocusableElements } from './getFocusableElements';
 
 describe('getFocusableElements', () => {
   beforeEach(() => {
-    // Clear the DOM before each test to ensure a clean slate
     document.body.innerHTML = '';
   });
 
@@ -47,7 +46,6 @@ describe('getFocusableElements', () => {
     `;
 
     const result = getFocusableElements();
-    // It should find exactly 11 elements (one for each selector in your array)
     expect(result.length).toBe(11);
   });
 

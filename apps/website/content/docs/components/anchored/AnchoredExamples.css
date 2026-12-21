@@ -5,13 +5,11 @@
   align-items: flex-start;
   max-inline-size: min(20rem, calc(100vw - 2rem));
   padding: 1rem 1.25rem;
-  /* The gap from the trigger. */
   margin: 0.5rem;
   color: var(--jarl-color-text);
   background-color: var(--jarl-color-surface);
   border: 1px solid var(--jarl-color-border);
   border-radius: 0.5rem;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
 
   &:popover-open {
     display: flex;
