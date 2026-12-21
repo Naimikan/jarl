@@ -11,12 +11,10 @@ export interface LayoutProps {
 
 export default function DocsLayout({ children }: LayoutProps) {
   return (
-    <>
-      <div className="docs-layout">
-        <Sidebar />
-        {children}
-      </div>
+    <div className="docs-layout">
+      <Sidebar />
+      {children}
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,6 +1,11 @@
 .docs-layout {
   display: grid;
   flex: 1;
+  /* The sticky side columns span the footer row, so it never pushes them under the header. */
+  grid-template-areas:
+    "sidebar main toc"
+    "sidebar footer toc";
+  grid-template-rows: 1fr auto;
   grid-template-columns: 16rem minmax(0, 1fr) 14rem;
   column-gap: 3rem;
   width: 100%;
@@ -9,7 +14,26 @@
   margin-inline: auto;
 }
 
+.docs-layout > .sidebar {
+  grid-area: sidebar;
+}
+
+.docs-layout > .toc {
+  grid-area: toc;
+}
+
+.docs-layout > .footer {
+  grid-area: footer;
+  justify-self: center;
+  max-width: 48rem;
+
+  .footer__inner {
+    padding-inline: 0;
+  }
+}
+
 .docs-main {
+  grid-area: main;
   justify-self: center;
   width: 100%;
   min-width: 0;
@@ -19,12 +43,18 @@
 
 @media (max-width: 80rem) {
   .docs-layout {
+    grid-template-areas:
+      "sidebar main"
+      "sidebar footer";
     grid-template-columns: 15rem minmax(0, 1fr);
   }
 }
 
 @media (max-width: 64rem) {
   .docs-layout {
+    grid-template-areas:
+      "main"
+      "footer";
     grid-template-columns: minmax(0, 1fr);
   }
 }
