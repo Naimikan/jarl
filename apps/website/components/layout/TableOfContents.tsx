@@ -20,12 +20,17 @@ export interface TableOfContentsProps {
 /** A guess used before hydration. rehype-slug numbers duplicates (`button-1`), so the real ids come from the DOM. */
 const toId = (heading: Heading) => heading.value.toLowerCase().replace(/\s+/g, '-');
 
-/** The ids rehype-slug gave the listed headings, in document order. */
+/**
+ * The ids rehype-slug gave the listed headings, in document order. Only Markdown headings get the
+ * `.anchor` link: headings rendered by the examples (a dialog's title) have ids too.
+ */
 const useHeadingIds = (fallback: string[]) => {
   const [ids, setIds] = useState(fallback);
 
   useEffect(() => {
-    const headings = document.querySelectorAll<HTMLElement>('.prose :is(h2, h3)[id]');
+    const headings = document.querySelectorAll<HTMLElement>(
+      '.prose :is(h2, h3)[id]:has(> .anchor)',
+    );
     const domIds = Array.from(headings, (heading) => heading.id);
 
     if (domIds.length === fallback.length) {
@@ -36,7 +41,10 @@ const useHeadingIds = (fallback: string[]) => {
   return ids;
 };
 
-/** Highlights the last heading that scrolled past the header. */
+/**
+ * Highlights the last heading that scrolled past the header, or the last one once the page reaches
+ * its end: the last sections may be too short to scroll that far.
+ */
 const useActiveId = (ids: string[]) => {
   const [activeId, setActiveId] = useState<string>();
 
@@ -44,7 +52,14 @@ const useActiveId = (ids: string[]) => {
     let frame = 0;
 
     const update = () => {
-      const offset = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) * 6;
+      const root = document.documentElement;
+
+      if (window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 1) {
+        setActiveId(ids.at(-1));
+        return;
+      }
+
+      const offset = Number.parseFloat(getComputedStyle(root).fontSize) * 6;
       let current: string | undefined;
 
       for (const id of ids) {
