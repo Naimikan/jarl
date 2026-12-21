@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 
-import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
+import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { Dialog } from './Dialog';
 import { DialogClose } from './DialogClose';

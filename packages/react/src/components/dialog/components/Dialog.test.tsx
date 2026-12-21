@@ -3,7 +3,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/components/button/components/Button';
-import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
+import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { Dialog } from './Dialog';
 import { DialogClose } from './DialogClose';

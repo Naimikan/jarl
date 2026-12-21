@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
-import { stubPopoverApi } from './components/floating/hooks/popover.test-utils';
+import { stubPopoverApi } from './utilities/floating/hooks/popover.test-utils';
 
 stubPopoverApi();
 

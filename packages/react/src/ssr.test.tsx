@@ -13,8 +13,8 @@ import {
   DialogTitle,
   useDialog,
 } from './components/dialog';
-import { useAnchored, useFloating } from './components/floating';
 import { Input, InputNumber } from './components/input';
+import { useAnchored, useFloating } from './utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 

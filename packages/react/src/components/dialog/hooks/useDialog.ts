@@ -2,13 +2,13 @@
 
 import { type MouseEvent, useEffect, useId, useState } from 'react';
 
-import { modalBehavior } from '@/components/floating/helpers/modal';
-import { useFloatingInternal } from '@/components/floating/hooks/useFloating';
+import { modalBehavior } from '@/utilities/floating/helpers/modal';
+import { useFloatingInternal } from '@/utilities/floating/hooks/useFloating';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 import type {
   FloatingOpenChangeDetails,
   FloatingUserProps,
-} from '@/components/floating/types/Floating.types';
+} from '@/utilities/floating/types/Floating.types';
 
 import type {
   DialogOpenChangeDetails,
