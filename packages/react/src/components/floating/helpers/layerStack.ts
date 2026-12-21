@@ -28,10 +28,13 @@ export interface Layer {
 
 interface Registry {
   layers: Layer[];
+  /**
+   * Removes the listeners of each document that has an open layer, the page's or an iframe's,
+   * whichever copy installed them.
+   */
+  listeners: Map<Document, () => void>;
   /** Layers that keep the page from scrolling. The page scrolls again when the last one lets go. */
   scrollLocks: number;
-  /** Removes the document listeners. Set while any layer is open, whichever copy installed them. */
-  teardown: (() => void) | null;
   /** Gives the page its scroll back. Set while `scrollLocks` is above zero. */
   unlockScroll: (() => void) | null;
 }
@@ -41,7 +44,7 @@ const REGISTRY_KEY = Symbol.for('jarl.layers.v1');
 const getRegistry = (): Registry => {
   const host = globalThis as typeof globalThis & { [REGISTRY_KEY]?: Registry };
 
-  host[REGISTRY_KEY] ??= { layers: [], scrollLocks: 0, teardown: null, unlockScroll: null };
+  host[REGISTRY_KEY] ??= { layers: [], listeners: new Map(), scrollLocks: 0, unlockScroll: null };
 
   return host[REGISTRY_KEY];
 };
@@ -65,7 +68,7 @@ const containsComposed = (parent: Node, child: Node): boolean => {
 
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
 
-const installListeners = (registry: Registry): (() => void) => {
+const installListeners = (registry: Registry, document: Document): (() => void) => {
   // A touch that starts a scroll must not close anything, so touch presses are decided on `click`,
   // which the browser only fires when the finger did not move.
   let lastPointerType = '';
@@ -149,8 +152,13 @@ const installListeners = (registry: Registry): (() => void) => {
 export const pushLayer = (layer: Layer): (() => void) => {
   const registry = getRegistry();
 
+  const document = layer.element.ownerDocument;
+
   registry.layers.push(layer);
-  registry.teardown ??= installListeners(registry);
+
+  if (!registry.listeners.has(document)) {
+    registry.listeners.set(document, installListeners(registry, document));
+  }
 
   return () => {
     const index = registry.layers.indexOf(layer);
@@ -172,9 +180,9 @@ export const pushLayer = (layer: Layer): (() => void) => {
       }
     }
 
-    if (registry.layers.length === 0) {
-      registry.teardown?.();
-      registry.teardown = null;
+    if (!registry.layers.some((each) => each.element.ownerDocument === document)) {
+      registry.listeners.get(document)?.();
+      registry.listeners.delete(document);
     }
   };
 };

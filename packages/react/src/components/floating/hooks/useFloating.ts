@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
 
@@ -77,6 +85,7 @@ export const useFloatingInternal = (
 ): UseFloatingReturn => {
   const {
     closeOnEscape = true,
+    closeOnFocusOut = false,
     closeOnOutsidePress = true,
     defaultOpen = false,
     id: idProp,
@@ -109,9 +118,17 @@ export const useFloatingInternal = (
   }
 
   const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+  // Whether focus went inside since it opened: the browser may move it out once the element is inert,
+  // before the hook gets to return it.
+  const focusWentInsideRef = useRef(false);
+  // A press outside puts focus where it lands: on what was pressed, or on the body. Moving it to the
+  // trigger first would make a screen reader announce the trigger for nothing.
+  const closedByOutsidePressRef = useRef(false);
   const announceOpenedRef = useRef(false);
 
   const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
+    closedByOutsidePressRef.current = !next && details.reason === 'outside-press';
+
     if (openProp === undefined) {
       setUncontrolledOpen(next);
     }
@@ -120,6 +137,22 @@ export const useFloatingInternal = (
   };
 
   const setOpen = (next: boolean) => requestOpenChange(next, { reason: 'programmatic' });
+
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+
+    // No next target: focus left the window, or went to the body after a press, which is handled as
+    // a press outside.
+    if (
+      !(closeOnFocusOut && open && next instanceof Node) ||
+      element?.contains(next) ||
+      trigger?.contains(next)
+    ) {
+      return;
+    }
+
+    requestOpenChange(false, { event: event.nativeEvent, reason: 'focus-out' });
+  };
 
   const isDismissable = useEffectEvent((reason: UserDismissReason) =>
     reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
@@ -150,12 +183,14 @@ export const useFloatingInternal = (
     for (const candidate of requested ? [requested] : getFocusableElements(floating)) {
       candidate.focus();
 
-      if (candidate.matches(':focus')) {
+      // Not `:focus`, which does not match while the window itself has no focus.
+      if ((candidate.getRootNode() as Document | ShadowRoot).activeElement === candidate) {
         return;
       }
     }
 
-    floating.focus();
+    // It is in the top layer, always in view: scrolling the page to it would only move the page.
+    floating.focus({ preventScroll: true });
   });
 
   const returnFocus = useEffectEvent((floating: HTMLElement) => {
@@ -163,7 +198,16 @@ export const useFloatingInternal = (
     const previous = focusBeforeOpenRef.current;
     const active = getActiveElement(document);
 
+    const closedByOutsidePress = closedByOutsidePressRef.current;
+
     focusBeforeOpenRef.current = null;
+    closedByOutsidePressRef.current = false;
+
+    if (closedByOutsidePress) {
+      focusWentInsideRef.current = false;
+
+      return;
+    }
 
     // Only when focus would be lost: inside the closing element, or already dropped to the body.
     // If the user moved it somewhere else, it stays there.
@@ -173,9 +217,13 @@ export const useFloatingInternal = (
       return;
     }
 
-    // Focus may have been nowhere before opening: Safari does not focus a button on click.
-    const target =
-      previous && previous !== document.body && previous.isConnected ? previous : trigger;
+    // Focus may have been nowhere before opening: Safari does not focus a button on click, and a
+    // tooltip opens on hover. The trigger takes it only from inside the element; on the body it stays.
+    const wentInside = focusWentInsideRef.current || floating.contains(active);
+    const hasPrevious = previous !== null && previous !== document.body && previous.isConnected;
+    const target = hasPrevious ? previous : wentInside ? trigger : null;
+
+    focusWentInsideRef.current = false;
 
     target?.focus();
   });
@@ -209,6 +257,9 @@ export const useFloatingInternal = (
       const active = getActiveElement(element.ownerDocument);
 
       focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
+      focusWentInsideRef.current = false;
+      // A controlled element may have stayed open after a press outside, or opened again from props.
+      closedByOutsidePressRef.current = false;
       announceOpenedRef.current = true;
       moveFocusIn(element);
 
@@ -266,6 +317,12 @@ export const useFloatingInternal = (
       mergeProps(user, {
         ref: composeElementRef(user?.ref),
         id,
+        onBlur,
+        onFocus: () => {
+          focusWentInsideRef.current = true;
+          // Back inside after a press outside that left the element open.
+          closedByOutsidePressRef.current = false;
+        },
         popover: 'manual' as const,
         ...(initialFocus ? { tabIndex: -1 as const } : {}),
         'data-state': open ? ('open' as const) : ('closed' as const),
@@ -273,7 +330,7 @@ export const useFloatingInternal = (
         ...(phase === 'ending' ? { 'data-ending-style': '' as const, inert: true } : {}),
       }),
     getTriggerProps: <P extends FloatingUserProps>(user?: P) =>
-      mergeProps(user, { ref: composeTriggerRef(user?.ref) }),
+      mergeProps(user, { onBlur, ref: composeTriggerRef(user?.ref) }),
     open,
     setOpen,
   };

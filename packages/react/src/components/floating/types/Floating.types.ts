@@ -1,10 +1,11 @@
-import type { HTMLAttributes, Ref, RefCallback, RefObject } from 'react';
+import type { FocusEvent, HTMLAttributes, Ref, RefCallback, RefObject } from 'react';
 
 /**
  * Why the open state is changing. `parent-close`: a floating element that contains this one has
  * closed, so this one closes too.
  */
-export type FloatingOpenChangeReason = 'escape' | 'outside-press' | 'parent-close' | 'programmatic';
+export type FloatingOpenChangeReason =
+  'escape' | 'focus-out' | 'outside-press' | 'parent-close' | 'programmatic';
 
 export interface FloatingOpenChangeDetails {
   /** The event behind the change, when there is one. */
@@ -21,6 +22,14 @@ export interface UseFloatingProps {
    */
   closeOnEscape?: boolean;
   /**
+   * Whether the element closes when focus moves out of it and its trigger, as with Tab past its last
+   * control. An open element that focus has left stays on top of the page with no easy way back to it
+   * from the keyboard. Focus that leaves the window does not count.
+   *
+   * @default false
+   */
+  closeOnFocusOut?: boolean;
+  /**
    * Whether the element closes when a press starts outside it. Only the floating element on top of
    * the stack closes, so nested ones close one per press, last opened first.
    *
@@ -28,7 +37,8 @@ export interface UseFloatingProps {
    */
   closeOnOutsidePress?: boolean;
   /**
-   * Whether the element starts open (uncontrolled).
+   * Whether the element starts open (uncontrolled). It is open from the first render, so it does not
+   * move focus in with `initialFocus` nor call `onOpened`.
    *
    * @default false
    */
@@ -62,7 +72,7 @@ export interface UseFloatingProps {
   open?: boolean;
   /**
    * Whether focus goes back to where it was before opening, when it is inside the element or lost
-   * (on `<body>`) at the time it closes.
+   * (on `<body>`) at the time it closes. After a press outside, focus stays where the press put it.
    *
    * @default true
    */
@@ -86,6 +96,10 @@ export interface FloatingElementProps {
   id: string;
   /** Present while closing: the element no longer takes focus or presses while it fades out. */
   inert?: boolean;
+  /** Closes the element with `closeOnFocusOut`. */
+  onBlur: (event: FocusEvent<HTMLElement>) => void;
+  /** Notes that focus went inside, to give it back to the trigger when the element closes. */
+  onFocus: () => void;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
   /** Lets the element itself take focus when `initialFocus` finds nothing inside to focus. */
@@ -94,6 +108,8 @@ export interface FloatingElementProps {
 
 /** Props to spread on the element that opens and closes the floating element. */
 export interface FloatingTriggerProps {
+  /** Closes the element with `closeOnFocusOut`. */
+  onBlur: (event: FocusEvent<HTMLElement>) => void;
   ref: RefCallback<HTMLElement>;
 }
 

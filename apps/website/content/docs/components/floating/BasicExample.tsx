@@ -9,6 +9,7 @@ export const BasicExample = () => {
   const id = useId();
   const titleId = useId();
   const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+    closeOnFocusOut: true,
     id,
     initialFocus: 'first',
   });

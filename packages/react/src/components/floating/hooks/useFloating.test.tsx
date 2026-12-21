@@ -1,31 +1,15 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef, type Ref, useRef, useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { lockDocumentScroll } from '../helpers/layerStack';
+import { stubPopoverApi } from './popover.test-utils';
 import { useFloating, useFloatingInternal } from './useFloating';
 import type { UseFloatingProps } from '../types/Floating.types';
 
-// happy-dom has no Popover API: keep the shown state on the element, as the browser does.
-const shown = new WeakSet<Element>();
-const originalMatches = Element.prototype.matches;
-
-beforeEach(() => {
-  HTMLElement.prototype.showPopover = function showPopover() {
-    shown.add(this);
-  };
-  HTMLElement.prototype.hidePopover = function hidePopover() {
-    shown.delete(this);
-  };
-  Element.prototype.matches = function matches(this: Element, selector: string) {
-    return selector === ':popover-open' ? shown.has(this) : originalMatches.call(this, selector);
-  } as typeof originalMatches;
-});
+stubPopoverApi();
 
 afterEach(() => {
-  Element.prototype.matches = originalMatches;
-  Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
-  Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
   Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
 });
 
@@ -41,6 +25,29 @@ const Floating = ({ label, ...props }: UseFloatingProps & { label: string }) => 
       </button>
       <div data-testid={label} {...floatingProps}>
         <button type="button">Inside {label}</button>
+      </div>
+    </>
+  );
+};
+
+// Controlled, and it stays open on a press outside: only its own button closes it.
+const ClosedFromInside = () => {
+  const [open, setOpen] = useState(false);
+  const { getFloatingProps, getTriggerProps } = useFloating({
+    initialFocus: 'first',
+    onOpenChange: (next, { reason }) => reason !== 'outside-press' && setOpen(next),
+    open,
+  });
+
+  return (
+    <>
+      <button {...getTriggerProps()} onClick={() => setOpen(!open)} type="button">
+        Toggle a
+      </button>
+      <div data-testid="a" {...getFloatingProps()}>
+        <button onClick={() => setOpen(false)} type="button">
+          Close a
+        </button>
       </div>
     </>
   );
@@ -181,7 +188,7 @@ const holdAnimations = () => {
   };
 };
 
-const isShown = (label: string) => shown.has(screen.getByTestId(label));
+const isShown = (label: string) => screen.getByTestId(label).matches(':popover-open');
 
 const toggle = (label: string) => fireEvent.click(screen.getByText(`Toggle ${label}`));
 
@@ -452,7 +459,12 @@ describe('useFloating', () => {
       ];
       const dismiss = vi.fn();
 
-      registry?.layers.push({ contains: () => false, dismiss, isDismissable: () => true });
+      registry?.layers.push({
+        contains: () => false,
+        dismiss,
+        isDismissable: () => true,
+        isTransient: () => false,
+      });
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
       expect(dismiss).toHaveBeenCalledWith('escape', expect.any(KeyboardEvent));
@@ -512,6 +524,26 @@ describe('useFloating', () => {
       await openWithKeyboard('a');
 
       expect(document.activeElement).toBe(screen.getByText('Inside a'));
+    });
+
+    it("moves to the first focusable element while the window has no focus, where :focus doesn't match", async () => {
+      const matches = Element.prototype.matches;
+
+      Element.prototype.matches = function matchesWithoutWindowFocus(
+        this: Element,
+        selector: string,
+      ) {
+        return selector === ':focus' ? false : matches.call(this, selector);
+      } as typeof matches;
+
+      try {
+        render(<Floating initialFocus="first" label="a" />);
+        await openWithKeyboard('a');
+
+        expect(document.activeElement).toBe(screen.getByText('Inside a'));
+      } finally {
+        Element.prototype.matches = matches;
+      }
     });
 
     it('moves to the element itself when there is nothing inside to focus', async () => {
@@ -614,6 +646,63 @@ describe('useFloating', () => {
       expect(document.activeElement).toBe(screen.getByText('Toggle a'));
     });
 
+    it('goes to the trigger when it went inside and the browser dropped it before closing', async () => {
+      render(<Floating label="a" />);
+
+      toggle('a');
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Inside a').focus();
+      // The element turned inert and the browser moved focus to the body.
+      (document.activeElement as HTMLElement).blur();
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).toBe(screen.getByText('Toggle a'));
+    });
+
+    it('stays on the body when it was nowhere before opening and never went inside', async () => {
+      render(<Floating label="a" />);
+
+      // Opened without focus, as a tooltip on hover.
+      toggle('a');
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('is left where a press outside puts it', async () => {
+      render(<Floating initialFocus="first" label="a" />);
+      const trigger = await openWithKeyboard('a');
+      const focusTrigger = vi.spyOn(trigger, 'focus');
+
+      expect(document.activeElement).toBe(screen.getByText('Inside a'));
+
+      pressOutside();
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(focusTrigger).not.toHaveBeenCalled();
+    });
+
+    it('goes back after a press outside that the element ignored, when it closes later', async () => {
+      render(<ClosedFromInside />);
+      const trigger = await openWithKeyboard('a');
+
+      // The press moves focus to the page, then the user comes back to close it.
+      pressOutside();
+      (document.activeElement as HTMLElement).blur();
+      screen.getByText('Close a').focus();
+      fireEvent.click(screen.getByText('Close a'));
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).toBe(trigger);
+    });
+
     it('is not restored with restoreFocus={false}', async () => {
       render(<Floating label="a" restoreFocus={false} />);
 
@@ -627,6 +716,52 @@ describe('useFloating', () => {
 
       await waitFor(() => expect(isShown('a')).toBe(false));
       expect(document.activeElement).not.toBe(screen.getByText('Toggle a'));
+    });
+  });
+
+  describe('closeOnFocusOut', () => {
+    const renderWithElsewhere = (props: UseFloatingProps) =>
+      render(
+        <>
+          <Floating defaultOpen label="a" {...props} />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+
+    it('closes when focus moves out of the element and the trigger', () => {
+      const onOpenChange = vi.fn();
+
+      renderWithElsewhere({ closeOnFocusOut: true, onOpenChange });
+
+      fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: screen.getByText('Toggle a') });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.blur(screen.getByText('Inside a'), {
+        relatedTarget: screen.getByText('Elsewhere'),
+      });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: 'focus-out' }),
+      );
+    });
+
+    it('stays open when focus leaves the window, and by default', () => {
+      const { unmount } = renderWithElsewhere({ closeOnFocusOut: true });
+
+      fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: null });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      unmount();
+      renderWithElsewhere({});
+      fireEvent.blur(screen.getByText('Inside a'), {
+        relatedTarget: screen.getByText('Elsewhere'),
+      });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
   });
 

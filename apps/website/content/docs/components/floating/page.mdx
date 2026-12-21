@@ -35,7 +35,7 @@ const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
 
 ```html
 <button>Shortcuts</button>
-<section id="«r1»" popover="manual" data-state="closed">…</section>
+<section id="_r_1_" popover="manual" data-state="closed">…</section>
 ```
 
 Pass your own props for those elements to the functions, not next to the spread, so they are merged with the hook's: your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's. Props you put next to the spread replace the hook's with the same name.
@@ -54,6 +54,7 @@ A popover with controls: a non-modal dialog. Toggle it from a button and spread 
 const id = useId();
 const titleId = useId();
 const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+  closeOnFocusOut: true,
   id,
   initialFocus: 'first',
 });
@@ -91,7 +92,9 @@ Where focus goes when the element opens depends on what it is, so it is an optio
 | A specific control, such as a search field | a ref to it | It is not the first focusable element. |
 | Tooltip, select, disclosure | none | Focus stays on the trigger; the element only shows something, or the trigger keeps driving it. |
 
-With `'first'`, focus goes to the first element inside that can take it, or to the floating element itself when there is none. It never traps focus: Tab can leave the element, which stays open. When the element closes, focus goes back to where it was before it opened.
+With `'first'`, focus goes to the first element inside that can take it, or to the floating element itself when there is none. It never traps focus: Tab can leave the element. When the element closes, focus goes back to where it was before it opened.
+
+An element that focus has left stays open by default, on top of the page, with no easy way back to it from the keyboard. With `closeOnFocusOut`, it closes when focus moves out of it and its trigger, with the reason `focus-out`. Turn it on for a popover with controls, as in the example above. Focus that leaves the window, to another application, does not close it.
 
 ```tsx
 const searchRef = useRef<HTMLInputElement>(null);
@@ -131,7 +134,7 @@ The order is shared by every floating element on the page, wherever it is render
 
 ### Controlled
 
-Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press`, `parent-close` (an element that contains it closed) or `programmatic` (a call to `setOpen`), with the event when there is one.
+Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press`, `focus-out` (with `closeOnFocusOut`), `parent-close` (an element that contains it closed) or `programmatic` (a call to `setOpen`), with the event when there is one.
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -224,7 +227,7 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 ### Focus
 
-The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening, or to the trigger when there was none: Safari does not focus a button when it is clicked. If the user moved focus elsewhere, it stays there. Turn this off with `restoreFocus={false}`.
+The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening. When there was none (Safari does not focus a button when it is clicked), it goes to the trigger if it had been inside the element, and otherwise stays where it is. If the user moved focus elsewhere, it stays there, and after a press outside it stays where the press put it: on what was pressed, or on the page. Turn this off with `restoreFocus={false}`.
 
 Focus goes back right away, not after the exit animation, and the element is `inert` while it fades out: it no longer takes focus, clicks or the attention of a screen reader.
 
@@ -238,6 +241,7 @@ Focus goes back right away, not after the exit animation, and the element is `in
 
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`.
 - The element is not positioned next to its trigger: that is the job of the anchored hook, still to come.
+- With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element.
 - In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
 
 ## API reference

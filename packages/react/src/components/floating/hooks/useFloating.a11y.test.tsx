@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { stubPopoverApi } from './popover.test-utils';
 import { useFloating } from './useFloating';
 
 const runAxe = async (container: HTMLElement) => {
@@ -13,27 +14,7 @@ const runAxe = async (container: HTMLElement) => {
   return violations.map((each) => `${each.id}: ${each.help}`);
 };
 
-// happy-dom has no Popover API: keep the shown state on the element, as the browser does.
-const shown = new WeakSet<Element>();
-const originalMatches = Element.prototype.matches;
-
-beforeEach(() => {
-  HTMLElement.prototype.showPopover = function showPopover() {
-    shown.add(this);
-  };
-  HTMLElement.prototype.hidePopover = function hidePopover() {
-    shown.delete(this);
-  };
-  Element.prototype.matches = function matches(this: Element, selector: string) {
-    return selector === ':popover-open' ? shown.has(this) : originalMatches.call(this, selector);
-  } as typeof originalMatches;
-});
-
-afterEach(() => {
-  Element.prototype.matches = originalMatches;
-  Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
-  Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
-});
+stubPopoverApi();
 
 // A disclosure: the pattern the docs show, with the ARIA the hook leaves to the consumer.
 const Panel = ({ children, label }: { children?: React.ReactNode; label: string }) => {
