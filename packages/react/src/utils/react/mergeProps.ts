@@ -1,7 +1,7 @@
 import type { CSSProperties, Ref, RefCallback } from 'react';
 
-import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
-import { composeRefs } from '@/utils/react/composeRefs';
+import { composeEventHandlers } from './composeEventHandlers';
+import { composeRefs } from './composeRefs';
 
 type Props = Record<string, unknown> & { ref?: Ref<HTMLElement>; style?: CSSProperties };
 

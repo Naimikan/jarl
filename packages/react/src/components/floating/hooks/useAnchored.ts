@@ -14,7 +14,8 @@ import {
   useState,
 } from 'react';
 
-import { createRefComposer, mergeProps } from '../helpers/mergeProps';
+import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
+
 import { useFloatingInternal } from './useFloating';
 import type {
   AnchoredAlign,
