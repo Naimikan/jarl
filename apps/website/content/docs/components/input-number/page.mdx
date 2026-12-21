@@ -14,71 +14,71 @@ It shows increase and decrease buttons, which `hideStepper` removes, and can for
 ## Basic usage
 
 <PreviewBox>
-  <InputNumber name="my-input" />
+  <InputNumber aria-label="Quantity" name="quantity" />
 </PreviewBox>
 
 ```tsx
-<InputNumber name="my-input" />
+<InputNumber aria-label="Quantity" name="quantity" />
 ```
 
 ## Default value
 
 <PreviewBox>
-  <InputNumber defaultValue={10} name="my-input" />
+  <InputNumber aria-label="Guests" defaultValue={10} name="guests" />
 </PreviewBox>
 
 ```tsx
-<InputNumber defaultValue={10} name="my-input" />
+<InputNumber aria-label="Guests" defaultValue={10} name="guests" />
 ```
 
 ## Hide stepper
 
 <PreviewBox>
-  <InputNumber hideStepper name="my-input" />
+  <InputNumber aria-label="Age" hideStepper name="age" />
 </PreviewBox>
 
 ```tsx
-<InputNumber hideStepper name="my-input" />
+<InputNumber aria-label="Age" hideStepper name="age" />
 ```
 
 ## Min & Max
 
 <PreviewBox>
-  <InputNumber min={0} max={100} name="my-input" />
+  <InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
 </PreviewBox>
 
 ```tsx
-<InputNumber min={0} max={100} name="my-input" />
+<InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
 ```
 
 ## Step
 
 <PreviewBox>
-  <InputNumber step={5} name="my-input" />
+  <InputNumber aria-label="Minutes" step={5} name="minutes" />
 </PreviewBox>
 
 ```tsx
-<InputNumber step={5} name="my-input" />
+<InputNumber aria-label="Minutes" step={5} name="minutes" />
 ```
 
 ## Step with decimals
 
 <PreviewBox>
-  <InputNumber step={0.01} name="my-input" />
+  <InputNumber aria-label="Price" step={0.01} name="price" />
 </PreviewBox>
 
 ```tsx
-<InputNumber step={0.01} name="my-input" />
+<InputNumber aria-label="Price" step={0.01} name="price" />
 ```
 
 ## Enable wheel change
 
 <PreviewBox>
-  <InputNumber enableWheelChange name="my-input" />
+  <InputNumber aria-label="Volume" enableWheelChange name="volume" />
 </PreviewBox>
 
 ```tsx
-<InputNumber enableWheelChange name="my-input" />
+<InputNumber aria-label="Volume" enableWheelChange name="volume" />
 ```
 
 ## Display formatter
@@ -88,7 +88,7 @@ It shows increase and decrease buttons, which `hideStepper` removes, and can for
 </PreviewBox>
 
 ```tsx
-<InputNumber displayFormatter={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} name="my-input" />
+<InputNumber aria-label="Amount" displayFormatter={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} name="amount" />
 ```
 
 ## Custom controls
@@ -99,11 +99,12 @@ It shows increase and decrease buttons, which `hideStepper` removes, and can for
 
 ```tsx
 <InputNumber
-  name="my-input"
+  aria-label="Items"
+  name="items"
   renderPrefix={({ inputId, decrease }: RenderFixNumberPropParam) => (
     <button
       aria-controls={inputId}
-      aria-label="Increase"
+      aria-label="Decrease"
       className="jarl-input-number__stepper-button"
       onClick={() => decrease?.()}
       tabIndex={-1}

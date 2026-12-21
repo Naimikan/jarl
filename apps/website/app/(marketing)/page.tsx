@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({ path: '/' });
 
 export default function IndexPage() {
   return (
-    <main className="home">
+    <main className="home" id="content">
       <section className="home__intro">
         <h1 className="home__title">
           Headless React components,{' '}

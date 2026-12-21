@@ -6,7 +6,8 @@ export const metadata: Metadata = { title: 'Page not found' };
 
 const NotFound = () => {
   return (
-    <div
+    <main
+      id="content"
       style={{
         padding: '4rem',
         display: 'flex',
@@ -22,7 +23,7 @@ const NotFound = () => {
       <Link href="/" style={{ textDecoration: 'underline' }}>
         Go home
       </Link>
-    </div>
+    </main>
   );
 };
 

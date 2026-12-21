@@ -59,7 +59,8 @@ export const ButtonDemo = () => {
         </Button>
       </div>
 
-      <pre className="demo__code">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard (WCAG 2.1.1). */}
+      <pre className="demo__code" tabIndex={0}>
         <code>{CODE[mode]}</code>
       </pre>
     </>

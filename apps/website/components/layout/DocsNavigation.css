@@ -47,6 +47,11 @@ a.docs-nav__link {
     background-color: var(--site-hover);
   }
 
+  /* Inside the link: the sidebar scrolls, and its overflow would cut an outer outline. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   /* The current page: a filled block in the accent, so it is not told apart by the text color alone. */
   &[aria-current="page"] {
     font-weight: 500;

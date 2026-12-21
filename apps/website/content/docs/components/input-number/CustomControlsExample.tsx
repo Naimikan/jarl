@@ -5,11 +5,12 @@ import { InputNumber, type RenderFixNumberPropParam } from '@jarl/react/input';
 export const CustomControlsExample = () => {
   return (
     <InputNumber
-      name="my-input"
+      aria-label="Items"
+      name="items"
       renderPrefix={({ inputId, decrease }: RenderFixNumberPropParam) => (
         <button
           aria-controls={inputId}
-          aria-label="Increase"
+          aria-label="Decrease"
           className="jarl-input-number__stepper-button"
           onClick={() => decrease?.()}
           tabIndex={-1}
