@@ -1,0 +1,337 @@
+'use client';
+
+import {
+  type FocusEvent,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+
+import {
+  type DismissReason,
+  type Layer,
+  lockDocumentScroll,
+  pushLayer,
+  type UserDismissReason,
+} from '../helpers/layerStack';
+import { createRefComposer, mergeProps } from '../helpers/mergeProps';
+import { waitForAnimations } from '../helpers/waitForAnimations';
+import type {
+  FloatingOpenChangeDetails,
+  FloatingUserProps,
+  UseFloatingProps,
+  UseFloatingReturn,
+} from '../types/Floating.types';
+
+/**
+ * - `starting`: open, on the first frame, with `data-starting-style`.
+ * - `open`: open; entry animations may still be running.
+ * - `ending`: closed, still shown while the exit animations run, with `data-ending-style`.
+ * - `closed`: hidden.
+ */
+type Phase = 'starting' | 'open' | 'ending' | 'closed';
+
+const getActiveElement = (root: Document | ShadowRoot): Element | null => {
+  const active = root.activeElement;
+
+  return active?.shadowRoot ? (getActiveElement(active.shadowRoot) ?? active) : active;
+};
+
+/** For hooks built on this one; not part of the public API. */
+export interface FloatingInternals {
+  /** Whether the element is open only while the pointer or the focus is on something. */
+  isTransient?: () => boolean;
+}
+
+const notTransient = () => false;
+
+/**
+ * The behavior of any element that floats above the page, with no markup and no styles. Spread
+ * `getFloatingProps()` on your element.
+ *
+ * The element is a `popover="manual"`: the browser shows it in the top layer, above everything and
+ * outside any `overflow`, without moving it in the DOM. The hook keeps a stack of the open floating
+ * elements, shared by every copy of Jarl on the page: Escape and presses outside close only the one
+ * on top, so nested ones close one at a time, last opened first.
+ *
+ * `data-state` is `open` or `closed`. Entry and exit animations are CSS of yours: `data-starting-style`
+ * is present on the first frame after opening and `data-ending-style` while closing, and the hook waits
+ * for the element's animations before hiding it and calling `onOpened` / `onClosed`. Without
+ * animations, it does not wait.
+ *
+ * @example
+ * const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
+ *
+ * return (
+ *   <>
+ *     <button type="button" {...getTriggerProps({ onClick: () => setOpen(!open) })}>
+ *       Notifications
+ *     </button>
+ *     <div {...getFloatingProps()}>…</div>
+ *   </>
+ * );
+ */
+export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn =>
+  useFloatingInternal(props);
+
+export const useFloatingInternal = (
+  props: UseFloatingProps,
+  { isTransient: isTransientOption = notTransient }: FloatingInternals = {},
+): UseFloatingReturn => {
+  const {
+    closeOnEscape = true,
+    closeOnFocusOut = false,
+    closeOnOutsidePress = true,
+    defaultOpen = false,
+    id: idProp,
+    initialFocus,
+    lockScroll = false,
+    onClosed,
+    onOpenChange,
+    onOpened,
+    open: openProp,
+    restoreFocus = true,
+  } = props;
+
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
+
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [composeElementRef] = useState(() => createRefComposer(setElement));
+  const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
+
+  const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
+  const [previousOpen, setPreviousOpen] = useState(open);
+
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    setPhase(open ? 'starting' : 'ending');
+  }
+
+  const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+  // Whether focus went inside since it opened: the browser may move it out once the element is inert,
+  // before the hook gets to return it.
+  const focusWentInsideRef = useRef(false);
+  // A press outside puts focus where it lands: on what was pressed, or on the body. Moving it to the
+  // trigger first would make a screen reader announce the trigger for nothing.
+  const closedByOutsidePressRef = useRef(false);
+  const announceOpenedRef = useRef(false);
+
+  const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
+    closedByOutsidePressRef.current = !next && details.reason === 'outside-press';
+
+    if (openProp === undefined) {
+      setUncontrolledOpen(next);
+    }
+
+    onOpenChange?.(next, details);
+  };
+
+  const setOpen = (next: boolean) => requestOpenChange(next, { reason: 'programmatic' });
+
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+
+    // No next target: focus left the window, or went to the body after a press, which is handled as
+    // a press outside.
+    if (
+      !(closeOnFocusOut && open && next instanceof Node) ||
+      element?.contains(next) ||
+      trigger?.contains(next)
+    ) {
+      return;
+    }
+
+    requestOpenChange(false, { event: event.nativeEvent, reason: 'focus-out' });
+  };
+
+  const isDismissable = useEffectEvent((reason: UserDismissReason) =>
+    reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
+  );
+
+  const dismiss = useEffectEvent((reason: DismissReason, event?: Event) =>
+    requestOpenChange(false, event ? { reason, event } : { reason }),
+  );
+
+  const containsPath = useEffectEvent(
+    (path: EventTarget[]) =>
+      (element !== null && path.includes(element)) || (trigger !== null && path.includes(trigger)),
+  );
+
+  const isTransient = useEffectEvent(() => isTransientOption());
+
+  const finishOpening = useEffectEvent(() => onOpened?.());
+
+  const moveFocusIn = useEffectEvent((floating: HTMLElement) => {
+    if (!initialFocus) {
+      return;
+    }
+
+    const requested = initialFocus === 'first' ? null : initialFocus.current;
+
+    // The selector also matches elements that cannot take focus now (inside a closed popover, inert,
+    // hidden by CSS): try them in order and keep the first that does.
+    for (const candidate of requested ? [requested] : getFocusableElements(floating)) {
+      candidate.focus();
+
+      // Not `:focus`, which does not match while the window itself has no focus.
+      if ((candidate.getRootNode() as Document | ShadowRoot).activeElement === candidate) {
+        return;
+      }
+    }
+
+    // It is in the top layer, always in view: scrolling the page to it would only move the page.
+    floating.focus({ preventScroll: true });
+  });
+
+  const returnFocus = useEffectEvent((floating: HTMLElement) => {
+    const document = floating.ownerDocument;
+    const previous = focusBeforeOpenRef.current;
+    const active = getActiveElement(document);
+
+    const closedByOutsidePress = closedByOutsidePressRef.current;
+
+    focusBeforeOpenRef.current = null;
+    closedByOutsidePressRef.current = false;
+
+    if (closedByOutsidePress) {
+      focusWentInsideRef.current = false;
+
+      return;
+    }
+
+    // Only when focus would be lost: inside the closing element, or already dropped to the body.
+    // If the user moved it somewhere else, it stays there.
+    if (
+      !(restoreFocus && (active === null || active === document.body || floating.contains(active)))
+    ) {
+      return;
+    }
+
+    // Focus may have been nowhere before opening: Safari does not focus a button on click, and a
+    // tooltip opens on hover. The trigger takes it only from inside the element; on the body it stays.
+    const wentInside = focusWentInsideRef.current || floating.contains(active);
+    const hasPrevious = previous !== null && previous !== document.body && previous.isConnected;
+    const target = hasPrevious ? previous : wentInside ? trigger : null;
+
+    focusWentInsideRef.current = false;
+
+    target?.focus();
+  });
+
+  const finishClosing = useEffectEvent(() => {
+    setPhase('closed');
+    onClosed?.();
+  });
+
+  // The browser's top layer is outside React: show and hide the popover to match the phase.
+  useLayoutEffect(() => {
+    if (!element || typeof element.showPopover !== 'function') {
+      return;
+    }
+
+    const shown = element.matches(':popover-open');
+
+    if (phase === 'closed' && shown) {
+      element.hidePopover();
+    } else if (phase !== 'closed' && !shown) {
+      element.showPopover();
+    }
+  }, [element, phase]);
+
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+
+    if (phase === 'starting') {
+      const active = getActiveElement(element.ownerDocument);
+
+      focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
+      focusWentInsideRef.current = false;
+      // A controlled element may have stayed open after a press outside, or opened again from props.
+      closedByOutsidePressRef.current = false;
+      announceOpenedRef.current = true;
+      moveFocusIn(element);
+
+      // Transitions start from the styles the browser last computed. Compute them now, with
+      // `data-starting-style`, and remove it on the next frame.
+      getComputedStyle(element).getPropertyValue('opacity');
+
+      const frame = requestAnimationFrame(() => setPhase('open'));
+
+      return () => cancelAnimationFrame(frame);
+    }
+
+    if (phase === 'open' && announceOpenedRef.current) {
+      return waitForAnimations(element, () => {
+        announceOpenedRef.current = false;
+        finishOpening();
+      });
+    }
+
+    if (phase === 'ending') {
+      // Right away, not after the exit animations: the element is inert while it fades out.
+      returnFocus(element);
+
+      return waitForAnimations(element, finishClosing);
+    }
+
+    return undefined;
+  }, [element, phase]);
+
+  // From the moment it opens until its exit animations end, so the page does not jump while it fades.
+  const scrollLocked = lockScroll && phase !== 'closed';
+
+  useEffect(() => {
+    if (!(element && scrollLocked)) {
+      return;
+    }
+
+    return lockDocumentScroll(element.ownerDocument);
+  }, [element, scrollLocked]);
+
+  // On the stack while open. The layer reads the latest props through effect events, so it is not
+  // pushed again (and moved to the top) when they change.
+  useEffect(() => {
+    if (!(element && open)) {
+      return;
+    }
+
+    const layer: Layer = { contains: containsPath, dismiss, element, isDismissable, isTransient };
+
+    return pushLayer(layer);
+  }, [element, open]);
+
+  return {
+    getFloatingProps: <P extends FloatingUserProps>(user?: P) =>
+      mergeProps(user, {
+        ref: composeElementRef(user?.ref),
+        id,
+        onBlur,
+        onFocus: () => {
+          focusWentInsideRef.current = true;
+          // Back inside after a press outside that left the element open.
+          closedByOutsidePressRef.current = false;
+        },
+        popover: 'manual' as const,
+        ...(initialFocus ? { tabIndex: -1 as const } : {}),
+        'data-state': open ? ('open' as const) : ('closed' as const),
+        ...(phase === 'starting' ? { 'data-starting-style': '' as const } : {}),
+        ...(phase === 'ending' ? { 'data-ending-style': '' as const, inert: true } : {}),
+      }),
+    getTriggerProps: <P extends FloatingUserProps>(user?: P) =>
+      mergeProps(user, { onBlur, ref: composeTriggerRef(user?.ref) }),
+    open,
+    setOpen,
+  };
+};

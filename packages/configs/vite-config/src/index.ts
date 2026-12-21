@@ -115,7 +115,8 @@ const addDeclarationExtensions = (root: string) => {
 const declarations = (root: string) =>
   dts({
     include: ['src'],
-    exclude: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // Test files, and the helpers they share (`*.test-utils.ts`), are not part of the package.
+    exclude: ['src/**/*.{test,spec}.{ts,tsx}', 'src/**/*.test-utils.{ts,tsx}'],
     beforeWriteFile: addDeclarationExtensions(root),
   });
 

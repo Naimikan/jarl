@@ -1,0 +1,272 @@
+import { AnimatedExample } from './AnimatedExample';
+import { BasicExample } from './BasicExample';
+import { NestedExample } from './NestedExample';
+import { ScrollLockExample } from './ScrollLockExample';
+
+import './FloatingExamples.css';
+
+# Floating
+
+Shows an element above the rest of the page and closes it with Escape or a click outside. `useFloating` is a headless hook: it renders nothing and ships no styles. You spread its props on your own element.
+
+It is the base for anything that floats: panels, menus, popovers, tooltips. It does not position the element next to another one, and it does not trap focus or block the page behind like a modal dialog. Use it as it is for an element that the browser can center or that your CSS places; for an element attached to a trigger, the anchored hook will build on it.
+
+## Import
+
+```tsx
+import { useFloating } from '@jarl/react/floating';
+```
+
+`@jarl/theme` has no styles for floating elements: they are yours.
+
+## Anatomy
+
+`useFloating` returns two functions that give the props of up to two elements:
+
+- `getFloatingProps()`, for the floating element. It becomes a `popover="manual"`: the browser shows it in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer), above everything else and outside any `overflow`, without moving it in the DOM.
+- `getTriggerProps()`, for the element that opens and closes it, if there is one.
+
+```tsx
+const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
+
+<button {...getTriggerProps({ onClick: () => setOpen(!open) })}>Shortcuts</button>
+<section {...getFloatingProps()}>…</section>
+```
+
+```html
+<button>Shortcuts</button>
+<section id="_r_1_" popover="manual" data-state="closed">…</section>
+```
+
+Pass your own props for those elements to the functions, not next to the spread, so they are merged with the hook's: your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's. Props you put next to the spread replace the hook's with the same name.
+
+Because the element stays where you render it, it keeps the styles of its container and stays inside its application, also in a microfrontend.
+
+## Examples
+
+### Basic usage
+
+A popover with controls: a non-modal dialog. Toggle it from a button and spread `getTriggerProps()` on that button. Without them, a click on the button while the element is open would count as a click outside: it would close the element, and the click would open it again.
+
+<Example preview={<BasicExample />}>
+
+```tsx
+const id = useId();
+const titleId = useId();
+const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+  closeOnFocusOut: true,
+  id,
+  initialFocus: 'first',
+});
+
+return (
+  <>
+    <Button
+      {...getTriggerProps({ onClick: () => setOpen(!open) })}
+      aria-controls={id}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+    >
+      Notifications
+    </Button>
+    <div aria-labelledby={titleId} role="dialog" {...getFloatingProps()}>
+      <h3 id={titleId}>Notifications</h3>
+      <p>You have 3 unread notifications.</p>
+      <Button onClick={() => setOpen(false)}>Mark all as read</Button>
+    </div>
+  </>
+);
+```
+
+</Example>
+
+The hook adds no ARIA, because the right attributes depend on what the element is. Here, `role="dialog"` and its title name the popover, and `aria-haspopup`, `aria-expanded` and `aria-controls` tell assistive technologies what the button opens and whether it is open.
+
+### Moving focus in
+
+Where focus goes when the element opens depends on what it is, so it is an option:
+
+| Element | `initialFocus` | Why |
+| --- | --- | --- |
+| Popover with controls, menu | `'first'` | The user opened it to use what is inside. |
+| A specific control, such as a search field | a ref to it | It is not the first focusable element. |
+| Tooltip, select, disclosure | none | Focus stays on the trigger; the element only shows something, or the trigger keeps driving it. |
+
+With `'first'`, focus goes to the first element inside that can take it, or to the floating element itself when there is none. It never traps focus: Tab can leave the element. When the element closes, focus goes back to where it was before it opened.
+
+An element that focus has left stays open by default, on top of the page, with no easy way back to it from the keyboard. With `closeOnFocusOut`, it closes when focus moves out of it and its trigger, with the reason `focus-out`. Turn it on for a popover with controls, as in the example above. Focus that leaves the window, to another application, does not close it.
+
+```tsx
+const searchRef = useRef<HTMLInputElement>(null);
+const floating = useFloating({ initialFocus: searchRef });
+```
+
+### Nested elements
+
+Floating elements close in the reverse order they opened. Escape closes the last one opened, and so does a click outside it, even when the click lands on an element opened before it. Each key press or click closes one, so the user always knows what is going to close. The same goes for a floating element inside a [`Modal`](/docs/components/modal): Escape or a click outside closes the floating element first, and the modal on the next one.
+
+<Example preview={<NestedExample />}>
+
+```tsx
+const outer = useFloating();
+const inner = useFloating();
+
+return (
+  <>
+    <Button {...outer.getTriggerProps({ onClick: () => outer.setOpen(!outer.open) })}>
+      Open the first panel
+    </Button>
+    <section aria-label="First panel" {...outer.getFloatingProps()}>
+      <Button {...inner.getTriggerProps({ onClick: () => inner.setOpen(!inner.open) })}>
+        Open the second panel
+      </Button>
+      <section aria-label="Second panel" {...inner.getFloatingProps()}>…</section>
+    </section>
+  </>
+);
+```
+
+</Example>
+
+Closing an element also closes the ones rendered inside it, last opened first: they would stay open but out of sight, and the next Escape would close one with nothing visible happening. Elements opened elsewhere on the page are not affected.
+
+The order is shared by every floating element on the page, wherever it is rendered: in another part of the tree, or in another application that bundles its own copy of `@jarl/react`.
+
+### Controlled
+
+Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press`, `focus-out` (with `closeOnFocusOut`), `parent-close` (an element that contains it closed) or `programmatic` (a call to `setOpen`), with the event when there is one.
+
+```tsx
+const [open, setOpen] = useState(false);
+const floating = useFloating({
+  open,
+  onOpenChange: (next, { reason }) => {
+    if (reason !== 'outside-press' || !hasUnsavedChanges) {
+      setOpen(next);
+    }
+  },
+});
+```
+
+### Closing only on request
+
+Turn off `closeOnEscape` and `closeOnOutsidePress` for an element that needs an answer, and close it from a button inside. While it is the last one opened, it also keeps the elements below it open.
+
+```tsx
+const floating = useFloating({ closeOnEscape: false, closeOnOutsidePress: false });
+```
+
+### Locking the page scroll
+
+With `lockScroll`, the page behind does not scroll while the element is open, for a full-screen menu, a side panel or a bottom sheet. The element itself and other scroll containers still scroll. The page scrolls again once the element has closed, after its exit animation.
+
+<Example preview={<ScrollLockExample />}>
+
+```tsx
+const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ lockScroll: true });
+```
+
+</Example>
+
+When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, its room is kept, so the content does not move sideways.
+
+### Animations
+
+The hook marks the element while it opens and closes, and your CSS animates it:
+
+- `data-starting-style` is present on the first frame after opening. Give it the styles the entry animation starts from.
+- `data-ending-style` is present while closing. Give it the styles the exit animation ends at.
+
+The hook waits for the animations and transitions of the element before hiding it and calling `onClosed`, and before calling `onOpened`. Without them, it does not wait.
+
+<Example preview={<AnimatedExample />}>
+
+```css
+.floating-panel {
+  transition:
+    opacity 200ms,
+    scale 200ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+</Example>
+
+Animations of the elements inside, and animations that repeat forever, are not awaited: a spinner inside does not keep the element open.
+
+## Theming
+
+Style the element with your own CSS. The browser's default styles for a popover center it in the viewport with a border and a padding; replace them as you need. A hidden popover has `display: none`, so set your `display` on `:popover-open`:
+
+```css
+.floating-panel:popover-open {
+  display: flex;
+}
+```
+
+Use [`data-state`](#data-attributes) for the open and closed looks, and `data-starting-style` and `data-ending-style` for [animations](#animations).
+
+## Accessibility
+
+`useFloating` handles closing and focus. What the element is (a dialog, a menu, a group of controls) is up to you, and so are its role and name.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Escape` | Closes the last floating element opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. Escape does nothing while an input method (IME) is composing text, so it only cancels the composition. |
+
+### Focus
+
+The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening. When there was none (Safari does not focus a button when it is clicked), it goes to the trigger if it had been inside the element, and otherwise stays where it is. If the user moved focus elsewhere, it stays there, and after a press outside it stays where the press put it: on what was pressed, or on the page. Turn this off with `restoreFocus={false}`.
+
+Focus goes back right away, not after the exit animation, and the element is `inert` while it fades out: it no longer takes focus, clicks or the attention of a screen reader.
+
+### Left to you
+
+- A role and an accessible name for the element: `role="dialog"` with `aria-labelledby`, `aria-label` on a `<section>`...
+- `aria-expanded` and `aria-controls` on the button that toggles it.
+- Making it reachable: the element stays in the DOM where you render it, so it is in the tab order right after its position in the page, which is usually right after the button.
+
+## Known limitations
+
+- There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`.
+- The element is not positioned next to its trigger: that is the job of the anchored hook, still to come.
+- With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element.
+- In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
+
+## API reference
+
+### useFloating
+
+```tsx
+const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating(options);
+```
+
+<ApiTable entry="floating" label="Option" type="UseFloatingProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `open` | Whether the element is open or opening. It is `false` as soon as it starts to close. |
+| `setOpen` | Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. |
+| `getFloatingProps(props?)` | Returns the props for the floating element, merged with `props`: `ref`, `id`, `popover="manual"`, `inert` while it closes, and the data attributes below. |
+| `getTriggerProps(props?)` | Returns the props for the element that toggles it, merged with `props`: `ref`. A press on it does not count as a press outside. |
+
+### Data attributes
+
+| Attribute | Values | Present when |
+| --- | --- | --- |
+| `data-state` | `open`, `closed` | Always. `closed` as soon as the element starts to close. |
+| `data-starting-style` | - | The first frame after the element opens. |
+| `data-ending-style` | - | While the element closes, until its animations end. |

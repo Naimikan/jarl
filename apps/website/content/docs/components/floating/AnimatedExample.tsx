@@ -1,0 +1,31 @@
+'use client';
+
+import { useId } from 'react';
+
+import { Button } from '@jarl/react/button';
+import { useFloating } from '@jarl/react/floating';
+
+export const AnimatedExample = () => {
+  const id = useId();
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ id });
+
+  return (
+    <>
+      <Button
+        {...getTriggerProps({ onClick: () => setOpen(!open) })}
+        aria-controls={id}
+        aria-expanded={open}
+      >
+        Animated panel
+      </Button>
+      <section
+        aria-label="Animated panel"
+        className="floating-panel floating-panel--animated"
+        {...getFloatingProps()}
+      >
+        <p>It fades and grows in, and fades out before it is hidden.</p>
+        <Button onClick={() => setOpen(false)}>Close</Button>
+      </section>
+    </>
+  );
+};

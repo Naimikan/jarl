@@ -34,11 +34,11 @@ describe('useClickOutside', () => {
     document.body.removeChild(outsideElement);
   });
 
-  describe('mousedown events', () => {
+  describe('pointerdown events', () => {
     it('calls callback when clicking outside the root element', () => {
       renderHook(() => useClickOutside({ callback, rootElement }));
 
-      fireEvent.mouseDown(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).toHaveBeenCalledTimes(1);
     });
@@ -46,7 +46,7 @@ describe('useClickOutside', () => {
     it('does not call callback when clicking on the root element', () => {
       renderHook(() => useClickOutside({ callback, rootElement }));
 
-      fireEvent.mouseDown(rootElement);
+      fireEvent.pointerDown(rootElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
@@ -57,43 +57,17 @@ describe('useClickOutside', () => {
 
       renderHook(() => useClickOutside({ callback, rootElement }));
 
-      fireEvent.mouseDown(childElement);
-
-      expect(callbackMock).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('touchstart events', () => {
-    it('calls callback when touching outside the root element', () => {
-      renderHook(() => useClickOutside({ callback, rootElement }));
-
-      fireEvent.touchStart(outsideElement);
-
-      expect(callbackMock).toHaveBeenCalledTimes(1);
-    });
-
-    it('does not call callback when touching the root element', () => {
-      renderHook(() => useClickOutside({ callback, rootElement }));
-
-      fireEvent.touchStart(rootElement);
+      fireEvent.pointerDown(childElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
   });
 
   describe('when disabled', () => {
-    it('does not call callback on mousedown when disabled is true', () => {
+    it('does not call callback on pointerdown when disabled is true', () => {
       renderHook(() => useClickOutside({ callback, disabled: true, rootElement }));
 
-      fireEvent.mouseDown(outsideElement);
-
-      expect(callbackMock).not.toHaveBeenCalled();
-    });
-
-    it('does not call callback on touchstart when disabled is true', () => {
-      renderHook(() => useClickOutside({ callback, disabled: true, rootElement }));
-
-      fireEvent.touchStart(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
@@ -105,7 +79,7 @@ describe('useClickOutside', () => {
       );
 
       rerender({ disabled: false });
-      fireEvent.mouseDown(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).toHaveBeenCalledTimes(1);
     });
@@ -117,7 +91,7 @@ describe('useClickOutside', () => {
       );
 
       rerender({ disabled: true });
-      fireEvent.mouseDown(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
@@ -128,7 +102,7 @@ describe('useClickOutside', () => {
       vi.mocked(extractElementFromRef).mockReturnValue(null);
 
       renderHook(() => useClickOutside({ callback, rootElement: null }));
-      fireEvent.mouseDown(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
@@ -139,19 +113,22 @@ describe('useClickOutside', () => {
       const { unmount } = renderHook(() => useClickOutside({ callback, rootElement }));
 
       unmount();
-      fireEvent.mouseDown(outsideElement);
+      fireEvent.pointerDown(outsideElement);
 
       expect(callbackMock).not.toHaveBeenCalled();
     });
 
-    it('removes mousedown and touchstart listeners on unmount', () => {
+    it('removes the pointerdown listener on unmount', () => {
       const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
       const { unmount } = renderHook(() => useClickOutside({ callback, rootElement }));
 
       unmount();
 
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('mousedown', expect.any(Function));
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('touchstart', expect.any(Function));
+      expect(removeEventListenerSpy).toHaveBeenCalledWith(
+        'pointerdown',
+        expect.any(Function),
+        true,
+      );
     });
   });
 });

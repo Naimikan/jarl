@@ -1,0 +1,241 @@
+/**
+ * The stack of open floating layers, shared by every copy of Jarl on the page: in a microfrontend
+ * setup each application may bundle its own copy, and "the layer on top" must be the same for all of
+ * them. The registry lives on `globalThis` under a `Symbol.for` key; copies only meet through the
+ * versioned shape below, so a change to it needs a new key.
+ */
+
+/** What a user does to close the top layer. */
+export type UserDismissReason = 'escape' | 'outside-press';
+
+/** `parent-close`: a layer that contains this one in the DOM has closed. */
+export type DismissReason = UserDismissReason | 'parent-close';
+
+export interface Layer {
+  /** Whether the event happened inside the layer: its element and, for anchored layers, the trigger. */
+  contains: (path: EventTarget[]) => boolean;
+  /** Asks the layer to close. It may decline: the layer stays and blocks the layers below. */
+  dismiss: (reason: DismissReason, event?: Event) => void;
+  /** The floating element. A layer whose element is inside another one closes with it. */
+  element: Element;
+  isDismissable: (reason: UserDismissReason) => boolean;
+  /**
+   * Whether the layer only shows while the pointer or the focus is on something, as a tooltip does. A
+   * press outside the layers below closes them too, and a press on its trigger is not inside it.
+   */
+  isTransient: () => boolean;
+}
+
+interface Registry {
+  layers: Layer[];
+  /**
+   * Removes the listeners of each document that has an open layer, the page's or an iframe's,
+   * whichever copy installed them.
+   */
+  listeners: Map<Document, () => void>;
+  /** Layers that keep the page from scrolling. The page scrolls again when the last one lets go. */
+  scrollLocks: number;
+  /** Gives the page its scroll back. Set while `scrollLocks` is above zero. */
+  unlockScroll: (() => void) | null;
+}
+
+const REGISTRY_KEY = Symbol.for('jarl.layers.v1');
+
+const getRegistry = (): Registry => {
+  const host = globalThis as typeof globalThis & { [REGISTRY_KEY]?: Registry };
+
+  host[REGISTRY_KEY] ??= { layers: [], listeners: new Map(), scrollLocks: 0, unlockScroll: null };
+
+  return host[REGISTRY_KEY];
+};
+
+/** `contains` that also looks through shadow roots, for a layer rendered inside a web component. */
+const containsComposed = (parent: Node, child: Node): boolean => {
+  let node: Node | null = child;
+
+  while (node) {
+    if (parent.contains(node)) {
+      return true;
+    }
+
+    const root = node.getRootNode();
+
+    node = 'host' in root ? (root as ShadowRoot).host : null;
+  }
+
+  return false;
+};
+
+const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
+
+const installListeners = (registry: Registry, document: Document): (() => void) => {
+  // A touch that starts a scroll must not close anything, so touch presses are decided on `click`,
+  // which the browser only fires when the finger did not move.
+  let lastPointerType = '';
+
+  // From the top down: a press outside a layer closes it, and goes on to the layer below only if the
+  // layer was transient. Otherwise a tooltip open on top would keep a menu below it from closing.
+  const pressOutside = (event: Event) => {
+    const path = event.composedPath();
+
+    for (const layer of registry.layers.slice().reverse()) {
+      const transient = layer.isTransient();
+
+      if (layer.contains(path)) {
+        if (transient) {
+          continue;
+        }
+
+        return;
+      }
+
+      if (!layer.isDismissable('outside-press')) {
+        return;
+      }
+
+      layer.dismiss('outside-press', event);
+
+      if (!transient) {
+        return;
+      }
+    }
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    lastPointerType = event.pointerType;
+
+    if (event.pointerType !== 'touch') {
+      pressOutside(event);
+    }
+  };
+
+  const onClick = (event: MouseEvent) => {
+    if (lastPointerType === 'touch') {
+      pressOutside(event);
+    }
+  };
+
+  // Bubble phase, so a widget inside the layer that handles Escape itself (a combobox clearing its
+  // text) can call `preventDefault()` and keep the layer open.
+  const onKeyDown = (event: KeyboardEvent) => {
+    const layer = top(registry);
+
+    // During IME composition, Escape cancels the text being composed.
+    if (
+      event.key !== 'Escape' ||
+      event.isComposing ||
+      event.defaultPrevented ||
+      !layer?.isDismissable('escape')
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    layer.dismiss('escape', event);
+  };
+
+  document.addEventListener('pointerdown', onPointerDown, true);
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('keydown', onKeyDown);
+
+  return () => {
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('keydown', onKeyDown);
+  };
+};
+
+/**
+ * Puts a layer on top of the stack. Escape and presses outside only reach the layer on top, so nested
+ * layers close one at a time, last opened first. Returns the function that removes it.
+ */
+export const pushLayer = (layer: Layer): (() => void) => {
+  const registry = getRegistry();
+
+  const document = layer.element.ownerDocument;
+
+  registry.layers.push(layer);
+
+  if (!registry.listeners.has(document)) {
+    registry.listeners.set(document, installListeners(registry, document));
+  }
+
+  return () => {
+    const index = registry.layers.indexOf(layer);
+
+    if (index === -1) {
+      return;
+    }
+
+    registry.layers.splice(index, 1);
+
+    // A layer inside this one would stay open but unseen, hidden with its parent, and the next Escape
+    // would close it with nothing visible happening. Close those too, top first. On unmount the
+    // element is already out of the document, and the layers inside unmount with it.
+    if (layer.element.isConnected) {
+      for (const above of registry.layers.slice(index).reverse()) {
+        if (containsComposed(layer.element, above.element)) {
+          above.dismiss('parent-close');
+        }
+      }
+    }
+
+    if (!registry.layers.some((each) => each.element.ownerDocument === document)) {
+      registry.listeners.get(document)?.();
+      registry.listeners.delete(document);
+    }
+  };
+};
+
+/**
+ * Whether a layer that is not transient is open, in any copy of Jarl. A modal that is not on the stack
+ * asks this before closing on Escape or a press outside, so one of them closes one thing.
+ */
+export const hasBlockingLayers = (): boolean =>
+  getRegistry().layers.some((layer) => !layer.isTransient());
+
+/**
+ * Keeps the page from scrolling until the returned function is called. Locks from several layers, in
+ * any copy of Jarl, are counted: the page scrolls again when the last one is released. Only the
+ * document scrolls less: scroll containers, the floating element included, still scroll.
+ */
+export const lockDocumentScroll = (document: Document): (() => void) => {
+  const registry = getRegistry();
+
+  registry.scrollLocks += 1;
+
+  if (registry.scrollLocks === 1) {
+    const root = document.documentElement;
+    const { overflow, scrollbarGutter } = root.style;
+    const view = document.defaultView;
+    // Keep the room of the scrollbar it had, so the page does not move sideways when it disappears.
+    const hadScrollbar = view !== null && view.innerWidth > root.clientWidth;
+
+    root.style.overflow = 'hidden';
+
+    if (hadScrollbar) {
+      root.style.scrollbarGutter = 'stable';
+    }
+
+    registry.unlockScroll = () => {
+      root.style.overflow = overflow;
+      root.style.scrollbarGutter = scrollbarGutter;
+    };
+  }
+
+  let released = false;
+
+  return () => {
+    if (released) {
+      return;
+    }
+
+    released = true;
+    registry.scrollLocks -= 1;
+
+    if (registry.scrollLocks === 0) {
+      registry.unlockScroll?.();
+      registry.unlockScroll = null;
+    }
+  };
+};
