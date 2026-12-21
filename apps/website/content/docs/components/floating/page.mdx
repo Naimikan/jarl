@@ -168,7 +168,16 @@ const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ lockS
 
 </Example>
 
-When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, its room is kept, so the content does not move sideways.
+When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, the `<body>` gets its width as padding while the scroll is locked, so the content does not move sideways and a backdrop still reaches the edge of the window.
+
+Elements of your page with `position: fixed` are placed against the window, which grows when the scrollbar goes away: one placed against the edge the scrollbar was on, or centered, moves. Jarl sets `--jarl-scrollbar-width` on `<html>` while the scroll is locked, so it can keep its place. With the scrollbar on the right, as in most browsers:
+
+```css
+.toolbar {
+  position: fixed;
+  right: var(--jarl-scrollbar-width, 0px);
+}
+```
 
 ### Animations
 
