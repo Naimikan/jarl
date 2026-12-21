@@ -116,11 +116,14 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
   let pressStart: Layer[] = [];
 
   const onPointerDown = (event: PointerEvent) => {
-    pressStart = outsideOf(event);
+    const outside = outsideOf(event);
+
+    // Only the main button presses: a right click opens the context menu and closes nothing.
+    pressStart = event.button === 0 ? outside : [];
 
     // The page behind a modal is inert: the press must not move focus to it either, which would undo
     // focus going back to the trigger.
-    if (pressStart.some((layer) => layer.modal)) {
+    if (outside.some((layer) => layer.modal)) {
       event.preventDefault();
     }
   };
@@ -134,12 +137,22 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
 
     pressStart = [];
 
+    const modals: Element[] = [];
+
     for (const layer of outsideOf(event)) {
       if (!(started.includes(layer) && layer.isDismissable('outside-press'))) {
-        return;
+        break;
       }
 
       layer.dismiss('outside-press', event);
+
+      if (layer.modal) {
+        modals.push(layer.element);
+      }
+    }
+
+    if (modals.length > 0) {
+      dropNextClick(document, modals);
     }
   };
 
@@ -289,6 +302,32 @@ export const pushModal = (element: Element): (() => void) => {
       applyInert(registry);
     }
   };
+};
+
+/**
+ * Drops the `click` that ends the press which closed a modal. After a tap the browser fires it once the
+ * page is no longer inert, so it would land on whatever lay under the backdrop. Set up apart from the
+ * stack's listeners, which go away with the last layer. A modal the consumer kept open keeps its click.
+ */
+const dropNextClick = (document: Document, modals: Element[]): void => {
+  const stop = () => {
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('pointerdown', stop, true);
+    document.removeEventListener('keydown', stop, true);
+  };
+  const onClick = (event: MouseEvent) => {
+    stop();
+
+    // A click from the keyboard (`detail` 0) is not the one the press makes.
+    if (event.detail > 0 && modals.some((modal) => modal.getAttribute('data-state') !== 'open')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('pointerdown', stop, true);
+  document.addEventListener('keydown', stop, true);
 };
 
 // Set on the root while the page is locked, for fixed elements of the page that must not move.

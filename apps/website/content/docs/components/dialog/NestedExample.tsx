@@ -23,6 +23,7 @@ export const NestedExample = () => (
           <DialogTrigger render={<Button color="red" variant="outline" />}>Reset</DialogTrigger>
           <DialogContent {...dialogTheme({ animation: 'scale' })}>
             <DialogTitle>Reset every setting?</DialogTitle>
+            <DialogDescription>They go back to their default values.</DialogDescription>
             <div className="jarl-dialog-footer">
               <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
               <DialogClose render={<Button color="red" />}>Reset</DialogClose>

@@ -33,7 +33,9 @@ differs. Do not copy it.
 6. The component works with **no CSS loaded**. Inline styles only for computed or essential values.
 7. Nothing reads `ref.current` during render and nothing touches `document` / `window` in render.
 8. No `querySelector` to coordinate components. Use context or a shared registry.
-9. Default classes (`jarl-<name>`) exist only as the theme's contract. Document them.
+9. Default classes (`jarl-<name>`) exist only as the theme's contract. Document them. The theme may add
+   layout classes that no component renders, for the consumer's own elements (`jarl-dialog-footer`): name
+   them after the component and document them as theme classes.
 10. Public API = hook + component + types, exported by name (no static properties like `Dialog.Content`).
 11. `'use client'` goes on every module that uses React state/effects/context **and is reachable from a public
     entry point** (components, and the hooks we export). Not on utils, constants, helpers or internal hooks:

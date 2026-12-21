@@ -40,10 +40,11 @@ Or only the tokens and the components you use. The component files read the colo
 @import "@jarl/theme/tokens.css";
 @import "@jarl/theme/button.css";
 @import "@jarl/theme/checkbox.css";
+@import "@jarl/theme/dialog.css";
 ```
 
-Button and Checkbox have their own file; the styles of the other components are only in `index.css`
-for now. `@jarl/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
+Each component the theme styles has its own file: `button.css`, `checkbox.css` and `dialog.css`.
+`@jarl/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
 your own component styles.
 
 Components take the theme's options as `data-*` attributes. The helpers build them with types:

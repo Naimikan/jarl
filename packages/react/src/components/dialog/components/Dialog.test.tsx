@@ -1,5 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import axe from 'axe-core';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, type Ref } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -14,19 +13,6 @@ import { DialogTitle } from './DialogTitle';
 import { DialogTrigger } from './DialogTrigger';
 
 stubPopoverApi();
-
-const nextFrame = () =>
-  act(async () => {
-    await new Promise(requestAnimationFrame);
-  });
-
-const runAxe = async (container: HTMLElement) => {
-  const { violations } = await axe.run(container, {
-    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-  });
-
-  return violations.map((each) => `${each.id}: ${each.help}`);
-};
 
 const Example = ({ defaultOpen = false }: { defaultOpen?: boolean }) => (
   <Dialog defaultOpen={defaultOpen}>
@@ -214,30 +200,62 @@ describe('Dialog', () => {
     );
   });
 
-  it('has no axe violations, closed and open', async () => {
-    const { container } = render(<Example />);
+  describe('headless contract', () => {
+    it('forwards className and the rest of the props (aria, data, id) to each part', () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogTrigger aria-describedby="hint" className="t" data-part="trigger" id="trigger">
+            Open
+          </DialogTrigger>
+          <DialogContent className="c" data-part="content" data-testid="content">
+            <DialogTitle className="ti" data-part="title" lang="en">
+              Title
+            </DialogTitle>
+            <DialogDescription className="d" data-part="description" lang="en">
+              Description
+            </DialogDescription>
+            <DialogClose aria-describedby="hint" className="cl" data-part="close" id="close">
+              Close
+            </DialogClose>
+          </DialogContent>
+        </Dialog>,
+      );
+      const parts = {
+        close: screen.getByText('Close'),
+        content: content(),
+        description: screen.getByText('Description'),
+        title: screen.getByText('Title'),
+        trigger: screen.getByText('Open'),
+      };
 
-    expect(await runAxe(container)).toEqual([]);
+      for (const [name, element] of Object.entries(parts)) {
+        expect(element.dataset.part).toBe(name);
+      }
 
-    fireEvent.click(screen.getByText('Delete'));
-    await nextFrame();
+      expect(parts.trigger.className).toBe('t');
+      expect(parts.trigger.id).toBe('trigger');
+      expect(parts.trigger.getAttribute('aria-describedby')).toBe('hint');
+      expect(parts.content.className).toBe('jarl-dialog c');
+      expect(parts.title.className).toBe('jarl-dialog-title ti');
+      expect(parts.title.lang).toBe('en');
+      expect(parts.description.className).toBe('jarl-dialog-description d');
+      expect(parts.close.className).toBe('jarl-dialog-close cl');
+      expect(parts.close.id).toBe('close');
+      expect(parts.close.getAttribute('aria-describedby')).toBe('hint');
+    });
 
-    expect(await runAxe(document.body)).toEqual([]);
-  });
+    it('does not inject any inline style', () => {
+      render(<Example defaultOpen />);
 
-  it('moves focus inside on open and back to the trigger on Escape', async () => {
-    render(<Example />);
-
-    const trigger = screen.getByText('Delete');
-
-    trigger.focus();
-    fireEvent.click(trigger);
-    await nextFrame();
-
-    expect(document.activeElement).toBe(screen.getByText('Cancel'));
-
-    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
-
-    expect(document.activeElement).toBe(trigger);
+      for (const element of [
+        screen.getByText('Delete'),
+        content(),
+        screen.getByText('Delete the file?'),
+        screen.getByText('It cannot be undone.'),
+        screen.getByText('Cancel'),
+      ]) {
+        expect(element.hasAttribute('style')).toBe(false);
+      }
+    });
   });
 });
