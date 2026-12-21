@@ -73,7 +73,7 @@ a.header__nav-link {
   color: var(--site-text-muted);
 
   &:hover,
-  &[aria-current="page"] {
+  &[aria-current] {
     color: var(--site-text-strong);
   }
 }

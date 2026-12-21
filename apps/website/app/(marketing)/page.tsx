@@ -60,7 +60,8 @@ export default function IndexPage() {
         <div>
           <h2>Documentation</h2>
           <p>
-            Every component page covers its anatomy, examples, keyboard support and API. Start with{' '}
+            The pages of Button, Checkbox and Dialog cover their anatomy, examples, keyboard support
+            and API; the Input pages get the same once Input moves to the Button model. Start with{' '}
             <Link href="/docs/components/button">Button</Link>.
           </p>
         </div>

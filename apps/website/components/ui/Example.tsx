@@ -5,6 +5,8 @@ import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'rea
 import { Button } from '@jarl/react/button';
 import { buttonTheme } from '@jarl/theme';
 
+import { getTabFromKey } from '@/lib/tabs';
+
 import { CopyButton } from './CopyButton';
 
 import './Example.css';
@@ -34,25 +36,7 @@ export const Example = ({ children, preview }: ExampleProps) => {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const index = TABS.indexOf(selected);
-    let target: Tab | undefined;
-
-    switch (event.key) {
-      case 'ArrowLeft':
-        target = TABS[(index - 1 + TABS.length) % TABS.length];
-        break;
-      case 'ArrowRight':
-        target = TABS[(index + 1) % TABS.length];
-        break;
-      case 'Home':
-        target = TABS[0];
-        break;
-      case 'End':
-        target = TABS[TABS.length - 1];
-        break;
-      default:
-        break;
-    }
+    const target = getTabFromKey(TABS, selected, event.key);
 
     if (target) {
       event.preventDefault();

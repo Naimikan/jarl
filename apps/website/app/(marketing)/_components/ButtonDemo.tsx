@@ -14,9 +14,16 @@ const CODE = {
   themed: `import { Button } from '@jarl/react/button';
 import { buttonTheme } from '@jarl/theme';
 
-<Button {...buttonTheme({ color: 'blue' })}>Save</Button>
-<Button {...buttonTheme({ variant: 'outline' })}>Cancel</Button>
-<Button disabled {...buttonTheme({ color: 'red', variant: 'ghost' })}>
+<Button {...buttonTheme({ color: 'blue' })}>
+  Save
+</Button>
+<Button {...buttonTheme({ variant: 'outline' })}>
+  Cancel
+</Button>
+<Button
+  disabled
+  {...buttonTheme({ color: 'red', variant: 'ghost' })}
+>
   Delete
 </Button>`,
 } as const;
