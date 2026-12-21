@@ -3,6 +3,7 @@ import type {
   HTMLAttributes,
   MouseEvent,
   ReactNode,
+  Ref,
   RefCallback,
   RefObject,
 } from 'react';
@@ -170,7 +171,16 @@ export type DialogPartRenderProps = HTMLAttributes<HTMLElement> & {
   ref?: RefCallback<HTMLElement>;
 };
 
-interface DialogButtonProps {
+/**
+ * The ref of a part that takes `render`. It points at the element rendered, which `render` may
+ * change, so it is typed as any element.
+ */
+interface DialogPartRef {
+  /** The element rendered: the default one, or the one in `render`. */
+  ref?: Ref<HTMLElement>;
+}
+
+interface DialogButtonProps extends DialogPartRef {
   /**
    * Whether the element rendered is a native `<button>`. Set it to `false` when `render` renders
    * another element, so the part adds `role="button"`, `tabIndex` and keyboard activation.
@@ -181,7 +191,7 @@ interface DialogButtonProps {
 }
 
 /** Props of `DialogTrigger`: those of `Button`, plus `render`. */
-export interface DialogTriggerProps extends ButtonProps, DialogButtonProps {
+export interface DialogTriggerProps extends Omit<ButtonProps, 'ref'>, DialogButtonProps {
   /**
    * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
    * trigger's props merged into its own; a function gets them to spread.
@@ -191,7 +201,7 @@ export interface DialogTriggerProps extends ButtonProps, DialogButtonProps {
 
 export type DialogContentProps = ComponentPropsWithRef<'div'>;
 
-export interface DialogTitleProps extends ComponentPropsWithRef<'h2'> {
+export interface DialogTitleProps extends Omit<ComponentPropsWithRef<'h2'>, 'ref'>, DialogPartRef {
   /**
    * The heading to render instead of the `<h2>`, such as `<h3 />` where the page outline needs
    * another level. An element gets the title's props merged into its own; a function gets them to
@@ -200,7 +210,9 @@ export interface DialogTitleProps extends ComponentPropsWithRef<'h2'> {
   render?: RenderProp<DialogPartRenderProps>;
 }
 
-export interface DialogDescriptionProps extends ComponentPropsWithRef<'p'> {
+export interface DialogDescriptionProps
+  extends Omit<ComponentPropsWithRef<'p'>, 'ref'>,
+    DialogPartRef {
   /**
    * The element to render instead of the `<p>`, such as a `<div>` for a description with several
    * paragraphs. An element gets the description's props merged into its own; a function gets them to
@@ -210,7 +222,7 @@ export interface DialogDescriptionProps extends ComponentPropsWithRef<'p'> {
 }
 
 /** Props of `DialogClose`: those of `Button`, plus `render`. */
-export interface DialogCloseProps extends ButtonProps, DialogButtonProps {
+export interface DialogCloseProps extends Omit<ButtonProps, 'ref'>, DialogButtonProps {
   /**
    * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
    * close button's props merged into its own; a function gets them to spread.

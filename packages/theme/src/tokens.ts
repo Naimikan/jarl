@@ -147,8 +147,10 @@ export interface SemanticColor {
   dark: PaletteColor;
   /** The palette color in light mode. */
   light: PaletteColor;
-  /** Opacity, from 0 to 100. Opaque when left out. */
-  opacity?: number;
+  /**
+   * Opacity, from 0 to 100: one value for both modes, or one per mode. Opaque when left out.
+   */
+  opacity?: number | { dark: number; light: number };
 }
 
 /**
@@ -168,5 +170,6 @@ export const semanticColors: Record<SemanticColorName, SemanticColor> = {
   'inverse-active': { light: 'gray-700', dark: 'gray-300' },
   'on-inverse': { light: 'white', dark: 'black' },
   danger: { light: 'red-500', dark: 'red-300' },
-  backdrop: { light: 'black', dark: 'black', opacity: 40 },
+  // A dark page needs a denser backdrop for the dimming to show.
+  backdrop: { light: 'black', dark: 'black', opacity: { light: 40, dark: 60 } },
 };
