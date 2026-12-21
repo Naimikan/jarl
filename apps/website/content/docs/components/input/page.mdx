@@ -14,61 +14,61 @@ For numbers, use [InputNumber](/docs/components/input-number), which adds steppe
 ## Basic usage
 
 <PreviewBox>
-  <Input name="my-input" />
+  <Input aria-label="Name" name="name" />
 </PreviewBox>
 
 ```tsx
-<Input name="my-input" />
+<Input aria-label="Name" name="name" />
 ```
 
 ## Placeholder
 
 <PreviewBox>
-  <Input placeholder="Text here..." name="my-input" />
+  <Input aria-label="Search" placeholder="Text here..." name="search" />
 </PreviewBox>
 
 ```tsx
-<Input placeholder="Text here..." name="my-input" />
+<Input aria-label="Search" placeholder="Text here..." name="search" />
 ```
 
 ## Disabled
 
 <PreviewBox>
-  <Input disabled name="my-input" />
+  <Input aria-label="Company" disabled name="company" />
 </PreviewBox>
 
 ```tsx
-<Input disabled name="my-input" />
+<Input aria-label="Company" disabled name="company" />
 ```
 
 ## Disable and Focusable
 
 <PreviewBox>
-  <Input disabled focusable name="my-input" />
+  <Input aria-label="Coupon code" disabled focusable name="coupon" />
 </PreviewBox>
 
 ```tsx
-<Input disabled focusable name="my-input" />
+<Input aria-label="Coupon code" disabled focusable name="coupon" />
 ```
 
 ## Readonly
 
 <PreviewBox>
-  <Input readOnly name="my-input" />
+  <Input aria-label="User ID" readOnly name="user-id" />
 </PreviewBox>
 
 ```tsx
-<Input readOnly name="my-input" />
+<Input aria-label="User ID" readOnly name="user-id" />
 ```
 
 ## Invalid
 
 <PreviewBox>
-  <Input invalid name="my-input" />
+  <Input aria-label="Email" invalid name="email" />
 </PreviewBox>
 
 ```tsx
-<Input invalid name="my-input" />
+<Input aria-label="Email" invalid name="email" />
 ```
 
 ## Prefix
@@ -78,7 +78,7 @@ For numbers, use [InputNumber](/docs/components/input-number), which adds steppe
 </PreviewBox>
 
 ```tsx
-<Input renderPrefix={() => <span>Prefix</span>} name="my-input" />
+<Input aria-label="Price" renderPrefix={() => <span>Prefix</span>} name="price" />
 ```
 
 ## Suffix
@@ -88,5 +88,5 @@ For numbers, use [InputNumber](/docs/components/input-number), which adds steppe
 </PreviewBox>
 
 ```tsx
-<Input renderSuffix={() => <span>Suffix</span>} name="my-input" />
+<Input aria-label="Weight" renderSuffix={() => <span>Suffix</span>} name="weight" />
 ```

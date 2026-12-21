@@ -34,12 +34,30 @@ export const MobileNav = () => {
       }
     };
 
+    // The panel covers the page: everything outside the header leaves the tab order and the
+    // accessibility tree while it is open. Next's route announcer stays live, since following a
+    // link closes the menu.
+    const header = document.getElementById(`${panelId}-button`)?.closest('header');
+    const covered = [...document.body.children].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element !== header &&
+        element.localName !== 'next-route-announcer' &&
+        !element.inert,
+    );
+
     document.addEventListener('keydown', onKeyDown);
     document.body.classList.add('mobile-nav-opened');
+    for (const element of covered) {
+      element.inert = true;
+    }
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.classList.remove('mobile-nav-opened');
+      for (const element of covered) {
+        element.inert = false;
+      }
     };
   }, [opened, panelId]);
 

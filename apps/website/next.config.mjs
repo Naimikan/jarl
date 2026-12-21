@@ -21,9 +21,12 @@ const withMdx = createMdx({
         {
           test: ['h2', 'h3', 'h4', 'h5', 'h6'],
           behavior: 'append',
+          // Hidden from assistive technology: inside the heading, its name would be read as part of
+          // every heading. The table of contents links to the same sections.
           properties: {
             className: ['anchor'],
-            ariaLabel: 'Link to section',
+            ariaHidden: 'true',
+            tabIndex: -1,
           },
           content: {
             type: 'element',
@@ -34,7 +37,11 @@ const withMdx = createMdx({
           },
         },
       ],
-      [rehypePrettyCode, { theme: { dark: 'github-dark', light: 'github-light' } }],
+      // Both pass WCAG AA on the site's code background; github-light and github-dark do not.
+      [
+        rehypePrettyCode,
+        { theme: { dark: 'github-dark-default', light: 'github-light-high-contrast' } },
+      ],
     ],
   },
 });

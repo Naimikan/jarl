@@ -3,5 +3,5 @@
 import { Input } from '@jarl/react/input';
 
 export const RenderPrefixExample = () => {
-  return <Input name="my-input" renderPrefix={() => <span>Prefix</span>} />;
+  return <Input aria-label="Price" name="price" renderPrefix={() => <span>Prefix</span>} />;
 };

@@ -43,6 +43,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
       </head>
       <body>
+        <a className="skip-link" href="#content">
+          Skip to content
+        </a>
         <Header />
         {children}
       </body>
