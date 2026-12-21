@@ -192,11 +192,10 @@ const isShown = (label: string) => screen.getByTestId(label).matches(':popover-o
 
 const toggle = (label: string) => fireEvent.click(screen.getByText(`Toggle ${label}`));
 
-// A press is decided when it ends: `pointerdown`, then `click` (`detail` 1, as from a pointer).
+// A press is decided when it ends: `pointerdown`, then `pointerup`.
 const pressOutside = (target: Element = document.body, pointerType = 'mouse') => {
   fireEvent.pointerDown(target, { pointerType });
-  fireEvent.click(target, { detail: 1 });
-  fireEvent.click(target, { detail: 1 });
+  fireEvent.pointerUp(target, { pointerType });
 };
 
 describe('useFloating', () => {
@@ -381,7 +380,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
-      fireEvent.click(document.body, { detail: 1 });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('closed');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -391,7 +390,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
-      fireEvent.click(screen.getByText('Tooltip trigger'), { detail: 1 });
+      fireEvent.pointerUp(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -412,7 +411,7 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
 
-      fireEvent.click(document.body, { detail: 1 });
+      fireEvent.pointerUp(document.body, { pointerType: 'touch' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
@@ -422,7 +421,16 @@ describe('useFloating', () => {
       openBoth();
 
       fireEvent.pointerDown(screen.getByText('Inside b'), { pointerType: 'mouse' });
-      fireEvent.click(document.body, { detail: 1 });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('stays open when the press moves back in before it ends', () => {
+      openBoth();
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.pointerUp(screen.getByText('Inside b'), { pointerType: 'mouse' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
@@ -432,15 +440,15 @@ describe('useFloating', () => {
 
       fireEvent.pointerDown(document.body, { pointerType: 'touch' });
       fireEvent.pointerCancel(document.body, { pointerType: 'touch' });
-      fireEvent.click(document.body, { detail: 1 });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
-    it('ignores a click from the keyboard outside', () => {
+    it('ignores a click with no press, as from the keyboard', () => {
       openBoth();
 
-      fireEvent.click(document.body, { detail: 0 });
+      fireEvent.click(document.body);
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
