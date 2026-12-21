@@ -7,7 +7,7 @@ import { useAnchored } from '@jarl/react/floating';
 
 export const TooltipExample = () => {
   const id = useId();
-  const { open, getFloatingProps, getTriggerProps } = useAnchored({
+  const { getFloatingProps, getTriggerProps } = useAnchored({
     id,
     delay: { open: 400 },
     openOn: ['hover', 'focus'],
@@ -16,7 +16,7 @@ export const TooltipExample = () => {
 
   return (
     <>
-      <Button {...getTriggerProps()} aria-describedby={open ? id : undefined}>
+      <Button {...getTriggerProps()} aria-describedby={id}>
         Save draft
       </Button>
       <div className="anchored-tooltip" role="tooltip" {...getFloatingProps()}>

@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type SyntheticEvent,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -26,6 +27,11 @@ import type {
 } from '../types/Anchored.types';
 import type { FloatingOpenChangeDetails, FloatingUserProps } from '../types/Floating.types';
 
+// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings. Written
+// out in each condition: a helper function would keep them in the bundle.
+// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
+declare const process: { env: { NODE_ENV?: string } };
+
 interface Position {
   align: AnchoredAlign;
   side: AnchoredSide;
@@ -33,6 +39,7 @@ interface Position {
 
 // `x-start` and `y-start` follow the writing mode, so `-start` lines up with the trigger's start edge
 // in right-to-left text too.
+
 const AREAS: Record<AnchoredPlacement, string> = {
   top: 'top',
   'top-start': 'top span-x-end',
@@ -250,6 +257,17 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     };
   }, [open, trigger, element, placement, flip]);
 
+  // Focus inside an element nobody can see: close it, and focus goes back to the trigger, without
+  // scrolling the page back to it.
+  const onAnchorHidden = useEffectEvent((floating: HTMLElement, anchor: HTMLElement) => {
+    const active = floating.ownerDocument.activeElement;
+
+    if (active && floating.contains(active)) {
+      anchor.focus({ preventScroll: true });
+      requestOpenChange(false, { reason: 'anchor-hidden' });
+    }
+  });
+
   // `position-visibility` hides the element when the trigger is out of view; this tells the styles.
   useEffect(() => {
     if (!(open && trigger) || typeof IntersectionObserver !== 'function') {
@@ -259,6 +277,10 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry) {
         setAnchorHidden(!entry.isIntersecting);
+
+        if (!entry.isIntersecting && element) {
+          onAnchorHidden(element, trigger);
+        }
       }
     });
 
@@ -268,7 +290,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       observer.disconnect();
       setAnchorHidden(false);
     };
-  }, [open, trigger]);
+  }, [open, trigger, element]);
 
   // A change waiting for its delay must not happen once the trigger is disabled, nor after unmount.
   useEffect(() => {
@@ -280,6 +302,15 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const modes = Array.isArray(openOn) ? openOn : openOn ? [openOn] : [];
+  const hoverOnly = modes.length > 0 && modes.every((mode) => mode === 'hover');
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && hoverOnly) {
+      console.warn(
+        "Jarl: useAnchored with openOn: 'hover' alone cannot be opened from the keyboard or by touch. Add 'focus' or 'click'.",
+      );
+    }
+  }, [hoverOnly]);
   const { close: closeDelay = 0, open: openDelay = 0 } =
     typeof delay === 'number' ? { close: delay, open: delay } : (delay ?? {});
 
@@ -305,7 +336,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       return;
     }
 
-    const wait = next ? openDelay : Math.max(closeDelay, reason === 'hover' ? HOVER_GRACE : 0);
+    const wait = reason !== 'hover' ? 0 : next ? openDelay : Math.max(closeDelay, HOVER_GRACE);
     const change = () => requestOpenChange(next, { event: event.nativeEvent, reason });
 
     if (wait > 0) {
@@ -396,9 +427,12 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   return {
     getFloatingProps: <P extends FloatingUserProps>(user?: P) =>
       mergeProps(user, {
-        ...floating.getFloatingProps({ ref: composeElementRef(user?.ref) }),
-        ...hoverHandlers,
-        ...onBlur,
+        // Through useFloating's getter, so its handlers and these both run.
+        ...floating.getFloatingProps({
+          ...hoverHandlers,
+          ...onBlur,
+          ref: composeElementRef(user?.ref),
+        }),
         style: floatingStyle,
         'data-align': position.align,
         'data-side': position.side,
@@ -406,11 +440,13 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }),
     getTriggerProps: <P extends FloatingUserProps>(user?: P) =>
       mergeProps(user, {
-        ...floating.getTriggerProps({ ref: composeTriggerRef(user?.ref) }),
-        ...hoverHandlers,
-        ...onBlur,
-        ...onFocus,
-        ...onClick,
+        ...floating.getTriggerProps({
+          ...hoverHandlers,
+          ...onBlur,
+          ...onFocus,
+          ...onClick,
+          ref: composeTriggerRef(user?.ref),
+        }),
         style: { anchorName },
       }),
     open,

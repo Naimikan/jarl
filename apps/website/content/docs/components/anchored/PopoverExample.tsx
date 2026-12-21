@@ -9,6 +9,7 @@ export const PopoverExample = () => {
   const id = useId();
   const titleId = useId();
   const { open, setOpen, getFloatingProps, getTriggerProps } = useAnchored({
+    closeOnFocusOut: true,
     id,
     initialFocus: 'first',
     openOn: 'click',

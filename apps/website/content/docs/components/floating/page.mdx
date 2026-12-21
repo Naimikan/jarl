@@ -227,7 +227,7 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 ### Focus
 
-The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening. When there was none (Safari does not focus a button when it is clicked), it goes to the trigger if it had been inside the element, and otherwise stays where it is. If the user moved focus elsewhere, it stays there. Turn this off with `restoreFocus={false}`.
+The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening. When there was none (Safari does not focus a button when it is clicked), it goes to the trigger if it had been inside the element, and otherwise stays where it is. If the user moved focus elsewhere, it stays there, and after a press outside it stays where the press put it: on what was pressed, or on the page. Turn this off with `restoreFocus={false}`.
 
 Focus goes back right away, not after the exit animation, and the element is `inert` while it fades out: it no longer takes focus, clicks or the attention of a screen reader.
 

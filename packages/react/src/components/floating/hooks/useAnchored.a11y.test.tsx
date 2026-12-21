@@ -16,9 +16,11 @@ const runAxe = async (container: HTMLElement) => {
   return violations.map((each) => `${each.id}: ${each.help}`);
 };
 
-// WAI-ARIA APG Tooltip pattern: the trigger keeps focus and is described by the tooltip.
+// WAI-ARIA APG Tooltip pattern: the trigger keeps focus and is described by the tooltip, also while
+// it is closed, so the description is there as soon as the trigger takes focus.
 const Tooltip = () => {
-  const { open, getFloatingProps, getTriggerProps } = useAnchored({
+  const { getFloatingProps, getTriggerProps } = useAnchored({
+    delay: 400,
     openOn: ['hover', 'focus'],
     placement: 'top',
   });
@@ -27,11 +29,7 @@ const Tooltip = () => {
 
   return (
     <>
-      <button
-        aria-describedby={open ? floatingProps.id : undefined}
-        type="button"
-        {...triggerProps}
-      >
+      <button aria-describedby={floatingProps.id} type="button" {...triggerProps}>
         Save
       </button>
       <div role="tooltip" {...floatingProps}>
@@ -44,6 +42,7 @@ const Tooltip = () => {
 // A popover with controls: a non-modal dialog that takes focus when it opens.
 const Popover = () => {
   const { open, getFloatingProps, getTriggerProps } = useAnchored({
+    closeOnFocusOut: true,
     initialFocus: 'first',
     openOn: 'click',
     placement: 'bottom-start',
@@ -65,6 +64,7 @@ const Popover = () => {
       <div aria-label="Filters" role="dialog" {...floatingProps}>
         <button type="button">Apply</button>
       </div>
+      <button type="button">After</button>
     </>
   );
 };
@@ -91,7 +91,7 @@ describe('useAnchored accessibility', () => {
     expect(await runAxe(container)).toEqual([]);
   });
 
-  it('shows a tooltip on focus, keeps focus on the trigger, and hides it on Escape', async () => {
+  it('shows a tooltip on focus right away, despite its delay, and hides it on Escape', async () => {
     render(<Tooltip />);
 
     const button = screen.getByText('Save');
@@ -100,12 +100,15 @@ describe('useAnchored accessibility', () => {
     fireEvent.focus(button);
     await nextFrame();
 
-    expect(button.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id);
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+    expect(tooltip.dataset.state).toBe('open');
+    expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
     expect(document.activeElement).toBe(button);
 
     fireEvent.keyDown(button, { key: 'Escape' });
 
-    expect(button.hasAttribute('aria-describedby')).toBe(false);
+    expect(tooltip.dataset.state).toBe('closed');
     expect(document.activeElement).toBe(button);
   });
 
@@ -124,5 +127,19 @@ describe('useAnchored accessibility', () => {
 
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(button);
+  });
+
+  it('closes a popover when Tab moves focus past its last control', async () => {
+    render(<Popover />);
+
+    const button = screen.getByText('Filters');
+
+    button.focus();
+    fireEvent.click(button);
+    await nextFrame();
+
+    fireEvent.blur(screen.getByText('Apply'), { relatedTarget: screen.getByText('After') });
+
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 });

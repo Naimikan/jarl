@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, type Ref, useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { stubPopoverApi } from './popover.test-utils';
 import { useAnchored } from './useAnchored';
@@ -8,7 +8,14 @@ import type { UseAnchoredProps } from '../types/Anchored.types';
 
 stubPopoverApi();
 
+let warn: MockInstance<typeof console.warn>;
+
+beforeEach(() => {
+  warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
 afterEach(() => {
+  warn.mockRestore();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -201,6 +208,36 @@ describe('useAnchored', () => {
 
       expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
     });
+
+    it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', () => {
+      let report: IntersectionObserverCallback = () => {};
+      const onOpenChange = vi.fn();
+
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback;
+          }
+
+          observe() {}
+
+          disconnect() {}
+        },
+      );
+
+      render(<Anchored defaultOpen onOpenChange={onOpenChange} />);
+
+      screen.getByText('Inside a').focus();
+      const focusTrigger = vi.spyOn(trigger(), 'focus');
+      act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
+      // The trigger is out of view: scrolling back to it would undo the user's scroll.
+      expect(focusTrigger).toHaveBeenCalledWith({ preventScroll: true });
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(trigger());
+    });
   });
 
   describe('opening from the trigger', () => {
@@ -267,6 +304,26 @@ describe('useAnchored', () => {
       act(() => vi.advanceTimersByTime(500));
 
       expect(state()).toBe('open');
+    });
+
+    it('opens on focus right away, whatever the delay', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored delay={300} openOn={['hover', 'focus']} />);
+
+      fireEvent.focus(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('warns in development when only hover opens it', () => {
+      const { rerender } = render(<Anchored openOn={['hover', 'focus']} />);
+
+      expect(warn).not.toHaveBeenCalled();
+
+      rerender(<Anchored openOn="hover" />);
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("openOn: 'hover' alone"));
     });
 
     it('does not open on a touch hover', () => {

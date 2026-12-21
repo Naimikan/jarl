@@ -19,8 +19,12 @@ export type AnchoredPlacement = AnchoredSide | `${AnchoredSide}-start` | `${Anch
 /** What the user does to the trigger to open the element. */
 export type AnchoredOpenOn = 'click' | 'focus' | 'hover';
 
-/** Why the open state is changing: a reason of `useFloating`, or what the user did to the trigger. */
-export type AnchoredOpenChangeReason = FloatingOpenChangeReason | AnchoredOpenOn;
+/**
+ * Why the open state is changing: a reason of `useFloating`, what the user did to the trigger, or
+ * `anchor-hidden`: the trigger left the view while focus was inside the element, which the browser
+ * hides then.
+ */
+export type AnchoredOpenChangeReason = FloatingOpenChangeReason | AnchoredOpenOn | 'anchor-hidden';
 
 export interface AnchoredOpenChangeDetails {
   /** The event behind the change, when there is one. */
@@ -30,9 +34,10 @@ export interface AnchoredOpenChangeDetails {
 
 export interface UseAnchoredProps extends Omit<UseFloatingProps, 'onOpenChange'> {
   /**
-   * Milliseconds to wait before opening and before closing on `hover` and `focus`: a number for both,
-   * or `{ open, close }`. Leaving with the pointer closes after at least 100 ms, so the pointer can
-   * cross the gap between the trigger and the element.
+   * Milliseconds to wait before opening and before closing on `hover`: a number for both, or
+   * `{ open, close }`. Leaving with the pointer closes after at least 100 ms, so the pointer can cross
+   * the gap between the trigger and the element. Focus opens and closes right away, so a screen reader
+   * reads the element with the trigger.
    *
    * @default 0
    */
@@ -78,7 +83,7 @@ export interface UseAnchoredProps extends Omit<UseFloatingProps, 'onOpenChange'>
 
 /** Props to spread on the trigger. The handlers are there only for the `openOn` values that need them. */
 export interface AnchoredTriggerProps {
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur: (event: FocusEvent<HTMLElement>) => void;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   onFocus?: (event: FocusEvent<HTMLElement>) => void;
   onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
@@ -96,7 +101,7 @@ export interface AnchoredElementProps extends FloatingElementProps {
   'data-anchor-hidden'?: '';
   /** The side of the trigger it is on, measured once placed: it may differ from `placement`. */
   'data-side': AnchoredSide;
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur: (event: FocusEvent<HTMLElement>) => void;
   onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
   onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
   /** The CSS anchor positioning that places it next to the trigger. */
