@@ -192,8 +192,11 @@ const isShown = (label: string) => screen.getByTestId(label).matches(':popover-o
 
 const toggle = (label: string) => fireEvent.click(screen.getByText(`Toggle ${label}`));
 
-const pressOutside = (target: Element = document.body, pointerType = 'mouse') =>
+// A press is decided when it ends: `pointerdown`, then `pointerup`.
+const pressOutside = (target: Element = document.body, pointerType = 'mouse') => {
   fireEvent.pointerDown(target, { pointerType });
+  fireEvent.pointerUp(target, { pointerType });
+};
 
 describe('useFloating', () => {
   it('renders a manual popover with an id, closed by default', () => {
@@ -377,6 +380,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('closed');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -386,6 +390,7 @@ describe('useFloating', () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
+      fireEvent.pointerUp(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
@@ -399,17 +404,53 @@ describe('useFloating', () => {
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
-    it('decides a touch press on click, so a scroll does not close anything', () => {
+    it('closes when the press ends, not when it starts', () => {
       openBoth();
 
-      pressOutside(document.body, 'touch');
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
 
-      fireEvent.click(document.body);
+      fireEvent.pointerUp(document.body, { pointerType: 'touch' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('stays open when the press started inside, as a text selection dragged out', () => {
+      openBoth();
+
+      fireEvent.pointerDown(screen.getByText('Inside b'), { pointerType: 'mouse' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('stays open when the press moves back in before it ends', () => {
+      openBoth();
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.pointerUp(screen.getByText('Inside b'), { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('stays open when the browser cancels the press, as when a touch scrolls', () => {
+      openBoth();
+
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+      fireEvent.pointerCancel(document.body, { pointerType: 'touch' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('ignores a click with no press, as from the keyboard', () => {
+      openBoth();
+
+      fireEvent.click(document.body);
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
     it('passes the reason and the event to onOpenChange', () => {
@@ -464,6 +505,7 @@ describe('useFloating', () => {
         dismiss,
         isDismissable: () => true,
         isTransient: () => false,
+        modal: false,
       });
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
@@ -834,6 +876,89 @@ describe('useFloating', () => {
       unlockOther();
 
       expect(root.style.overflow).toBe('clip');
+    });
+
+    describe('with a scrollbar', () => {
+      const setScrollbar = (width: number) => {
+        Object.defineProperty(root, 'clientWidth', {
+          configurable: true,
+          value: window.innerWidth - width,
+        });
+      };
+
+      afterEach(() => {
+        Reflect.deleteProperty(root, 'clientWidth');
+        document.body.style.padding = '';
+      });
+
+      it('pads the body with the room of the scrollbar, and gives the padding back', () => {
+        setScrollbar(15);
+        document.body.style.paddingRight = '10px';
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('25px');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('15px');
+
+        unlock();
+
+        expect(document.body.style.paddingRight).toBe('10px');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('');
+      });
+
+      it('pads the left side when the scrollbar is on the left', () => {
+        setScrollbar(15);
+        // The root moves into the room of the scrollbar once the page stops scrolling.
+        const rect = vi
+          .spyOn(root, 'getBoundingClientRect')
+          .mockReturnValueOnce({ left: 15 } as DOMRect)
+          .mockReturnValue({ left: 0 } as DOMRect);
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingLeft).toBe('15px');
+        expect(document.body.style.paddingRight).toBe('');
+
+        unlock();
+        rect.mockRestore();
+
+        expect(document.body.style.paddingLeft).toBe('');
+      });
+
+      it('adds the scrollbar to the padding of the stylesheets, once for nested locks', () => {
+        setScrollbar(15);
+        const style = document.createElement('style');
+        style.textContent = 'body { padding-right: 2rem; }';
+        document.head.append(style);
+        root.style.setProperty('--jarl-scrollbar-width', '1px');
+
+        const unlock = lockDocumentScroll(document);
+        const unlockNested = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('47px');
+
+        unlockNested();
+
+        expect(document.body.style.paddingRight).toBe('47px');
+
+        unlock();
+        style.remove();
+
+        expect(document.body.style.paddingRight).toBe('');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('1px');
+        root.style.removeProperty('--jarl-scrollbar-width');
+      });
+
+      it('adds no padding without a scrollbar', () => {
+        setScrollbar(0);
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('');
+
+        unlock();
+      });
     });
 
     it('unlocks the page when the element unmounts while open', () => {

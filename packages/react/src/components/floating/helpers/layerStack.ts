@@ -13,7 +13,7 @@ export type DismissReason = UserDismissReason | 'parent-close';
 
 export interface Layer {
   /** Whether the event happened inside the layer: its element and, for anchored layers, the trigger. */
-  contains: (path: EventTarget[]) => boolean;
+  contains: (path: EventTarget[], event: Event) => boolean;
   /** Asks the layer to close. It may decline: the layer stays and blocks the layers below. */
   dismiss: (reason: DismissReason, event?: Event) => void;
   /** The floating element. A layer whose element is inside another one closes with it. */
@@ -24,6 +24,8 @@ export interface Layer {
    * press outside the layers below closes them too, and a press on its trigger is not inside it.
    */
   isTransient: () => boolean;
+  /** Whether the rest of the page is inert while the layer is open. */
+  modal: boolean;
 }
 
 interface Registry {
@@ -33,6 +35,10 @@ interface Registry {
    * whichever copy installed them.
    */
   listeners: Map<Document, () => void>;
+  /** Open modal elements, last opened last. Only the last one keeps the rest of the page inert. */
+  modals: Element[];
+  /** Takes `inert` off what the current modal made inert. Set while a modal is open. */
+  releaseInert: (() => void) | null;
   /** Layers that keep the page from scrolling. The page scrolls again when the last one lets go. */
   scrollLocks: number;
   /** Gives the page its scroll back. Set while `scrollLocks` is above zero. */
@@ -44,7 +50,14 @@ const REGISTRY_KEY = Symbol.for('jarl.layers.v1');
 const getRegistry = (): Registry => {
   const host = globalThis as typeof globalThis & { [REGISTRY_KEY]?: Registry };
 
-  host[REGISTRY_KEY] ??= { layers: [], listeners: new Map(), scrollLocks: 0, unlockScroll: null };
+  host[REGISTRY_KEY] ??= {
+    layers: [],
+    listeners: new Map(),
+    modals: [],
+    releaseInert: null,
+    scrollLocks: 0,
+    unlockScroll: null,
+  };
 
   return host[REGISTRY_KEY];
 };
@@ -69,49 +82,64 @@ const containsComposed = (parent: Node, child: Node): boolean => {
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
 
 const installListeners = (registry: Registry, document: Document): (() => void) => {
-  // A touch that starts a scroll must not close anything, so touch presses are decided on `click`,
-  // which the browser only fires when the finger did not move.
-  let lastPointerType = '';
-
-  // From the top down: a press outside a layer closes it, and goes on to the layer below only if the
-  // layer was transient. Otherwise a tooltip open on top would keep a menu below it from closing.
-  const pressOutside = (event: Event) => {
+  // The layers a press is outside of, from the top down. A press goes on to the layer below only
+  // past a transient one: otherwise a tooltip open on top would keep a menu below it from closing.
+  const outsideOf = (event: Event): Layer[] => {
     const path = event.composedPath();
+    const outside: Layer[] = [];
 
     for (const layer of registry.layers.slice().reverse()) {
       const transient = layer.isTransient();
 
-      if (layer.contains(path)) {
+      if (layer.contains(path, event)) {
         if (transient) {
           continue;
         }
 
-        return;
+        break;
       }
 
-      if (!layer.isDismissable('outside-press')) {
+      outside.push(layer);
+
+      if (!transient) {
+        break;
+      }
+    }
+
+    return outside;
+  };
+
+  // A press closes a layer when it ends, and only if it started outside it too (WCAG 2.5.2, pointer
+  // cancellation): moving back in before releasing cancels it, a text selection dragged out of the
+  // layer keeps it open, and a touch that scrolls ends in `pointercancel`. It is decided on
+  // `pointerup` rather than `click`, whose target is the element both ends share.
+  let pressStart: Layer[] = [];
+
+  const onPointerDown = (event: PointerEvent) => {
+    pressStart = outsideOf(event);
+
+    // The page behind a modal is inert: the press must not move focus to it either, which would undo
+    // focus going back to the trigger.
+    if (pressStart.some((layer) => layer.modal)) {
+      event.preventDefault();
+    }
+  };
+
+  const onPointerCancel = () => {
+    pressStart = [];
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    const started = pressStart;
+
+    pressStart = [];
+
+    for (const layer of outsideOf(event)) {
+      if (!(started.includes(layer) && layer.isDismissable('outside-press'))) {
         return;
       }
 
       layer.dismiss('outside-press', event);
-
-      if (!transient) {
-        return;
-      }
-    }
-  };
-
-  const onPointerDown = (event: PointerEvent) => {
-    lastPointerType = event.pointerType;
-
-    if (event.pointerType !== 'touch') {
-      pressOutside(event);
-    }
-  };
-
-  const onClick = (event: MouseEvent) => {
-    if (lastPointerType === 'touch') {
-      pressOutside(event);
     }
   };
 
@@ -135,12 +163,14 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
   };
 
   document.addEventListener('pointerdown', onPointerDown, true);
-  document.addEventListener('click', onClick, true);
+  document.addEventListener('pointercancel', onPointerCancel, true);
+  document.addEventListener('pointerup', onPointerUp, true);
   document.addEventListener('keydown', onKeyDown);
 
   return () => {
     document.removeEventListener('pointerdown', onPointerDown, true);
-    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('pointercancel', onPointerCancel, true);
+    document.removeEventListener('pointerup', onPointerUp, true);
     document.removeEventListener('keydown', onKeyDown);
   };
 };
@@ -194,6 +224,83 @@ export const pushLayer = (layer: Layer): (() => void) => {
 export const hasBlockingLayers = (): boolean =>
   getRegistry().layers.some((layer) => !layer.isTransient());
 
+const KEEP_ACTIVE = new Set(['LINK', 'META', 'SCRIPT', 'STYLE', 'TEMPLATE']);
+const LIVE_ROLES = new Set(['alert', 'log', 'status']);
+
+const isLiveRegion = (element: Element) =>
+  element.hasAttribute('aria-live') || LIVE_ROLES.has(element.getAttribute('role') ?? '');
+
+// Every sibling of the element and of each of its ancestors, up to `<body>` and across shadow roots:
+// the whole page but the element. Live regions that are such a sibling stay active, so a toast
+// container next to the app is still announced.
+const makeOthersInert = (element: Element): (() => void) => {
+  const changed: HTMLElement[] = [];
+  const { body } = element.ownerDocument;
+  let node = element;
+
+  while (node !== body) {
+    const root = node.getRootNode();
+    const container = node.parentElement ?? ('host' in root ? (root as ShadowRoot) : null);
+
+    if (!container) {
+      break;
+    }
+
+    for (const sibling of Array.from(container.children)) {
+      if (
+        sibling !== node &&
+        sibling instanceof HTMLElement &&
+        !sibling.inert &&
+        !KEEP_ACTIVE.has(sibling.tagName) &&
+        !isLiveRegion(sibling)
+      ) {
+        sibling.inert = true;
+        changed.push(sibling);
+      }
+    }
+
+    node = node.parentElement ?? (root as ShadowRoot).host;
+  }
+
+  return () => {
+    for (const each of changed) {
+      each.inert = false;
+    }
+  };
+};
+
+const applyInert = (registry: Registry) => {
+  registry.releaseInert?.();
+
+  const modal = registry.modals[registry.modals.length - 1];
+
+  registry.releaseInert = modal ? makeOthersInert(modal) : null;
+};
+
+/**
+ * Makes everything on the page but the element inert, until the returned function is called. With
+ * several modals open, in any copy of Jarl, the last one opened is the one that stays active, also
+ * when it is not inside the previous one in the DOM.
+ */
+export const pushModal = (element: Element): (() => void) => {
+  const registry = getRegistry();
+
+  registry.modals.push(element);
+  applyInert(registry);
+
+  return () => {
+    const index = registry.modals.indexOf(element);
+
+    if (index !== -1) {
+      registry.modals.splice(index, 1);
+      applyInert(registry);
+    }
+  };
+};
+
+// Set on the root while the page is locked, for fixed elements of the page that must not move.
+const SCROLLBAR_WIDTH = '--jarl-scrollbar-width';
+
 /**
  * Keeps the page from scrolling until the returned function is called. Locks from several layers, in
  * any copy of Jarl, are counted: the page scrolls again when the last one is released. Only the
@@ -206,20 +313,32 @@ export const lockDocumentScroll = (document: Document): (() => void) => {
 
   if (registry.scrollLocks === 1) {
     const root = document.documentElement;
-    const { overflow, scrollbarGutter } = root.style;
+    const { body } = document;
     const view = document.defaultView;
-    // Keep the room of the scrollbar it had, so the page does not move sideways when it disappears.
-    const hadScrollbar = view !== null && view.innerWidth > root.clientWidth;
+    const scrollbar = view === null ? 0 : view.innerWidth - root.clientWidth;
+    const { overflow } = root.style;
+    const { paddingLeft, paddingRight } = body.style;
+    const width = root.style.getPropertyValue(SCROLLBAR_WIDTH);
+    const padding = view?.getComputedStyle(body);
+    const left = root.getBoundingClientRect().left;
 
     root.style.overflow = 'hidden';
 
-    if (hadScrollbar) {
-      root.style.scrollbarGutter = 'stable';
+    // Padding takes the room the scrollbar leaves, so the content does not move sideways.
+    // `scrollbar-gutter` would keep it too, but outside the viewport, where the backdrop and
+    // fixed elements do not reach. The root moves only when the scrollbar was on its left.
+    if (scrollbar > 0 && padding !== undefined) {
+      const side = root.getBoundingClientRect().left === left ? 'paddingRight' : 'paddingLeft';
+
+      body.style[side] = `${(Number.parseFloat(padding[side]) || 0) + scrollbar}px`;
+      root.style.setProperty(SCROLLBAR_WIDTH, `${scrollbar}px`);
     }
 
     registry.unlockScroll = () => {
       root.style.overflow = overflow;
-      root.style.scrollbarGutter = scrollbarGutter;
+      body.style.paddingLeft = paddingLeft;
+      body.style.paddingRight = paddingRight;
+      root.style.setProperty(SCROLLBAR_WIDTH, width);
     };
   }
 

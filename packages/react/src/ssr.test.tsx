@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
+import { useDialog } from './components/dialog';
 import { useAnchored, useFloating } from './components/floating';
 import { Input, InputNumber } from './components/input';
 import { Modal } from './components/modal';
@@ -29,6 +30,16 @@ const AnchoredExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
       </button>
       <div {...getFloatingProps()}>Tip</div>
     </>
+  );
+};
+
+const DialogExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
+  const { getDialogProps, getTitleProps } = useDialog({ defaultOpen });
+
+  return (
+    <div {...getDialogProps()}>
+      <h2 {...getTitleProps()}>Title</h2>
+    </div>
   );
 };
 
@@ -72,6 +83,8 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
   ['useFloating open', <FloatingExample defaultOpen key="f" />, 'data-state="open"'],
   ['useAnchored closed', <AnchoredExample defaultOpen={false} key="a" />, 'anchor-name:'],
   ['useAnchored open', <AnchoredExample defaultOpen key="a" />, 'position-area:bottom'],
+  ['useDialog closed', <DialogExample defaultOpen={false} key="d" />, 'role="dialog"'],
+  ['useDialog open', <DialogExample defaultOpen key="d" />, 'aria-modal="true"'],
 ];
 
 // Portals render nothing on the server (there is no document to attach them to) and fill in after

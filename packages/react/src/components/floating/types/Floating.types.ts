@@ -1,4 +1,4 @@
-import type { FocusEvent, HTMLAttributes, Ref, RefCallback, RefObject } from 'react';
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, Ref, RefCallback, RefObject } from 'react';
 
 /**
  * Why the open state is changing. `parent-close`: a floating element that contains this one has
@@ -30,8 +30,9 @@ export interface UseFloatingProps {
    */
   closeOnFocusOut?: boolean;
   /**
-   * Whether the element closes when a press starts outside it. Only the floating element on top of
-   * the stack closes, so nested ones close one per press, last opened first.
+   * Whether the element closes on a press outside it. The press counts when it ends, and only if it
+   * also started outside, so moving away before releasing cancels it (WCAG 2.5.2). Only the floating
+   * element on top of the stack closes, so nested ones close one per press, last opened first.
    *
    * @default true
    */
@@ -54,7 +55,8 @@ export interface UseFloatingProps {
   /**
    * Whether the page behind stops scrolling while the element is open, until its exit animations end.
    * Scroll containers, the element itself included, still scroll. When several open elements lock it,
-   * the page scrolls again once the last of them has closed.
+   * the page scrolls again once the last of them has closed. The `<body>` takes the width of the
+   * scrollbar as padding meanwhile, and `<html>` gets it in `--jarl-scrollbar-width` for fixed elements.
    *
    * @default false
    */
@@ -72,11 +74,12 @@ export interface UseFloatingProps {
   open?: boolean;
   /**
    * Whether focus goes back to where it was before opening, when it is inside the element or lost
-   * (on `<body>`) at the time it closes. After a press outside, focus stays where the press put it.
+   * (on `<body>`) at the time it closes. A ref: focus goes to that element instead, for when the one
+   * that opened it is gone (a deleted row). After a press outside, focus stays where the press put it.
    *
    * @default true
    */
-  restoreFocus?: boolean;
+  restoreFocus?: boolean | RefObject<HTMLElement | null>;
 }
 
 /**
@@ -100,6 +103,8 @@ export interface FloatingElementProps {
   onBlur: (event: FocusEvent<HTMLElement>) => void;
   /** Notes that focus went inside, to give it back to the trigger when the element closes. */
   onFocus: () => void;
+  /** Keeps Tab inside a modal element. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
   /** Lets the element itself take focus when `initialFocus` finds nothing inside to focus. */

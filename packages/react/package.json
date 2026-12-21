@@ -44,6 +44,10 @@
       "types": "./dist/components/checkbox/index.d.ts",
       "default": "./dist/components/checkbox/index.js"
     },
+    "./dialog": {
+      "types": "./dist/components/dialog/index.d.ts",
+      "default": "./dist/components/dialog/index.js"
+    },
     "./floating": {
       "types": "./dist/components/floating/index.d.ts",
       "default": "./dist/components/floating/index.js"

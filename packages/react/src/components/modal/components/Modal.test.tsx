@@ -79,6 +79,7 @@ describe('Modal', () => {
 
       act(() => {
         fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+        fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
       });
 
       expect(screen.getByTestId('popover').dataset.state).toBe('closed');
