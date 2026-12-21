@@ -2,9 +2,9 @@
 // `pnpm devbuild`. Each limit leaves some room over the current size; raise it on purpose, in the PR
 // that needs it.
 
-// @jarl/react still imports its own CSS from Input (pending
-// migration to @jarl/theme). Rolldown cannot bundle CSS, so those imports stay out: these are
-// JavaScript sizes, which is what @jarl/react will ship once that CSS moves to the theme.
+// @jarl/react still imports its own CSS from Input (pending migration to @jarl/theme). Rolldown
+// cannot bundle CSS, so those imports stay out: these are JavaScript sizes, which is what
+// @jarl/react will ship once that CSS moves to the theme.
 const withoutCss = (config) => {
   const { external } = config;
 
