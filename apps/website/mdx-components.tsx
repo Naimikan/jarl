@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentPropsWithoutRef } from 'react';
 
+import { ApiTable } from '@/components/ui/ApiTable';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
 import { Prose } from '@/components/ui/Prose';
@@ -28,6 +29,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     th: (props: ComponentPropsWithoutRef<'th'>) => <th role="columnheader" {...props} />,
     td: (props: ComponentPropsWithoutRef<'td'>) => <td role="cell" {...props} />,
     /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
+    ApiTable,
     Example,
     ...components,
   };
