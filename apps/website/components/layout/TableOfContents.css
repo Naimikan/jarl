@@ -47,6 +47,11 @@ a.toc__link {
     color: var(--site-text-strong);
   }
 
+  /* Inside the link: the table of contents scrolls, and its overflow would cut an outer outline. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   &[aria-current="true"] {
     color: var(--site-text-strong);
     border-inline-start-color: var(--site-accent);
