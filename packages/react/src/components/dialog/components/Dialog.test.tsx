@@ -1,0 +1,243 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import axe from 'axe-core';
+import { createRef, type Ref } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { Button } from '@/components/button/components/Button';
+import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
+
+import { Dialog } from './Dialog';
+import { DialogClose } from './DialogClose';
+import { DialogContent } from './DialogContent';
+import { DialogDescription } from './DialogDescription';
+import { DialogTitle } from './DialogTitle';
+import { DialogTrigger } from './DialogTrigger';
+
+stubPopoverApi();
+
+const nextFrame = () =>
+  act(async () => {
+    await new Promise(requestAnimationFrame);
+  });
+
+const runAxe = async (container: HTMLElement) => {
+  const { violations } = await axe.run(container, {
+    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+  });
+
+  return violations.map((each) => `${each.id}: ${each.help}`);
+};
+
+const Example = ({ defaultOpen = false }: { defaultOpen?: boolean }) => (
+  <Dialog defaultOpen={defaultOpen}>
+    <DialogTrigger>Delete</DialogTrigger>
+    <DialogContent className="custom" data-testid="content">
+      <DialogTitle>Delete the file?</DialogTitle>
+      <DialogDescription>It cannot be undone.</DialogDescription>
+      <DialogClose>Cancel</DialogClose>
+    </DialogContent>
+  </Dialog>
+);
+
+const content = () => screen.getByTestId('content');
+
+describe('Dialog', () => {
+  it('renders each part with its element and class', () => {
+    render(<Example />);
+
+    expect(screen.getByText('Delete').tagName).toBe('BUTTON');
+    expect(screen.getByText('Delete').getAttribute('type')).toBe('button');
+    expect(content().tagName).toBe('DIV');
+    expect(content().className).toBe('jarl-dialog custom');
+    expect(screen.getByText('Delete the file?').tagName).toBe('H2');
+    expect(screen.getByText('Delete the file?').className).toBe('jarl-dialog-title');
+    expect(screen.getByText('It cannot be undone.').tagName).toBe('P');
+    expect(screen.getByText('It cannot be undone.').className).toBe('jarl-dialog-description');
+    expect(screen.getByText('Cancel').className).toBe('jarl-dialog-close');
+  });
+
+  it('opens from the trigger and closes from DialogClose', () => {
+    render(<Example />);
+
+    fireEvent.click(screen.getByText('Delete'));
+    expect(content().dataset.state).toBe('open');
+    expect(screen.getByText('Delete').getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(content().dataset.state).toBe('closed');
+  });
+
+  it('names and describes the dialog with its title and description', () => {
+    render(<Example defaultOpen />);
+
+    const title = screen.getByText('Delete the file?');
+    const description = screen.getByText('It cannot be undone.');
+
+    expect(content().getAttribute('role')).toBe('dialog');
+    expect(content().getAttribute('aria-modal')).toBe('true');
+    expect(content().getAttribute('aria-labelledby')).toBe(title.id);
+    expect(content().getAttribute('aria-describedby')).toBe(description.id);
+  });
+
+  it('forwards refs to the elements', () => {
+    const triggerRef = createRef<HTMLButtonElement>();
+    const contentRef = createRef<HTMLDivElement>();
+    const titleRef = createRef<HTMLHeadingElement>();
+    const closeRef = createRef<HTMLButtonElement>();
+
+    render(
+      <Dialog>
+        <DialogTrigger ref={triggerRef}>Open</DialogTrigger>
+        <DialogContent ref={contentRef}>
+          <DialogTitle ref={titleRef}>Title</DialogTitle>
+          <DialogClose ref={closeRef}>Close</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(triggerRef.current).toBe(screen.getByText('Open'));
+    expect(contentRef.current?.getAttribute('role')).toBe('dialog');
+    expect(titleRef.current).toBe(screen.getByText('Title'));
+    expect(closeRef.current).toBe(screen.getByText('Close'));
+  });
+
+  it('renders the trigger and the close button with a Button through render', () => {
+    render(
+      <Dialog>
+        <DialogTrigger render={<Button data-color="blue" />}>Open</DialogTrigger>
+        <DialogContent data-testid="content">
+          <DialogTitle>Title</DialogTitle>
+          <DialogClose render={<Button className="extra" />}>Close</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const trigger = screen.getByText('Open');
+
+    expect(trigger.className).toBe('jarl-button');
+    expect(trigger.dataset.color).toBe('blue');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(screen.getByText('Close').className).toBe('jarl-button jarl-dialog-close extra');
+
+    fireEvent.click(trigger);
+    expect(content().dataset.state).toBe('open');
+
+    fireEvent.click(screen.getByText('Close'));
+    expect(content().dataset.state).toBe('closed');
+  });
+
+  it('renders another heading level through render', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent data-testid="content">
+          {/* biome-ignore lint/a11y/useHeadingContent: DialogTitle gives the heading its children. */}
+          <DialogTitle render={<h3 />}>Address</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const title = screen.getByText('Address');
+
+    expect(title.tagName).toBe('H3');
+    expect(content().getAttribute('aria-labelledby')).toBe(title.id);
+  });
+
+  it('passes the props to a render function, ref included', () => {
+    const ref = createRef<HTMLButtonElement>();
+
+    render(
+      <Dialog>
+        <DialogTrigger
+          nativeButton={false}
+          ref={ref}
+          render={(props) => <span {...props} ref={props.ref as Ref<HTMLSpanElement>} />}
+        >
+          Open
+        </DialogTrigger>
+        <DialogContent data-testid="content">
+          <DialogTitle>Title</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const trigger = screen.getByText('Open');
+
+    expect(trigger.tagName).toBe('SPAN');
+    expect(trigger.getAttribute('role')).toBe('button');
+    expect(trigger.tabIndex).toBe(0);
+    expect(ref.current as unknown).toBe(trigger);
+
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(content().dataset.state).toBe('open');
+  });
+
+  it('runs the consumer handler first, and does not open when it prevents the default', () => {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+    render(
+      <Dialog>
+        <DialogTrigger onClick={onClick}>Open</DialogTrigger>
+        <DialogContent data-testid="content">
+          <DialogTitle>Title</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    fireEvent.click(screen.getByText('Open'));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(content().dataset.state).toBe('closed');
+  });
+
+  it('does not open from a disabled trigger', () => {
+    render(
+      <Dialog>
+        <DialogTrigger disabled focusable>
+          Open
+        </DialogTrigger>
+        <DialogContent data-testid="content">
+          <DialogTitle>Title</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    fireEvent.click(screen.getByText('Open'));
+
+    expect(content().dataset.state).toBe('closed');
+  });
+
+  it('throws a clear error for a part outside a Dialog', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() => render(<DialogClose>Close</DialogClose>)).toThrow(
+      'Jarl: DialogClose must be used inside a Dialog.',
+    );
+  });
+
+  it('has no axe violations, closed and open', async () => {
+    const { container } = render(<Example />);
+
+    expect(await runAxe(container)).toEqual([]);
+
+    fireEvent.click(screen.getByText('Delete'));
+    await nextFrame();
+
+    expect(await runAxe(document.body)).toEqual([]);
+  });
+
+  it('moves focus inside on open and back to the trigger on Escape', async () => {
+    render(<Example />);
+
+    const trigger = screen.getByText('Delete');
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    await nextFrame();
+
+    expect(document.activeElement).toBe(screen.getByText('Cancel'));
+
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+    expect(document.activeElement).toBe(trigger);
+  });
+});

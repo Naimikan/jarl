@@ -32,10 +32,8 @@ export const useRender = <P extends RenderedProps>(
   const elementRef = element?.props.ref;
   const ownRef = (props as ElementProps).ref;
 
-  const ref = useMemo(
-    () => (ownRef && elementRef ? composeRefs(ownRef, elementRef) : (ownRef ?? elementRef)),
-    [ownRef, elementRef],
-  );
+  // Always a callback, so a render function can put it on any element.
+  const ref = useMemo(() => composeRefs(ownRef, elementRef), [ownRef, elementRef]);
 
   if (typeof render === 'function') {
     return render({ ...props, ref });

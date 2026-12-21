@@ -1,8 +1,8 @@
 /**
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
- * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button and
- * Checkbox. Checks the pairs of semantic colors that meet in the components, then every state of each
+ * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox
+ * and Dialog. Checks the pairs of semantic colors that meet in the components, then every state of each
  * component against the default page background (`surface`). Run it with `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ const readStyles = (component: string) =>
 
 const css = readStyles('button');
 const checkboxCss = readStyles('checkbox');
+const dialogCss = readStyles('dialog');
 
 const TEXT = 4.5;
 const BORDER = 3;
@@ -266,6 +267,18 @@ for (const scheme of ['light', 'dark'] as const) {
     `${at} invalid label text on page`,
     t('--jarl-checkbox-label-invalid-color'),
     pages[scheme],
+    TEXT,
+  );
+}
+
+// Dialog: its text on its own background.
+const dialog = readBlock(':root {', dialogCss, '--jarl-dialog-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  expectContrast(
+    `dialog (${scheme}) text`,
+    dialog['--jarl-dialog-color']?.[scheme] as string,
+    dialog['--jarl-dialog-bg']?.[scheme] as string,
     TEXT,
   );
 }

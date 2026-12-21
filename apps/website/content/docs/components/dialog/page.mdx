@@ -1,0 +1,474 @@
+import { AlertDialogExample } from './AlertDialogExample';
+import { BasicExample } from './BasicExample';
+import { CloseButtonExample } from './CloseButtonExample';
+import { FormExample } from './FormExample';
+import { NestedExample } from './NestedExample';
+import { NonModalExample } from './NonModalExample';
+import { PlacementExample } from './PlacementExample';
+
+import './DialogExamples.css';
+
+# Dialog
+
+Shows content above the page that the user deals with before going back to it: a form, a confirmation, details. `Dialog` is headless: its parts render plain elements and ship no styles.
+
+A modal dialog, the default, makes the rest of the page inert, keeps focus inside and stops the page from scrolling. A non-modal one leaves the page usable. For a panel next to a button, such as a menu or a tooltip, use [`useAnchored`](/docs/components/anchored); for something that floats without blocking the page and is not a dialog, use [`useFloating`](/docs/components/floating).
+
+## Import
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  useDialog,
+} from '@jarl/react/dialog';
+```
+
+Load the theme once, at the root of your application, if you want the default styles:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+Or only the tokens and the Dialog styles (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl/theme/tokens.css';
+@import '@jarl/theme/dialog.css';
+```
+
+## Anatomy
+
+```tsx
+<Dialog>
+  <DialogTrigger>Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Title</DialogTitle>
+    <DialogDescription>Description</DialogDescription>
+    <DialogClose>Close</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+```html
+<button type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="«r1»">Open</button>
+<div id="«r1»" popover="manual" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="«r1»-title"
+  aria-describedby="«r1»-description" class="jarl-dialog" data-modal data-state="closed">
+  <h2 id="«r1»-title" class="jarl-dialog-title">Title</h2>
+  <p id="«r1»-description" class="jarl-dialog-description">Description</p>
+  <button type="button" class="jarl-dialog-close">Close</button>
+</div>
+```
+
+- `Dialog` renders no element. It holds the state the other parts share, and takes the options of `useDialog`.
+- `DialogTrigger` renders a `<button>` that opens and closes the dialog.
+- `DialogContent` renders the dialog: a `<div>` shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Its backdrop is its `::backdrop`, so there is no backdrop part.
+- `DialogTitle` renders an `<h2>` that names the dialog, and `DialogDescription` a `<p>` that describes it. The dialog points to them only while they are rendered.
+- `DialogClose` renders a `<button>` that closes the dialog. There can be several, inside the dialog or out of its box.
+
+There are no header, body or footer parts: lay out the content with your own elements. The theme has a `jarl-dialog-footer` class for a row of actions.
+
+`DialogTrigger`, `DialogTitle`, `DialogDescription` and `DialogClose` take a `render` prop to render another element. See [Render another element](#render-another-element).
+
+## Examples
+
+### Basic usage
+
+A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. When it opens, focus moves to the first control inside; when it closes, focus goes back to the trigger. Escape, a press on the backdrop and any `DialogClose` close it.
+
+<Example preview={<BasicExample />}>
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Edit profile</DialogTitle>
+    <DialogDescription>The name is shown on your public page.</DialogDescription>
+    <label>
+      Name
+      <input name="name" />
+    </label>
+    <div className="jarl-dialog-footer">
+      <DialogClose render={<Button />}>Cancel</DialogClose>
+      <DialogClose render={<Button data-variant="solid" />}>Save</DialogClose>
+    </div>
+  </DialogContent>
+</Dialog>
+```
+
+</Example>
+
+### Close button
+
+An icon-only close button has no text, so give it an `aria-label` and hide the icon with `aria-hidden`. Keep a visible way to close the dialog as well: not everyone knows about Escape or the backdrop.
+
+<Example preview={<CloseButtonExample />}>
+
+```tsx
+<DialogContent>
+  <DialogTitle>What is new</DialogTitle>
+  <DialogClose aria-label="Close" className="close" render={<Button data-variant="ghost" />}>
+    <XIcon aria-hidden />
+  </DialogClose>
+</DialogContent>
+```
+
+```css
+.close {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+```
+
+</Example>
+
+Put it at the end of the content, as here, so Tab reaches the fields before it. Placed with CSS, it can also sit out of the dialog's box.
+
+### Forms and controlled state
+
+Pass `open` and `onOpenChange` to control the dialog, for example to close it only once a form is submitted. `onOpenChange` gets the reason of each change (`trigger-press`, `close-press`, `escape`, `outside-press`...), so you can also refuse some of them.
+
+<Example preview={<FormExample />}>
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Dialog onOpenChange={setOpen} open={open}>
+  <DialogTrigger render={<Button />}>Subscribe</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Subscribe to the releases</DialogTitle>
+    <form
+      onSubmit={async (event) => {
+        event.preventDefault();
+        await subscribe(new FormData(event.currentTarget));
+        setOpen(false);
+      }}
+    >
+      <label>
+        Email
+        <input name="email" required type="email" />
+      </label>
+      <DialogClose render={<Button />}>Cancel</DialogClose>
+      <Button type="submit">Subscribe</Button>
+    </form>
+  </DialogContent>
+</Dialog>
+```
+
+</Example>
+
+### Alert dialog
+
+For a confirmation that interrupts the user, such as deleting something, pass `role="alertdialog"`. It is always modal, and a press outside does not close it, so the user answers the question. Put the message in a `DialogDescription`, which screen readers read along with the title (in development, Jarl warns when there is none), and move focus to the least destructive action with `initialFocus`.
+
+<Example preview={<AlertDialogExample />}>
+
+```tsx
+const cancelRef = useRef<HTMLButtonElement>(null);
+
+<Dialog initialFocus={cancelRef} role="alertdialog">
+  <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>
+    Delete project
+  </DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete the project?</DialogTitle>
+    <DialogDescription>Its files and its history are deleted. This cannot be undone.</DialogDescription>
+    <div className="jarl-dialog-footer">
+      <DialogClose ref={cancelRef} render={<Button />}>Cancel</DialogClose>
+      <DialogClose onClick={deleteProject} render={<Button data-color="red" />}>
+        Delete
+      </DialogClose>
+    </div>
+  </DialogContent>
+</Dialog>
+```
+
+</Example>
+
+### Non-modal
+
+With `modal={false}` the page stays usable: it is not inert, Tab leaves the dialog and the page scrolls. There is no backdrop. Use it for content the user consults while working on the page. Here it also stays open on a press outside, and sits in a corner.
+
+<Example preview={<NonModalExample />}>
+
+```tsx
+<Dialog closeOnOutsidePress={false} modal={false}>
+  <DialogTrigger render={<Button />}>Open the notes</DialogTrigger>
+  <DialogContent {...dialogTheme({ placement: 'bottom-end' })}>
+    <DialogTitle>Notes</DialogTitle>
+    <DialogClose render={<Button />}>Close</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+</Example>
+
+### Nested dialogs
+
+A dialog can open another one: put the inner `Dialog` inside the outer `DialogContent`. Escape and presses outside close the dialog on top first, and focus goes back to the trigger in the dialog below. Each dialog has its own backdrop.
+
+Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a screen reader. A confirmation is the usual exception, as in this example.
+
+<Example preview={<NestedExample />}>
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Settings</DialogTitle>
+    <Dialog role="alertdialog">
+      <DialogTrigger render={<Button />}>Reset</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Reset every setting?</DialogTitle>
+        <DialogClose render={<Button />}>Cancel</DialogClose>
+        <DialogClose onClick={reset} render={<Button />}>Reset</DialogClose>
+      </DialogContent>
+    </Dialog>
+    <DialogClose render={<Button />}>Close</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+</Example>
+
+### Render another element
+
+`DialogTrigger`, `DialogTitle`, `DialogDescription` and `DialogClose` take `render`, to render another element with the part's behavior:
+
+- An element: it gets the part's props merged into its own. Its handlers run first, the class names are joined and both refs are set. The examples on this page pass a themed `Button` this way.
+- A function: it gets the props, `ref` included, to spread where you want.
+
+```tsx
+// Another heading level, where the page outline needs it
+<DialogTitle render={<h3 />}>Shipping address</DialogTitle>
+
+// A description with several paragraphs
+<DialogDescription render={<div />}>
+  <p>…</p>
+  <p>…</p>
+</DialogDescription>
+```
+
+The trigger and the close button are buttons. To render them with an element that is not a `<button>`, pass `nativeButton={false}` too: the part then adds `role="button"`, `tabIndex` and keyboard activation, as [`useButton`](/docs/components/button#custom-element) does.
+
+### The hook
+
+`useDialog` has the same behavior with no components: spread its getters on your own elements. Use it when the parts do not fit, for example to keep the dialog's state in a component of your own.
+
+```tsx
+import { useDialog } from '@jarl/react/dialog';
+
+const DeleteButton = () => {
+  const { getCloseProps, getDialogProps, getTitleProps, getTriggerProps } = useDialog({
+    role: 'alertdialog',
+  });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>Delete</button>
+      <div className="jarl-dialog" {...getDialogProps()}>
+        <h2 {...getTitleProps()}>Delete the file?</h2>
+        <button type="button" {...getCloseProps()}>Cancel</button>
+      </div>
+    </>
+  );
+};
+```
+
+## Theming
+
+`Dialog` has no props for its look. `@jarl/theme` styles the `jarl-dialog` classes, the backdrop of a modal dialog (`[data-modal]::backdrop`) and two attributes you pass:
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `data-placement` | `center`, `top`, `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` | `center` |
+| `data-animation` | `fade`, `scale`, `none` | `fade` |
+
+`start` and `end` follow the writing direction: `start` is the left in a left-to-right page. `scale` only fades when the user asks for reduced motion.
+
+<Example preview={<PlacementExample />}>
+
+```tsx
+import { dialogTheme } from '@jarl/theme';
+
+<DialogContent {...dialogTheme({ animation: 'scale', placement: 'top' })}>…</DialogContent>
+```
+
+</Example>
+
+The theme does not add a shadow: set `box-shadow` on `.jarl-dialog` if you want one.
+
+### Customizing the theme
+
+Set the variables on `.jarl-dialog`, or on one dialog:
+
+```css
+.jarl-dialog {
+  --jarl-dialog-width: 40rem;
+  --jarl-dialog-radius: 0;
+  --jarl-dialog-backdrop-bg: rgb(0 0 0 / 0.6);
+}
+```
+
+The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins. See [CSS variables](#css-variables) for the full list.
+
+### Your own styles
+
+Nothing in `@jarl/react` depends on the theme. Style the contract yourself: the classes, `::backdrop`, `[data-modal]`, `[data-state]` and the transition attributes. See [Data attributes](#data-attributes).
+
+A closed dialog is a hidden popover. If your CSS sets `display` on it, set it only while it is open (`:popover-open`), or the closed dialog shows in the page.
+
+## Accessibility
+
+`Dialog` follows the [WAI-ARIA Authoring Practices Dialog (Modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and, with `role="alertdialog"`, the [Alert Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/). It is covered by automated [axe-core](https://github.com/dequelabs/axe-core) and keyboard tests, modal, non-modal, alert and nested.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to the next or previous control in the dialog. In a modal dialog it wraps from the last to the first and back, and never reaches the page. |
+| `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. |
+| `Enter` / `Space` | On the trigger, opens the dialog, or closes a non-modal one (behind a modal dialog the trigger is inert). On a `DialogClose`, closes the dialog. |
+
+In a modal dialog, Tab stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
+
+### Focus
+
+- On open, focus moves to the first control in the dialog, or to the element in `initialFocus`. With no control inside, the dialog itself takes focus. A dialog rendered open with `defaultOpen` does not move focus.
+- On close, focus goes back to the element that had it before, usually the trigger, or to the element in `restoreFocus`.
+
+### Pointer
+
+A press outside the dialog, or on its backdrop, closes it when the press ends, and only if it also started outside ([WCAG 2.5.2 Pointer Cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)): moving the pointer back into the dialog before releasing cancels it, and selecting text by dragging out of the dialog keeps it open. A touch that scrolls the page closes nothing.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role `dialog` or `alertdialog` | On `DialogContent`, from `role`. |
+| `aria-modal="true"` | While the dialog is modal. |
+| Accessible name | `aria-labelledby` points to `DialogTitle` while it is rendered. Without one, pass `aria-label`: in development, Jarl warns when an open dialog has no name. |
+| Description | `aria-describedby` points to `DialogDescription` while it is rendered. |
+| The page behind | Inert while a modal dialog is open: it cannot be focused, clicked or read by screen readers. Live regions next to your app (`aria-live`, `role="status"`, `role="alert"`, `role="log"`) stay active. |
+| Trigger | `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`. |
+
+### Visual accessibility
+
+| WCAG 2.2 criterion | What `@jarl/theme` does |
+| --- | --- |
+| 1.4.3 Contrast (Minimum) | The text of the dialog is at least 4.5:1 against its background in light and dark mode, checked by `check:contrast`. |
+| 2.3.3 Animation from Interactions | With reduced motion, the `scale` animation only fades. |
+| Forced colors (Windows High Contrast) | The border of the dialog uses `CanvasText`. |
+
+### Left to you
+
+- A name for every dialog, and a description when the content needs one to be understood.
+- A visible way to close it, and an `aria-label` on an icon-only close button. The theme does not style `DialogClose`: when you style it yourself, keep it at least 24 by 24 CSS pixels (WCAG 2.5.8) with a visible focus indicator (2.4.7).
+- A heading level that fits your page, through `render` on `DialogTitle`.
+- Content that fits: the dialog scrolls when it is taller than the viewport, so keep the actions reachable.
+
+## Known limitations
+
+- Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, or as a live region.
+- Nested dialogs work, but avoid them when you can: see [Nested dialogs](#nested-dialogs).
+- While a modal dialog is open, the page's scrollbar goes away and `<body>` takes its width as padding. An element of your page with `position: fixed` against the edge the scrollbar was on moves, unless it uses `--jarl-scrollbar-width`: see [Locking the page scroll](/docs/components/floating#locking-the-page-scroll).
+- In browsers without the Popover API, the dialog is not hidden and has no top layer. See [Browser support](/docs/get-started/installation#browser-support).
+
+## API reference
+
+### Dialog
+
+Renders no element. Takes the options of [`useDialog`](#usedialog) and the parts as `children`.
+
+<ApiTable entry="dialog" type="DialogProps" />
+
+### DialogTrigger
+
+Renders a `<button>`, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference).
+
+<ApiTable entry="dialog" type="DialogTriggerProps" />
+
+`ref` is forwarded to the `<button>`, or to the element in `render`, and `className` goes to it too: the trigger has no class of its own, since it is usually your own themed button. Every other prop of a native `<button>` is forwarded, except `aria-haspopup`, `aria-expanded` and `aria-controls`, which the dialog sets.
+
+### DialogContent
+
+Renders a `<div>` with the `jarl-dialog` class. `className` is appended after `jarl-dialog` and `ref` is forwarded. Every other prop of a `<div>` is forwarded too, except the ones the dialog sets: `id` and `role` (pass them to `Dialog`), `popover`, `tabIndex`, `aria-modal`, and `aria-labelledby` and `aria-describedby` while there is a title or a description.
+
+### DialogTitle
+
+Renders an `<h2>` with the `jarl-dialog-title` class, or the element in `render`.
+
+<ApiTable entry="dialog" type="DialogTitleProps" />
+
+`className` is appended after `jarl-dialog-title` and `ref` is forwarded, to the `<h2>` or to the element in `render`. Every other prop is forwarded, except `id`, which the dialog sets to link the title.
+
+### DialogDescription
+
+Renders a `<p>` with the `jarl-dialog-description` class, or the element in `render`.
+
+<ApiTable entry="dialog" type="DialogDescriptionProps" />
+
+`className` is appended after `jarl-dialog-description` and `ref` is forwarded, to the `<p>` or to the element in `render`. Every other prop is forwarded, except `id`, which the dialog sets to link the description.
+
+### DialogClose
+
+Renders a `<button>` with the `jarl-dialog-close` class, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference).
+
+<ApiTable entry="dialog" type="DialogCloseProps" />
+
+`className` is appended after `jarl-dialog-close` and `ref` is forwarded, to the `<button>` or to the element in `render`. Every other prop of a native `<button>` is forwarded.
+
+### useDialog
+
+```tsx
+const { open, setOpen, getTriggerProps, getDialogProps, getTitleProps, getDescriptionProps, getCloseProps } =
+  useDialog(options);
+```
+
+<ApiTable entry="dialog" label="Option" type="UseDialogProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `open` | Whether the dialog is open or opening. |
+| `setOpen` | Opens or closes the dialog. Calls `onOpenChange` with the reason `programmatic`. |
+| `getTriggerProps(props?)` | The props of the trigger, merged with `props`: `aria-haspopup`, `aria-expanded`, `aria-controls`, `ref` and a click handler that toggles the dialog. |
+| `getDialogProps(props?)` | The props of the dialog: `id`, `role`, `popover="manual"`, `aria-modal`, `aria-labelledby`, `aria-describedby`, `ref`, the handlers and the data attributes below. |
+| `getTitleProps(props?)` | The props of the title: `id` and `ref`. |
+| `getDescriptionProps(props?)` | The props of the description: `id` and `ref`. |
+| `getCloseProps(props?)` | The props of a close button: a click handler that closes the dialog. |
+
+In every getter your handlers run first: call `event.preventDefault()` to stop Jarl's.
+
+### Data attributes
+
+| Selector | When |
+| --- | --- |
+| `.jarl-dialog`, `.jarl-dialog-title`, `.jarl-dialog-description`, `.jarl-dialog-close` | Always, on each part. Your `className` is appended after it. The theme does not style `.jarl-dialog-close`: it is there for your CSS, such as placing an icon-only close button. `DialogTrigger` has no class. |
+| `.jarl-dialog-footer` | Not rendered by `@jarl/react`: a layout class of `@jarl/theme` for your own element. |
+| `[data-state="open"]`, `[data-state="closed"]` | On the dialog. `closed` as soon as it starts to close. |
+| `[data-modal]` | On a modal dialog. |
+| `[data-starting-style]` | The first frame after the dialog opens: the start of the enter transition. |
+| `[data-ending-style]` | While the dialog closes, until its animations end. |
+| `[data-placement]`, `[data-animation]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
+
+### CSS variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-dialog-width` | `32rem` | Width, up to the viewport minus the margin. |
+| `--jarl-dialog-margin` | `1rem` | Space between the dialog and the edge of the viewport. |
+| `--jarl-dialog-padding` | `1.5rem` | Padding. |
+| `--jarl-dialog-radius` | `0.5rem` | Border radius. |
+| `--jarl-dialog-border-width` | `1px` | Border width. |
+| `--jarl-dialog-duration` | `150ms` | Length of the enter and exit transitions. |
+| `--jarl-dialog-color` | `--jarl-color-text` | Text color. |
+| `--jarl-dialog-bg` | `--jarl-color-surface` | Background. |
+| `--jarl-dialog-border-color` | `--jarl-color-border` | Border color. |
+| `--jarl-dialog-backdrop-bg` | `--jarl-color-backdrop` | Backdrop of a modal dialog. |

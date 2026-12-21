@@ -50,9 +50,15 @@ describe('mergeProps', () => {
     expect(merged).toEqual({ id: 'hook', title: 'Title' });
   });
 
-  it('leaves the ref out', () => {
-    const merged = mergeProps({ ref: () => undefined, title: 'Title' }, {});
+  it('keeps the user ref when the hook sets none', () => {
+    const ref = () => undefined;
 
-    expect(merged).toEqual({ title: 'Title' });
+    expect(mergeProps({ ref, title: 'Title' }, {})).toEqual({ ref, title: 'Title' });
+  });
+
+  it('takes the hook ref when it sets one, which composes the user ref itself', () => {
+    const hookRef = () => undefined;
+
+    expect(mergeProps({ ref: () => undefined }, { ref: hookRef }).ref).toBe(hookRef);
   });
 });

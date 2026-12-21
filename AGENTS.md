@@ -63,21 +63,13 @@ component.
 - Keep tree-shaking intact: one module per file in the output, no side effects at import time, no
   runtime dependencies.
 
-Pending migration: only `Button`, `Checkbox` and the floating hooks (`useFloating`, `useAnchored`) follow these rules today. Do not copy the patterns below; each
-component moves to the `Button` model:
+Pending migration: every component but `Input` follows these rules. Do not copy the patterns below;
+`Input` moves to the `Button` model:
 
-- `Input` (`BaseInput`, `InputNumberSuffix`) and `Modal` import their own CSS. Their styles move to `@jarl/theme`.
-- `Modal.Title` has an `as` prop, so it has its own generic `TitleComponent` type instead of `JarlComponent`.
-- `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports. It
-  declares them in a local `ModalComponent` type, and `biome.json` turns off `useNamingConvention` in that
-  file for it.
-- `Modal` has an `align` prop: a design prop that belongs to the theme (as a `data-*` attribute).
-- `Input` and `Modal` have no axe-core or keyboard tests.
-- `internals/animation-state/index.ts` is an internal barrel.
-- `Input`, `Modal`, the internal `Portal` and some modules in `hooks/` reach other folders of
-  `src` through relative paths (`../../../utils/...`) instead of the `@/` alias.
-
-Removing or renaming any of these props is a breaking change once the packages are published.
+- `Input` (`BaseInput`, `InputNumberSuffix`) imports its own CSS. Its styles move to `@jarl/theme`.
+- `Input` has no axe-core or keyboard tests.
+- `Input` and some modules in `hooks/` reach other folders of `src` through relative paths
+  (`../../../utils/...`) instead of the `@/` alias.
 
 ### @jarl/theme
 
@@ -92,9 +84,6 @@ Removing or renaming any of these props is a breaking change once the packages a
 - Every text and border color meets WCAG 2.2 AA in both modes (`check:contrast`).
 - ESM only.
 
-Pending migration: the `Modal` file only defines variables in `:root`, outside the `jarl` layer, and the
-build exempts it. It moves into the layer along with the styles that come from `@jarl/react`.
-
 ### Folder structure
 
 - One folder per primitive (component, hook family, etc.).
@@ -107,9 +96,7 @@ build exempts it. It moves into the layer along with the styles that come from `
   another top-level folder or another utils domain uses `@/` too. The build rewrites the alias to
   relative paths in the JavaScript and the declarations, and fails if any import in `dist` is neither
   relative nor a dependency or peer dependency, so `@/` never reaches consumers.
-- Hooks receive refs only (not elements, not "element or ref"). Pending: `useClickOutside`,
-  `useDisableBackgroundScroll` and `useFocusTrap` still accept either, through `extractElementFromRef`,
-  which `Modal` also uses. It is pending removal; do not use it in new code.
+- Hooks receive refs only (not elements, not "element or ref").
 
 ### Conventions
 
@@ -123,12 +110,13 @@ build exempts it. It moves into the layer along with the styles that come from `
   other elements take a `render` prop (CONVENTIONS.md, rule 12). A non-native element goes through the
   hook with an explicit signal (`nativeButton: false`), and a link is an `<a>` with the theme's class.
 
-### Modals
+### Dialogs
 
-- Modals use the library's own portal-based implementation, not the native `<dialog>` element. Do not
-  suggest migrating to `<dialog>`.
-- Nested modals must be supported (focus trapping, Escape handling, scroll lock and stacking must work
-  when a modal opens another modal), even though it is not a recommended UX pattern.
+- `Dialog` and `useDialog` build on `useFloating`: a `popover="manual"` element in the top layer, on the
+  shared layer stack, not the native `<dialog>` element. Do not suggest migrating to `<dialog>`.
+- Nested dialogs must be supported (focus, Escape, presses outside, the inert page, scroll lock and
+  stacking must work when a dialog opens another one), even though it is not a recommended UX pattern;
+  the docs say so.
 
 ## Accessibility
 

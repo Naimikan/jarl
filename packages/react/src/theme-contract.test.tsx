@@ -4,6 +4,10 @@ import type { ReactElement } from 'react';
 
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
+import { stubPopoverApi } from './components/floating/hooks/popover.test-utils';
+
+stubPopoverApi();
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -243,6 +247,88 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('checkbox', checkboxContract())).toEqual([]);
+    });
+  });
+
+  describe('Dialog', () => {
+    const dialogContract = () =>
+      renderStates({
+        closed: (
+          <Dialog>
+            <DialogContent>
+              <DialogTitle>Title</DialogTitle>
+              <DialogDescription>Description</DialogDescription>
+            </DialogContent>
+          </Dialog>
+        ),
+        'open, modal': (
+          <Dialog defaultOpen>
+            <DialogContent>
+              <DialogTitle>Title</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        ),
+        'open, non-modal': (
+          <Dialog defaultOpen modal={false}>
+            <DialogContent aria-label="Title" />
+          </Dialog>
+        ),
+      });
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(dialogContract()).toMatchInlineSnapshot(`
+        {
+          "closed": {
+            "children": [
+              {
+                "className": "jarl-dialog-title",
+                "data": {},
+              },
+              {
+                "className": "jarl-dialog-description",
+                "data": {},
+              },
+            ],
+            "className": "jarl-dialog",
+            "data": {
+              "data-modal": "",
+              "data-state": "closed",
+            },
+          },
+          "open, modal": {
+            "children": [
+              {
+                "className": "jarl-dialog-title",
+                "data": {},
+              },
+            ],
+            "className": "jarl-dialog",
+            "data": {
+              "data-modal": "",
+              "data-state": "open",
+            },
+          },
+          "open, non-modal": {
+            "className": "jarl-dialog",
+            "data": {
+              "data-state": "open",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
+      expect(
+        unrendered('dialog', dialogContract(), [
+          // Set by the consumer through `dialogTheme()` from @jarl/theme.
+          'data-animation',
+          'data-placement',
+          // Set for the length of the enter and exit transitions.
+          'data-starting-style',
+          'data-ending-style',
+        ]),
+      ).toEqual([]);
     });
   });
 });

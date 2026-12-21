@@ -15,8 +15,8 @@ files, commit or push.
 2. Get the change: `git diff origin/main...HEAD` plus `git diff HEAD` and untracked files
    (`git status --porcelain`). If the caller named files, review those.
 3. Compare every touched component with `Button` (`packages/react/src/components/button`), and form
-   controls with `Checkbox`. Do not take `Input` or `Modal` as a model: AGENTS.md lists
-   how they still differ.
+   controls with `Checkbox`. Do not take `Input` as a model: AGENTS.md lists how it still
+   differs.
 
 ## What to check
 
@@ -25,7 +25,7 @@ Headless and tree-shaking (`@jarl/react`)
 - No CSS imports, no visual class names, no inline visual styles. The only class is `jarl-<name>`
   (plus `jarl-<name>-label` for the Checkbox-style label).
 - No design props (`variant`, `color`, `size`, `align`, `position`), no `as` prop, no static parts
-  (`Modal.Title`): parts are named exports.
+  (`Dialog.Title`): parts are named exports.
 - Every part renders one element, spreads `...rest`, forwards `ref`, merges `className` with
   `withClassName`.
 - State as `data-*` from React state; no `setAttribute`, no copy of native `:checked`/`:indeterminate`.
@@ -34,15 +34,15 @@ Headless and tree-shaking (`@jarl/react`)
 - Nothing reads `ref.current` or touches `document`/`window` during render; no `querySelector` to
   coordinate components.
 - `'use client'` on public modules that use state, effects or context, and nowhere else.
-- No new runtime dependency, no import-time side effects, no barrel files inside `utils/*` folders, no
-  new use of `extractElementFromRef`. Hooks take refs, not elements.
+- No new runtime dependency, no import-time side effects, no barrel files inside `utils/*` folders.
+  Hooks take refs, not elements.
 
 Accessibility
 
 - The WAI-ARIA APG pattern for the widget: roles, states, relationships, focus management.
 - Tests cover keyboard behavior and include an axe-core check (`<Name>.a11y.test.tsx`).
 - Form controls: `<Name>.form.test.tsx` covers `FormData`, `form.reset()`, native events, controlled use.
-- Modals: nested modals still work (focus trap, Escape, scroll lock, stacking).
+- Dialogs: nested dialogs still work (focus, Escape, presses outside, inert page, scroll lock, stacking).
 
 Theme (`@jarl/theme`)
 

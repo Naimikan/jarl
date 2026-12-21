@@ -1,0 +1,99 @@
+@layer jarl {
+  :root {
+    --jarl-dialog-color: var(--jarl-color-text);
+    --jarl-dialog-bg: var(--jarl-color-surface);
+    --jarl-dialog-border-color: var(--jarl-color-border);
+    --jarl-dialog-backdrop-bg: var(--jarl-color-backdrop);
+  }
+
+  .jarl-dialog {
+    box-sizing: border-box;
+    inline-size: min(
+      var(--jarl-dialog-width, 32rem),
+      calc(100% - 2 * var(--jarl-dialog-margin, 1rem))
+    );
+    max-block-size: calc(100% - 2 * var(--jarl-dialog-margin, 1rem));
+    padding: var(--jarl-dialog-padding, 1.5rem);
+    margin: auto;
+    overflow: auto;
+    color: var(--jarl-dialog-color);
+    background-color: var(--jarl-dialog-bg);
+    border: var(--jarl-dialog-border-width, 1px) solid var(--jarl-dialog-border-color);
+    border-radius: var(--jarl-dialog-radius, 0.5rem);
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--jarl-dialog-duration, 150ms) ease,
+      transform var(--jarl-dialog-duration, 150ms) ease;
+
+    &[data-modal]::backdrop {
+      background-color: var(--jarl-dialog-backdrop-bg);
+      opacity: 1;
+      transition: opacity var(--jarl-dialog-duration, 150ms) ease;
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-animation="scale"]:is([data-starting-style], [data-ending-style]) {
+        transform: scale(0.95);
+      }
+    }
+
+    &[data-animation="none"] {
+      transition: none;
+
+      &::backdrop {
+        transition: none;
+      }
+    }
+
+    /* Placement: the side of the viewport the dialog sits against, in the writing direction. */
+    &[data-placement^="top"] {
+      margin-block: var(--jarl-dialog-margin, 1rem) auto;
+    }
+
+    &[data-placement^="bottom"] {
+      margin-block: auto var(--jarl-dialog-margin, 1rem);
+    }
+
+    &:is([data-placement="start"], [data-placement$="-start"]) {
+      margin-inline: var(--jarl-dialog-margin, 1rem) auto;
+    }
+
+    &:is([data-placement="end"], [data-placement$="-end"]) {
+      margin-inline: auto var(--jarl-dialog-margin, 1rem);
+    }
+  }
+
+  .jarl-dialog-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .jarl-dialog-description {
+    margin: 0 0 1rem;
+  }
+
+  .jarl-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-block-start: 1.5rem;
+  }
+
+  @media (forced-colors: active) {
+    .jarl-dialog {
+      border-color: CanvasText;
+    }
+  }
+}

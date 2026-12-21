@@ -2,7 +2,7 @@
 // `pnpm devbuild`. Each limit leaves some room over the current size; raise it on purpose, in the PR
 // that needs it.
 
-// @jarl/react still imports its own CSS from Input and Modal (pending
+// @jarl/react still imports its own CSS from Input (pending
 // migration to @jarl/theme). Rolldown cannot bundle CSS, so those imports stay out: these are
 // JavaScript sizes, which is what @jarl/react will ship once that CSS moves to the theme.
 const withoutCss = (config) => {
@@ -26,24 +26,23 @@ const react = (name, path, limit, extra = {}) => ({
 export default [
   react('@jarl/react/button', 'components/button/index.js', '750 B'),
   react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
-  react('@jarl/react/dialog', 'components/dialog/index.js', '3.4 kB'),
+  react('@jarl/react/dialog', 'components/dialog/index.js', '4.4 kB'),
   react('@jarl/react/floating', 'components/floating/index.js', '4.1 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
   react('@jarl/react/floating: { useFloating }', 'components/floating/index.js', '2.6 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl/react/input', 'components/input/index.js', '3.2 kB'),
-  react('@jarl/react/modal', 'components/modal/index.js', '4.6 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '11 kB'),
+  react('@jarl/react: everything', 'index.js', '9 kB'),
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '4.6 kB',
+    limit: '4 kB',
     rolldown: false,
   },
   {
@@ -62,6 +61,12 @@ export default [
     name: '@jarl/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
     limit: '1.7 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme/dialog.css',
+    path: 'packages/theme/dist/dialog.css',
+    limit: '1 kB',
     rolldown: false,
   },
   {

@@ -6,11 +6,15 @@ import type { ReactElement } from 'react';
 
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
-import { useDialog } from './components/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  useDialog,
+} from './components/dialog';
 import { useAnchored, useFloating } from './components/floating';
 import { Input, InputNumber } from './components/input';
-import { Modal } from './components/modal';
-import { Portal } from './internals/portal';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 
@@ -43,20 +47,6 @@ const DialogExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
   );
 };
 
-const ModalExample = ({ opened }: { opened: boolean }) => (
-  <Modal onCloseRequested={() => {}} opened={opened}>
-    <Modal.Backdrop />
-    <Modal.Content>
-      <Modal.CloseButton />
-      <Modal.Header>
-        <Modal.Title>Title</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>Body</Modal.Body>
-      <Modal.Footer>Footer</Modal.Footer>
-    </Modal.Content>
-  </Modal>
-);
-
 // Elements that render in place. The components carry the class the theme styles; the hooks leave it
 // to the element they are spread on.
 const inPlace: [name: string, element: ReactElement, expected: string][] = [
@@ -85,14 +75,16 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
   ['useAnchored open', <AnchoredExample defaultOpen key="a" />, 'position-area:bottom'],
   ['useDialog closed', <DialogExample defaultOpen={false} key="d" />, 'role="dialog"'],
   ['useDialog open', <DialogExample defaultOpen key="d" />, 'aria-modal="true"'],
-];
-
-// Portals render nothing on the server (there is no document to attach them to) and fill in after
-// hydration.
-const portals: [name: string, element: ReactElement][] = [
-  ['Modal opened', <ModalExample key="m" opened />],
-  ['Modal closed', <ModalExample key="m" opened={false} />],
-  ['Portal', <Portal key="p">Content</Portal>],
+  [
+    'Dialog',
+    <Dialog defaultOpen key="d">
+      <DialogContent>
+        <DialogTitle>Title</DialogTitle>
+        <DialogDescription>Description</DialogDescription>
+      </DialogContent>
+    </Dialog>,
+    'jarl-dialog-title',
+  ],
 ];
 
 describe('server rendering', () => {
@@ -115,9 +107,5 @@ describe('server rendering', () => {
 
   it.each(inPlace)('renders %s', (_name, element, expected) => {
     expect(renderToString(element)).toContain(expected);
-  });
-
-  it.each(portals)('renders %s as nothing', (_name, element) => {
-    expect(renderToString(element)).toBe('');
   });
 });

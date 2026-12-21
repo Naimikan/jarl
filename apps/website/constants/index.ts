@@ -37,10 +37,10 @@ export const NAVIGATION: NavigationSection[] = [
       { title: 'Anchored', href: '/docs/components/anchored' },
       { title: 'Button', href: '/docs/components/button' },
       { title: 'Checkbox', href: '/docs/components/checkbox' },
+      { title: 'Dialog', href: '/docs/components/dialog' },
       { title: 'Floating', href: '/docs/components/floating' },
       { title: 'Input', href: '/docs/components/input' },
       { title: 'InputNumber', href: '/docs/components/input-number' },
-      { title: 'Modal', href: '/docs/components/modal' },
     ],
   },
 ];
