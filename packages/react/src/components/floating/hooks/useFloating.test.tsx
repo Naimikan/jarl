@@ -878,6 +878,89 @@ describe('useFloating', () => {
       expect(root.style.overflow).toBe('clip');
     });
 
+    describe('with a scrollbar', () => {
+      const setScrollbar = (width: number) => {
+        Object.defineProperty(root, 'clientWidth', {
+          configurable: true,
+          value: window.innerWidth - width,
+        });
+      };
+
+      afterEach(() => {
+        Reflect.deleteProperty(root, 'clientWidth');
+        document.body.style.padding = '';
+      });
+
+      it('pads the body with the room of the scrollbar, and gives the padding back', () => {
+        setScrollbar(15);
+        document.body.style.paddingRight = '10px';
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('25px');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('15px');
+
+        unlock();
+
+        expect(document.body.style.paddingRight).toBe('10px');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('');
+      });
+
+      it('pads the left side when the scrollbar is on the left', () => {
+        setScrollbar(15);
+        // The root moves into the room of the scrollbar once the page stops scrolling.
+        const rect = vi
+          .spyOn(root, 'getBoundingClientRect')
+          .mockReturnValueOnce({ left: 15 } as DOMRect)
+          .mockReturnValue({ left: 0 } as DOMRect);
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingLeft).toBe('15px');
+        expect(document.body.style.paddingRight).toBe('');
+
+        unlock();
+        rect.mockRestore();
+
+        expect(document.body.style.paddingLeft).toBe('');
+      });
+
+      it('adds the scrollbar to the padding of the stylesheets, once for nested locks', () => {
+        setScrollbar(15);
+        const style = document.createElement('style');
+        style.textContent = 'body { padding-right: 2rem; }';
+        document.head.append(style);
+        root.style.setProperty('--jarl-scrollbar-width', '1px');
+
+        const unlock = lockDocumentScroll(document);
+        const unlockNested = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('47px');
+
+        unlockNested();
+
+        expect(document.body.style.paddingRight).toBe('47px');
+
+        unlock();
+        style.remove();
+
+        expect(document.body.style.paddingRight).toBe('');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('1px');
+        root.style.removeProperty('--jarl-scrollbar-width');
+      });
+
+      it('adds no padding without a scrollbar', () => {
+        setScrollbar(0);
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('');
+
+        unlock();
+      });
+    });
+
     it('unlocks the page when the element unmounts while open', () => {
       const { unmount } = render(<Floating label="a" lockScroll />);
 

@@ -55,7 +55,8 @@ export interface UseFloatingProps {
   /**
    * Whether the page behind stops scrolling while the element is open, until its exit animations end.
    * Scroll containers, the element itself included, still scroll. When several open elements lock it,
-   * the page scrolls again once the last of them has closed.
+   * the page scrolls again once the last of them has closed. The `<body>` takes the width of the
+   * scrollbar as padding meanwhile, and `<html>` gets it in `--jarl-scrollbar-width` for fixed elements.
    *
    * @default false
    */
