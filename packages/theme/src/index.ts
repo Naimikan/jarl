@@ -1,4 +1,4 @@
 export { buttonTheme } from './components/button/attributes';
-export { colors } from './tokens';
+export { palette } from './tokens';
 export type * from './components/button/types';
-export type * from './tokens';
+export type { JarlPalette, PaletteColor } from './tokens';

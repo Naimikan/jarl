@@ -335,7 +335,7 @@ export const CardExample = () => {
   inline-size: 17rem;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  border: 1px solid light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700));
+  border: 1px solid light-dark(var(--jarl-palette-gray-300), var(--jarl-palette-gray-700));
   border-radius: 0.375rem;
 
   .jarl-checkbox {
@@ -348,8 +348,8 @@ export const CardExample = () => {
   }
 
   &:has(.jarl-checkbox:checked) {
-    border-color: light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
-    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+    border-color: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
   }
 }
 ```
@@ -424,7 +424,7 @@ export const HookExample = () => (
   inline-size: 17rem;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  border: 1px solid light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700));
+  border: 1px solid light-dark(var(--jarl-palette-gray-300), var(--jarl-palette-gray-700));
   border-radius: 0.375rem;
 
   .jarl-checkbox {
@@ -437,12 +437,12 @@ export const HookExample = () => (
   }
 
   &[aria-checked="true"] {
-    border-color: light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
-    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
+    border-color: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+    box-shadow: inset 0 0 0 1px light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
   }
 
   &:focus-visible {
-    outline: 2px solid light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-100));
+    outline: 2px solid light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-100));
     outline-offset: 2px;
   }
 }
@@ -563,7 +563,7 @@ The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, 
 | Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. |
 | Reduced motion | The short transitions of the box and the mark are removed with `prefers-reduced-motion: reduce`. |
 
-The hover preview of the mark is a hint, not a state: it only appears where the primary pointer can hover, never on a checked, indeterminate or disabled checkbox. Contrast depends on what is behind the checkbox: the numbers assume `--jarl-colors-white` in light mode and `--jarl-colors-black` in dark mode.
+The hover preview of the mark is a hint, not a state: it only appears where the primary pointer can hover, never on a checked, indeterminate or disabled checkbox. Contrast depends on what is behind the checkbox: the numbers assume `--jarl-color-surface` behind it (white in light mode, black in dark mode).
 
 ### Left to you
 
@@ -642,18 +642,18 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-checkbox-size` | `1rem` | Width and height of the box. |
 | `--jarl-checkbox-radius` | `0.25rem` | Border radius. |
 | `--jarl-checkbox-border-width`, `--jarl-checkbox-border-style` | `1px`, `solid` | Border. |
-| `--jarl-checkbox-bg` | White (light) or black (dark) | Fill of the unchecked box. |
-| `--jarl-checkbox-border-color` | Gray 600 (light) or gray 300 (dark) | Border of the unchecked box. |
-| `--jarl-checkbox-hover-border-color` | Gray 950 (light) or gray 100 (dark) | Border on hover, unless disabled or invalid. |
-| `--jarl-checkbox-hover-indicator-color` | Gray 950 (light) or gray 100 (dark) | Color of the mark previewed on hover. |
+| `--jarl-checkbox-bg` | `--jarl-color-surface` | Fill of the unchecked box. |
+| `--jarl-checkbox-border-color` | `--jarl-color-border-control` | Border of the unchecked box. |
+| `--jarl-checkbox-hover-border-color` | `--jarl-color-text` | Border on hover, unless disabled or invalid. |
+| `--jarl-checkbox-hover-indicator-color` | `--jarl-color-text` | Color of the mark previewed on hover. |
 | `--jarl-checkbox-hover-indicator-opacity` | `0.5` | Opacity of the mark previewed on hover. `0` turns the preview off. |
-| `--jarl-checkbox-checked-bg` | Gray 900 (light) or gray 100 (dark) | Fill and border when checked or indeterminate. |
-| `--jarl-checkbox-indicator-color` | White (light) or black (dark) | Color of the mark. |
-| `--jarl-checkbox-invalid-color` | Red 500 (light) or red 300 (dark) | Border, and fill when checked, of an invalid checkbox. |
+| `--jarl-checkbox-checked-bg` | `--jarl-color-inverse` | Fill and border when checked or indeterminate. |
+| `--jarl-checkbox-indicator-color` | `--jarl-color-on-inverse` | Color of the mark. |
+| `--jarl-checkbox-invalid-color` | `--jarl-color-danger` | Border, and fill when checked, of an invalid checkbox. |
 | `--jarl-checkbox-check-icon`, `--jarl-checkbox-indeterminate-icon` | A check and a dash | Images used as the mask of the mark. |
 | `--jarl-checkbox-disabled-opacity` | `0.5` | Opacity of a disabled checkbox, or of its whole label. |
-| `--jarl-checkbox-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, gray 950 (light) or gray 100 (dark), `2px` | Focus ring. |
+| `--jarl-checkbox-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |
 | `--jarl-checkbox-label-focus-outline-offset` | `4px` | Distance of the focus ring from the label. |
 | `--jarl-checkbox-min-target-size` | `max(1.5rem, 24px)` | Minimum click area around the box. It is invisible and does not change the size of the box. |
 | `--jarl-checkbox-label-gap` | `0.5rem` | Space between the box and the label text. |
-| `--jarl-checkbox-label-invalid-color` | Red 500 (light) or red 300 (dark) | Text color of the label of an invalid checkbox. |
+| `--jarl-checkbox-label-invalid-color` | `--jarl-color-danger` | Text color of the label of an invalid checkbox. |

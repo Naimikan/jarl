@@ -46,8 +46,9 @@ Accessibility
 
 Theme (`@jarl/theme`)
 
-- Styles inside `@layer jarl`, colors only from `--jarl-colors-*` tokens, light and dark with
-  `light-dark()`. If tokens or colors changed, run `pnpm --filter @jarl/theme check:contrast`.
+- Styles inside `@layer jarl`. Component colors from the semantic `--jarl-color-*` tokens (the palette
+  `--jarl-palette-*` only for variants named after a color); no `light-dark()` in a component outside its variants named after a color.
+  If tokens or colors changed, run `pnpm --filter @jarl/theme check:contrast`.
 
 Docs and contract
 

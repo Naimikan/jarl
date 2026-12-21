@@ -106,11 +106,12 @@ From the smallest change to the largest:
 
    The variables of each component are listed on its page: [Button](/docs/components/button#css-variables), [Checkbox](/docs/components/checkbox#css-variables).
 
-2. **Tokens.** Redefine a color token, and every component that uses it changes with it:
+2. **Tokens.** Redefine a semantic color on `:root`, and every component that plays that role changes with it. Redefine a palette shade, and everything that uses the shade changes. [Color tokens](/docs/theme/tokens) explains which one to pick:
 
    ```css
    :root {
-     --jarl-colors-blue-500: #1d4ed8;
+     --jarl-color-border: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+     --jarl-palette-blue-500: #1d4ed8;
    }
    ```
 

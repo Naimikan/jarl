@@ -389,7 +389,7 @@ The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, 
 | Touch | A double tap on a button does not zoom the page (`touch-action: manipulation`). The browser's tap highlight is hidden, because the pressed state (`:active`) already shows the tap. |
 | Forced colors (Windows High Contrast) | Borders stay visible, disabled buttons use `GrayText` and the focus ring uses `Highlight`. |
 
-Contrast depends on what is behind the button: the numbers assume `--jarl-colors-white` in light mode and `--jarl-colors-black` in dark mode.
+Contrast depends on what is behind the button: the numbers assume `--jarl-color-surface` behind it (white in light mode, black in dark mode).
 
 ### Left to you
 
@@ -462,11 +462,13 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-button-radius` | `0.25rem` | Border radius. |
 | `--jarl-button-border-width`, `--jarl-button-border-style` | `1px`, `solid` | Border. |
 | `--jarl-button-disabled-opacity` | `0.5` | Opacity of a disabled button. |
-| `--jarl-button-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, gray 950 (light) or gray 100 (dark), `4px` | Focus ring. |
+| `--jarl-button-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `4px` | Focus ring. |
 | `--jarl-button-accent` | Per color | Fill of `solid` buttons. |
 | `--jarl-button-accent-hover`, `--jarl-button-accent-active` | Per color | Fill of `solid` buttons when hovered and pressed. |
 | `--jarl-button-on-accent` | Per color | Text color on the accent. |
 | `--jarl-button-ink` | Per color | Text and border color of `outline` and `ghost` buttons. |
 | `--jarl-button-tint-hover`, `--jarl-button-tint-active` | Per color | Fill of `outline` and `ghost` buttons when hovered and pressed. |
+
+Without `data-color`, these come from the [semantic colors](/docs/theme/tokens): the accent is `--jarl-color-inverse` (and its `-hover` and `-active`), `on-accent` is `--jarl-color-on-inverse`, the ink is `--jarl-color-inverse` too and the tints are `--jarl-color-surface-hover` and `--jarl-color-surface-active`. A button with no variant takes `--jarl-color-surface`, `--jarl-color-text` and `--jarl-color-border-control`.
 
 The variants resolve these into the final values (`--jarl-button-bg`, `--jarl-button-color`, `--jarl-button-border-color` and their `hover`, `active` and `disabled` versions), which you can also set directly for full control.

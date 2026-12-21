@@ -1,4 +1,4 @@
-export const colors = {
+export const palette = {
   white: '#fcfcfd',
   black: '#0d0f16',
   gray: {
@@ -120,4 +120,53 @@ export const colors = {
   },
 } as const;
 
-export type JarlColors = typeof colors;
+export type JarlPalette = typeof palette;
+
+type PaletteName = Exclude<keyof JarlPalette, 'white' | 'black'>;
+
+/** A color of the palette: `white`, `black` or `<palette>-<shade>`, such as `gray-950`. */
+export type PaletteColor = 'white' | 'black' | `${PaletteName}-${keyof JarlPalette['gray']}`;
+
+export type SemanticColorName =
+  | 'text'
+  | 'surface'
+  | 'surface-hover'
+  | 'surface-active'
+  | 'border'
+  | 'border-control'
+  | 'focus'
+  | 'inverse'
+  | 'inverse-hover'
+  | 'inverse-active'
+  | 'on-inverse'
+  | 'danger'
+  | 'backdrop';
+
+export interface SemanticColor {
+  /** The palette color in dark mode. */
+  dark: PaletteColor;
+  /** The palette color in light mode. */
+  light: PaletteColor;
+  /** Opacity, from 0 to 100. Opaque when left out. */
+  opacity?: number;
+}
+
+/**
+ * Colors by role, built as `--jarl-color-<name>` with `light-dark()`. Components take their colors
+ * from these, so changing one changes every component that plays that role.
+ */
+export const semanticColors: Record<SemanticColorName, SemanticColor> = {
+  text: { light: 'gray-950', dark: 'gray-100' },
+  surface: { light: 'white', dark: 'black' },
+  'surface-hover': { light: 'gray-50', dark: 'gray-900' },
+  'surface-active': { light: 'gray-100', dark: 'gray-800' },
+  border: { light: 'gray-200', dark: 'gray-700' },
+  'border-control': { light: 'gray-600', dark: 'gray-300' },
+  focus: { light: 'gray-950', dark: 'gray-100' },
+  inverse: { light: 'gray-900', dark: 'gray-100' },
+  'inverse-hover': { light: 'gray-800', dark: 'gray-200' },
+  'inverse-active': { light: 'gray-700', dark: 'gray-300' },
+  'on-inverse': { light: 'white', dark: 'black' },
+  danger: { light: 'red-500', dark: 'red-300' },
+  backdrop: { light: 'black', dark: 'black', opacity: 40 },
+};
