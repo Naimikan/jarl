@@ -56,7 +56,8 @@ any browser React 19 supports. Some rely on newer platform features:
 | Part | Relies on | Chrome and Edge | Firefox | Safari (macOS and iOS) |
 | --- | --- | --- | --- | --- |
 | [Floating](/docs/components/floating) | Popover API | 114 | 125 | 17 |
+| [Anchored](/docs/components/anchored) | CSS anchor positioning | 129 | 147 | 26 |
 | `@jarl/theme` | `light-dark()` | 123 | 120 | 17.5 |
 
-In an older browser, a floating element is not hidden: it shows in the page where it is rendered. See
+In an older browser, a floating element is not hidden: it shows in the page where it is rendered. Without anchor positioning, an anchored element opens but is not placed next to its trigger. See
 [Theme](/docs/theme#browser-support) for what happens to the styles.

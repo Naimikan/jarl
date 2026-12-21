@@ -34,7 +34,7 @@ export const NAVIGATION: NavigationSection[] = [
     label: 'Components',
     type: 'separator',
     items: [
-      { title: 'Anchored Element', href: '/docs/components/anchored-element' },
+      { title: 'Anchored', href: '/docs/components/anchored' },
       { title: 'Button', href: '/docs/components/button' },
       { title: 'Checkbox', href: '/docs/components/checkbox' },
       { title: 'Floating', href: '/docs/components/floating' },

@@ -9,7 +9,7 @@ import './FloatingExamples.css';
 
 Shows an element above the rest of the page and closes it with Escape or a click outside. `useFloating` is a headless hook: it renders nothing and ships no styles. You spread its props on your own element.
 
-It is the base for anything that floats: panels, menus, popovers, tooltips. It does not position the element next to another one, and it does not trap focus or block the page behind like a modal dialog. Use it as it is for an element that the browser can center or that your CSS places; for an element attached to a trigger, the anchored hook will build on it.
+It is the base for anything that floats: panels, menus, popovers, tooltips. It does not position the element next to another one, and it does not trap focus or block the page behind like a modal dialog. Use it as it is for an element that the browser can center or that your CSS places; for an element placed next to a trigger, use [`useAnchored`](/docs/components/anchored), which builds on it.
 
 ## Import
 
@@ -240,7 +240,7 @@ Focus goes back right away, not after the exit animation, and the element is `in
 ## Known limitations
 
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`.
-- The element is not positioned next to its trigger: that is the job of the anchored hook, still to come.
+- The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/components/anchored).
 - With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element.
 - In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
 

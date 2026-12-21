@@ -1,8 +1,0 @@
-:root {
-  --jarl-anchored-element-border-radius: 8px;
-  --jarl-anchored-element-arrow-border-color: var(--jarl-color-border);
-  --jarl-anchored-element-arrow-bg: var(--jarl-color-surface);
-  --jarl-anchored-element-color: var(--jarl-color-text);
-  --jarl-anchored-element-bg: var(--jarl-color-surface);
-  --jarl-anchored-element-border-color: var(--jarl-color-border);
-}

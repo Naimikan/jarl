@@ -15,7 +15,7 @@ files, commit or push.
 2. Get the change: `git diff origin/main...HEAD` plus `git diff HEAD` and untracked files
    (`git status --porcelain`). If the caller named files, review those.
 3. Compare every touched component with `Button` (`packages/react/src/components/button`), and form
-   controls with `Checkbox`. Do not take `Input`, `Modal` or `AnchoredElement` as a model: AGENTS.md lists
+   controls with `Checkbox`. Do not take `Input` or `Modal` as a model: AGENTS.md lists
    how they still differ.
 
 ## What to check

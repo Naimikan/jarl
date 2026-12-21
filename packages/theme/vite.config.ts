@@ -39,7 +39,7 @@ const DIST_DIR = path.resolve(import.meta.dirname, 'dist');
 const COMPONENTS_DIR = path.resolve(import.meta.dirname, 'src/components');
 
 // Still define variables in `:root` outside the layer: they move in with their migration (AGENTS.md).
-const UNLAYERED_PENDING_MIGRATION = new Set(['anchored-element', 'modal']);
+const UNLAYERED_PENDING_MIGRATION = new Set(['modal']);
 
 // Everything the theme defines lives in the `jarl` layer, so the consumer's unlayered CSS always wins.
 // Braces inside strings are not understood: unbalanced braces fail too, so nothing is skipped silently.

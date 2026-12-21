@@ -1,0 +1,333 @@
+import { ArrowExample } from './ArrowExample';
+import { PlacementExample } from './PlacementExample';
+import { PopoverExample } from './PopoverExample';
+import { ShiftAwayExample } from './ShiftAwayExample';
+import { TooltipExample } from './TooltipExample';
+
+import './AnchoredExamples.css';
+
+# Anchored
+
+Shows a floating element next to the element that opens it, such as a popover or a tooltip. `useAnchored` is a headless hook: it renders nothing and ships no styles. It places and opens the element; it has no keyboard navigation between items, so a menu or a list of options built on it needs that from you (see [Accessibility](#accessibility)).
+
+It is [`useFloating`](/docs/components/floating) placed against a trigger. It has everything that hook has (closing with Escape and clicks outside, last opened first, animations, focus, `lockScroll`) and adds the placement and the ways the trigger opens it. The browser places the element with [CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning): it stays next to the trigger while the page scrolls or resizes, without JavaScript measuring every frame.
+
+## Import
+
+```tsx
+import { useAnchored } from '@jarl/react/floating';
+```
+
+`@jarl/theme` has no styles for anchored elements: they are yours.
+
+## Anatomy
+
+`useAnchored` returns the props of two elements:
+
+- `getTriggerProps()`, for the element it is placed against. It gets an `anchor-name` and, depending on `openOn`, the handlers that open the floating element.
+- `getFloatingProps()`, for the floating element: the props of `useFloating`, the CSS that places it, and where it ended up in `data-side` and `data-align`.
+
+```tsx
+const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
+
+<button {...getTriggerProps()}>Share</button>
+<div {...getFloatingProps()}>…</div>
+```
+
+```html
+<button style="anchor-name: --jarl-anchor-_r_1_">Share</button>
+<div id="_r_2_" popover="manual" data-state="closed" data-side="bottom" data-align="center"
+  style="position-anchor: --jarl-anchor-_r_1_; position-area: bottom; …">…</div>
+```
+
+Pass your own props for those elements to the functions, not next to the spread: `getTriggerProps({ onClick, ref, style })`. Your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's, which keeps the anchoring. Props you put next to the spread replace the hook's with the same name.
+
+## Examples
+
+### Popover
+
+`openOn: 'click'` toggles the element from the trigger. With controls inside, it is a non-modal dialog: focus moves in with `initialFocus`, the element closes with `closeOnFocusOut` when Tab moves past its last control, and focus goes back to the trigger when it closes with Escape.
+
+<Example preview={<PopoverExample />}>
+
+```tsx
+const id = useId();
+const titleId = useId();
+const { open, setOpen, getFloatingProps, getTriggerProps } = useAnchored({
+  closeOnFocusOut: true,
+  id,
+  initialFocus: 'first',
+  openOn: 'click',
+  placement: 'bottom-start',
+});
+
+return (
+  <>
+    <Button
+      {...getTriggerProps()}
+      aria-controls={id}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+    >
+      Share
+    </Button>
+    <div aria-labelledby={titleId} role="dialog" {...getFloatingProps()}>
+      <h3 id={titleId}>Share this page</h3>
+      <p>Anyone with the link can view it.</p>
+      <Button onClick={() => setOpen(false)}>Copy link</Button>
+    </div>
+  </>
+);
+```
+
+</Example>
+
+### Tooltip
+
+`openOn: ['hover', 'focus']` shows the element while the pointer or the focus is on the trigger. Focus stays on the trigger, which the tooltip describes with `aria-describedby`. Keep `aria-describedby` on the trigger while the tooltip is closed: a description can come from hidden content, and a screen reader reads it as soon as the trigger takes focus.
+
+<Example preview={<TooltipExample />}>
+
+```tsx
+const id = useId();
+const { getFloatingProps, getTriggerProps } = useAnchored({
+  id,
+  delay: { open: 400 },
+  openOn: ['hover', 'focus'],
+  placement: 'top',
+});
+
+return (
+  <>
+    <Button {...getTriggerProps()} aria-describedby={id}>
+      Save draft
+    </Button>
+    <div role="tooltip" {...getFloatingProps()}>
+      Saved drafts are kept for 30 days.
+    </div>
+  </>
+);
+```
+
+</Example>
+
+The pointer can move from the trigger onto the element without closing it: it closes at least 100 ms after the pointer leaves both.
+
+Never use `hover` alone: the keyboard and touch screens cannot open the element then, and the hook warns about it in development. Add `focus` for the keyboard. For touch screens, add `click`: a touch does not count as hover, and Safari on iOS does not focus a button that is tapped.
+
+### Placement
+
+`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. `start` and `end` follow the writing direction, so `bottom-start` lines up with the right edge in right-to-left text.
+
+<Example preview={<PlacementExample />}>
+
+```tsx
+const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click', placement: 'right-start' });
+```
+
+</Example>
+
+When the element does not fit where `placement` puts it, the browser moves it to the opposite side, or lines it up with the other edge. `data-side` and `data-align` tell where it ended up, so your styles can follow, for an animation or an arrow. Turn this off with `flip: false`.
+
+Leave a gap from the trigger with a `margin` on the element. The hook measures the element with its margin, so a margin does not change `data-align`.
+
+### Arrow
+
+An arrow is CSS of yours, placed from `data-side` and `data-align`: on the side of the element that faces the trigger, in the middle when the element is centered on the trigger, and near the edge it lines up with otherwise. It follows the element when the browser moves it to the other side.
+
+<Example preview={<ArrowExample />}>
+
+```css
+.panel {
+  --arrow-size: 0.75rem;
+
+  /* The browser's popover styles clip what sticks out. */
+  overflow: visible;
+
+  /* A square turned 45°, half outside the element, with only the two borders that face out. */
+  &::before {
+    position: absolute;
+    inline-size: var(--arrow-size);
+    block-size: var(--arrow-size);
+    content: '';
+    background-color: inherit;
+    border: inherit;
+    rotate: 45deg;
+  }
+
+  &[data-side='top']::before,
+  &[data-side='bottom']::before {
+    inset-inline-start: calc(50% - var(--arrow-size) / 2);
+  }
+
+  &[data-side='top'][data-align='start']::before,
+  &[data-side='bottom'][data-align='start']::before {
+    inset-inline-start: 1rem;
+  }
+
+  &[data-side='top']::before {
+    inset-block-end: calc(var(--arrow-size) / -2);
+    border-block-start-color: transparent;
+    border-inline-start-color: transparent;
+  }
+
+  /* The same for `end`, and for the other sides. */
+}
+```
+
+</Example>
+
+The arrow points near the edge of the trigger, not at a spot measured on it: give it an offset smaller than half the width of your narrowest trigger.
+
+### Animations
+
+`data-starting-style` and `data-ending-style` mark the first frame after opening and the time while closing, as in [Floating](/docs/components/floating#animations). With `data-side`, the element can move away from the trigger as it opens, whichever side it ended up on. Give the open state its own duration to enter and leave at different speeds.
+
+<Example preview={<ShiftAwayExample />}>
+
+```css
+.tooltip {
+  /* Leaves faster than it enters. */
+  transition:
+    opacity 100ms,
+    translate 100ms;
+
+  &[data-state='open'] {
+    transition-duration: 200ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-side='top']:is([data-starting-style], [data-ending-style]) {
+    translate: 0 0.5rem;
+  }
+
+  &[data-side='bottom']:is([data-starting-style], [data-ending-style]) {
+    translate: 0 -0.5rem;
+  }
+
+  /* The same for left and right. */
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+</Example>
+
+`data-side` stays on the side the element was on while it closes, so it leaves the way it came.
+
+### Matching the trigger width
+
+`matchTriggerWidth` makes the element as wide as the trigger, as a list of options under a field usually is.
+
+```tsx
+const { getFloatingProps, getTriggerProps } = useAnchored({ matchTriggerWidth: true, openOn: 'click' });
+```
+
+### Delays
+
+`delay` waits before opening and before closing on `hover`: one number for both, or `{ open, close }`. Focus and clicks open and close right away, so a screen reader reads the element with the trigger. A click on an element open from `hover` or `focus` keeps it open until the next click.
+
+```tsx
+const tooltip = useAnchored({ delay: { open: 400, close: 100 }, openOn: ['hover', 'focus'] });
+```
+
+### Disabled
+
+`disabled` stops the trigger from opening and closing the element. When it turns on, an open element closes; if you pass `open`, closing it is up to you. `setOpen` still works. A disabled `<button>` gets no pointer events, so a tooltip on it never opens: use a [`Button` that is disabled but focusable](/docs/components/button#disabled-but-focusable), which keeps them and stays reachable with the keyboard.
+
+### Controlled
+
+Pass `open` and update it from `onOpenChange`. The reason is `click`, `hover` or `focus` for what the user did to the trigger, `anchor-hidden` when the trigger left the view with focus inside the element, or one of the reasons of [`useFloating`](/docs/components/floating#controlled).
+
+```tsx
+const [open, setOpen] = useState(false);
+const anchored = useAnchored({
+  open,
+  openOn: 'click',
+  onOpenChange: (next, { reason }) => setOpen(next),
+});
+```
+
+## Theming
+
+Style the element with your own CSS, as for [Floating](/docs/components/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS.
+
+Use `data-side` and `data-align` for styles that depend on where the element ended up, such as an [arrow](#arrow) or the direction of an [animation](#animations).
+
+## Accessibility
+
+`useAnchored` adds no roles or ARIA attributes: a tooltip, a popover and a menu each need different ones. Follow the [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for what you build:
+
+| Pattern | Trigger | Element | `openOn` | `initialFocus` |
+| --- | --- | --- | --- | --- |
+| [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) | `aria-describedby` | `role="tooltip"` | `['hover', 'focus']` | none |
+| Popover with controls | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` | `role="dialog"` with a name | `'click'`, with `closeOnFocusOut` | `'first'` |
+| [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) | `aria-expanded`, `aria-controls` | none needed | `'click'` | none |
+
+The [menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) and [combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) patterns need more than the hook gives: arrow keys to move between items, focus that moves with them or `aria-activedescendant`, typing to jump to an item, and the roles of each part. The hook places and opens the element; that keyboard behavior is yours to write.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Enter`, `Space` | On a button trigger with `openOn: 'click'`, toggle the element. |
+| `Tab` | With `openOn: 'focus'`, focusing the trigger opens the element; moving focus out of both the trigger and the element closes it. With `closeOnFocusOut`, the same goes for an element opened any other way. |
+| `Escape` | Closes the last floating element opened. A tooltip closed with Escape does not open again until the pointer leaves the trigger and focus moves away. |
+
+### Content on hover or focus
+
+Content that appears on hover or focus follows [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html):
+
+- Dismissible: Escape closes it without moving the pointer or the focus.
+- Hoverable: the pointer can move onto it without it closing.
+- Persistent: it stays until the pointer or the focus leaves, or the user closes it.
+
+### Focus
+
+Focus behaves as in [Floating](/docs/components/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
+
+When the trigger is scrolled out of view, the browser hides the element. If focus is inside it then, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling the page to it, so it is not left on something nobody can see.
+
+## Known limitations
+
+- The browser needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the element opens but is not placed next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
+- While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
+- An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
+- The trigger must be in view when the element opens with focus inside, from `setOpen` or `initialFocus`: otherwise it closes at once with the reason `anchor-hidden`.
+- The element is placed against the viewport. It cannot be kept inside a container, as a micro frontend may want.
+- The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
+
+## API reference
+
+### useAnchored
+
+```tsx
+const { open, setOpen, getFloatingProps, getTriggerProps } = useAnchored(options);
+```
+
+<ApiTable entry="floating" label="Option" type="UseAnchoredProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `open` | Whether the element is open or opening. It is `false` as soon as it starts to close. |
+| `setOpen` | Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. |
+| `getTriggerProps(props?)` | Returns the props for the trigger, merged with `props`: `ref`, `style` with its `anchor-name`, and the handlers that `openOn` needs. |
+| `getFloatingProps(props?)` | Returns the props for the floating element, merged with `props`: those of [`useFloating`](/docs/components/floating#api-reference), `style` with the anchoring, the handlers that `openOn` needs, and the data attributes below. |
+
+### Data attributes
+
+The floating element has those of [`useFloating`](/docs/components/floating#data-attributes), and:
+
+| Attribute | Values | Present when |
+| --- | --- | --- |
+| `data-side` | `top`, `right`, `bottom`, `left` | Always. The side it ended up on while open and while its exit animation runs; the side of `placement` otherwise. |
+| `data-align` | `start`, `center`, `end` | Always. The edge of the trigger it lines up with, in the writing direction. |
+| `data-anchor-hidden` | - | While open and the trigger is scrolled out of view or clipped. The browser hides the element then. |

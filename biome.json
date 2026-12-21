@@ -159,10 +159,7 @@
       }
     },
     {
-      "includes": [
-        "packages/react/src/components/modal/components/Modal.tsx",
-        "packages/react/src/internals/anchored-element/components/AnchoredElement.tsx"
-      ],
+      "includes": ["packages/react/src/components/modal/components/Modal.tsx"],
       "linter": {
         "rules": {
           "style": {
@@ -201,16 +198,6 @@
         "rules": {
           "style": {
             "noDefaultExport": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["packages/react/src/internals/anchored-element/**"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "useExhaustiveDependencies": "warn"
           }
         }
       }

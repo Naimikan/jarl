@@ -1,0 +1,560 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createRef, type Ref, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+
+import { stubPopoverApi } from './popover.test-utils';
+import { useAnchored } from './useAnchored';
+import type { UseAnchoredProps } from '../types/Anchored.types';
+
+stubPopoverApi();
+
+let warn: MockInstance<typeof console.warn>;
+
+beforeEach(() => {
+  warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  warn.mockRestore();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const Anchored = ({ label = 'a', ...props }: UseAnchoredProps & { label?: string }) => {
+  const { getFloatingProps, getTriggerProps, setOpen } = useAnchored(props);
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
+
+  return (
+    <>
+      <button type="button" {...triggerProps}>
+        Trigger {label}
+      </button>
+      <div data-testid={label} {...floatingProps}>
+        <button type="button">Inside {label}</button>
+      </div>
+      <button onClick={() => setOpen(true)} type="button">
+        Open {label}
+      </button>
+    </>
+  );
+};
+
+// Shows the props the hook returns: happy-dom drops the CSS properties it does not know.
+const Probe = (props: UseAnchoredProps) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored(props);
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
+
+  return (
+    <output>
+      {JSON.stringify({
+        align: floatingProps['data-align'],
+        anchor: triggerProps.style.anchorName,
+        area: floatingProps.style.positionArea,
+        position: floatingProps.style.positionAnchor,
+        side: floatingProps['data-side'],
+        style: floatingProps.style,
+      })}
+    </output>
+  );
+};
+
+const WithOwnProps = ({
+  onClick,
+  triggerRef,
+}: {
+  onClick: (event: { preventDefault: () => void }) => void;
+  triggerRef: Ref<HTMLElement>;
+}) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
+
+  return (
+    <>
+      <button
+        type="button"
+        {...getTriggerProps({ onClick, ref: triggerRef, style: { color: 'red' } })}
+      >
+        Trigger
+      </button>
+      <div data-testid="a" {...getFloatingProps()} />
+    </>
+  );
+};
+
+// A menu open from a click, and a tooltip whose trigger is outside the menu.
+const MenuAndTooltip = () => {
+  const menu = useAnchored({ defaultOpen: true, openOn: 'click' });
+  const tooltip = useAnchored({ openOn: 'hover' });
+
+  return (
+    <>
+      <div data-testid="menu" {...menu.getFloatingProps()} />
+      <button type="button" {...tooltip.getTriggerProps()}>
+        Tooltip trigger
+      </button>
+      <div data-testid="tooltip" {...tooltip.getFloatingProps()} />
+    </>
+  );
+};
+
+const ControlledOpen = (props: UseAnchoredProps) => <Anchored {...props} open />;
+
+const Controlled = ({ onChange }: { onChange: (change: string) => void }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Anchored
+      onOpenChange={(next, { reason }) => {
+        onChange(`${next} ${reason}`);
+        setOpen(next);
+      }}
+      open={open}
+      openOn="click"
+    />
+  );
+};
+
+const trigger = (label = 'a') => screen.getByText(`Trigger ${label}`);
+const floating = (label = 'a') => screen.getByTestId(label);
+const state = (label = 'a') => floating(label).dataset.state;
+
+const hover = (target: Element, pointerType = 'mouse') =>
+  fireEvent.pointerEnter(target, { pointerType });
+const unhover = (target: Element, pointerType = 'mouse') =>
+  fireEvent.pointerLeave(target, { pointerType });
+
+describe('useAnchored', () => {
+  describe('placement', () => {
+    it.each([
+      ['bottom', 'bottom', 'bottom', 'center'],
+      ['top-start', 'top span-x-end', 'top', 'start'],
+      ['right-end', 'right span-y-start', 'right', 'end'],
+      ['left', 'left', 'left', 'center'],
+    ] as const)('places %s at position-area: %s', (placement, area, side, align) => {
+      render(<Probe placement={placement} />);
+
+      const result = JSON.parse(screen.getByRole('status').textContent ?? '{}');
+
+      expect(result.area).toBe(area);
+      expect(result.side).toBe(side);
+      expect(result.align).toBe(align);
+      expect(result.anchor).toMatch(/^--jarl-anchor-[\w-]+$/);
+      expect(result.position).toBe(result.anchor);
+    });
+
+    it('tries the other side unless flip is false, and can match the trigger width', () => {
+      const { rerender } = render(<Probe flip matchTriggerWidth />);
+
+      expect(JSON.parse(screen.getByRole('status').textContent ?? '{}').style).toMatchObject({
+        positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
+        positionVisibility: 'anchors-visible',
+        width: 'anchor-size(width)',
+      });
+
+      rerender(<Probe flip={false} matchTriggerWidth />);
+
+      expect(JSON.parse(screen.getByRole('status').textContent ?? '{}').style).not.toHaveProperty(
+        'positionTryFallbacks',
+      );
+    });
+
+    it('measures the side and alignment the browser chose', () => {
+      render(<Anchored />);
+
+      vi.spyOn(trigger(), 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 100, y: 300, width: 80, height: 30 }),
+      );
+
+      const element = floating();
+
+      // Flipped above the trigger, lined up with its left edge.
+      Object.defineProperties(element, {
+        offsetHeight: { value: 50 },
+        offsetLeft: { value: 100 },
+        offsetTop: { value: 240 },
+        offsetWidth: { value: 120 },
+      });
+
+      fireEvent.click(screen.getByText('Open a'));
+
+      expect(element.dataset.side).toBe('top');
+      expect(element.dataset.align).toBe('start');
+    });
+
+    it('marks the element while the trigger is out of view', () => {
+      let report: IntersectionObserverCallback = () => {};
+
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback;
+          }
+
+          observe() {}
+
+          disconnect() {}
+        },
+      );
+
+      render(<Anchored defaultOpen />);
+
+      act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+
+      expect(floating().hasAttribute('data-anchor-hidden')).toBe(true);
+
+      act(() => report([{ isIntersecting: true } as IntersectionObserverEntry], {} as never));
+
+      expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
+    });
+
+    it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', () => {
+      let report: IntersectionObserverCallback = () => {};
+      const onOpenChange = vi.fn();
+
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback;
+          }
+
+          observe() {}
+
+          disconnect() {}
+        },
+      );
+
+      render(<Anchored defaultOpen onOpenChange={onOpenChange} />);
+
+      screen.getByText('Inside a').focus();
+      const focusTrigger = vi.spyOn(trigger(), 'focus');
+      act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
+      // The trigger is out of view: scrolling back to it would undo the user's scroll.
+      expect(focusTrigger).toHaveBeenCalledWith({ preventScroll: true });
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(trigger());
+    });
+  });
+
+  describe('opening from the trigger', () => {
+    it('does nothing on the trigger without openOn', () => {
+      render(<Anchored />);
+
+      fireEvent.click(trigger());
+      hover(trigger());
+      fireEvent.focus(trigger());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('toggles on click, with the reason', () => {
+      const onOpenChange = vi.fn();
+
+      render(<Anchored onOpenChange={onOpenChange} openOn="click" />);
+
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('open');
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ reason: 'click' }),
+      );
+
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('opens on hover after the delay and closes after the pointer leaves', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored delay={{ open: 300 }} openOn="hover" />);
+
+      hover(trigger());
+      act(() => vi.advanceTimersByTime(299));
+
+      expect(state()).toBe('closed');
+
+      act(() => vi.advanceTimersByTime(1));
+
+      expect(state()).toBe('open');
+
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(99));
+
+      expect(state()).toBe('open');
+
+      act(() => vi.advanceTimersByTime(1));
+
+      expect(state()).toBe('closed');
+    });
+
+    it('stays open while the pointer crosses from the trigger to the element', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn="hover" />);
+
+      hover(trigger());
+      unhover(trigger());
+      hover(floating());
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('open');
+    });
+
+    it('opens on focus right away, whatever the delay', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored delay={300} openOn={['hover', 'focus']} />);
+
+      fireEvent.focus(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('warns in development when only hover opens it', () => {
+      const { rerender } = render(<Anchored openOn={['hover', 'focus']} />);
+
+      expect(warn).not.toHaveBeenCalled();
+
+      rerender(<Anchored openOn="hover" />);
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("openOn: 'hover' alone"));
+    });
+
+    it('does not open on a touch hover', () => {
+      render(<Anchored openOn="hover" />);
+
+      hover(trigger(), 'touch');
+
+      expect(state()).toBe('closed');
+    });
+
+    it('opens on focus and closes when focus leaves the trigger and the element', () => {
+      render(
+        <>
+          <Anchored openOn="focus" />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+
+      fireEvent.focus(trigger());
+
+      expect(state()).toBe('open');
+
+      // Into the element: it stays open.
+      fireEvent.blur(trigger(), { relatedTarget: screen.getByText('Inside a') });
+
+      expect(state()).toBe('open');
+
+      fireEvent.blur(screen.getByText('Inside a'), {
+        relatedTarget: screen.getByText('Elsewhere'),
+      });
+
+      expect(state()).toBe('closed');
+    });
+
+    it('stays closed after Escape until the pointer leaves', () => {
+      render(<Anchored openOn="hover" />);
+
+      hover(trigger());
+
+      expect(state()).toBe('open');
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(state()).toBe('closed');
+
+      // Still on the trigger: moving inside it does not open it again.
+      hover(trigger());
+
+      expect(state()).toBe('closed');
+
+      unhover(trigger());
+      hover(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('keeps an element open on hover open when it is clicked', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn={['click', 'hover']} />);
+
+      hover(trigger());
+      fireEvent.click(trigger());
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('open');
+
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('stays open when a press focuses the trigger and then clicks it', () => {
+      render(<Anchored openOn={['click', 'focus']} />);
+
+      fireEvent.focus(trigger());
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('keeps an element opened by click open when the pointer leaves', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn={['click', 'hover']} />);
+
+      fireEvent.click(trigger());
+      hover(trigger());
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('open');
+    });
+  });
+
+  it('runs your handlers first, merges your style and sets your ref', () => {
+    const triggerRef = createRef<HTMLElement>();
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+    render(<WithOwnProps onClick={onClick} triggerRef={triggerRef} />);
+
+    const button = screen.getByText('Trigger');
+
+    expect(triggerRef.current).toBe(button);
+    expect(button.style.color).toBe('red');
+
+    // The handler called preventDefault: the hook's does not run.
+    fireEvent.click(button);
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(floating().dataset.state).toBe('closed');
+  });
+
+  it('lets a press outside go past a tooltip open on hover', () => {
+    render(<MenuAndTooltip />);
+
+    hover(screen.getByText('Tooltip trigger'));
+
+    expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
+
+    fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
+
+    expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+  });
+
+  it('keeps the measured side while the exit animation runs', async () => {
+    let finish = () => {};
+    const finished = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+
+    HTMLElement.prototype.getAnimations = () =>
+      [{ effect: null, finished }] as unknown as Animation[];
+
+    try {
+      render(<Anchored />);
+
+      vi.spyOn(trigger(), 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: 100, y: 300, width: 80, height: 30 }),
+      );
+      Object.defineProperties(floating(), {
+        offsetHeight: { value: 50 },
+        offsetLeft: { value: 100 },
+        offsetTop: { value: 240 },
+        offsetWidth: { value: 120 },
+      });
+
+      fireEvent.click(screen.getByText('Open a'));
+
+      expect(floating().dataset.side).toBe('top');
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(floating().hasAttribute('data-ending-style')).toBe(true);
+      expect(floating().dataset.side).toBe('top');
+
+      await act(async () => {
+        finish();
+        await finished;
+      });
+
+      expect(floating().dataset.side).toBe('bottom');
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    }
+  });
+
+  describe('disabled', () => {
+    it('does not open from the trigger', () => {
+      render(<Anchored disabled openOn={['click', 'hover', 'focus']} />);
+
+      fireEvent.click(trigger());
+      hover(trigger());
+      fireEvent.focus(trigger());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('still opens with setOpen, and stays open when controlled', () => {
+      render(<Anchored disabled openOn="click" />);
+
+      fireEvent.click(screen.getByText('Open a'));
+
+      expect(state()).toBe('open');
+    });
+
+    it('leaves a controlled element as it is', () => {
+      const { rerender } = render(<ControlledOpen openOn="click" />);
+
+      rerender(<ControlledOpen disabled openOn="click" />);
+
+      expect(state()).toBe('open');
+    });
+
+    it('drops an opening that waits for its delay', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      const { rerender } = render(<Anchored delay={300} openOn="hover" />);
+
+      hover(trigger());
+      rerender(<Anchored delay={300} disabled openOn="hover" />);
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('closed');
+    });
+
+    it('closes an open element', () => {
+      const { rerender } = render(<Anchored defaultOpen openOn="click" />);
+
+      expect(state()).toBe('open');
+
+      rerender(<Anchored defaultOpen disabled openOn="click" />);
+
+      expect(state()).toBe('closed');
+
+      rerender(<Anchored defaultOpen openOn="click" />);
+
+      expect(state()).toBe('closed');
+    });
+  });
+
+  it('can be controlled, with the reason of each change', () => {
+    const reasons: string[] = [];
+
+    render(<Controlled onChange={(change) => reasons.push(change)} />);
+
+    fireEvent.click(trigger());
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.click(screen.getByText('Open a'));
+
+    expect(reasons).toEqual(['true click', 'false outside-press', 'true programmatic']);
+  });
+});
