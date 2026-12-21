@@ -17,8 +17,12 @@ export interface Layer {
 
 interface Registry {
   layers: Layer[];
+  /** Layers that keep the page from scrolling. The page scrolls again when the last one lets go. */
+  scrollLocks: number;
   /** Removes the document listeners. Set while any layer is open, whichever copy installed them. */
   teardown: (() => void) | null;
+  /** Gives the page its scroll back. Set while `scrollLocks` is above zero. */
+  unlockScroll: (() => void) | null;
 }
 
 const REGISTRY_KEY = Symbol.for('jarl.layers.v1');
@@ -26,7 +30,7 @@ const REGISTRY_KEY = Symbol.for('jarl.layers.v1');
 const getRegistry = (): Registry => {
   const host = globalThis as typeof globalThis & { [REGISTRY_KEY]?: Registry };
 
-  host[REGISTRY_KEY] ??= { layers: [], teardown: null };
+  host[REGISTRY_KEY] ??= { layers: [], scrollLocks: 0, teardown: null, unlockScroll: null };
 
   return host[REGISTRY_KEY];
 };
@@ -112,3 +116,49 @@ export const pushLayer = (layer: Layer): (() => void) => {
 
 /** Whether the layer is the one on top of the stack. */
 export const isTopLayer = (layer: Layer): boolean => top(getRegistry()) === layer;
+
+/**
+ * Keeps the page from scrolling until the returned function is called. Locks from several layers, in
+ * any copy of Jarl, are counted: the page scrolls again when the last one is released. Only the
+ * document scrolls less: scroll containers, the floating element included, still scroll.
+ */
+export const lockDocumentScroll = (document: Document): (() => void) => {
+  const registry = getRegistry();
+
+  registry.scrollLocks += 1;
+
+  if (registry.scrollLocks === 1) {
+    const root = document.documentElement;
+    const { overflow, scrollbarGutter } = root.style;
+    const view = document.defaultView;
+    // Keep the room of the scrollbar it had, so the page does not move sideways when it disappears.
+    const hadScrollbar = view !== null && view.innerWidth > root.clientWidth;
+
+    root.style.overflow = 'hidden';
+
+    if (hadScrollbar) {
+      root.style.scrollbarGutter = 'stable';
+    }
+
+    registry.unlockScroll = () => {
+      root.style.overflow = overflow;
+      root.style.scrollbarGutter = scrollbarGutter;
+    };
+  }
+
+  let released = false;
+
+  return () => {
+    if (released) {
+      return;
+    }
+
+    released = true;
+    registry.scrollLocks -= 1;
+
+    if (registry.scrollLocks === 0) {
+      registry.unlockScroll?.();
+      registry.unlockScroll = null;
+    }
+  };
+};

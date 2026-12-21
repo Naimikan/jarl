@@ -32,6 +32,14 @@ export interface UseFloatingProps {
   defaultOpen?: boolean;
   /** The `id` of the floating element. Generated when left out. */
   id?: string;
+  /**
+   * Whether the page behind stops scrolling while the element is open, until its exit animations end.
+   * Scroll containers, the element itself included, still scroll. When several open elements lock it,
+   * the page scrolls again once the last of them has closed.
+   *
+   * @default false
+   */
+  lockScroll?: boolean;
   /** Called when the element has closed: after its exit animations, or right away without them. */
   onClosed?: () => void;
   /**

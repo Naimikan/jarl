@@ -43,3 +43,13 @@
     transition: none;
   }
 }
+
+.floating-panel--scroll {
+  max-block-size: 60vh;
+  overflow: auto;
+
+  ul {
+    padding-inline-start: 1.25rem;
+    margin: 0;
+  }
+}

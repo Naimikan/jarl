@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { lockDocumentScroll } from '../helpers/layerStack';
 import { useFloating } from './useFloating';
 import type { UseFloatingProps } from '../types/Floating.types';
 
@@ -329,6 +330,87 @@ describe('useFloating', () => {
 
       await waitFor(() => expect(isShown('a')).toBe(false));
       expect(document.activeElement).not.toBe(screen.getByText('Toggle a'));
+    });
+  });
+
+  describe('scroll lock', () => {
+    const root = document.documentElement;
+
+    afterEach(() => {
+      root.style.overflow = '';
+    });
+
+    it('leaves the page scrolling by default', () => {
+      render(<Floating label="a" />);
+
+      toggle('a');
+
+      expect(root.style.overflow).toBe('');
+    });
+
+    it('locks the page while open and unlocks it once closed', async () => {
+      const onClosed = vi.fn();
+
+      render(<Floating label="a" lockScroll onClosed={onClosed} />);
+
+      toggle('a');
+
+      expect(root.style.overflow).toBe('hidden');
+
+      toggle('a');
+
+      await waitFor(() => expect(onClosed).toHaveBeenCalledTimes(1));
+      expect(root.style.overflow).toBe('');
+    });
+
+    it('keeps the page locked until the last locking layer closes, in any order', async () => {
+      render(
+        <>
+          <Floating label="a" lockScroll />
+          <Floating label="b" lockScroll />
+        </>,
+      );
+
+      toggle('a');
+      toggle('b');
+      // The lower layer closes first.
+      toggle('a');
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(root.style.overflow).toBe('hidden');
+
+      toggle('b');
+
+      await waitFor(() => expect(isShown('b')).toBe(false));
+      expect(root.style.overflow).toBe('');
+    });
+
+    it('gives back the overflow the page had', () => {
+      root.style.overflow = 'clip';
+
+      const unlock = lockDocumentScroll(document);
+
+      expect(root.style.overflow).toBe('hidden');
+
+      unlock();
+      // A second call must not release a lock taken by another layer.
+      const unlockOther = lockDocumentScroll(document);
+      unlock();
+
+      expect(root.style.overflow).toBe('hidden');
+
+      unlockOther();
+
+      expect(root.style.overflow).toBe('clip');
+    });
+
+    it('unlocks the page when the element unmounts while open', () => {
+      const { unmount } = render(<Floating label="a" lockScroll />);
+
+      toggle('a');
+      unmount();
+
+      expect(root.style.overflow).toBe('');
     });
   });
 });

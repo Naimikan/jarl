@@ -2,7 +2,12 @@
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 
-import { type DismissReason, type Layer, pushLayer } from '../helpers/layerStack';
+import {
+  type DismissReason,
+  type Layer,
+  lockDocumentScroll,
+  pushLayer,
+} from '../helpers/layerStack';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
   FloatingOpenChangeDetails,
@@ -56,6 +61,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     closeOnOutsidePress = true,
     defaultOpen = false,
     id: idProp,
+    lockScroll = false,
     onClosed,
     onOpenChange,
     onOpened,
@@ -169,6 +175,17 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
 
     return undefined;
   }, [element, phase]);
+
+  // From the moment it opens until its exit animations end, so the page does not jump while it fades.
+  const scrollLocked = lockScroll && phase !== 'closed';
+
+  useEffect(() => {
+    if (!(element && scrollLocked)) {
+      return;
+    }
+
+    return lockDocumentScroll(element.ownerDocument);
+  }, [element, scrollLocked]);
 
   // On the stack while open. The layer reads the latest props through effect events, so it is not
   // pushed again (and moved to the top) when they change.

@@ -50,6 +50,7 @@ const meta = {
     label: 'Panel',
     closeOnEscape: true,
     closeOnOutsidePress: true,
+    lockScroll: false,
     restoreFocus: true,
     onOpenChange: fn(),
     onOpened: fn(),
@@ -80,6 +81,18 @@ export const ClosingOnlyOnRequest: Story = {
     <Panel {...args} label="First panel">
       <Panel closeOnEscape={false} closeOnOutsidePress={false} label="Second panel" offset={3} />
     </Panel>
+  ),
+};
+
+/** The page behind stops scrolling until the last panel that locks it closes. */
+export const LockScroll: Story = {
+  args: { lockScroll: true },
+  render: (args) => (
+    <div style={{ blockSize: '200vh', paddingBlockStart: '2rem' }}>
+      <Panel {...args} label="First panel">
+        <Panel label="Second panel" lockScroll offset={3} />
+      </Panel>
+    </div>
   ),
 };
 

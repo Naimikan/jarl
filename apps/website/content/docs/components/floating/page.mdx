@@ -1,6 +1,7 @@
 import { AnimatedExample } from './AnimatedExample';
 import { BasicExample } from './BasicExample';
 import { NestedExample } from './NestedExample';
+import { ScrollLockExample } from './ScrollLockExample';
 
 import './FloatingExamples.css';
 
@@ -125,6 +126,20 @@ Turn off `closeOnEscape` and `closeOnOutsidePress` for an element that needs an 
 const floating = useFloating({ closeOnEscape: false, closeOnOutsidePress: false });
 ```
 
+### Locking the page scroll
+
+With `lockScroll`, the page behind does not scroll while the element is open, for a full-screen menu, a side panel or a bottom sheet. The element itself and other scroll containers still scroll. The page scrolls again once the element has closed, after its exit animation.
+
+<Example preview={<ScrollLockExample />}>
+
+```tsx
+const { open, setOpen, floatingProps, triggerProps } = useFloating({ lockScroll: true });
+```
+
+</Example>
+
+When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, its room is kept, so the content does not move sideways.
+
 ### Animations
 
 The hook marks the element while it opens and closes, and your CSS animates it:
@@ -193,7 +208,7 @@ The hook does not move focus into the element when it opens. When it closes, foc
 
 ## Known limitations
 
-- There is no modal mode yet: the page behind stays interactive and focus is not trapped. It comes with the migration of `Modal`.
+- There is no modal mode yet: the page behind stays interactive and focus is not trapped, even with `lockScroll`. It comes with the migration of `Modal`.
 - The element is not positioned next to its trigger: that is the job of the anchored hook, still to come.
 - In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
 
