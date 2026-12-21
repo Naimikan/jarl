@@ -34,6 +34,17 @@ describe('useEscape', () => {
       expect(callbackMock).toHaveBeenCalledTimes(1);
     });
 
+    it('does not call callback when the event was already handled', () => {
+      renderHook(() => useEscape({ callback }));
+
+      const event = new KeyboardEvent('keydown', { cancelable: true, key: 'Escape' });
+
+      event.preventDefault();
+      window.dispatchEvent(event);
+
+      expect(callbackMock).not.toHaveBeenCalled();
+    });
+
     it('does not call callback for other keys', () => {
       renderHook(() => useEscape({ callback }));
 

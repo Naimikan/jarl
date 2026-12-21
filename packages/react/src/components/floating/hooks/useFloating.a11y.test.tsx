@@ -37,7 +37,9 @@ afterEach(() => {
 
 // A disclosure: the pattern the docs show, with the ARIA the hook leaves to the consumer.
 const Panel = ({ children, label }: { children?: React.ReactNode; label: string }) => {
-  const { open, setOpen, floatingProps, triggerProps } = useFloating();
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
 
   return (
     <>

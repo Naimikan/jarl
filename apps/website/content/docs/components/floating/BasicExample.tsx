@@ -1,24 +1,34 @@
 'use client';
 
+import { useId } from 'react';
+
 import { Button } from '@jarl/react/button';
 import { useFloating } from '@jarl/react/floating';
 
 export const BasicExample = () => {
-  const { open, setOpen, floatingProps, triggerProps } = useFloating({ initialFocus: 'first' });
-  const titleId = `${floatingProps.id}-title`;
+  const id = useId();
+  const titleId = useId();
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+    id,
+    initialFocus: 'first',
+  });
 
   return (
     <>
       <Button
-        {...triggerProps}
-        aria-controls={floatingProps.id}
+        {...getTriggerProps({ onClick: () => setOpen(!open) })}
+        aria-controls={id}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen(!open)}
       >
         Notifications
       </Button>
-      <div aria-labelledby={titleId} className="floating-panel" role="dialog" {...floatingProps}>
+      <div
+        aria-labelledby={titleId}
+        className="floating-panel"
+        role="dialog"
+        {...getFloatingProps()}
+      >
         <h3 className="floating-panel__title" id={titleId}>
           Notifications
         </h3>

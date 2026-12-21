@@ -26,7 +26,7 @@ const react = (name, path, limit, extra = {}) => ({
 export default [
   react('@jarl/react/button', 'components/button/index.js', '750 B'),
   react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
-  react('@jarl/react/floating', 'components/floating/index.js', '1.8 kB'),
+  react('@jarl/react/floating', 'components/floating/index.js', '2.1 kB'),
   react('@jarl/react/input', 'components/input/index.js', '3.2 kB'),
   react('@jarl/react/modal', 'components/modal/index.js', '4.6 kB'),
   react('@jarl/react/anchored-element', 'internals/anchored-element/index.js', '7.3 kB'),
@@ -36,7 +36,7 @@ export default [
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '13 kB'),
+  react('@jarl/react: everything', 'index.js', '13.2 kB'),
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',

@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useRef, useState } from 'react';
+import { createRef, type Ref, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { lockDocumentScroll } from '../helpers/layerStack';
-import { useFloating } from './useFloating';
+import { useFloating, useFloatingInternal } from './useFloating';
 import type { UseFloatingProps } from '../types/Floating.types';
 
 // happy-dom has no Popover API: keep the shown state on the element, as the browser does.
@@ -30,7 +30,9 @@ afterEach(() => {
 });
 
 const Floating = ({ label, ...props }: UseFloatingProps & { label: string }) => {
-  const { open, setOpen, floatingProps, triggerProps } = useFloating(props);
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating(props);
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
 
   return (
     <>
@@ -71,14 +73,14 @@ const ParentAndChild = ({
       <button onClick={() => parent.setOpen(true)} type="button">
         Open parent
       </button>
-      <div data-testid="parent" {...parent.floatingProps}>
+      <div data-testid="parent" {...parent.getFloatingProps()}>
         <button onClick={() => child.setOpen(true)} type="button">
           Open child
         </button>
         <button onClick={() => parent.setOpen(false)} type="button">
           Close parent
         </button>
-        <div data-testid="child" {...child.floatingProps} />
+        <div data-testid="child" {...child.getFloatingProps()} />
       </div>
     </>
   );
@@ -86,7 +88,8 @@ const ParentAndChild = ({
 
 // Opens with initialFocus, but has nothing inside to focus.
 const Empty = () => {
-  const { setOpen, floatingProps } = useFloating({ initialFocus: 'first' });
+  const { setOpen, getFloatingProps } = useFloating({ initialFocus: 'first' });
+  const floatingProps = getFloatingProps();
 
   return (
     <>
@@ -103,9 +106,11 @@ const Empty = () => {
 // Opens focusing the search field, which is not the first focusable element.
 const WithRef = () => {
   const searchRef = useRef<HTMLInputElement>(null);
-  const { open, setOpen, floatingProps, triggerProps } = useFloating({
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
     initialFocus: searchRef,
   });
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
 
   return (
     <>
@@ -116,6 +121,41 @@ const WithRef = () => {
         <button type="button">Filters</button>
         <input aria-label="Search" ref={searchRef} />
       </div>
+    </>
+  );
+};
+
+// A menu, and on top a tooltip opened on hover, which is transient. Its trigger is outside the menu.
+const MenuAndTooltip = () => {
+  const menu = useFloating({ defaultOpen: true });
+  const tooltip = useFloatingInternal({ defaultOpen: true }, { isTransient: () => true });
+
+  return (
+    <>
+      <div data-testid="menu" {...menu.getFloatingProps()} />
+      <button {...tooltip.getTriggerProps()} type="button">
+        Tooltip trigger
+      </button>
+      <div data-testid="tooltip" {...tooltip.getFloatingProps()} />
+    </>
+  );
+};
+
+const WithOwnProps = ({
+  elementRef,
+  triggerRef,
+}: {
+  elementRef: Ref<HTMLElement>;
+  triggerRef: Ref<HTMLElement>;
+}) => {
+  const { getFloatingProps, getTriggerProps } = useFloating();
+
+  return (
+    <>
+      <button {...getTriggerProps({ ref: triggerRef })} type="button">
+        Trigger
+      </button>
+      <div {...getFloatingProps({ 'aria-label': 'Mine', id: 'ignored', ref: elementRef })} />
     </>
   );
 };
@@ -326,6 +366,24 @@ describe('useFloating', () => {
       expect(onChildOpenChange).not.toHaveBeenCalled();
     });
 
+    it('closes a transient element and the one below on a press outside both', () => {
+      render(<MenuAndTooltip />);
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('tooltip').dataset.state).toBe('closed');
+      expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+    });
+
+    it('closes the element below a transient one on a press of the transient trigger', () => {
+      render(<MenuAndTooltip />);
+
+      fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
+      expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+    });
+
     it('keeps the element open on a press inside it', () => {
       openBoth();
 
@@ -412,6 +470,18 @@ describe('useFloating', () => {
       expect(removeEventListener).toHaveBeenCalledWith('keydown', expect.any(Function));
       removeEventListener.mockRestore();
     });
+  });
+
+  it('sets your refs and keeps your props, with the id of the hook', () => {
+    const elementRef = createRef<HTMLElement>();
+    const triggerRef = createRef<HTMLElement>();
+
+    render(<WithOwnProps elementRef={elementRef} triggerRef={triggerRef} />);
+
+    expect(triggerRef.current).toBe(screen.getByText('Trigger'));
+    expect(elementRef.current?.getAttribute('aria-label')).toBe('Mine');
+    expect(elementRef.current?.getAttribute('popover')).toBe('manual');
+    expect(elementRef.current?.id).not.toBe('ignored');
   });
 
   describe('focus', () => {

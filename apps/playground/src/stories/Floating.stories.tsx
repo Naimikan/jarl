@@ -16,7 +16,9 @@ interface PanelProps extends UseFloatingProps {
 }
 
 const Panel = ({ children, className = '', label, offset = 0, ...options }: PanelProps) => {
-  const { open, setOpen, floatingProps, triggerProps } = useFloating(options);
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating(options);
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
 
   return (
     <>
@@ -119,7 +121,7 @@ export const InScrollContainer: Story = {
 const ControlledPanel = () => {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('none yet');
-  const { floatingProps, triggerProps } = useFloating({
+  const { getFloatingProps, getTriggerProps } = useFloating({
     open,
     onOpenChange: (next, details) => {
       setReason(details.reason);
@@ -129,11 +131,11 @@ const ControlledPanel = () => {
 
   return (
     <div style={{ display: 'grid', gap: 8 }}>
-      <Button {...triggerProps} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button {...getTriggerProps({ onClick: () => setOpen(!open) })} aria-expanded={open}>
         Toggle
       </Button>
       <output>Last reason: {reason}</output>
-      <section aria-label="Controlled panel" className="story-panel" {...floatingProps}>
+      <section aria-label="Controlled panel" className="story-panel" {...getFloatingProps()}>
         <p>Controlled panel</p>
       </section>
     </div>

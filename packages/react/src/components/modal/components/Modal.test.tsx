@@ -1,5 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useFloating } from '@/components/floating/hooks/useFloating';
 
 import { Modal } from './Modal';
 import type { ModalProps } from '../types/Modal.types';
@@ -12,7 +14,82 @@ const modalElement = (props: Partial<ModalProps>) => (
   </Modal>
 );
 
+// A popover inside the modal, open from the start.
+const ModalWithPopover = ({
+  closeOnEscape,
+  onCloseRequested,
+}: {
+  closeOnEscape?: boolean;
+  onCloseRequested: () => void;
+}) => {
+  const popover = useFloating({ closeOnEscape, defaultOpen: true });
+
+  return (
+    <Modal onCloseRequested={onCloseRequested} opened>
+      <Modal.Content>
+        <div data-testid="popover" {...popover.getFloatingProps()} />
+      </Modal.Content>
+    </Modal>
+  );
+};
+
 describe('Modal', () => {
+  describe('with a floating element inside', () => {
+    beforeEach(() => {
+      HTMLElement.prototype.showPopover = () => {};
+      HTMLElement.prototype.hidePopover = () => {};
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
+      Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
+    });
+
+    it('closes only the floating element on Escape', () => {
+      const onCloseRequested = vi.fn();
+
+      render(<ModalWithPopover onCloseRequested={onCloseRequested} />);
+
+      act(() => {
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+      });
+
+      expect(screen.getByTestId('popover').dataset.state).toBe('closed');
+      expect(onCloseRequested).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(onCloseRequested).toHaveBeenCalledOnce();
+    });
+
+    it('stays open on Escape while a floating element that ignores it is open', () => {
+      const onCloseRequested = vi.fn();
+
+      render(<ModalWithPopover closeOnEscape={false} onCloseRequested={onCloseRequested} />);
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(onCloseRequested).not.toHaveBeenCalled();
+    });
+
+    it('closes only the floating element on a press outside', () => {
+      const onCloseRequested = vi.fn();
+
+      render(<ModalWithPopover onCloseRequested={onCloseRequested} />);
+
+      act(() => {
+        fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      });
+
+      expect(screen.getByTestId('popover').dataset.state).toBe('closed');
+      expect(onCloseRequested).not.toHaveBeenCalled();
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+
+      expect(onCloseRequested).toHaveBeenCalledOnce();
+    });
+  });
+
   describe('callbacks', () => {
     it('calls the latest onCloseRequested after a re-render', () => {
       const first = vi.fn();
@@ -44,7 +121,7 @@ describe('Modal', () => {
       const { rerender } = render(modalElement({ onClickOutside: first }));
 
       rerender(modalElement({ onClickOutside: second }));
-      fireEvent.mouseDown(document.body);
+      fireEvent.pointerDown(document.body);
 
       expect(first).not.toHaveBeenCalled();
       expect(second).toHaveBeenCalledTimes(1);

@@ -20,7 +20,8 @@ export const useEscape = ({ callback, disabled, capture = false }: UseEscapePara
     }
 
     const escapeHandler = (event: KeyboardEvent) => {
-      if (isEscapeKeyPressed(event)) {
+      // Already handled: by a widget, or by a floating layer that closed with this Escape.
+      if (isEscapeKeyPressed(event) && !event.defaultPrevented) {
         onEscapeRef.current(event);
       }
     };

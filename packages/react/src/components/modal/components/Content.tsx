@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useRef } from 'react';
 
+import { hasBlockingLayers } from '@/components/floating/helpers/layerStack';
 import type { JarlComponent } from '@/utils/types/types';
 
 import { useClickOutside } from '../../../hooks/useClickOutside';
@@ -72,11 +73,7 @@ export const Content: JarlComponent<ContentProps> = ({ className, children }) =>
         `[role="dialog"]:not([id="${contentId}"]), [role="alertdialog"]:not([id="${contentId}"])`,
       );
 
-      const existNestedAnchoredElement = modalPortalRef.current?.querySelector(
-        '[data-anchor-id] > [data-state]',
-      );
-
-      if (!(existNestedDialog || existNestedAnchoredElement)) {
+      if (!existNestedDialog) {
         onCloseRequested();
       }
     }
@@ -84,6 +81,11 @@ export const Content: JarlComponent<ContentProps> = ({ className, children }) =>
 
   const onEscape = useCallback(
     (event: KeyboardEvent) => {
+      // A floating element is open, maybe one that does not close on Escape: it goes first.
+      if (hasBlockingLayers()) {
+        return;
+      }
+
       if (onEscapeProp) {
         onEscapeProp({ animationState, event });
       } else {
@@ -95,6 +97,10 @@ export const Content: JarlComponent<ContentProps> = ({ className, children }) =>
 
   const onClickOutside = useCallback(
     (event: MouseEvent | TouchEvent) => {
+      if (hasBlockingLayers()) {
+        return;
+      }
+
       if (onClickOutsideProp) {
         onClickOutsideProp({ animationState, event });
       } else {

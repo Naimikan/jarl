@@ -1,4 +1,4 @@
-import type { RefCallback, RefObject } from 'react';
+import type { HTMLAttributes, Ref, RefCallback, RefObject } from 'react';
 
 /**
  * Why the open state is changing. `parent-close`: a floating element that contains this one has
@@ -69,6 +69,13 @@ export interface UseFloatingProps {
   restoreFocus?: boolean;
 }
 
+/**
+ * Props of yours for an element of the hook, passed to `getFloatingProps` or `getTriggerProps`. Your
+ * handlers run before the hook's, and calling `event.preventDefault()` in one skips the hook's. Your
+ * `ref` is set too, and your `style` is merged with the hook's.
+ */
+export type FloatingUserProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
+
 /** Props to spread on the floating element. */
 export interface FloatingElementProps {
   /** Present while the element is leaving: the styles to end the exit animation at. */
@@ -91,14 +98,23 @@ export interface FloatingTriggerProps {
 }
 
 export interface UseFloatingReturn {
-  floatingProps: FloatingElementProps;
+  /**
+   * Returns the props to spread on the floating element, merged with yours. Pass your own props here,
+   * not next to the spread, so they do not replace the hook's.
+   */
+  getFloatingProps: <P extends FloatingUserProps = FloatingUserProps>(
+    props?: P,
+  ) => Omit<P, keyof FloatingElementProps> & FloatingElementProps;
+  /**
+   * Returns the props to spread on the element that toggles the floating element, if there is one,
+   * merged with yours. A press on it is not a press outside, so it does not close the element right
+   * before the element's own click opens it again.
+   */
+  getTriggerProps: <P extends FloatingUserProps = FloatingUserProps>(
+    props?: P,
+  ) => Omit<P, keyof FloatingTriggerProps> & FloatingTriggerProps;
   /** Whether the element is open, or opening. `false` as soon as it starts to close. */
   open: boolean;
   /** Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. */
   setOpen: (open: boolean) => void;
-  /**
-   * Spread on the element that toggles the floating element, if there is one. A press on it is not a
-   * press outside, so it does not close the element right before the element's own click opens it again.
-   */
-  triggerProps: FloatingTriggerProps;
 }

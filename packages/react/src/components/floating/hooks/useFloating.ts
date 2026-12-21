@@ -11,9 +11,11 @@ import {
   pushLayer,
   type UserDismissReason,
 } from '../helpers/layerStack';
+import { createRefComposer, mergeProps } from '../helpers/mergeProps';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
   FloatingOpenChangeDetails,
+  FloatingUserProps,
   UseFloatingProps,
   UseFloatingReturn,
 } from '../types/Floating.types';
@@ -32,9 +34,17 @@ const getActiveElement = (root: Document | ShadowRoot): Element | null => {
   return active?.shadowRoot ? (getActiveElement(active.shadowRoot) ?? active) : active;
 };
 
+/** For hooks built on this one; not part of the public API. */
+export interface FloatingInternals {
+  /** Whether the element is open only while the pointer or the focus is on something. */
+  isTransient?: () => boolean;
+}
+
+const notTransient = () => false;
+
 /**
  * The behavior of any element that floats above the page, with no markup and no styles. Spread
- * `floatingProps` on your element.
+ * `getFloatingProps()` on your element.
  *
  * The element is a `popover="manual"`: the browser shows it in the top layer, above everything and
  * outside any `overflow`, without moving it in the DOM. The hook keeps a stack of the open floating
@@ -47,18 +57,24 @@ const getActiveElement = (root: Document | ShadowRoot): Element | null => {
  * animations, it does not wait.
  *
  * @example
- * const { open, setOpen, floatingProps, triggerProps } = useFloating();
+ * const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
  *
  * return (
  *   <>
- *     <button type="button" {...triggerProps} onClick={() => setOpen(!open)}>
+ *     <button type="button" {...getTriggerProps({ onClick: () => setOpen(!open) })}>
  *       Notifications
  *     </button>
- *     <div {...floatingProps}>…</div>
+ *     <div {...getFloatingProps()}>…</div>
  *   </>
  * );
  */
-export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => {
+export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn =>
+  useFloatingInternal(props);
+
+export const useFloatingInternal = (
+  props: UseFloatingProps,
+  { isTransient: isTransientOption = notTransient }: FloatingInternals = {},
+): UseFloatingReturn => {
   const {
     closeOnEscape = true,
     closeOnOutsidePress = true,
@@ -81,6 +97,8 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
 
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [composeElementRef] = useState(() => createRefComposer(setElement));
+  const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
 
   const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
   const [previousOpen, setPreviousOpen] = useState(open);
@@ -115,6 +133,8 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     (path: EventTarget[]) =>
       (element !== null && path.includes(element)) || (trigger !== null && path.includes(trigger)),
   );
+
+  const isTransient = useEffectEvent(() => isTransientOption());
 
   const finishOpening = useEffectEvent(() => onOpened?.());
 
@@ -236,23 +256,25 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
       return;
     }
 
-    const layer: Layer = { contains: containsPath, dismiss, element, isDismissable };
+    const layer: Layer = { contains: containsPath, dismiss, element, isDismissable, isTransient };
 
     return pushLayer(layer);
   }, [element, open]);
 
   return {
-    floatingProps: {
-      ref: setElement,
-      id,
-      popover: 'manual',
-      ...(initialFocus ? { tabIndex: -1 } : {}),
-      'data-state': open ? 'open' : 'closed',
-      ...(phase === 'starting' ? { 'data-starting-style': '' } : {}),
-      ...(phase === 'ending' ? { 'data-ending-style': '', inert: true } : {}),
-    },
+    getFloatingProps: <P extends FloatingUserProps>(user?: P) =>
+      mergeProps(user, {
+        ref: composeElementRef(user?.ref),
+        id,
+        popover: 'manual' as const,
+        ...(initialFocus ? { tabIndex: -1 as const } : {}),
+        'data-state': open ? ('open' as const) : ('closed' as const),
+        ...(phase === 'starting' ? { 'data-starting-style': '' as const } : {}),
+        ...(phase === 'ending' ? { 'data-ending-style': '' as const, inert: true } : {}),
+      }),
+    getTriggerProps: <P extends FloatingUserProps>(user?: P) =>
+      mergeProps(user, { ref: composeTriggerRef(user?.ref) }),
     open,
     setOpen,
-    triggerProps: { ref: setTrigger },
   };
 };

@@ -33,12 +33,12 @@ export const useClickOutside = ({
       }
     };
 
-    window.addEventListener('mousedown', clickOutsideHandler);
-    window.addEventListener('touchstart', clickOutsideHandler);
+    // `pointerdown` covers mouse, pen and touch. Captured on the window, it runs before the floating
+    // layers' own listener on the document, while they are still open.
+    window.addEventListener('pointerdown', clickOutsideHandler, true);
 
     return () => {
-      window.removeEventListener('mousedown', clickOutsideHandler);
-      window.removeEventListener('touchstart', clickOutsideHandler);
+      window.removeEventListener('pointerdown', clickOutsideHandler, true);
     };
   }, [disabled, rootElement]);
 };

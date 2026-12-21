@@ -19,6 +19,11 @@ export interface Layer {
   /** The floating element. A layer whose element is inside another one closes with it. */
   element: Element;
   isDismissable: (reason: UserDismissReason) => boolean;
+  /**
+   * Whether the layer only shows while the pointer or the focus is on something, as a tooltip does. A
+   * press outside the layers below closes them too, and a press on its trigger is not inside it.
+   */
+  isTransient: () => boolean;
 }
 
 interface Registry {
@@ -65,11 +70,31 @@ const installListeners = (registry: Registry): (() => void) => {
   // which the browser only fires when the finger did not move.
   let lastPointerType = '';
 
+  // From the top down: a press outside a layer closes it, and goes on to the layer below only if the
+  // layer was transient. Otherwise a tooltip open on top would keep a menu below it from closing.
   const pressOutside = (event: Event) => {
-    const layer = top(registry);
+    const path = event.composedPath();
 
-    if (layer?.isDismissable('outside-press') && !layer.contains(event.composedPath())) {
+    for (const layer of registry.layers.slice().reverse()) {
+      const transient = layer.isTransient();
+
+      if (layer.contains(path)) {
+        if (transient) {
+          continue;
+        }
+
+        return;
+      }
+
+      if (!layer.isDismissable('outside-press')) {
+        return;
+      }
+
       layer.dismiss('outside-press', event);
+
+      if (!transient) {
+        return;
+      }
     }
   };
 
@@ -154,8 +179,12 @@ export const pushLayer = (layer: Layer): (() => void) => {
   };
 };
 
-/** Whether the layer is the one on top of the stack. */
-export const isTopLayer = (layer: Layer): boolean => top(getRegistry()) === layer;
+/**
+ * Whether a layer that is not transient is open, in any copy of Jarl. A modal that is not on the stack
+ * asks this before closing on Escape or a press outside, so one of them closes one thing.
+ */
+export const hasBlockingLayers = (): boolean =>
+  getRegistry().layers.some((layer) => !layer.isTransient());
 
 /**
  * Keeps the page from scrolling until the returned function is called. Locks from several layers, in
