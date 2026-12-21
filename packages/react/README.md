@@ -43,6 +43,9 @@ To use the official theme, load its stylesheet once, at the root of your applica
 @import "@jarl/theme/index.css";
 ```
 
+Some components rely on newer browser features, such as the Popover API: see
+[Browser support](https://naimikan.github.io/jarl/docs/get-started/installation/#browser-support).
+
 ## Documentation
 
 Components, examples and accessibility notes: **[naimikan.github.io/jarl](https://naimikan.github.io/jarl/)**.

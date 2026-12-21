@@ -171,10 +171,7 @@ export type DialogPartRenderProps = HTMLAttributes<HTMLElement> & {
   ref?: RefCallback<HTMLElement>;
 };
 
-/**
- * The ref of a part that takes `render`. It points at the element rendered, which `render` may
- * change, so it is typed as any element.
- */
+/** Typed as any element: `render` may change the element a part renders. */
 interface DialogPartRef {
   /** The element rendered: the default one, or the one in `render`. */
   ref?: Ref<HTMLElement>;

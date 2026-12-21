@@ -1,6 +1,6 @@
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from 'react';
 
-import { isDefinedAndNotNull } from '../utils/assert/isDefinedAndNotNull';
+import { isDefinedAndNotNull } from '@/utils/assert/isDefinedAndNotNull';
 
 export interface IsControlledStateParams<T> {
   defaultValue: T;
