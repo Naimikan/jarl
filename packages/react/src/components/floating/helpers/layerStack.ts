@@ -206,13 +206,6 @@ export const pushLayer = (layer: Layer): (() => void) => {
   };
 };
 
-/**
- * Whether a layer that is not transient is open, in any copy of Jarl. A modal that is not on the stack
- * asks this before closing on Escape or a press outside, so one of them closes one thing.
- */
-export const hasBlockingLayers = (): boolean =>
-  getRegistry().layers.some((layer) => !layer.isTransient());
-
 const KEEP_ACTIVE = new Set(['LINK', 'META', 'SCRIPT', 'STYLE', 'TEMPLATE']);
 const LIVE_ROLES = new Set(['alert', 'log', 'status']);
 

@@ -11,7 +11,8 @@ const isHandler = (key: string, value: unknown): value is (event: Event) => void
 /**
  * Merges the consumer's props with the hook's: the consumer's handlers run first and can stop the
  * hook's with `event.preventDefault()`, the styles are merged with the hook's winning, and for anything
- * else the hook's value wins. The `ref` is left to the caller.
+ * else the hook's value wins. A hook that sets `ref` composes the consumer's itself; otherwise the
+ * consumer's is kept.
  */
 export const mergeProps = <User extends object, Hook extends Props>(
   userProps: User | undefined,
@@ -22,8 +23,8 @@ export const mergeProps = <User extends object, Hook extends Props>(
   }
 
   const user = userProps as Props;
-  const { ref: _ref, ...rest } = user;
-  const merged: Props = { ...rest, ...hook };
+  const { ref, ...rest } = user;
+  const merged: Props = 'ref' in hook || !ref ? { ...rest, ...hook } : { ...rest, ref, ...hook };
 
   for (const [key, value] of Object.entries(hook)) {
     const own = user[key];

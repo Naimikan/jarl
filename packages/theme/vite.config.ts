@@ -38,9 +38,6 @@ export const generateCssVars = ({ tokensObj, prefix }: GenerateCssVarsParams) =>
 const DIST_DIR = path.resolve(import.meta.dirname, 'dist');
 const COMPONENTS_DIR = path.resolve(import.meta.dirname, 'src/components');
 
-// Still define variables in `:root` outside the layer: they move in with their migration (AGENTS.md).
-const UNLAYERED_PENDING_MIGRATION = new Set(['modal']);
-
 // Everything the theme defines lives in the `jarl` layer, so the consumer's unlayered CSS always wins.
 // Braces inside strings are not understood: unbalanced braces fail too, so nothing is skipped silently.
 const assertLayered = (css: string, source: string) => {
@@ -141,11 +138,9 @@ const buildCssFiles = () => {
     if (fs.existsSync(stylesRoute)) {
       const componentCss = fs.readFileSync(`${each.parentPath}/${each.name}/styles.css`, 'utf-8');
 
-      if (!UNLAYERED_PENDING_MIGRATION.has(each.name)) {
-        assertLayered(componentCss, `${each.name}/styles.css`);
-        fs.writeFileSync(path.join(DIST_DIR, `${each.name}.css`), componentCss, 'utf8');
-        componentEntries.push(`./${each.name}.css`);
-      }
+      assertLayered(componentCss, `${each.name}/styles.css`);
+      fs.writeFileSync(path.join(DIST_DIR, `${each.name}.css`), componentCss, 'utf8');
+      componentEntries.push(`./${each.name}.css`);
 
       componentsCss += `${componentCss}`;
     }

@@ -1,6 +1,0 @@
-.jarl-modal__header {
-  display: flex;
-  flex: 0 1 0%;
-  padding-block: var(--jarl-modal-header-py, 1rem 0.5rem);
-  padding-inline: var(--jarl-modal-header-px, 1rem 3rem);
-}

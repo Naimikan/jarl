@@ -73,7 +73,8 @@ export interface UseFloatingProps {
   /**
    * Whether focus goes back to where it was before opening, when it is inside the element or lost
    * (on `<body>`) at the time it closes. A ref: focus goes to that element instead, for when the one
-   * that opened it is gone (a deleted row). After a press outside, focus stays where the press put it.
+   * that opened it is gone (a deleted row). After a press outside, focus stays where the press put it,
+   * except behind a modal dialog, where the page is inert and focus goes back as after Escape.
    *
    * @default true
    */

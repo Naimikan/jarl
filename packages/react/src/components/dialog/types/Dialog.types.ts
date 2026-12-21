@@ -1,11 +1,20 @@
-import type { MouseEvent, RefCallback, RefObject } from 'react';
+import type {
+  ComponentPropsWithRef,
+  HTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  RefCallback,
+  RefObject,
+} from 'react';
 
+import type { ButtonProps } from '@/components/button/types/Button.types';
 import type {
   FloatingElementProps,
   FloatingOpenChangeReason,
   FloatingTriggerProps,
   FloatingUserProps,
 } from '@/components/floating/types/Floating.types';
+import type { RenderProp } from '@/utils/types/types';
 
 /**
  * Why the open state is changing: a reason of `useFloating`, a press on the trigger, or a press on a
@@ -103,7 +112,7 @@ export interface DialogElementProps extends FloatingElementProps {
 }
 
 /** Props to spread on the element that opens the dialog. */
-export interface DialogTriggerProps extends FloatingTriggerProps {
+export interface DialogTriggerElementProps extends FloatingTriggerProps {
   'aria-controls': string;
   'aria-expanded': boolean;
   'aria-haspopup': 'dialog';
@@ -112,14 +121,14 @@ export interface DialogTriggerProps extends FloatingTriggerProps {
 }
 
 /** Props to spread on the title or the description of the dialog. */
-export interface DialogLabelProps {
+export interface DialogLabelElementProps {
   id: string;
   /** Tells the dialog the element is there, so it points to it with `aria-labelledby` or `aria-describedby`. */
   ref: RefCallback<HTMLElement>;
 }
 
 /** Props to spread on a button that closes the dialog. */
-export interface DialogCloseProps {
+export interface DialogCloseElementProps {
   onClick: (event: MouseEvent<HTMLElement>) => void;
 }
 
@@ -129,20 +138,82 @@ type Getter<Own> = <P extends FloatingUserProps = Record<never, never>>(
 
 export interface UseDialogReturn {
   /** Returns the props to spread on a button that closes the dialog, merged with yours. */
-  getCloseProps: Getter<DialogCloseProps>;
+  getCloseProps: Getter<DialogCloseElementProps>;
   /** Returns the props to spread on the description, merged with yours. */
-  getDescriptionProps: Getter<DialogLabelProps>;
+  getDescriptionProps: Getter<DialogLabelElementProps>;
   /**
    * Returns the props to spread on the dialog element, merged with yours. Pass your own props here,
    * not next to the spread, so they do not replace the hook's.
    */
   getDialogProps: Getter<DialogElementProps>;
   /** Returns the props to spread on the title, any heading of yours, merged with yours. */
-  getTitleProps: Getter<DialogLabelProps>;
+  getTitleProps: Getter<DialogLabelElementProps>;
   /** Returns the props to spread on the element that opens the dialog, merged with yours. */
-  getTriggerProps: Getter<DialogTriggerProps>;
+  getTriggerProps: Getter<DialogTriggerElementProps>;
   /** Whether the dialog is open, or opening. `false` as soon as it starts to close. */
   open: boolean;
   /** Opens or closes the dialog. Calls `onOpenChange` with the reason `programmatic`. */
   setOpen: (open: boolean) => void;
+}
+
+/** Props of the `Dialog` root: the options of `useDialog`, and the parts as children. */
+export interface DialogProps extends UseDialogProps {
+  /** The parts of the dialog: `DialogTrigger`, `DialogContent` and what goes inside it. */
+  children?: ReactNode;
+}
+
+/**
+ * The props a part passes to the element it renders through `render`. The ref is a callback, so it
+ * fits any element.
+ */
+export type DialogPartRenderProps = HTMLAttributes<HTMLElement> & {
+  ref?: RefCallback<HTMLElement>;
+};
+
+interface DialogButtonProps {
+  /**
+   * Whether the element rendered is a native `<button>`. Set it to `false` when `render` renders
+   * another element, so the part adds `role="button"`, `tabIndex` and keyboard activation.
+   *
+   * @default true
+   */
+  nativeButton?: boolean;
+}
+
+/** Props of `DialogTrigger`: those of `Button`, plus `render`. */
+export interface DialogTriggerProps extends ButtonProps, DialogButtonProps {
+  /**
+   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
+   * trigger's props merged into its own; a function gets them to spread.
+   */
+  render?: RenderProp<DialogPartRenderProps>;
+}
+
+export type DialogContentProps = ComponentPropsWithRef<'div'>;
+
+export interface DialogTitleProps extends ComponentPropsWithRef<'h2'> {
+  /**
+   * The heading to render instead of the `<h2>`, such as `<h3 />` where the page outline needs
+   * another level. An element gets the title's props merged into its own; a function gets them to
+   * spread.
+   */
+  render?: RenderProp<DialogPartRenderProps>;
+}
+
+export interface DialogDescriptionProps extends ComponentPropsWithRef<'p'> {
+  /**
+   * The element to render instead of the `<p>`, such as a `<div>` for a description with several
+   * paragraphs. An element gets the description's props merged into its own; a function gets them to
+   * spread.
+   */
+  render?: RenderProp<DialogPartRenderProps>;
+}
+
+/** Props of `DialogClose`: those of `Button`, plus `render`. */
+export interface DialogCloseProps extends ButtonProps, DialogButtonProps {
+  /**
+   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
+   * close button's props merged into its own; a function gets them to spread.
+   */
+  render?: RenderProp<DialogPartRenderProps>;
 }

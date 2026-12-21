@@ -2,8 +2,8 @@
 
 Button is the reference implementation. Every new component follows the same rules.
 
-The other components (`Input`, `Modal`) predate these rules and are being
-migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not copy them.
+`Input` predates these rules and is being migrated; [AGENTS.md](../../AGENTS.md) lists where it still
+differs. Do not copy it.
 
 ## Layers
 
@@ -16,7 +16,8 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
 1. Every part renders **one** element, spreads `...rest`, forwards `ref` and merges `className`.
    Exception: a form control with a label as `children` (`Checkbox`) wraps itself in a fixed `<label>`
    with its own `jarl-<name>-label` class. That label takes no props: `ref`, `className` and the rest
-   still go to the control.
+   still go to the control. A root that only holds state for its parts (`Dialog`) renders no element
+   and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler runs.
 3. Do not reimplement what the browser already does. Keyboard logic only runs when the hook is told
@@ -33,7 +34,7 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
 7. Nothing reads `ref.current` during render and nothing touches `document` / `window` in render.
 8. No `querySelector` to coordinate components. Use context or a shared registry.
 9. Default classes (`jarl-<name>`) exist only as the theme's contract. Document them.
-10. Public API = hook + component + types, exported by name (no static properties like `Modal.Content`).
+10. Public API = hook + component + types, exported by name (no static properties like `Dialog.Content`).
 11. `'use client'` goes on every module that uses React state/effects/context **and is reachable from a public
     entry point** (components, and the hooks we export). Not on utils, constants, helpers or internal hooks:
     those values would become client references when imported from a Server Component.
