@@ -99,6 +99,15 @@ Writing rules:
 - Every claim is checked against the source and the tests; nothing describes planned behavior as if it
   existed.
 
+A hook family in `src/utilities` gets its page in `apps/website/content/docs/utilities/<name>/`, in the
+same order, titled with the hook's name (`# useFloating`).
+
+Add the page to `NAVIGATION` in `apps/website/constants/index.ts`: a component in its group of the
+Components section (Actions, Forms, Overlays...), a utility in Utilities. The sidebar, the previous and
+next links, the sitemap and the static pages all come from that list. Give the story the same place
+(`title: 'Components/Forms/Checkbox'`, `'Utilities/useFloating'`); the story of a component's hook goes
+next to the component (`'Components/Overlays/useDialog'`).
+
 ## Versioning and changesets
 
 `@jarl/react` and `@jarl/theme` are released together and always share a version number (`fixed` in
@@ -134,9 +143,9 @@ Button: Only activate on Space key up when the key went down on the same element
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
 - [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx`, and its entry in `.size-limit.mjs`
-- [ ] A story in `apps/playground/src/stories`
+- [ ] A story in `apps/playground/src/stories`, titled after its place in the sidebar
 - [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
-- [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables
+- [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] A changeset, starting with the component name (see "Versioning and changesets")
 - [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `pnpm lint`
 

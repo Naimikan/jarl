@@ -8,7 +8,7 @@ import {
 } from '@jarl/react/input';
 
 const meta = {
-  title: 'JARL/InputNumber',
+  title: 'Components/Forms/InputNumber',
   component: InputNumber,
   parameters: {
     layout: 'centered',

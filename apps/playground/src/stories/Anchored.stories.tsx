@@ -29,7 +29,7 @@ const Demo = ({ children, className = 'anchored-panel', label, ...options }: Dem
 };
 
 const meta = {
-  title: 'JARL/Anchored',
+  title: 'Utilities/useAnchored',
   component: Demo,
   parameters: { layout: 'centered' },
   args: {

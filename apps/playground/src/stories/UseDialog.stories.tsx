@@ -33,7 +33,7 @@ const StoryDialog = ({ children, label, ...options }: StoryDialogProps) => {
 };
 
 const meta = {
-  title: 'JARL/useDialog',
+  title: 'Components/Overlays/useDialog',
   component: StoryDialog,
   parameters: { layout: 'centered' },
   args: {

@@ -22,7 +22,7 @@ const NonNativeCheckbox = ({ children, ...props }: NonNativeCheckboxProps) => {
 };
 
 const meta = {
-  title: 'JARL/Checkbox',
+  title: 'Components/Forms/Checkbox',
   component: Checkbox,
   parameters: {
     layout: 'centered',

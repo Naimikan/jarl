@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { NAVIGATION } from '@/constants';
+import { DOCS_HOME_HREF } from '@/constants';
 
-const defaultDocsUrl = NAVIGATION.find((each) => each.label === 'Get Started')?.items[0].href;
-
-const NAV_ITEMS = [{ title: 'Docs', href: defaultDocsUrl ?? '/', section: '/docs' }];
+const NAV_ITEMS = [{ title: 'Docs', href: DOCS_HOME_HREF, section: '/docs' }];
 
 export const NavLinks = () => {
   const pathname = usePathname();
