@@ -13,7 +13,7 @@ const normalize = (path: string) => (path.endsWith('/') ? path.slice(0, -1) : pa
 // The sidebar scrolls on its own: a page deep in the list loads with its link in view. `container`
 // keeps the page itself from scrolling where the browser supports it; elsewhere the sticky sidebar is
 // already in view, so only the sidebar moves.
-const scrollIntoList = (link: HTMLAnchorElement | null) => {
+export const scrollIntoList = (link: HTMLElement | null | undefined) => {
   link?.scrollIntoView({ block: 'nearest', container: 'nearest' } as ScrollIntoViewOptions);
 };
 

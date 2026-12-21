@@ -7,7 +7,7 @@ import { useEffect, useId, useState } from 'react';
 import { Button } from '@jarl/react/button';
 import { buttonTheme } from '@jarl/theme';
 
-import { DocsNavigation } from './DocsNavigation';
+import { DocsNavigation, scrollIntoList } from './DocsNavigation';
 import { NavLinks } from './HeaderNavLinks';
 
 import './MobileNav.css';
@@ -51,6 +51,14 @@ export const MobileNav = () => {
     for (const element of covered) {
       element.inert = true;
     }
+
+    // The link of the current page mounted while the panel was hidden, so it could not scroll then.
+    // The class leaves out the header's Docs link, which is also the current page.
+    scrollIntoList(
+      document
+        .getElementById(panelId)
+        ?.querySelector<HTMLElement>('.docs-nav__link[aria-current="page"]'),
+    );
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);

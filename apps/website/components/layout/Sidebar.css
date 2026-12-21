@@ -7,6 +7,7 @@
   padding-inline-end: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: 2.5rem;
   scrollbar-width: thin;
 }
 
