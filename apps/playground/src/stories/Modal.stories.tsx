@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { AnchoredElement } from '@jarl/react/anchored-element';
 import { Button } from '@jarl/react/button';
+import { useAnchored } from '@jarl/react/floating';
 import { Modal } from '@jarl/react/modal';
 
 const meta = {
@@ -193,7 +193,23 @@ export const Nested: Story = {
   },
 };
 
-export const WithAnchoredElement: Story = {
+// An anchored element inside the modal: the browser shows it in the top layer, above the modal.
+const Tip = () => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
+  const floatingProps = getFloatingProps();
+  const triggerProps = getTriggerProps();
+
+  return (
+    <>
+      <button type="button" {...triggerProps}>
+        Ey, listen! Click me!
+      </button>
+      <span {...floatingProps}>Wow!</span>
+    </>
+  );
+};
+
+export const WithAnchored: Story = {
   render: () => {
     const [isOpened, setIsOpened] = useState(false);
 
@@ -306,56 +322,50 @@ export const WithAnchoredElement: Story = {
               eam. His putant aeterno interesset at. Usu ea mundi tincidunt, omnium virtute
               aliquando ius ex. Ea aperiri sententiae duo. Usu nullam dolorum quaestio ei, sit vidit
               facilisis ea. Per ne impedit iracundia neglegentur. Consetetur neglegentur eum ut, vis
-              animal legimus inimicus id. At quaeque{' '}
-              <AnchoredElement content="Wow!" triggerEvents="click">
-                <span style={{ display: 'inline-block', color: 'blue' }}>
-                  Ey, listen! Click me!
-                </span>
-              </AnchoredElement>{' '}
-              ius, sed at integre persius verterem. Sit summo tibique at, eam et fugit complectitur,
-              vis te natum vivendum mandamus. Iudico quodsi cum ad, dicit everti sensibus in sea, ea
-              eius paulo deterruisset pri. Pro id aliquam hendrerit definitiones. Per et legimus
-              delectus. In mel saperet expetendis. Vitae urbanitas sadipscing nec ut, at vim quis
-              lorem labitur. Exerci electram has et, vidit solet tincidunt quo ad, moderatius
-              contentiones nec no. Nam et puto abhorreant scripserit, et cum inimicus accusamus. At
-              cum soleat disputationi, quo veri admodum vituperata ad. Ea vix ceteros complectitur,
-              vel cu nihil nullam. Nam placerat oporteat molestiae ei, an putant albucius qui.
-              Oblique menandri ei his, mei te mazim oportere comprehensam. His audiam deserunt in,
-              eum ubique voluptatibus te. In reque dicta usu. Ne rebum dissentiet eam, vim omnis
-              deseruisse id. Ullum deleniti vituperata at quo, insolens complectitur te eos, ea pri
-              dico munere propriae. Vel ferri facilis ut, qui paulo ridens praesent ad. Possim
-              alterum qui cu. Accusamus consulatu ius te, cu decore soleat appareat usu. No his
-              munere interesset. At soluta accusam gloriatur eos, ferri commodo sed id, ei tollit
-              legere nec. Eum et iudico graecis, cu zzril instructior per, usu at augue epicurei.
-              Saepe scaevola takimata vix id. Errem dictas posidonium id vis, ne modo affert
-              incorrupte eos. Expetenda tincidunt in sed, ex partem placerat sea, porro commodo ex
-              eam. His putant aeterno interesset at. Usu ea mundi tincidunt, omnium virtute
-              aliquando ius ex. Ea aperiri sententiae duo. Usu nullam dolorum quaestio ei, sit vidit
-              facilisis ea. Per ne impedit iracundia neglegentur. Consetetur neglegentur eum ut, vis
-              animal legimus inimicus id. At quaeque adversarium ius, sed at integre persius
-              verterem. Sit summo tibique at, eam et fugit complectitur, vis te natum vivendum
-              mandamus. Iudico quodsi cum ad, dicit everti sensibus in sea, ea eius paulo
-              deterruisset pri. Pro id aliquam hendrerit definitiones. Per et legimus delectus. In
-              mel saperet expetendis. Vitae urbanitas sadipscing nec ut, at vim quis lorem labitur.
-              Exerci electram has et, vidit solet tincidunt quo ad, moderatius contentiones nec no.
-              Nam et puto abhorreant scripserit, et cum inimicus accusamus. At cum soleat
-              disputationi, quo veri admodum vituperata ad. Ea vix ceteros complectitur, vel cu
-              nihil nullam. Nam placerat oporteat molestiae ei, an putant albucius qui. Oblique
-              menandri ei his, mei te mazim oportere comprehensam. His audiam deserunt in, eum
-              ubique voluptatibus te. In reque dicta usu. Ne rebum dissentiet eam, vim omnis
-              deseruisse id. Ullum deleniti vituperata at quo, insolens complectitur te eos, ea pri
-              dico munere propriae. Vel ferri facilis ut, qui paulo ridens praesent ad. Possim
-              alterum qui cu. Accusamus consulatu ius te, cu decore soleat appareat usu. No his
-              munere interesset. At soluta accusam gloriatur eos, ferri commodo sed id, ei tollit
-              legere nec. Eum et iudico graecis, cu zzril instructior per, usu at augue epicurei.
-              Saepe scaevola takimata vix id. Errem dictas posidonium id vis, ne modo affert
-              incorrupte eos. Expetenda tincidunt in sed, ex partem placerat sea, porro commodo ex
-              eam. His putant aeterno interesset at. Usu ea mundi tincidunt, omnium virtute
-              aliquando ius ex. Ea aperiri sententiae duo. Usu nullam dolorum quaestio ei, sit vidit
-              facilisis ea. Per ne impedit iracundia neglegentur. Consetetur neglegentur eum ut, vis
-              animal legimus inimicus id. At quaeque adversarium ius, sed at integre persius
-              verterem. Sit summo tibique at, eam et fugit complectitur, vis te natum vivendum
-              mandamus. Iudico quodsi cum ad, dicit everti sensibus in sea, ea eius paulo
+              animal legimus inimicus id. At quaeque <Tip /> ius, sed at integre persius verterem.
+              Sit summo tibique at, eam et fugit complectitur, vis te natum vivendum mandamus.
+              Iudico quodsi cum ad, dicit everti sensibus in sea, ea eius paulo deterruisset pri.
+              Pro id aliquam hendrerit definitiones. Per et legimus delectus. In mel saperet
+              expetendis. Vitae urbanitas sadipscing nec ut, at vim quis lorem labitur. Exerci
+              electram has et, vidit solet tincidunt quo ad, moderatius contentiones nec no. Nam et
+              puto abhorreant scripserit, et cum inimicus accusamus. At cum soleat disputationi, quo
+              veri admodum vituperata ad. Ea vix ceteros complectitur, vel cu nihil nullam. Nam
+              placerat oporteat molestiae ei, an putant albucius qui. Oblique menandri ei his, mei
+              te mazim oportere comprehensam. His audiam deserunt in, eum ubique voluptatibus te. In
+              reque dicta usu. Ne rebum dissentiet eam, vim omnis deseruisse id. Ullum deleniti
+              vituperata at quo, insolens complectitur te eos, ea pri dico munere propriae. Vel
+              ferri facilis ut, qui paulo ridens praesent ad. Possim alterum qui cu. Accusamus
+              consulatu ius te, cu decore soleat appareat usu. No his munere interesset. At soluta
+              accusam gloriatur eos, ferri commodo sed id, ei tollit legere nec. Eum et iudico
+              graecis, cu zzril instructior per, usu at augue epicurei. Saepe scaevola takimata vix
+              id. Errem dictas posidonium id vis, ne modo affert incorrupte eos. Expetenda tincidunt
+              in sed, ex partem placerat sea, porro commodo ex eam. His putant aeterno interesset
+              at. Usu ea mundi tincidunt, omnium virtute aliquando ius ex. Ea aperiri sententiae
+              duo. Usu nullam dolorum quaestio ei, sit vidit facilisis ea. Per ne impedit iracundia
+              neglegentur. Consetetur neglegentur eum ut, vis animal legimus inimicus id. At quaeque
+              adversarium ius, sed at integre persius verterem. Sit summo tibique at, eam et fugit
+              complectitur, vis te natum vivendum mandamus. Iudico quodsi cum ad, dicit everti
+              sensibus in sea, ea eius paulo deterruisset pri. Pro id aliquam hendrerit
+              definitiones. Per et legimus delectus. In mel saperet expetendis. Vitae urbanitas
+              sadipscing nec ut, at vim quis lorem labitur. Exerci electram has et, vidit solet
+              tincidunt quo ad, moderatius contentiones nec no. Nam et puto abhorreant scripserit,
+              et cum inimicus accusamus. At cum soleat disputationi, quo veri admodum vituperata ad.
+              Ea vix ceteros complectitur, vel cu nihil nullam. Nam placerat oporteat molestiae ei,
+              an putant albucius qui. Oblique menandri ei his, mei te mazim oportere comprehensam.
+              His audiam deserunt in, eum ubique voluptatibus te. In reque dicta usu. Ne rebum
+              dissentiet eam, vim omnis deseruisse id. Ullum deleniti vituperata at quo, insolens
+              complectitur te eos, ea pri dico munere propriae. Vel ferri facilis ut, qui paulo
+              ridens praesent ad. Possim alterum qui cu. Accusamus consulatu ius te, cu decore
+              soleat appareat usu. No his munere interesset. At soluta accusam gloriatur eos, ferri
+              commodo sed id, ei tollit legere nec. Eum et iudico graecis, cu zzril instructior per,
+              usu at augue epicurei. Saepe scaevola takimata vix id. Errem dictas posidonium id vis,
+              ne modo affert incorrupte eos. Expetenda tincidunt in sed, ex partem placerat sea,
+              porro commodo ex eam. His putant aeterno interesset at. Usu ea mundi tincidunt, omnium
+              virtute aliquando ius ex. Ea aperiri sententiae duo. Usu nullam dolorum quaestio ei,
+              sit vidit facilisis ea. Per ne impedit iracundia neglegentur. Consetetur neglegentur
+              eum ut, vis animal legimus inimicus id. At quaeque adversarium ius, sed at integre
+              persius verterem. Sit summo tibique at, eam et fugit complectitur, vis te natum
+              vivendum mandamus. Iudico quodsi cum ad, dicit everti sensibus in sea, ea eius paulo
               deterruisset pri. Pro id aliquam hendrerit definitiones. Per et legimus delectus. In
               mel saperet expetendis. Vitae urbanitas sadipscing nec ut, at vim quis lorem labitur.
               Exerci electram has et, vidit solet tincidunt quo ad, moderatius contentiones nec no.

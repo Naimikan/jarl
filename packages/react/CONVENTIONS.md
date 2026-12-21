@@ -2,7 +2,7 @@
 
 Button is the reference implementation. Every new component follows the same rules.
 
-The other components (`Input`, `Modal`, `AnchoredElement`) predate these rules and are being
+The other components (`Input`, `Modal`) predate these rules and are being
 migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not copy them.
 
 ## Layers

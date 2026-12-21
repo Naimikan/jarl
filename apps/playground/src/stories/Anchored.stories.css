@@ -1,0 +1,51 @@
+.anchored-panel {
+  padding: 0.5rem 0.75rem;
+  margin: 8px;
+  color: var(--jarl-color-text);
+  background-color: var(--jarl-color-surface);
+  border: 1px solid var(--jarl-color-border);
+  border-radius: 0.375rem;
+}
+
+.anchored-tooltip {
+  padding: 0.25rem 0.5rem;
+  margin: 6px;
+  color: var(--jarl-color-on-inverse);
+  background-color: var(--jarl-color-inverse);
+  border: 0;
+  border-radius: 0.25rem;
+}
+
+.anchored-animated {
+  transition:
+    opacity 150ms,
+    translate 150ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-side="bottom"][data-starting-style] {
+    translate: 0 -4px;
+  }
+
+  &[data-side="top"][data-starting-style] {
+    translate: 0 4px;
+  }
+}
+
+.anchored-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 5rem 3rem;
+  padding: 5rem;
+}
+
+.anchored-scroll {
+  inline-size: 20rem;
+  block-size: 12rem;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px dashed var(--jarl-color-border-control);
+}

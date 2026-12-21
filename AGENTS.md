@@ -63,19 +63,18 @@ component.
 - Keep tree-shaking intact: one module per file in the output, no side effects at import time, no
   runtime dependencies.
 
-Pending migration: only `Button` and `Checkbox` follow these rules today. Do not copy the patterns below; each
+Pending migration: only `Button`, `Checkbox` and the floating hooks (`useFloating`, `useAnchored`) follow these rules today. Do not copy the patterns below; each
 component moves to the `Button` model:
 
-- `Input` (`BaseInput`, `InputNumberSuffix`), `Modal` and `AnchoredElement` import their own CSS. Their styles move to `@jarl/theme`.
+- `Input` (`BaseInput`, `InputNumberSuffix`) and `Modal` import their own CSS. Their styles move to `@jarl/theme`.
 - `Modal.Title` has an `as` prop, so it has its own generic `TitleComponent` type instead of `JarlComponent`.
-- `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports. `AnchoredElement`
-  has static `Positions` and `TriggerEvents`. Both declare them in a local `ModalComponent` /
-  `AnchoredElementComponent` type, and `biome.json` turns off `useNamingConvention` in those two files for it.
-- `Modal` has an `align` prop: a design prop that belongs to the theme (as a `data-*` attribute). `AnchoredElement`'s `position` is behavior and stays.
-- `AnchoredElement`'s trigger sets an inline `pointer-events: none` when disabled.
+- `Modal` exposes its parts as static properties (`Modal.Backdrop`...) instead of named exports. It
+  declares them in a local `ModalComponent` type, and `biome.json` turns off `useNamingConvention` in that
+  file for it.
+- `Modal` has an `align` prop: a design prop that belongs to the theme (as a `data-*` attribute).
 - `Input` and `Modal` have no axe-core or keyboard tests.
 - `internals/animation-state/index.ts` is an internal barrel.
-- `Input`, `Modal`, `AnchoredElement`, `Portal` and some modules in `hooks/` reach other folders of
+- `Input`, `Modal`, the internal `Portal` and some modules in `hooks/` reach other folders of
   `src` through relative paths (`../../../utils/...`) instead of the `@/` alias.
 
 Removing or renaming any of these props is a breaking change once the packages are published.
@@ -93,9 +92,8 @@ Removing or renaming any of these props is a breaking change once the packages a
 - Every text and border color meets WCAG 2.2 AA in both modes (`check:contrast`).
 - ESM only.
 
-Pending migration: the `Modal` and `AnchoredElement` files only define variables in `:root`,
-outside the `jarl` layer, and the build exempts them. They move into the layer along with the styles
-that come from `@jarl/react`.
+Pending migration: the `Modal` file only defines variables in `:root`, outside the `jarl` layer, and the
+build exempts it. It moves into the layer along with the styles that come from `@jarl/react`.
 
 ### Folder structure
 
@@ -111,7 +109,7 @@ that come from `@jarl/react`.
   relative nor a dependency or peer dependency, so `@/` never reaches consumers.
 - Hooks receive refs only (not elements, not "element or ref"). Pending: `useClickOutside`,
   `useDisableBackgroundScroll` and `useFocusTrap` still accept either, through `extractElementFromRef`,
-  which `useMutationObserver` and `Modal` also use. It is pending removal; do not use it in new code.
+  which `Modal` also uses. It is pending removal; do not use it in new code.
 
 ### Conventions
 

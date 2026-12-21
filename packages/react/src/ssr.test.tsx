@@ -6,14 +6,31 @@ import type { ReactElement } from 'react';
 
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
+import { useAnchored, useFloating } from './components/floating';
 import { Input, InputNumber } from './components/input';
 import { Modal } from './components/modal';
-import { AnchoredElement } from './internals/anchored-element';
 import { Portal } from './internals/portal';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 
 const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Accept</div>;
+
+const FloatingExample = ({ defaultOpen }: { defaultOpen: boolean }) => (
+  <div {...useFloating({ defaultOpen }).getFloatingProps()}>Panel</div>
+);
+
+const AnchoredExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ defaultOpen, openOn: 'click' });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Trigger
+      </button>
+      <div {...getFloatingProps()}>Tip</div>
+    </>
+  );
+};
 
 const ModalExample = ({ opened }: { opened: boolean }) => (
   <Modal onCloseRequested={() => {}} opened={opened}>
@@ -50,13 +67,11 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
   ['useCheckbox on a non-native element', <NonNativeCheckbox key="c" />, 'role="checkbox"'],
   ['Input', <Input key="i" name="name" />, 'jarl-input'],
   ['InputNumber', <InputNumber key="i" name="amount" />, 'jarl-input'],
-  [
-    'AnchoredElement closed',
-    <AnchoredElement content="Tip" key="a">
-      <button type="button">Trigger</button>
-    </AnchoredElement>,
-    'Trigger',
-  ],
+  // Floating elements stay where they are rendered: the browser shows them in the top layer.
+  ['useFloating closed', <FloatingExample defaultOpen={false} key="f" />, 'popover="manual"'],
+  ['useFloating open', <FloatingExample defaultOpen key="f" />, 'data-state="open"'],
+  ['useAnchored closed', <AnchoredExample defaultOpen={false} key="a" />, 'anchor-name:'],
+  ['useAnchored open', <AnchoredExample defaultOpen key="a" />, 'position-area:bottom'],
 ];
 
 // Portals render nothing on the server (there is no document to attach them to) and fill in after
@@ -91,16 +106,5 @@ describe('server rendering', () => {
 
   it.each(portals)('renders %s as nothing', (_name, element) => {
     expect(renderToString(element)).toBe('');
-  });
-
-  it('renders the trigger of an opened AnchoredElement, without its portaled content', () => {
-    const html = renderToString(
-      <AnchoredElement content="Tip" opened>
-        <button type="button">Trigger</button>
-      </AnchoredElement>,
-    );
-
-    expect(html).toContain('Trigger');
-    expect(html).not.toContain('Tip');
   });
 });

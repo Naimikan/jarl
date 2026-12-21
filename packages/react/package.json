@@ -36,10 +36,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./anchored-element": {
-      "types": "./dist/internals/anchored-element/index.d.ts",
-      "default": "./dist/internals/anchored-element/index.js"
-    },
     "./button": {
       "types": "./dist/components/button/index.d.ts",
       "default": "./dist/components/button/index.js"
@@ -59,10 +55,6 @@
     "./modal": {
       "types": "./dist/components/modal/index.d.ts",
       "default": "./dist/components/modal/index.js"
-    },
-    "./portal": {
-      "types": "./dist/internals/portal/index.d.ts",
-      "default": "./dist/internals/portal/index.js"
     },
     "./package.json": "./package.json"
   },
