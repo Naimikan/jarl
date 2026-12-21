@@ -138,9 +138,8 @@ Button: Only activate on Space key up when the key went down on the same element
 - [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables
 - [ ] A changeset, starting with the component name (see "Versioning and changesets")
+- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `pnpm lint`
 
 A public hook family that is not a component goes in `src/utilities/<name>/` and follows the same
 checklist, minus the parts about the component and the theme: its `index.ts` barrel, an entry in the
 `exports` of `package.json`, its hooks in `ssr.test.tsx` and its entry in `.size-limit.mjs`.
-
-- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `pnpm lint`
