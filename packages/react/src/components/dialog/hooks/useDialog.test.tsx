@@ -338,7 +338,7 @@ describe('useDialog', () => {
     );
 
     fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
-    fireEvent.click(screen.getByText('Page'), { detail: 1 });
+    fireEvent.pointerUp(screen.getByText('Page'), { pointerType: 'mouse' });
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
@@ -363,7 +363,7 @@ describe('useDialog', () => {
 
     open();
     fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
-    fireEvent.click(screen.getByText('Page'), { detail: 1 });
+    fireEvent.pointerUp(screen.getByText('Page'), { pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('closed');
   });
@@ -378,12 +378,12 @@ describe('useDialog', () => {
     );
 
     fireEvent.pointerDown(dialog(), { clientX: 150, clientY: 150, pointerType: 'mouse' });
-    fireEvent.click(dialog(), { clientX: 150, clientY: 150, detail: 1 });
+    fireEvent.pointerUp(dialog(), { clientX: 150, clientY: 150, pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('open');
 
     fireEvent.pointerDown(dialog(), { clientX: 20, clientY: 20, pointerType: 'mouse' });
-    fireEvent.click(dialog(), { clientX: 20, clientY: 20, detail: 1 });
+    fireEvent.pointerUp(dialog(), { clientX: 20, clientY: 20, pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('closed');
   });
@@ -402,7 +402,7 @@ describe('useDialog', () => {
     expect(dialog().getAttribute('aria-modal')).toBe('true');
 
     fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
-    fireEvent.click(document.body, { detail: 1 });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('open');
 
@@ -480,7 +480,7 @@ describe('useDialog', () => {
 
     const press = fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
 
-    fireEvent.click(document.body, { detail: 1 });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
     expect(press).toBe(false);
     expect(document.activeElement).toBe(screen.getByText('Open Settings'));

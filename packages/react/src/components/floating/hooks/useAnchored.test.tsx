@@ -446,7 +446,7 @@ describe('useAnchored', () => {
     expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
 
     fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
-    fireEvent.click(screen.getByText('Tooltip trigger'), { detail: 1 });
+    fireEvent.pointerUp(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
 
     expect(screen.getByTestId('menu').dataset.state).toBe('closed');
   });
@@ -554,7 +554,7 @@ describe('useAnchored', () => {
 
     fireEvent.click(trigger());
     fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
-    fireEvent.click(document.body, { detail: 1 });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
     fireEvent.click(screen.getByText('Open a'));
 
     expect(reasons).toEqual(['true click', 'false outside-press', 'true programmatic']);

@@ -109,9 +109,10 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
     return outside;
   };
 
-  // A press closes a layer when it ends, on `click`, and only if it started outside it too (WCAG 2.5.2,
-  // pointer cancellation): moving away before releasing cancels it, a text selection dragged out of
-  // the layer keeps it open, and a touch that scrolls fires no click.
+  // A press closes a layer when it ends, and only if it started outside it too (WCAG 2.5.2, pointer
+  // cancellation): moving back in before releasing cancels it, a text selection dragged out of the
+  // layer keeps it open, and a touch that scrolls ends in `pointercancel`. It is decided on
+  // `pointerup` rather than `click`, whose target is the element both ends share.
   let pressStart: Layer[] = [];
 
   const onPointerDown = (event: PointerEvent) => {
@@ -128,15 +129,10 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
     pressStart = [];
   };
 
-  const onClick = (event: MouseEvent) => {
+  const onPointerUp = (event: PointerEvent) => {
     const started = pressStart;
 
     pressStart = [];
-
-    // `detail` is 0 on a click from the keyboard: Enter on a button of the page is not a press outside.
-    if (event.detail === 0) {
-      return;
-    }
 
     for (const layer of outsideOf(event)) {
       if (!(started.includes(layer) && layer.isDismissable('outside-press'))) {
@@ -168,13 +164,13 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
 
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('pointercancel', onPointerCancel, true);
-  document.addEventListener('click', onClick, true);
+  document.addEventListener('pointerup', onPointerUp, true);
   document.addEventListener('keydown', onKeyDown);
 
   return () => {
     document.removeEventListener('pointerdown', onPointerDown, true);
     document.removeEventListener('pointercancel', onPointerCancel, true);
-    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('pointerup', onPointerUp, true);
     document.removeEventListener('keydown', onKeyDown);
   };
 };

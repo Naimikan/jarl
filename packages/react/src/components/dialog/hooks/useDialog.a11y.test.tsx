@@ -128,7 +128,7 @@ describe('useDialog accessibility', () => {
     expect(await runAxe(container)).toEqual([]);
 
     fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
-    fireEvent.click(document.body, { detail: 1 });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
     expect(screen.getByRole('alertdialog')).toBeTruthy();
 
