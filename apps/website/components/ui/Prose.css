@@ -160,11 +160,14 @@
 
   /* Generated prop tables (`ApiTable`): the description holds whole JSDoc paragraphs and lists. */
   .api-table {
-    /* Fixed widths: with the automatic layout, a long function type takes the room of the description. */
+    /* Fixed widths: with the automatic layout, a long function type takes the room of the description.
+     * The name and default columns fit the longest prop name (`closeOnOutsidePress`) and a quoted
+     * default (`'dialog'`), so they hold their room however narrow the table gets; it scrolls first. */
+    min-width: 40rem;
     table-layout: fixed;
 
     th:nth-child(1) {
-      width: 20%;
+      width: 11.5rem;
     }
 
     th:nth-child(2) {
@@ -172,10 +175,11 @@
     }
 
     th:nth-child(3) {
-      width: 11%;
+      width: 7rem;
     }
 
-    td:nth-child(2) > code {
+    /* A longer name or default breaks inside rather than running into the next column. */
+    td:is(:nth-child(1), :nth-child(2), :nth-child(3)) > code {
       overflow-wrap: anywhere;
     }
 
