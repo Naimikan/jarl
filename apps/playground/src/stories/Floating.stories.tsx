@@ -96,6 +96,11 @@ export const LockScroll: Story = {
   ),
 };
 
+/** Focus moves to the first focusable element on opening, and back to the trigger on closing. */
+export const FocusFirst: Story = {
+  args: { initialFocus: 'first', label: 'Focused panel' },
+};
+
 export const Animated: Story = {
   args: { className: 'story-panel--animated', label: 'Animated panel' },
 };

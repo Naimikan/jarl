@@ -53,3 +53,8 @@
     margin: 0;
   }
 }
+
+.floating-panel__title {
+  margin: 0;
+  font-size: 1rem;
+}

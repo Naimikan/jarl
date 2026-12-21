@@ -44,12 +44,13 @@ Because the element stays where you render it, it keeps the styles of its contai
 
 ### Basic usage
 
-Toggle the element from a button and spread `triggerProps` on that button. Without them, a click on the button while the element is open would count as a click outside: it would close the element, and the click would open it again.
+A popover with controls: a non-modal dialog. Toggle it from a button and spread `triggerProps` on that button. Without them, a click on the button while the element is open would count as a click outside: it would close the element, and the click would open it again.
 
 <Example preview={<BasicExample />}>
 
 ```tsx
-const { open, setOpen, floatingProps, triggerProps } = useFloating();
+const { open, setOpen, floatingProps, triggerProps } = useFloating({ initialFocus: 'first' });
+const titleId = `${floatingProps.id}-title`;
 
 return (
   <>
@@ -57,21 +58,40 @@ return (
       {...triggerProps}
       aria-controls={floatingProps.id}
       aria-expanded={open}
+      aria-haspopup="dialog"
       onClick={() => setOpen(!open)}
     >
-      Shortcuts
+      Notifications
     </Button>
-    <section aria-label="Keyboard shortcuts" className="floating-panel" {...floatingProps}>
-      <p>Press Escape or click outside to close.</p>
-      <Button onClick={() => setOpen(false)}>Close</Button>
-    </section>
+    <div aria-labelledby={titleId} role="dialog" {...floatingProps}>
+      <h3 id={titleId}>Notifications</h3>
+      <p>You have 3 unread notifications.</p>
+      <Button onClick={() => setOpen(false)}>Mark all as read</Button>
+    </div>
   </>
 );
 ```
 
 </Example>
 
-`aria-expanded` and `aria-controls` tell assistive technologies that the button shows and hides the panel. The hook does not add them, because the right attributes depend on what the element is.
+The hook adds no ARIA, because the right attributes depend on what the element is. Here, `role="dialog"` and its title name the popover, and `aria-haspopup`, `aria-expanded` and `aria-controls` tell assistive technologies what the button opens and whether it is open.
+
+### Moving focus in
+
+Where focus goes when the element opens depends on what it is, so it is an option:
+
+| Element | `initialFocus` | Why |
+| --- | --- | --- |
+| Popover with controls, menu | `'first'` | The user opened it to use what is inside. |
+| A specific control, such as a search field | a ref to it | It is not the first focusable element. |
+| Tooltip, select, disclosure | none | Focus stays on the trigger; the element only shows something, or the trigger keeps driving it. |
+
+With `'first'`, focus goes to the first element inside that can take it, or to the floating element itself when there is none. It never traps focus: Tab can leave the element, which stays open. When the element closes, focus goes back to where it was before it opened.
+
+```tsx
+const searchRef = useRef<HTMLInputElement>(null);
+const floating = useFloating({ initialFocus: searchRef });
+```
 
 ### Nested elements
 
@@ -199,7 +219,7 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 ### Focus
 
-The hook does not move focus into the element when it opens. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening, or to the trigger when there was none: Safari does not focus a button when it is clicked. If the user moved focus elsewhere, it stays there. Turn this off with `restoreFocus={false}`.
+The hook moves focus into the element when it opens only with [`initialFocus`](#moving-focus-in), and never traps it. When it starts closing, if focus is inside the element or has been lost, it goes back to the element that had it before opening, or to the trigger when there was none: Safari does not focus a button when it is clicked. If the user moved focus elsewhere, it stays there. Turn this off with `restoreFocus={false}`.
 
 Focus goes back right away, not after the exit animation, and the element is `inert` while it fades out: it no longer takes focus, clicks or the attention of a screen reader.
 
@@ -207,7 +227,6 @@ Focus goes back right away, not after the exit animation, and the element is `in
 
 - A role and an accessible name for the element: `role="dialog"` with `aria-labelledby`, `aria-label` on a `<section>`...
 - `aria-expanded` and `aria-controls` on the button that toggles it.
-- Moving focus into the element when it holds controls the user needs right away.
 - Making it reachable: the element stays in the DOM where you render it, so it is in the tab order right after its position in the page, which is usually right after the button.
 
 ## Known limitations

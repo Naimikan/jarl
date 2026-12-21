@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { lockDocumentScroll } from '../helpers/layerStack';
@@ -79,6 +79,42 @@ const ParentAndChild = ({
           Close parent
         </button>
         <div data-testid="child" {...child.floatingProps} />
+      </div>
+    </>
+  );
+};
+
+// Opens with initialFocus, but has nothing inside to focus.
+const Empty = () => {
+  const { setOpen, floatingProps } = useFloating({ initialFocus: 'first' });
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)} type="button">
+        Toggle empty
+      </button>
+      <div data-testid="empty" {...floatingProps}>
+        Nothing to focus
+      </div>
+    </>
+  );
+};
+
+// Opens focusing the search field, which is not the first focusable element.
+const WithRef = () => {
+  const searchRef = useRef<HTMLInputElement>(null);
+  const { open, setOpen, floatingProps, triggerProps } = useFloating({
+    initialFocus: searchRef,
+  });
+
+  return (
+    <>
+      <button {...triggerProps} onClick={() => setOpen(!open)} type="button">
+        Toggle search
+      </button>
+      <div {...floatingProps}>
+        <button type="button">Filters</button>
+        <input aria-label="Search" ref={searchRef} />
       </div>
     </>
   );
@@ -379,6 +415,57 @@ describe('useFloating', () => {
   });
 
   describe('focus', () => {
+    const openWithKeyboard = async (label: string) => {
+      const trigger = screen.getByText(`Toggle ${label}`);
+
+      trigger.focus();
+      fireEvent.click(trigger);
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+
+      return trigger;
+    };
+
+    it('stays on the trigger when the element opens, by default', async () => {
+      render(<Floating label="a" />);
+
+      const trigger = await openWithKeyboard('a');
+
+      expect(document.activeElement).toBe(trigger);
+      expect(screen.getByTestId('a').hasAttribute('tabindex')).toBe(false);
+    });
+
+    it("moves to the first focusable element with initialFocus='first'", async () => {
+      render(<Floating initialFocus="first" label="a" />);
+
+      await openWithKeyboard('a');
+
+      expect(document.activeElement).toBe(screen.getByText('Inside a'));
+    });
+
+    it('moves to the element itself when there is nothing inside to focus', async () => {
+      render(<Empty />);
+      await openWithKeyboard('empty');
+
+      const floating = screen.getByTestId('empty');
+
+      expect(floating.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(floating);
+    });
+
+    it('moves to the element of the initialFocus ref, and back to the trigger on Escape', async () => {
+      render(<WithRef />);
+
+      const trigger = await openWithKeyboard('search');
+
+      expect(document.activeElement).toBe(screen.getByLabelText('Search'));
+
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(trigger);
+    });
+
     it('goes back to where it was when it is inside the element at closing', async () => {
       render(<Floating label="a" />);
 

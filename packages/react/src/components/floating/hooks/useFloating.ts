@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 
+import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+
 import {
   type DismissReason,
   type Layer,
@@ -62,6 +64,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     closeOnOutsidePress = true,
     defaultOpen = false,
     id: idProp,
+    initialFocus,
     lockScroll = false,
     onClosed,
     onOpenChange,
@@ -115,6 +118,26 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
 
   const finishOpening = useEffectEvent(() => onOpened?.());
 
+  const moveFocusIn = useEffectEvent((floating: HTMLElement) => {
+    if (!initialFocus) {
+      return;
+    }
+
+    const requested = initialFocus === 'first' ? null : initialFocus.current;
+
+    // The selector also matches elements that cannot take focus now (inside a closed popover, inert,
+    // hidden by CSS): try them in order and keep the first that does.
+    for (const candidate of requested ? [requested] : getFocusableElements(floating)) {
+      candidate.focus();
+
+      if (candidate.matches(':focus')) {
+        return;
+      }
+    }
+
+    floating.focus();
+  });
+
   const returnFocus = useEffectEvent((floating: HTMLElement) => {
     const document = floating.ownerDocument;
     const previous = focusBeforeOpenRef.current;
@@ -167,6 +190,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
 
       focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
       announceOpenedRef.current = true;
+      moveFocusIn(element);
 
       // Transitions start from the styles the browser last computed. Compute them now, with
       // `data-starting-style`, and remove it on the next frame.
@@ -222,6 +246,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
       ref: setElement,
       id,
       popover: 'manual',
+      ...(initialFocus ? { tabIndex: -1 } : {}),
       'data-state': open ? 'open' : 'closed',
       ...(phase === 'starting' ? { 'data-starting-style': '' } : {}),
       ...(phase === 'ending' ? { 'data-ending-style': '', inert: true } : {}),

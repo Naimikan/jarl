@@ -1,4 +1,4 @@
-import type { RefCallback } from 'react';
+import type { RefCallback, RefObject } from 'react';
 
 /**
  * Why the open state is changing. `parent-close`: a floating element that contains this one has
@@ -35,6 +35,12 @@ export interface UseFloatingProps {
   defaultOpen?: boolean;
   /** The `id` of the floating element. Generated when left out. */
   id?: string;
+  /**
+   * Where focus goes when the element opens. `'first'`: its first focusable element, or the element
+   * itself when it has none. A ref: that element. Without it, focus stays where it is, as a tooltip, a
+   * select or a disclosure need. Closing gives focus back either way (see `restoreFocus`).
+   */
+  initialFocus?: 'first' | RefObject<HTMLElement | null>;
   /**
    * Whether the page behind stops scrolling while the element is open, until its exit animations end.
    * Scroll containers, the element itself included, still scroll. When several open elements lock it,
@@ -75,6 +81,8 @@ export interface FloatingElementProps {
   inert?: boolean;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
+  /** Lets the element itself take focus when `initialFocus` finds nothing inside to focus. */
+  tabIndex?: -1;
 }
 
 /** Props to spread on the element that opens and closes the floating element. */
