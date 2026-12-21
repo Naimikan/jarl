@@ -1,0 +1,195 @@
+'use client';
+
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
+
+import { type DismissReason, type Layer, pushLayer } from '../helpers/layerStack';
+import { waitForAnimations } from '../helpers/waitForAnimations';
+import type {
+  FloatingOpenChangeDetails,
+  UseFloatingProps,
+  UseFloatingReturn,
+} from '../types/Floating.types';
+
+/**
+ * - `starting`: open, on the first frame, with `data-starting-style`.
+ * - `open`: open; entry animations may still be running.
+ * - `ending`: closed, still shown while the exit animations run, with `data-ending-style`.
+ * - `closed`: hidden.
+ */
+type Phase = 'starting' | 'open' | 'ending' | 'closed';
+
+const getActiveElement = (root: Document | ShadowRoot): Element | null => {
+  const active = root.activeElement;
+
+  return active?.shadowRoot ? (getActiveElement(active.shadowRoot) ?? active) : active;
+};
+
+/**
+ * The behavior of any element that floats above the page, with no markup and no styles. Spread
+ * `floatingProps` on your element.
+ *
+ * The element is a `popover="manual"`: the browser shows it in the top layer, above everything and
+ * outside any `overflow`, without moving it in the DOM. The hook keeps a stack of the open floating
+ * elements, shared by every copy of Jarl on the page: Escape and presses outside close only the one
+ * on top, so nested ones close one at a time, last opened first.
+ *
+ * `data-state` is `open` or `closed`. Entry and exit animations are CSS of yours: `data-starting-style`
+ * is present on the first frame after opening and `data-ending-style` while closing, and the hook waits
+ * for the element's animations before hiding it and calling `onOpened` / `onClosed`. Without
+ * animations, it does not wait.
+ *
+ * @example
+ * const { open, setOpen, floatingProps } = useFloating();
+ *
+ * return (
+ *   <>
+ *     <button type="button" onClick={() => setOpen(!open)}>Notifications</button>
+ *     <div {...floatingProps}>…</div>
+ *   </>
+ * );
+ */
+export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => {
+  const {
+    closeOnEscape = true,
+    closeOnOutsidePress = true,
+    defaultOpen = false,
+    id: idProp,
+    onClosed,
+    onOpenChange,
+    onOpened,
+    open: openProp,
+    restoreFocus = true,
+  } = props;
+
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
+
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
+  const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
+  const [previousOpen, setPreviousOpen] = useState(open);
+
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    setPhase(open ? 'starting' : 'ending');
+  }
+
+  const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+  const announceOpenedRef = useRef(false);
+
+  const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
+    if (openProp === undefined) {
+      setUncontrolledOpen(next);
+    }
+
+    onOpenChange?.(next, details);
+  };
+
+  const setOpen = (next: boolean) => requestOpenChange(next, { reason: 'programmatic' });
+
+  const isDismissable = useEffectEvent((reason: DismissReason) =>
+    reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
+  );
+
+  const dismiss = useEffectEvent((reason: DismissReason, event: Event) =>
+    requestOpenChange(false, { reason, event }),
+  );
+
+  const finishOpening = useEffectEvent(() => onOpened?.());
+
+  const finishClosing = useEffectEvent((floating: HTMLElement) => {
+    const previous = focusBeforeOpenRef.current;
+    const active = getActiveElement(floating.ownerDocument);
+
+    focusBeforeOpenRef.current = null;
+
+    if (
+      restoreFocus &&
+      previous?.isConnected &&
+      (floating.contains(active) || active === floating.ownerDocument.body)
+    ) {
+      previous.focus();
+    }
+
+    setPhase('closed');
+    onClosed?.();
+  });
+
+  // The browser's top layer is outside React: show and hide the popover to match the phase.
+  useLayoutEffect(() => {
+    if (!element || typeof element.showPopover !== 'function') {
+      return;
+    }
+
+    const shown = element.matches(':popover-open');
+
+    if (phase === 'closed' && shown) {
+      element.hidePopover();
+    } else if (phase !== 'closed' && !shown) {
+      element.showPopover();
+    }
+  }, [element, phase]);
+
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+
+    if (phase === 'starting') {
+      const active = getActiveElement(element.ownerDocument);
+
+      focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
+      announceOpenedRef.current = true;
+
+      // `data-starting-style` must be painted once, so the styles transition from it.
+      const frame = requestAnimationFrame(() => setPhase('open'));
+
+      return () => cancelAnimationFrame(frame);
+    }
+
+    if (phase === 'open' && announceOpenedRef.current) {
+      return waitForAnimations(element, () => {
+        announceOpenedRef.current = false;
+        finishOpening();
+      });
+    }
+
+    if (phase === 'ending') {
+      return waitForAnimations(element, () => finishClosing(element));
+    }
+
+    return undefined;
+  }, [element, phase]);
+
+  // On the stack while open. The layer reads the latest props through effect events, so it is not
+  // pushed again (and moved to the top) when they change.
+  useEffect(() => {
+    if (!(element && open)) {
+      return;
+    }
+
+    const layer: Layer = {
+      contains: (path) => path.includes(element),
+      dismiss,
+      isDismissable,
+    };
+
+    return pushLayer(layer);
+  }, [element, open]);
+
+  return {
+    floatingProps: {
+      ref: setElement,
+      id,
+      popover: 'manual',
+      'data-state': open ? 'open' : 'closed',
+      ...(phase === 'starting' ? { 'data-starting-style': '' } : {}),
+      ...(phase === 'ending' ? { 'data-ending-style': '' } : {}),
+    },
+    open,
+    setOpen,
+  };
+};

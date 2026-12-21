@@ -1,0 +1,323 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useFloating } from './useFloating';
+import type { UseFloatingProps } from '../types/Floating.types';
+
+// happy-dom has no Popover API: keep the shown state on the element, as the browser does.
+const shown = new WeakSet<Element>();
+const originalMatches = Element.prototype.matches;
+
+beforeEach(() => {
+  HTMLElement.prototype.showPopover = function showPopover() {
+    shown.add(this);
+  };
+  HTMLElement.prototype.hidePopover = function hidePopover() {
+    shown.delete(this);
+  };
+  Element.prototype.matches = function matches(this: Element, selector: string) {
+    return selector === ':popover-open' ? shown.has(this) : originalMatches.call(this, selector);
+  } as typeof originalMatches;
+});
+
+afterEach(() => {
+  Element.prototype.matches = originalMatches;
+  Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
+  Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
+});
+
+const Floating = ({ label, ...props }: UseFloatingProps & { label: string }) => {
+  const { open, setOpen, floatingProps } = useFloating(props);
+
+  return (
+    <>
+      <button onClick={() => setOpen(!open)} type="button">
+        Toggle {label}
+      </button>
+      <div data-testid={label} {...floatingProps}>
+        <button type="button">Inside {label}</button>
+      </div>
+    </>
+  );
+};
+
+// Two controlled elements, opened in order: "a", then "b" on top.
+const Nested = () => {
+  const [firstOpen, setFirstOpen] = useState(false);
+  const [secondOpen, setSecondOpen] = useState(false);
+
+  return (
+    <>
+      <Floating label="a" onOpenChange={setFirstOpen} open={firstOpen} />
+      <Floating label="b" onOpenChange={setSecondOpen} open={secondOpen} />
+    </>
+  );
+};
+
+const isShown = (label: string) => shown.has(screen.getByTestId(label));
+
+const toggle = (label: string) => fireEvent.click(screen.getByText(`Toggle ${label}`));
+
+const pressOutside = (target: Element = document.body, pointerType = 'mouse') =>
+  fireEvent.pointerDown(target, { pointerType });
+
+describe('useFloating', () => {
+  it('renders a manual popover with an id, closed by default', () => {
+    render(<Floating label="a" />);
+
+    const floating = screen.getByTestId('a');
+
+    expect(floating.getAttribute('popover')).toBe('manual');
+    expect(floating.id).not.toBe('');
+    expect(floating.dataset.state).toBe('closed');
+    expect(isShown('a')).toBe(false);
+  });
+
+  it('uses the given id', () => {
+    render(<Floating id="menu" label="a" />);
+
+    expect(screen.getByTestId('a').id).toBe('menu');
+  });
+
+  it('shows the popover when it opens and hides it once closed', async () => {
+    const onOpened = vi.fn();
+    const onClosed = vi.fn();
+
+    render(<Floating label="a" onClosed={onClosed} onOpened={onOpened} />);
+
+    toggle('a');
+
+    expect(isShown('a')).toBe(true);
+    expect(screen.getByTestId('a').dataset.state).toBe('open');
+    await waitFor(() => expect(onOpened).toHaveBeenCalledTimes(1));
+
+    toggle('a');
+
+    expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    await waitFor(() => expect(onClosed).toHaveBeenCalledTimes(1));
+    expect(isShown('a')).toBe(false);
+  });
+
+  it('marks the first frame after opening and the time while closing', async () => {
+    render(<Floating label="a" />);
+
+    const floating = screen.getByTestId('a');
+
+    toggle('a');
+
+    expect(floating.hasAttribute('data-starting-style')).toBe(true);
+    await waitFor(() => expect(floating.hasAttribute('data-starting-style')).toBe(false));
+
+    toggle('a');
+
+    expect(floating.hasAttribute('data-ending-style')).toBe(true);
+    expect(isShown('a')).toBe(true);
+    await waitFor(() => expect(floating.hasAttribute('data-ending-style')).toBe(false));
+    expect(isShown('a')).toBe(false);
+  });
+
+  it('starts open with defaultOpen', () => {
+    render(<Floating defaultOpen label="a" />);
+
+    expect(isShown('a')).toBe(true);
+    expect(screen.getByTestId('a').dataset.state).toBe('open');
+  });
+
+  it('follows open when controlled and asks onOpenChange', () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(<Floating label="a" onOpenChange={onOpenChange} open={false} />);
+
+    toggle('a');
+
+    expect(onOpenChange).toHaveBeenCalledWith(true, { reason: 'programmatic' });
+    expect(isShown('a')).toBe(false);
+
+    rerender(<Floating label="a" onOpenChange={onOpenChange} open />);
+
+    expect(isShown('a')).toBe(true);
+  });
+
+  describe('the stack', () => {
+    const openBoth = () => {
+      render(<Nested />);
+      toggle('a');
+      toggle('b');
+    };
+
+    it('closes only the last opened on Escape, one per key press', () => {
+      openBoth();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+
+    it('closes only the last opened on a press outside, one per press', () => {
+      openBoth();
+
+      pressOutside();
+
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      pressOutside();
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+
+    it('treats a press inside an element below as outside the one on top', () => {
+      openBoth();
+
+      pressOutside(screen.getByText('Inside a'));
+
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('keeps the element open on a press inside it', () => {
+      openBoth();
+
+      pressOutside(screen.getByText('Inside b'));
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('decides a touch press on click, so a scroll does not close anything', () => {
+      openBoth();
+
+      pressOutside(document.body, 'touch');
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+
+      fireEvent.click(document.body);
+
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('passes the reason and the event to onOpenChange', () => {
+      const onOpenChange = vi.fn();
+
+      render(<Floating defaultOpen label="a" onOpenChange={onOpenChange} />);
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(onOpenChange).toHaveBeenCalledWith(false, {
+        reason: 'escape',
+        event: expect.any(KeyboardEvent),
+      });
+    });
+
+    it('blocks the elements below when the one on top does not close', () => {
+      render(
+        <>
+          <Floating defaultOpen label="a" />
+          <Floating closeOnEscape={false} closeOnOutsidePress={false} defaultOpen label="b" />
+        </>,
+      );
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      pressOutside();
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('stays open when a widget inside handled Escape itself', () => {
+      render(<Floating defaultOpen label="a" />);
+
+      const inside = screen.getByText('Inside a');
+
+      inside.addEventListener('keydown', (event) => event.preventDefault());
+      fireEvent.keyDown(inside, { key: 'Escape' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('shares the stack with other copies of Jarl on the page', () => {
+      render(<Floating defaultOpen label="a" />);
+
+      // Another copy of Jarl opens a layer of its own on top, through the shared registry.
+      const registry = (globalThis as Record<symbol, { layers: unknown[] }>)[
+        Symbol.for('jarl.layers.v1')
+      ];
+      const dismiss = vi.fn();
+
+      registry?.layers.push({ contains: () => false, dismiss, isDismissable: () => true });
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(dismiss).toHaveBeenCalledWith('escape', expect.any(KeyboardEvent));
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      registry?.layers.pop();
+    });
+
+    it('removes its document listeners once nothing is open', () => {
+      const removeEventListener = vi.spyOn(document, 'removeEventListener');
+      const { unmount } = render(<Floating defaultOpen label="a" />);
+
+      unmount();
+
+      expect(removeEventListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+      removeEventListener.mockRestore();
+    });
+  });
+
+  describe('focus', () => {
+    it('goes back to where it was when it is inside the element at closing', async () => {
+      render(<Floating label="a" />);
+
+      const toggleButton = screen.getByText('Toggle a');
+
+      toggleButton.focus();
+      fireEvent.click(toggleButton);
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Inside a').focus();
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+      await waitFor(() => expect(document.activeElement).toBe(toggleButton));
+    });
+
+    it('stays where the user moved it', async () => {
+      render(
+        <>
+          <Floating label="a" />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+
+      screen.getByText('Toggle a').focus();
+      toggle('a');
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Elsewhere').focus();
+      toggle('a');
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).toBe(screen.getByText('Elsewhere'));
+    });
+
+    it('is not restored with restoreFocus={false}', async () => {
+      render(<Floating label="a" restoreFocus={false} />);
+
+      screen.getByText('Toggle a').focus();
+      toggle('a');
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Inside a').focus();
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).not.toBe(screen.getByText('Toggle a'));
+    });
+  });
+});
