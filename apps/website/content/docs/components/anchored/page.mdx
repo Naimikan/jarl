@@ -1,5 +1,7 @@
+import { ArrowExample } from './ArrowExample';
 import { PlacementExample } from './PlacementExample';
 import { PopoverExample } from './PopoverExample';
+import { ShiftAwayExample } from './ShiftAwayExample';
 import { TooltipExample } from './TooltipExample';
 
 import './AnchoredExamples.css';
@@ -129,6 +131,96 @@ When the element does not fit where `placement` puts it, the browser moves it to
 
 Leave a gap from the trigger with a `margin` on the element. The hook measures the element with its margin, so a margin does not change `data-align`.
 
+### Arrow
+
+An arrow is CSS of yours, placed from `data-side` and `data-align`: on the side of the element that faces the trigger, in the middle when the element is centered on the trigger, and near the edge it lines up with otherwise. It follows the element when the browser moves it to the other side.
+
+<Example preview={<ArrowExample />}>
+
+```css
+.panel {
+  --arrow-size: 0.75rem;
+
+  /* The browser's popover styles clip what sticks out. */
+  overflow: visible;
+
+  /* A square turned 45°, half outside the element, with only the two borders that face out. */
+  &::before {
+    position: absolute;
+    inline-size: var(--arrow-size);
+    block-size: var(--arrow-size);
+    content: '';
+    background-color: inherit;
+    border: inherit;
+    rotate: 45deg;
+  }
+
+  &[data-side='top']::before,
+  &[data-side='bottom']::before {
+    inset-inline-start: calc(50% - var(--arrow-size) / 2);
+  }
+
+  &[data-side='top'][data-align='start']::before,
+  &[data-side='bottom'][data-align='start']::before {
+    inset-inline-start: 1rem;
+  }
+
+  &[data-side='top']::before {
+    inset-block-end: calc(var(--arrow-size) / -2);
+    border-block-start-color: transparent;
+    border-inline-start-color: transparent;
+  }
+
+  /* The same for `end`, and for the other sides. */
+}
+```
+
+</Example>
+
+The arrow points near the edge of the trigger, not at a spot measured on it: give it an offset smaller than half the width of your narrowest trigger.
+
+### Animations
+
+`data-starting-style` and `data-ending-style` mark the first frame after opening and the time while closing, as in [Floating](/docs/components/floating#animations). With `data-side`, the element can move away from the trigger as it opens, whichever side it ended up on. Give the open state its own duration to enter and leave at different speeds.
+
+<Example preview={<ShiftAwayExample />}>
+
+```css
+.tooltip {
+  /* Leaves faster than it enters. */
+  transition:
+    opacity 100ms,
+    translate 100ms;
+
+  &[data-state='open'] {
+    transition-duration: 200ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-side='top']:is([data-starting-style], [data-ending-style]) {
+    translate: 0 0.5rem;
+  }
+
+  &[data-side='bottom']:is([data-starting-style], [data-ending-style]) {
+    translate: 0 -0.5rem;
+  }
+
+  /* The same for left and right. */
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+</Example>
+
+`data-side` stays on the side the element was on while it closes, so it leaves the way it came.
+
 ### Matching the trigger width
 
 `matchTriggerWidth` makes the element as wide as the trigger, as a list of options under a field usually is.
@@ -166,24 +258,7 @@ const anchored = useAnchored({
 
 Style the element with your own CSS, as for [Floating](/docs/components/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS.
 
-Use `data-side` for styles that depend on the side, such as the direction of an entry animation:
-
-```css
-.tooltip {
-  transition:
-    opacity 150ms,
-    translate 150ms;
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    opacity: 0;
-  }
-
-  &[data-side='top'][data-starting-style] {
-    translate: 0 0.25rem;
-  }
-}
-```
+Use `data-side` and `data-align` for styles that depend on where the element ended up, such as an [arrow](#arrow) or the direction of an [animation](#animations).
 
 ## Accessibility
 
@@ -217,13 +292,14 @@ Content that appears on hover or focus follows [WCAG 1.4.13](https://www.w3.org/
 
 Focus behaves as in [Floating](/docs/components/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
 
-When the trigger is scrolled out of view, the browser hides the element. If focus is inside it then, the element closes with the reason `anchor-hidden` and focus goes back to the trigger, so it is not left on something nobody can see.
+When the trigger is scrolled out of view, the browser hides the element. If focus is inside it then, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling the page to it, so it is not left on something nobody can see.
 
 ## Known limitations
 
 - The browser needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the element opens but is not placed next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
-- An arrow cannot follow the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side`; it may stop pointing at the center of the trigger when the element is moved to fit the viewport.
+- An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
+- The trigger must be in view when the element opens with focus inside, from `setOpen` or `initialFocus`: otherwise it closes at once with the reason `anchor-hidden`.
 - The element is placed against the viewport. It cannot be kept inside a container, as a micro frontend may want.
 - The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
 
