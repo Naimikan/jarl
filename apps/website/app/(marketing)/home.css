@@ -64,6 +64,12 @@
   user-select: none;
 }
 
+.home__install-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--site-text-muted);
+}
+
 .demo {
   align-self: center;
   overflow: hidden;

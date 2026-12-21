@@ -32,6 +32,9 @@ export default function IndexPage() {
           </a>
         </div>
         <InstallCommand />
+        <p className="home__install-note">
+          Not on npm yet: see <Link href="/docs/releases">Releases</Link>.
+        </p>
       </section>
 
       <section aria-label="Example" className="home__demo demo">
@@ -42,8 +45,10 @@ export default function IndexPage() {
         <div>
           <h2>@jarl/react</h2>
           <p>
-            Components and hooks that follow the WAI-ARIA patterns. No styles: every state is a{' '}
-            <code>data-*</code> attribute you can target from CSS.
+            Components and hooks that follow the WAI-ARIA patterns. Button and Checkbox ship no
+            styles and expose every state as a <code>data-*</code> attribute you can target from
+            CSS. Input and Modal still ship some CSS of their own, which moves to{' '}
+            <code>@jarl/theme</code>.
           </p>
         </div>
         <div>

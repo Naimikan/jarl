@@ -15,10 +15,11 @@ export const ReleaseTimeline = ({ releases }: ReleaseTimelineProps) => {
   if (releases.length === 0) {
     return (
       <div className="release-empty">
-        <p className="release-empty__title">No releases yet</p>
+        <p className="release-empty__title">Pre-release</p>
         <p>
-          The current version is <code>v{JARL_VERSION}</code>. Release notes will appear here after
-          the first release made with changesets.
+          Jarl is not on npm yet. The first release will publish <code>@jarl/react</code> and{' '}
+          <code>@jarl/theme</code> as <code>v{JARL_VERSION}</code>; from then on, the notes for each
+          version appear here.
         </p>
       </div>
     );
