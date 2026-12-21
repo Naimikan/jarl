@@ -7,6 +7,7 @@ import {
   type Layer,
   lockDocumentScroll,
   pushLayer,
+  type UserDismissReason,
 } from '../helpers/layerStack';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
@@ -99,30 +100,44 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
 
   const setOpen = (next: boolean) => requestOpenChange(next, { reason: 'programmatic' });
 
-  const isDismissable = useEffectEvent((reason: DismissReason) =>
+  const isDismissable = useEffectEvent((reason: UserDismissReason) =>
     reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
   );
 
-  const dismiss = useEffectEvent((reason: DismissReason, event: Event) =>
-    requestOpenChange(false, { reason, event }),
+  const dismiss = useEffectEvent((reason: DismissReason, event?: Event) =>
+    requestOpenChange(false, event ? { reason, event } : { reason }),
+  );
+
+  const containsPath = useEffectEvent(
+    (path: EventTarget[]) =>
+      (element !== null && path.includes(element)) || (trigger !== null && path.includes(trigger)),
   );
 
   const finishOpening = useEffectEvent(() => onOpened?.());
 
-  const finishClosing = useEffectEvent((floating: HTMLElement) => {
+  const returnFocus = useEffectEvent((floating: HTMLElement) => {
+    const document = floating.ownerDocument;
     const previous = focusBeforeOpenRef.current;
-    const active = getActiveElement(floating.ownerDocument);
+    const active = getActiveElement(document);
 
     focusBeforeOpenRef.current = null;
 
+    // Only when focus would be lost: inside the closing element, or already dropped to the body.
+    // If the user moved it somewhere else, it stays there.
     if (
-      restoreFocus &&
-      previous?.isConnected &&
-      (floating.contains(active) || active === floating.ownerDocument.body)
+      !(restoreFocus && (active === null || active === document.body || floating.contains(active)))
     ) {
-      previous.focus();
+      return;
     }
 
+    // Focus may have been nowhere before opening: Safari does not focus a button on click.
+    const target =
+      previous && previous !== document.body && previous.isConnected ? previous : trigger;
+
+    target?.focus();
+  });
+
+  const finishClosing = useEffectEvent(() => {
     setPhase('closed');
     onClosed?.();
   });
@@ -170,7 +185,10 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     }
 
     if (phase === 'ending') {
-      return waitForAnimations(element, () => finishClosing(element));
+      // Right away, not after the exit animations: the element is inert while it fades out.
+      returnFocus(element);
+
+      return waitForAnimations(element, finishClosing);
     }
 
     return undefined;
@@ -194,14 +212,10 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
       return;
     }
 
-    const layer: Layer = {
-      contains: (path) => path.includes(element) || (trigger !== null && path.includes(trigger)),
-      dismiss,
-      isDismissable,
-    };
+    const layer: Layer = { contains: containsPath, dismiss, element, isDismissable };
 
     return pushLayer(layer);
-  }, [element, open, trigger]);
+  }, [element, open]);
 
   return {
     floatingProps: {
@@ -210,7 +224,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
       popover: 'manual',
       'data-state': open ? 'open' : 'closed',
       ...(phase === 'starting' ? { 'data-starting-style': '' } : {}),
-      ...(phase === 'ending' ? { 'data-ending-style': '' } : {}),
+      ...(phase === 'ending' ? { 'data-ending-style': '', inert: true } : {}),
     },
     open,
     setOpen,

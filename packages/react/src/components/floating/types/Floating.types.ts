@@ -1,7 +1,10 @@
 import type { RefCallback } from 'react';
 
-/** Why the open state is changing. */
-export type FloatingOpenChangeReason = 'escape' | 'outside-press' | 'programmatic';
+/**
+ * Why the open state is changing. `parent-close`: a floating element that contains this one has
+ * closed, so this one closes too.
+ */
+export type FloatingOpenChangeReason = 'escape' | 'outside-press' | 'parent-close' | 'programmatic';
 
 export interface FloatingOpenChangeDetails {
   /** The event behind the change, when there is one. */
@@ -68,6 +71,8 @@ export interface FloatingElementProps {
   'data-starting-style'?: '';
   'data-state': 'open' | 'closed';
   id: string;
+  /** Present while closing: the element no longer takes focus or presses while it fades out. */
+  inert?: boolean;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
 }

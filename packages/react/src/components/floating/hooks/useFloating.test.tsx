@@ -26,6 +26,7 @@ afterEach(() => {
   Element.prototype.matches = originalMatches;
   Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
   Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover');
+  Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
 });
 
 const Floating = ({ label, ...props }: UseFloatingProps & { label: string }) => {
@@ -54,6 +55,54 @@ const Nested = () => {
       <Floating label="b" onOpenChange={setSecondOpen} open={secondOpen} />
     </>
   );
+};
+
+// "child" is rendered inside "parent", as a menu inside a panel.
+const ParentAndChild = ({
+  onChildOpenChange,
+}: {
+  onChildOpenChange?: UseFloatingProps['onOpenChange'];
+}) => {
+  const parent = useFloating();
+  const child = useFloating({ onOpenChange: onChildOpenChange });
+
+  return (
+    <>
+      <button onClick={() => parent.setOpen(true)} type="button">
+        Open parent
+      </button>
+      <div data-testid="parent" {...parent.floatingProps}>
+        <button onClick={() => child.setOpen(true)} type="button">
+          Open child
+        </button>
+        <button onClick={() => parent.setOpen(false)} type="button">
+          Close parent
+        </button>
+        <div data-testid="child" {...child.floatingProps} />
+      </div>
+    </>
+  );
+};
+
+/** Gives every element a running animation until the returned function is called. */
+const holdAnimations = () => {
+  let finish = () => {};
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+
+  HTMLElement.prototype.getAnimations = () =>
+    [
+      { effect: { getComputedTiming: () => ({ endTime: 200 }) }, finished },
+    ] as unknown as Animation[];
+
+  return async () => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    await act(async () => {
+      finish();
+      await finished;
+    });
+  };
 };
 
 const isShown = (label: string) => shown.has(screen.getByTestId(label));
@@ -192,6 +241,55 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
 
+    it('ignores Escape while an IME is composing text', () => {
+      render(<Floating defaultOpen label="a" />);
+
+      fireEvent.keyDown(document.body, { isComposing: true, key: 'Escape' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('closes the elements inside one that closes', () => {
+      const onChildOpenChange = vi.fn();
+
+      render(<ParentAndChild onChildOpenChange={onChildOpenChange} />);
+
+      fireEvent.click(screen.getByText('Open parent'));
+      fireEvent.click(screen.getByText('Open child'));
+      // A click, with no press before it: as with the keyboard.
+      fireEvent.click(screen.getByText('Close parent'));
+
+      expect(screen.getByTestId('child').dataset.state).toBe('closed');
+      expect(onChildOpenChange).toHaveBeenLastCalledWith(false, { reason: 'parent-close' });
+    });
+
+    it('leaves open the elements on top that are not inside the one that closes', () => {
+      render(
+        <>
+          <ParentAndChild />
+          <Floating label="b" />
+        </>,
+      );
+
+      fireEvent.click(screen.getByText('Open parent'));
+      toggle('b');
+      fireEvent.click(screen.getByText('Close parent'));
+
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it('does not ask the elements inside to close when they unmount together', () => {
+      const onChildOpenChange = vi.fn();
+      const { unmount } = render(<ParentAndChild onChildOpenChange={onChildOpenChange} />);
+
+      fireEvent.click(screen.getByText('Open parent'));
+      fireEvent.click(screen.getByText('Open child'));
+      onChildOpenChange.mockClear();
+      unmount();
+
+      expect(onChildOpenChange).not.toHaveBeenCalled();
+    });
+
     it('keeps the element open on a press inside it', () => {
       openBoth();
 
@@ -315,6 +413,48 @@ describe('useFloating', () => {
 
       await waitFor(() => expect(isShown('a')).toBe(false));
       expect(document.activeElement).toBe(screen.getByText('Elsewhere'));
+    });
+
+    it('goes back as soon as the element starts closing, which is inert while it fades', async () => {
+      render(<Floating label="a" />);
+
+      const toggleButton = screen.getByText('Toggle a');
+      const floating = screen.getByTestId('a');
+
+      toggleButton.focus();
+      fireEvent.click(toggleButton);
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Inside a').focus();
+
+      const finishAnimations = holdAnimations();
+
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+      expect(floating.hasAttribute('data-ending-style')).toBe(true);
+      expect(floating.hasAttribute('inert')).toBe(true);
+      expect(document.activeElement).toBe(toggleButton);
+
+      await finishAnimations();
+
+      expect(isShown('a')).toBe(false);
+      expect(floating.hasAttribute('inert')).toBe(false);
+    });
+
+    it('goes to the trigger when it was nowhere before opening', async () => {
+      render(<Floating label="a" />);
+
+      // A click that does not focus the button, as in Safari.
+      toggle('a');
+      await act(async () => {
+        await new Promise(requestAnimationFrame);
+      });
+      screen.getByText('Inside a').focus();
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+
+      await waitFor(() => expect(isShown('a')).toBe(false));
+      expect(document.activeElement).toBe(screen.getByText('Toggle a'));
     });
 
     it('is not restored with restoreFocus={false}', async () => {

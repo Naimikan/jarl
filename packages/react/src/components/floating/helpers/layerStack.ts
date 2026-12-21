@@ -5,14 +5,20 @@
  * versioned shape below, so a change to it needs a new key.
  */
 
-export type DismissReason = 'escape' | 'outside-press';
+/** What a user does to close the top layer. */
+export type UserDismissReason = 'escape' | 'outside-press';
+
+/** `parent-close`: a layer that contains this one in the DOM has closed. */
+export type DismissReason = UserDismissReason | 'parent-close';
 
 export interface Layer {
   /** Whether the event happened inside the layer: its element and, for anchored layers, the trigger. */
   contains: (path: EventTarget[]) => boolean;
   /** Asks the layer to close. It may decline: the layer stays and blocks the layers below. */
-  dismiss: (reason: DismissReason, event: Event) => void;
-  isDismissable: (reason: DismissReason) => boolean;
+  dismiss: (reason: DismissReason, event?: Event) => void;
+  /** The floating element. A layer whose element is inside another one closes with it. */
+  element: Element;
+  isDismissable: (reason: UserDismissReason) => boolean;
 }
 
 interface Registry {
@@ -33,6 +39,23 @@ const getRegistry = (): Registry => {
   host[REGISTRY_KEY] ??= { layers: [], scrollLocks: 0, teardown: null, unlockScroll: null };
 
   return host[REGISTRY_KEY];
+};
+
+/** `contains` that also looks through shadow roots, for a layer rendered inside a web component. */
+const containsComposed = (parent: Node, child: Node): boolean => {
+  let node: Node | null = child;
+
+  while (node) {
+    if (parent.contains(node)) {
+      return true;
+    }
+
+    const root = node.getRootNode();
+
+    node = 'host' in root ? (root as ShadowRoot).host : null;
+  }
+
+  return false;
 };
 
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
@@ -69,7 +92,13 @@ const installListeners = (registry: Registry): (() => void) => {
   const onKeyDown = (event: KeyboardEvent) => {
     const layer = top(registry);
 
-    if (event.key !== 'Escape' || event.defaultPrevented || !layer?.isDismissable('escape')) {
+    // During IME composition, Escape cancels the text being composed.
+    if (
+      event.key !== 'Escape' ||
+      event.isComposing ||
+      event.defaultPrevented ||
+      !layer?.isDismissable('escape')
+    ) {
       return;
     }
 
@@ -106,6 +135,17 @@ export const pushLayer = (layer: Layer): (() => void) => {
     }
 
     registry.layers.splice(index, 1);
+
+    // A layer inside this one would stay open but unseen, hidden with its parent, and the next Escape
+    // would close it with nothing visible happening. Close those too, top first. On unmount the
+    // element is already out of the document, and the layers inside unmount with it.
+    if (layer.element.isConnected) {
+      for (const above of registry.layers.slice(index).reverse()) {
+        if (containsComposed(layer.element, above.element)) {
+          above.dismiss('parent-close');
+        }
+      }
+    }
 
     if (registry.layers.length === 0) {
       registry.teardown?.();
