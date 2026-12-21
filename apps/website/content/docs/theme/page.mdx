@@ -25,12 +25,12 @@ Button and Checkbox have their own file. The styles of the other components are 
 
 If you write your own component styles and only want the tokens, load `tokens.css` alone.
 
-The same tokens are available in JavaScript, with their types:
+The palette is available in JavaScript too, with its types:
 
 ```ts
-import { colors } from '@jarl/theme';
+import { palette } from '@jarl/theme';
 
-colors.blue[500]; // '#1034a6'
+palette.blue[500]; // '#1034a6'
 ```
 
 ## Colors
@@ -49,19 +49,20 @@ Every token at a glance. Select a shade to open it in the explorer above.
 
 ## Using the tokens
 
-Every color is a CSS variable named `--jarl-colors-<palette>-<shade>`, or `--jarl-colors-white` and `--jarl-colors-black`:
+Every color of the palette is a CSS variable named `--jarl-palette-<palette>-<shade>`, or `--jarl-palette-white` and `--jarl-palette-black`. The components do not read the palette directly: they read semantic colors such as `--jarl-color-text` and `--jarl-color-surface`, named by what the color is for. [Color tokens](/docs/theme/tokens) lists them and shows which level to change.
 
 ```css
 .notice {
-  color: var(--jarl-colors-blue-700);
-  background-color: var(--jarl-colors-blue-50);
-  border: 1px solid var(--jarl-colors-blue-200);
+  color: var(--jarl-color-text);
+  background-color: var(--jarl-color-surface);
+  border: 1px solid var(--jarl-color-border);
+  border-inline-start: 4px solid light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
 }
 ```
 
 ## Light and dark mode
 
-The component styles choose their colors with `light-dark()`, which follows the page's `color-scheme`. The theme does not set it, so your application decides. To follow the operating system:
+The semantic colors choose their values with `light-dark()`, which follows the page's `color-scheme`. The theme does not set it, so your application decides. To follow the operating system:
 
 ```css
 :root {

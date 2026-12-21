@@ -25,6 +25,7 @@ export const NAVIGATION: NavigationSection[] = [
     items: [
       { title: 'Installation', href: '/docs/get-started/installation' },
       { title: 'Theme', href: '/docs/theme' },
+      { title: 'Color tokens', href: '/docs/theme/tokens' },
       { title: 'Using with other CSS', href: '/docs/theme/integration' },
       { title: 'Releases', href: '/docs/releases' },
     ],

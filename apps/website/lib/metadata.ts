@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
-import { colors } from '@jarl/theme';
+import { palette } from '@jarl/theme';
 
 import { BASE_PATH, isProduction, SITE_URL } from '@/constants';
 
@@ -37,8 +37,8 @@ export const VIEWPORT: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: colors.white },
-    { media: '(prefers-color-scheme: dark)', color: colors.black },
+    { media: '(prefers-color-scheme: light)', color: palette.white },
+    { media: '(prefers-color-scheme: dark)', color: palette.black },
   ],
 };
 

@@ -6,7 +6,9 @@
 
 <p align="center">The official theme for <a href="https://www.npmjs.com/package/@jarl/react">@jarl/react</a>, the headless components of <a href="https://naimikan.github.io/jarl/">Jarl</a>.</p>
 
-Design tokens and component styles in plain CSS, for light and dark mode. The tokens and the
+Design tokens and component styles in plain CSS, for light and dark mode. The colors come at two
+levels: a palette (`--jarl-palette-blue-500`) and semantic colors named by role
+(`--jarl-color-text`, `--jarl-color-surface`...), which the components read. The tokens and the
 component styles live in the `jarl` cascade layer, so your own CSS overrides them without extra
 specificity. Modal and AnchoredElement variables are still outside it and move in as those components
 are migrated. Button's text and border colors are checked against WCAG 2.2 AA contrast in both modes; the other components follow as

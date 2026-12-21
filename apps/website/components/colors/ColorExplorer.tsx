@@ -192,8 +192,8 @@ export const ColorExplorer = () => {
             </div>
             <p className="color-detail__label">JavaScript</p>
             <div className="color-detail__token">
-              <code>{`colors.${palette.name}[${shade.step}]`}</code>
-              <CopyButton getText={() => `colors.${palette.name}[${shade.step}]`} />
+              <code>{`palette.${palette.name}[${shade.step}]`}</code>
+              <CopyButton getText={() => `palette.${palette.name}[${shade.step}]`} />
             </div>
           </div>
         </div>

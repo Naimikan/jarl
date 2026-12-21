@@ -1,0 +1,133 @@
+# Color tokens
+
+The theme names its colors at three levels: two of tokens, the palette and the semantic colors, and the variables of each component. Each level reads the one above it:
+
+| Level | Name | Says | Example |
+| --- | --- | --- | --- |
+| Palette | `--jarl-palette-<palette>-<shade>` | Which color | `--jarl-palette-gray-950` |
+| Semantic | `--jarl-color-<role>` | What the color is for | `--jarl-color-text` |
+| Component | `--jarl-<component>-<part>` | Where one component uses it | `--jarl-button-color` |
+
+```css
+--jarl-palette-gray-950: #0f1015;
+--jarl-color-text: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-100));
+--jarl-button-color: var(--jarl-color-text);
+```
+
+The level you change decides how far the change reaches:
+
+- Change `--jarl-palette-gray-950` and every role that uses that gray changes, and with it every component that plays those roles.
+- Change `--jarl-color-text` and the text of every component changes, whatever gray it was.
+- Change `--jarl-button-color` and only the text of buttons changes.
+
+## Semantic colors
+
+The components take their colors from these. Each one has a value for light mode and one for dark mode, chosen with `light-dark()`.
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--jarl-color-text` | gray 950 | gray 100 | Text and icons on a surface. |
+| `--jarl-color-surface` | white | black | Background of the components (buttons, checkboxes, modals, popovers), and the background they assume behind them. The theme does not paint the page. |
+| `--jarl-color-surface-hover` | gray 50 | gray 900 | A surface under the pointer. |
+| `--jarl-color-surface-active` | gray 100 | gray 800 | A surface being pressed. |
+| `--jarl-color-border` | gray 200 | gray 700 | Borders that only separate, such as the edge of a modal. |
+| `--jarl-color-border-control` | gray 600 | gray 300 | Borders that show where a control is, such as the box of a checkbox. They meet 3:1 contrast against the surface. |
+| `--jarl-color-focus` | gray 950 | gray 100 | The focus ring. |
+| `--jarl-color-inverse` | gray 900 | gray 100 | A solid fill in the opposite tone of the surface: a checked checkbox, a solid button. |
+| `--jarl-color-inverse-hover`, `--jarl-color-inverse-active` | gray 800, gray 700 | gray 200, gray 300 | That fill under the pointer and being pressed. |
+| `--jarl-color-on-inverse` | white | black | Text and marks on an inverse fill. |
+| `--jarl-color-danger` | red 500 | red 300 | Errors and invalid values. |
+| `--jarl-color-backdrop` | black at 40% | black at 40% | The layer behind a modal. |
+
+`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface` (3:1).
+
+The color variants of Button (`data-color="blue"`...) are the exception: a color is not a role, so they read the palette directly.
+
+## Which level to change
+
+| You want to | Change |
+| --- | --- |
+| Use your brand's blue wherever the theme uses blue | The palette: `--jarl-palette-blue-*` |
+| Make every surface a warm white, or every border lighter | A semantic color: `--jarl-color-surface`, `--jarl-color-border` |
+| Round only the buttons, or give only checkboxes another fill | A component variable: `--jarl-button-radius`, `--jarl-checkbox-checked-bg` |
+| Change something no variable covers | A rule of your own on `.jarl-<name>` (see [Using with other CSS](/docs/theme/integration#ways-to-adjust-the-theme)) |
+
+## Do's and don'ts
+
+**Do** change a semantic color when you mean every component that plays that role:
+
+```css
+:root {
+  --jarl-color-surface: light-dark(#fffdf8, #12100c);
+}
+```
+
+**Don't** change a palette shade to restyle one role. Other roles and the color variants of Button use the same shade:
+
+```css
+/* Changes the text, the focus ring and the hover border of checkboxes, among others,
+   because all of them are gray 950 in light mode. */
+:root {
+  --jarl-palette-gray-950: #3a2f1f;
+}
+```
+
+**Do** give a semantic color both modes with `light-dark()`:
+
+```css
+:root {
+  --jarl-color-border: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+}
+```
+
+**Don't** give it a single value unless it works in both modes. A dark text on its own stays dark in dark mode:
+
+```css
+:root {
+  --jarl-color-text: #1f2937; /* unreadable on the dark surface */
+}
+```
+
+**Do** set semantic colors on `:root`. The theme defines the component variables on `:root`, from the semantic colors, so that is where their values are taken. The same goes for the palette, except in the color variants of Button, which read it at the button:
+
+```css
+:root {
+  --jarl-color-danger: light-dark(#b42318, #fda29b);
+}
+```
+
+**Don't** set a semantic color on a container to restyle one region: the components inside keep the values from `:root`. Set the component variables there instead, or select the components:
+
+```css
+/* Does not reach the checkboxes in .sidebar */
+.sidebar {
+  --jarl-color-inverse: var(--jarl-palette-blue-500);
+}
+
+/* Reaches them */
+.sidebar {
+  --jarl-checkbox-checked-bg: var(--jarl-palette-blue-500);
+}
+```
+
+For a region in the other mode, set `color-scheme` on it: `light-dark()` follows the `color-scheme` of each element.
+
+```css
+.sidebar {
+  color-scheme: dark;
+}
+```
+
+**Do** use the semantic colors in your own components, so they follow the same changes and both modes:
+
+```css
+.card {
+  color: var(--jarl-color-text);
+  background-color: var(--jarl-color-surface);
+  border: 1px solid var(--jarl-color-border);
+}
+```
+
+**Don't** use a semantic color for a role it does not have because its value looks right. `--jarl-color-focus` is the same gray as `--jarl-color-text` today, but a heading styled with it changes when someone restyles the focus ring.
+
+**Do** check the contrast of the pairs listed above when you change a semantic color. The theme only checks its own values.

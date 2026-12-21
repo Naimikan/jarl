@@ -1,21 +1,21 @@
 .example {
   margin-block: 1.5rem;
   overflow: hidden;
-  border: 1px solid light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-800));
+  border: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
   border-radius: 0.25rem;
 }
 
 .example__toolbar {
   /* The ghost buttons sit on a gray bar: tint one step darker so hover and press show. */
-  --jarl-button-tint-hover: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
-  --jarl-button-tint-active: light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-700));
+  --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-inline: 0.5rem;
-  background-color: light-dark(var(--jarl-colors-gray-50), var(--jarl-colors-gray-900));
-  border-bottom: 1px solid light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-800));
+  background-color: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
+  border-bottom: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
 }
 
 .example__tabs {
@@ -25,14 +25,14 @@
 
 .example__tab {
   --jarl-button-radius: 0;
-  --jarl-button-ink: light-dark(var(--jarl-colors-gray-600), var(--jarl-colors-gray-300));
+  --jarl-button-ink: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
 
   padding-block: 0.625rem;
   font-size: 0.875rem;
   box-shadow: inset 0 -2px 0 transparent;
 
   &[aria-selected="true"] {
-    --jarl-button-ink: light-dark(var(--jarl-colors-gray-900), var(--jarl-colors-gray-100));
+    --jarl-button-ink: light-dark(var(--jarl-palette-gray-900), var(--jarl-palette-gray-100));
 
     font-weight: 600;
     box-shadow: inset 0 -2px 0 var(--site-accent);
@@ -60,7 +60,7 @@
 
 .example__code {
   &:focus-visible {
-    outline: 2px solid light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-100));
+    outline: 2px solid light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-100));
     outline-offset: -2px;
   }
 

@@ -3,6 +3,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 1rem;
-  border: 1px solid var(--jarl-colors-blue-500);
+  border: 1px solid var(--jarl-palette-blue-500);
   border-radius: 0.25rem;
 }

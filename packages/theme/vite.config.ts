@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createLibConfig } from '@jarl/vite-config';
 
 import pkg from './package.json' with { type: 'json' };
-import { colors } from './src/tokens.ts';
+import { palette, type SemanticColor, semanticColors } from './src/tokens.ts';
 
 export type TokenObject = {
   [key: string]: string | number | TokenObject;
@@ -84,14 +84,42 @@ const assertLayered = (css: string, source: string) => {
   }
 };
 
+const paletteVar = (color: string) => {
+  const [name, shade] = color.split('-') as [string, string | undefined];
+  const group: unknown = palette[name as keyof typeof palette];
+  const hex = shade ? (group as Record<string, string> | undefined)?.[shade] : group;
+
+  if (typeof hex !== 'string') {
+    throw new Error(`Semantic color refers to ${color}, which is not in the palette`);
+  }
+
+  return `var(--jarl-palette-${color})`;
+};
+
+const semanticValue = ({ light, dark, opacity }: SemanticColor) => {
+  if (opacity !== undefined && !(opacity >= 0 && opacity <= 100)) {
+    throw new Error(`Semantic color opacity ${opacity} is not between 0 and 100`);
+  }
+
+  const value =
+    light === dark ? paletteVar(light) : `light-dark(${paletteVar(light)}, ${paletteVar(dark)})`;
+
+  return opacity === undefined ? value : `color-mix(in srgb, ${value} ${opacity}%, transparent)`;
+};
+
+const semanticCssVars = () =>
+  Object.entries(semanticColors)
+    .map(([name, color]) => `  --jarl-color-${name}: ${semanticValue(color)};\n`)
+    .join('');
+
 const buildCssFiles = () => {
   if (!fs.existsSync(DIST_DIR)) {
     fs.mkdirSync(DIST_DIR, { recursive: true });
   }
 
-  const colorsCssVars = generateCssVars({ tokensObj: colors, prefix: '--jarl-colors' });
+  const paletteCssVars = generateCssVars({ tokensObj: palette, prefix: '--jarl-palette' });
 
-  const tokensCss = `@layer jarl {\n:root {\n${colorsCssVars}}\n}\n`;
+  const tokensCss = `@layer jarl {\n:root {\n${paletteCssVars}${semanticCssVars()}}\n}\n`;
 
   assertLayered(tokensCss, 'tokens.css');
   fs.writeFileSync(path.join(DIST_DIR, 'tokens.css'), tokensCss, 'utf8');

@@ -24,11 +24,11 @@
 }
 
 .release-notes__breaking {
-  color: light-dark(var(--jarl-colors-red-600), var(--jarl-colors-red-200));
-  background-color: light-dark(var(--jarl-colors-red-50), var(--jarl-colors-red-900));
+  color: light-dark(var(--jarl-palette-red-600), var(--jarl-palette-red-200));
+  background-color: light-dark(var(--jarl-palette-red-50), var(--jarl-palette-red-900));
 }
 
 .release-notes__package {
-  color: light-dark(var(--jarl-colors-purple-600), var(--jarl-colors-purple-200));
-  background-color: light-dark(var(--jarl-colors-purple-50), var(--jarl-colors-purple-900));
+  color: light-dark(var(--jarl-palette-purple-600), var(--jarl-palette-purple-200));
+  background-color: light-dark(var(--jarl-palette-purple-50), var(--jarl-palette-purple-900));
 }
