@@ -9,16 +9,16 @@
     var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
 
-  --site-text: light-dark(var(--jarl-colors-gray-800), var(--jarl-colors-gray-200));
-  --site-text-strong: light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-50));
-  --site-text-muted: light-dark(var(--jarl-colors-gray-600), var(--jarl-colors-gray-400));
-  --site-accent: light-dark(var(--jarl-colors-blue-500), var(--jarl-colors-blue-300));
-  --site-accent-strong: light-dark(var(--jarl-colors-blue-600), var(--jarl-colors-blue-200));
-  --site-bg: light-dark(var(--jarl-colors-white), var(--jarl-colors-gray-950));
-  --site-bg-subtle: light-dark(var(--jarl-colors-gray-50), var(--jarl-colors-gray-900));
-  --site-border: light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-800));
-  --site-border-subtle: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-900));
-  --site-hover: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
+  --site-text: light-dark(var(--jarl-palette-gray-800), var(--jarl-palette-gray-200));
+  --site-text-strong: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-50));
+  --site-text-muted: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-400));
+  --site-accent: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+  --site-accent-strong: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
+  --site-bg: light-dark(var(--jarl-palette-white), var(--jarl-palette-gray-950));
+  --site-bg-subtle: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
+  --site-border: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
+  --site-border-subtle: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-900));
+  --site-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
 
   --jarl-header-height: 4rem;
   color-scheme: light dark;
@@ -34,7 +34,7 @@ html {
   color: var(--site-text);
   background-color: var(--site-bg);
   /* Thumb on the page background, so the viewport scrollbar has no separate gutter. */
-  scrollbar-color: light-dark(var(--jarl-colors-gray-300), var(--jarl-colors-gray-700))
+  scrollbar-color: light-dark(var(--jarl-palette-gray-300), var(--jarl-palette-gray-700))
     var(--site-bg);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -76,7 +76,7 @@ samp {
 
 ::selection {
   color: var(--site-text-strong);
-  background-color: light-dark(var(--jarl-colors-blue-100), var(--jarl-colors-blue-800));
+  background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
 }
 
 h1,

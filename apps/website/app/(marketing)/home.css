@@ -73,8 +73,8 @@
 
 .demo__toolbar {
   /* The ghost buttons sit on a gray bar: tint one step darker so hover and press show. */
-  --jarl-button-tint-hover: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
-  --jarl-button-tint-active: light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-700));
+  --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 
   padding-inline: 0.5rem;
   background-color: var(--site-bg-subtle);
@@ -123,7 +123,7 @@
   &[data-mode="unstyled"] {
     background-image: radial-gradient(
       circle,
-      light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-800)) 1px,
+      light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800)) 1px,
       transparent 1.5px
     );
     background-position: center;

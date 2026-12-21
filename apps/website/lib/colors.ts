@@ -2,12 +2,12 @@
  * The theme's color tokens, shaped for the Theme page, and WCAG 2.2 contrast ratios. The formula is the
  * one `packages/theme/scripts/check-contrast.ts` uses.
  */
-import { type ButtonColor, colors } from '@jarl/theme';
+import { type ButtonColor, palette } from '@jarl/theme';
 
 export type PaletteName = ButtonColor;
 
 export interface Shade {
-  /** `--jarl-colors-blue-500`. */
+  /** `--jarl-palette-blue-500`. */
   cssVariable: string;
   hex: string;
   /** `blue-500`. */
@@ -20,10 +20,10 @@ export interface Palette {
   shades: Shade[];
 }
 
-export const toCssVariable = (name: string) => `--jarl-colors-${name}`;
+export const toCssVariable = (name: string) => `--jarl-palette-${name}`;
 
 /** The palettes with every step, in the order of the theme's tokens. */
-export const PALETTES: Palette[] = (Object.entries(colors) as [string, unknown][])
+export const PALETTES: Palette[] = (Object.entries(palette) as [string, unknown][])
   .filter((entry): entry is [PaletteName, Record<string, string>] => typeof entry[1] === 'object')
   .map(([name, steps]) => ({
     name,
@@ -39,7 +39,7 @@ export const PALETTES: Palette[] = (Object.entries(colors) as [string, unknown][
 export const BASE_COLORS: Shade[] = (['white', 'black'] as const).map((name) => ({
   name,
   step: name,
-  hex: colors[name],
+  hex: palette[name],
   cssVariable: toCssVariable(name),
 }));
 
@@ -74,6 +74,6 @@ export const contrastLevel = (ratio: number) => {
 
 /** `white` or `black`, whichever reads better on the given color. */
 export const readableOn = (hex: string): Shade =>
-  (contrastRatio(hex, colors.white) >= contrastRatio(hex, colors.black)
+  (contrastRatio(hex, palette.white) >= contrastRatio(hex, palette.black)
     ? BASE_COLORS[0]
     : BASE_COLORS[1]) as Shade;

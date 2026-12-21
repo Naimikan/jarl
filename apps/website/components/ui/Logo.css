@@ -1,4 +1,4 @@
 .logo {
-  fill: light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-50));
-  stroke: light-dark(var(--jarl-colors-gray-950), var(--jarl-colors-gray-50));
+  fill: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-50));
+  stroke: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-50));
 }

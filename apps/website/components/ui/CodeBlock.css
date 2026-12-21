@@ -10,8 +10,8 @@
 
 .code-block__bar {
   /* The ghost button sits on a gray bar: tint one step darker so hover and press show. */
-  --jarl-button-tint-hover: light-dark(var(--jarl-colors-gray-100), var(--jarl-colors-gray-800));
-  --jarl-button-tint-active: light-dark(var(--jarl-colors-gray-200), var(--jarl-colors-gray-700));
+  --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 
   display: flex;
   gap: 0.5rem;

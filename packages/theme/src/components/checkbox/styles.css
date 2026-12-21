@@ -171,36 +171,15 @@
 
   /* Always defined, so the rules above need no fallback for these variables. */
   :root {
-    --jarl-checkbox-bg: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
-    --jarl-checkbox-border-color: light-dark(
-      var(--jarl-colors-gray-600),
-      var(--jarl-colors-gray-300)
-    );
-    --jarl-checkbox-hover-border-color: light-dark(
-      var(--jarl-colors-gray-950),
-      var(--jarl-colors-gray-100)
-    );
-    --jarl-checkbox-checked-bg: light-dark(
-      var(--jarl-colors-gray-900),
-      var(--jarl-colors-gray-100)
-    );
-    --jarl-checkbox-indicator-color: light-dark(var(--jarl-colors-white), var(--jarl-colors-black));
-    --jarl-checkbox-hover-indicator-color: light-dark(
-      var(--jarl-colors-gray-950),
-      var(--jarl-colors-gray-100)
-    );
-    --jarl-checkbox-invalid-color: light-dark(
-      var(--jarl-colors-red-500),
-      var(--jarl-colors-red-300)
-    );
-    --jarl-checkbox-label-invalid-color: light-dark(
-      var(--jarl-colors-red-500),
-      var(--jarl-colors-red-300)
-    );
-    --jarl-checkbox-focus-outline-color: light-dark(
-      var(--jarl-colors-gray-950),
-      var(--jarl-colors-gray-100)
-    );
+    --jarl-checkbox-bg: var(--jarl-color-surface);
+    --jarl-checkbox-border-color: var(--jarl-color-border-control);
+    --jarl-checkbox-hover-border-color: var(--jarl-color-text);
+    --jarl-checkbox-checked-bg: var(--jarl-color-inverse);
+    --jarl-checkbox-indicator-color: var(--jarl-color-on-inverse);
+    --jarl-checkbox-hover-indicator-color: var(--jarl-color-text);
+    --jarl-checkbox-invalid-color: var(--jarl-color-danger);
+    --jarl-checkbox-label-invalid-color: var(--jarl-color-danger);
+    --jarl-checkbox-focus-outline-color: var(--jarl-color-focus);
     --jarl-checkbox-check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.25 3.25L13 4.75' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --jarl-checkbox-indeterminate-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
   }

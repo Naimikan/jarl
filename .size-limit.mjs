@@ -45,7 +45,7 @@ export default [
   {
     name: '@jarl/theme/tokens.css',
     path: 'packages/theme/dist/tokens.css',
-    limit: '750 B',
+    limit: '900 B',
     rolldown: false,
   },
   {

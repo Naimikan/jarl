@@ -50,7 +50,7 @@ a.docs-nav__link {
   /* The current page: a filled block in the accent, so it is not told apart by the text color alone. */
   &[aria-current="page"] {
     font-weight: 500;
-    color: light-dark(var(--jarl-colors-blue-600), var(--jarl-colors-blue-200));
-    background-color: light-dark(var(--jarl-colors-blue-100), var(--jarl-colors-blue-800));
+    color: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
+    background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
   }
 }

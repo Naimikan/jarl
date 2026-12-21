@@ -1,13 +1,13 @@
 /**
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
- * Reads `src/tokens.ts` and the styles of Button and Checkbox, resolves each `light-dark()` pair and
- * checks every state against the default page background (`white` in light mode, `black` in dark
- * mode). Run it with `pnpm check:contrast`.
+ * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button and
+ * Checkbox. Checks the pairs of semantic colors that meet in the components, then every state of each
+ * component against the default page background (`surface`). Run it with `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
 
-import { colors } from '../src/tokens.ts';
+import { palette, type SemanticColorName, semanticColors } from '../src/tokens.ts';
 
 const readStyles = (component: string) =>
   readFileSync(new URL(`../src/components/${component}/styles.css`, import.meta.url), 'utf8');
@@ -18,19 +18,22 @@ const checkboxCss = readStyles('checkbox');
 const TEXT = 4.5;
 const BORDER = 3;
 
-const hexOf = (reference: string): string => {
-  const [, name, shade] = /var\(--jarl-colors-([a-z]+)(?:-(\d+))?\)/.exec(reference) ?? [];
+const hexOfColor = (color: string): string => {
+  const [name, shade] = color.split('-');
 
-  const group = (colors as Record<string, unknown>)[name as string];
+  const group = (palette as Record<string, unknown>)[name as string];
 
   const hex = shade ? (group as Record<string, string>)[shade] : group;
 
   if (typeof hex !== 'string') {
-    throw new Error(`Cannot resolve ${reference}`);
+    throw new Error(`Cannot resolve ${color}`);
   }
 
   return hex;
 };
+
+const hexOf = (reference: string): string =>
+  hexOfColor(/var\(--jarl-palette-([a-z0-9-]+)\)/.exec(reference)?.[1] ?? reference);
 
 const luminance = (hex: string) => {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -53,6 +56,16 @@ const contrast = (a: string, b: string) => {
 type Scheme = 'light' | 'dark';
 type Palette = Record<string, Record<Scheme, string>>;
 
+const semantic = (name: string): Record<Scheme, string> => {
+  const color = semanticColors[name as SemanticColorName];
+
+  if (!color) {
+    throw new Error(`Unknown semantic color ${name}`);
+  }
+
+  return { light: hexOfColor(color.light), dark: hexOfColor(color.dark) };
+};
+
 const readBlock = (selector: string, source = css, prefix = '--jarl-button-'): Palette => {
   const start = source.indexOf(selector);
 
@@ -65,15 +78,14 @@ const readBlock = (selector: string, source = css, prefix = '--jarl-button-'): P
   const palette: Palette = {};
 
   const pattern = new RegExp(
-    `(${prefix}[a-z-]+):\\s*light-dark\\(\\s*(var\\([^)]*\\))\\s*,\\s*(var\\([^)]*\\))\\s*\\)`,
+    `(${prefix}[a-z-]+):\\s*(?:light-dark\\(\\s*(var\\([^)]*\\))\\s*,\\s*(var\\([^)]*\\))\\s*\\)|var\\(--jarl-color-([a-z-]+)\\))`,
     'g',
   );
 
   for (const match of body.matchAll(pattern)) {
-    palette[match[1] as string] = {
-      light: hexOf(match[2] as string),
-      dark: hexOf(match[3] as string),
-    };
+    palette[match[1] as string] = match[4]
+      ? semantic(match[4])
+      : { light: hexOf(match[2] as string), dark: hexOf(match[3] as string) };
   }
 
   return palette;
@@ -94,7 +106,33 @@ const expectContrast = (label: string, a: string, b: string, minimum: number) =>
   }
 };
 
-const pages: Record<Scheme, string> = { light: colors.white, dark: colors.black };
+const pages: Record<Scheme, string> = semantic('surface');
+
+// The semantic colors that meet in the components: text on a surface, a control on a surface, the
+// mark of a checked checkbox on its fill.
+const semanticPairs: [string, string, number][] = [
+  ['text', 'surface', TEXT],
+  ['text', 'surface-hover', TEXT],
+  ['text', 'surface-active', TEXT],
+  ['danger', 'surface', TEXT],
+  ['on-inverse', 'inverse', TEXT],
+  ['on-inverse', 'inverse-hover', TEXT],
+  ['on-inverse', 'inverse-active', TEXT],
+  ['border-control', 'surface', BORDER],
+  ['focus', 'surface', BORDER],
+  ['inverse', 'surface', BORDER],
+];
+
+for (const [foreground, background, minimum] of semanticPairs) {
+  for (const scheme of ['light', 'dark'] as const) {
+    expectContrast(
+      `--jarl-color-${foreground} on --jarl-color-${background} (${scheme})`,
+      semantic(foreground)[scheme],
+      semantic(background)[scheme],
+      minimum,
+    );
+  }
+}
 
 const check = (name: string, palette: Palette) => {
   for (const scheme of ['light', 'dark'] as const) {
@@ -129,8 +167,8 @@ const check = (name: string, palette: Palette) => {
 
 check('neutral', {});
 
-for (const name of Object.keys(colors).filter(
-  (key) => typeof colors[key as keyof typeof colors] === 'object',
+for (const name of Object.keys(palette).filter(
+  (key) => typeof palette[key as keyof typeof palette] === 'object',
 )) {
   check(name, readBlock(`.jarl-button[data-color="${name}"]`));
 }

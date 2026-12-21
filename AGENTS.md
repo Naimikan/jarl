@@ -84,7 +84,11 @@ Removing or renaming any of these props is a breaking change once the packages a
 
 - Plain CSS, inside the `jarl` cascade layer, tokens included, so the consumer's unlayered CSS always wins.
   The build fails on a rule outside it.
-- Colors come from the tokens in `src/tokens.ts`, exposed as `--jarl-colors-<palette>-<shade>`.
+- Colors come from the tokens in `src/tokens.ts`, at two levels below the component variables: the palette (`--jarl-palette-<palette>-<shade>`)
+  and the semantic colors (`--jarl-color-<role>`), which pick a palette shade per mode with `light-dark()`.
+  Components read the semantic colors through their own variables (`--jarl-button-color:
+  var(--jarl-color-text)`); only variants named after a color (`data-color="blue"`) read the palette. A new
+  role is a new semantic color, added with its contrast pairs in `check:contrast`.
 - Light and dark mode with `light-dark()`; the consumer's `color-scheme` decides.
 - Every text and border color meets WCAG 2.2 AA in both modes (`check:contrast`).
 - ESM only.
