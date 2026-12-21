@@ -93,15 +93,27 @@ const paletteVar = (color: string) => {
   return `var(--jarl-palette-${color})`;
 };
 
-const semanticValue = ({ light, dark, opacity }: SemanticColor) => {
-  if (opacity !== undefined && !(opacity >= 0 && opacity <= 100)) {
+const withOpacity = (value: string, opacity: number | undefined) => {
+  if (opacity === undefined) {
+    return value;
+  }
+
+  if (!(opacity >= 0 && opacity <= 100)) {
     throw new Error(`Semantic color opacity ${opacity} is not between 0 and 100`);
   }
 
-  const value =
-    light === dark ? paletteVar(light) : `light-dark(${paletteVar(light)}, ${paletteVar(dark)})`;
+  return `color-mix(in srgb, ${value} ${opacity}%, transparent)`;
+};
 
-  return opacity === undefined ? value : `color-mix(in srgb, ${value} ${opacity}%, transparent)`;
+const semanticValue = ({ light, dark, opacity }: SemanticColor) => {
+  const lightOpacity = typeof opacity === 'object' ? opacity.light : opacity;
+  const darkOpacity = typeof opacity === 'object' ? opacity.dark : opacity;
+
+  if (light === dark && lightOpacity === darkOpacity) {
+    return withOpacity(paletteVar(light), lightOpacity);
+  }
+
+  return `light-dark(${withOpacity(paletteVar(light), lightOpacity)}, ${withOpacity(paletteVar(dark), darkOpacity)})`;
 };
 
 const semanticCssVars = () =>

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef, type Ref } from 'react';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/components/button/components/Button';
@@ -113,11 +113,15 @@ describe('Dialog', () => {
   });
 
   it('renders another heading level through render', () => {
+    const ref = createRef<HTMLHeadingElement>();
+
     render(
       <Dialog defaultOpen>
         <DialogContent data-testid="content">
           {/* biome-ignore lint/a11y/useHeadingContent: DialogTitle gives the heading its children. */}
-          <DialogTitle render={<h3 />}>Address</DialogTitle>
+          <DialogTitle ref={ref} render={<h3 />}>
+            Address
+          </DialogTitle>
         </DialogContent>
       </Dialog>,
     );
@@ -125,19 +129,35 @@ describe('Dialog', () => {
     const title = screen.getByText('Address');
 
     expect(title.tagName).toBe('H3');
+    expect(ref.current).toBe(title);
     expect(content().getAttribute('aria-labelledby')).toBe(title.id);
   });
 
+  it('moves focus to the title instead of a text field when initialFocus points at it', () => {
+    const title = createRef<HTMLHeadingElement>();
+
+    render(
+      <Dialog initialFocus={title}>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent data-testid="content">
+          <DialogTitle ref={title} tabIndex={-1}>
+            Rename
+          </DialogTitle>
+          <input aria-label="Name" />
+        </DialogContent>
+      </Dialog>,
+    );
+    fireEvent.click(screen.getByText('Open'));
+
+    expect(document.activeElement).toBe(screen.getByText('Rename'));
+  });
+
   it('passes the props to a render function, ref included', () => {
-    const ref = createRef<HTMLButtonElement>();
+    const ref = createRef<HTMLSpanElement>();
 
     render(
       <Dialog>
-        <DialogTrigger
-          nativeButton={false}
-          ref={ref}
-          render={(props) => <span {...props} ref={props.ref as Ref<HTMLSpanElement>} />}
-        >
+        <DialogTrigger nativeButton={false} ref={ref} render={(props) => <span {...props} />}>
           Open
         </DialogTrigger>
         <DialogContent data-testid="content">
@@ -151,7 +171,7 @@ describe('Dialog', () => {
     expect(trigger.tagName).toBe('SPAN');
     expect(trigger.getAttribute('role')).toBe('button');
     expect(trigger.tabIndex).toBe(0);
-    expect(ref.current as unknown).toBe(trigger);
+    expect(ref.current).toBe(trigger);
 
     fireEvent.keyDown(trigger, { key: 'Enter' });
     expect(content().dataset.state).toBe('open');

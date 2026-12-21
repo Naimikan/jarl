@@ -44,9 +44,11 @@ differs. Do not copy it.
     with other elements (a `Trigger`, a `Close`, a `Title`) takes a `render` prop instead, through the
     internal `useRender` hook: an element (`render={<Button />}`) gets the part's props merged into its
     own, and a function (`render={(props) => <a {...props} />}`) gets the props to spread. Its type is
-    `RenderProp`. Each part decides whether it takes `render`; `Button` and `Checkbox` do not. Another
-    element for them goes through the hook with an explicit signal (`nativeButton: false`,
-    `nativeInput: false`), and a link is just an `<a>` with the theme's class.
+    `RenderProp`. The part's `ref` points at whatever element it renders, so it is typed
+    `Ref<HTMLElement>`, not the default element's type. Each part decides whether it takes `render`;
+    `Button` and `Checkbox` do not. Another element for them goes through the hook with an explicit
+    signal (`nativeButton: false`, `nativeInput: false`), and a link is just an `<a>` with the theme's
+    class.
 13. Form controls are used inside forms, often managed by a form library. They render the native
     control and behave like it: `name`, `value`, `required` and `form` reach the element, it shows up in
     `FormData` and follows `form.reset()`, `ref` points at the element, `onChange` and `onBlur` get the
