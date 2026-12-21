@@ -2,6 +2,7 @@
 
 import {
   type FocusEvent,
+  type KeyboardEvent,
   useEffect,
   useEffectEvent,
   useId,
@@ -10,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
@@ -36,17 +38,33 @@ import type {
  */
 type Phase = 'starting' | 'open' | 'ending' | 'closed';
 
-const getActiveElement = (root: Document | ShadowRoot): Element | null => {
-  const active = root.activeElement;
-
-  return active?.shadowRoot ? (getActiveElement(active.shadowRoot) ?? active) : active;
-};
-
 /** For hooks built on this one; not part of the public API. */
 export interface FloatingInternals {
   /** Whether the element is open only while the pointer or the focus is on something. */
   isTransient?: () => boolean;
+  /** What makes the element modal while open. Passed in, so `useFloating` alone does not bundle it. */
+  modal?: ModalBehavior;
 }
+
+export interface ModalBehavior {
+  /** Makes the rest of the page inert. Returns the function that undoes it. */
+  activate: (element: HTMLElement) => () => void;
+  /** Keeps Tab inside the element. */
+  trapFocus: (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => void;
+}
+
+// A press on the element's `::backdrop` has the element itself as its target.
+const isOnBackdrop = (element: HTMLElement, path: EventTarget[], event: Event) => {
+  if (path[0] !== element || !(event instanceof MouseEvent)) {
+    return false;
+  }
+
+  const { bottom, left, right, top } = element.getBoundingClientRect();
+
+  return (
+    event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
+  );
+};
 
 const notTransient = () => false;
 
@@ -81,7 +99,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn =>
 
 export const useFloatingInternal = (
   props: UseFloatingProps,
-  { isTransient: isTransientOption = notTransient }: FloatingInternals = {},
+  { isTransient: isTransientOption = notTransient, modal }: FloatingInternals = {},
 ): UseFloatingReturn => {
   const {
     closeOnEscape = true,
@@ -122,12 +140,13 @@ export const useFloatingInternal = (
   // before the hook gets to return it.
   const focusWentInsideRef = useRef(false);
   // A press outside puts focus where it lands: on what was pressed, or on the body. Moving it to the
-  // trigger first would make a screen reader announce the trigger for nothing.
+  // trigger first would make a screen reader announce the trigger for nothing. Behind a modal the
+  // page is inert, so the press focuses nothing and focus goes back as after Escape.
   const closedByOutsidePressRef = useRef(false);
   const announceOpenedRef = useRef(false);
 
   const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
-    closedByOutsidePressRef.current = !next && details.reason === 'outside-press';
+    closedByOutsidePressRef.current = !(next || modal) && details.reason === 'outside-press';
 
     if (openProp === undefined) {
       setUncontrolledOpen(next);
@@ -163,8 +182,9 @@ export const useFloatingInternal = (
   );
 
   const containsPath = useEffectEvent(
-    (path: EventTarget[]) =>
-      (element !== null && path.includes(element)) || (trigger !== null && path.includes(trigger)),
+    (path: EventTarget[], event: Event) =>
+      (element !== null && path.includes(element) && !isOnBackdrop(element, path, event)) ||
+      (trigger !== null && path.includes(trigger)),
   );
 
   const isTransient = useEffectEvent(() => isTransientOption());
@@ -221,7 +241,11 @@ export const useFloatingInternal = (
     // tooltip opens on hover. The trigger takes it only from inside the element; on the body it stays.
     const wentInside = focusWentInsideRef.current || floating.contains(active);
     const hasPrevious = previous !== null && previous !== document.body && previous.isConnected;
-    const target = hasPrevious ? previous : wentInside ? trigger : null;
+    const requested =
+      typeof restoreFocus === 'object' && restoreFocus.current?.isConnected
+        ? restoreFocus.current
+        : null;
+    const target = requested ?? (hasPrevious ? previous : wentInside ? trigger : null);
 
     focusWentInsideRef.current = false;
 
@@ -300,6 +324,14 @@ export const useFloatingInternal = (
     return lockDocumentScroll(element.ownerDocument);
   }, [element, scrollLocked]);
 
+  useEffect(() => {
+    if (!(element && open && modal)) {
+      return;
+    }
+
+    return modal.activate(element);
+  }, [element, open, modal]);
+
   // On the stack while open. The layer reads the latest props through effect events, so it is not
   // pushed again (and moved to the top) when they change.
   useEffect(() => {
@@ -307,10 +339,17 @@ export const useFloatingInternal = (
       return;
     }
 
-    const layer: Layer = { contains: containsPath, dismiss, element, isDismissable, isTransient };
+    const layer: Layer = {
+      contains: containsPath,
+      dismiss,
+      element,
+      isDismissable,
+      isTransient,
+      modal: modal !== undefined,
+    };
 
     return pushLayer(layer);
-  }, [element, open]);
+  }, [element, open, modal]);
 
   return {
     getFloatingProps: <P extends FloatingUserProps>(user?: P) =>
@@ -323,6 +362,9 @@ export const useFloatingInternal = (
           // Back inside after a press outside that left the element open.
           closedByOutsidePressRef.current = false;
         },
+        ...(modal && element
+          ? { onKeyDown: (event: KeyboardEvent<HTMLElement>) => modal.trapFocus(event, element) }
+          : {}),
         popover: 'manual' as const,
         ...(initialFocus ? { tabIndex: -1 as const } : {}),
         'data-state': open ? ('open' as const) : ('closed' as const),

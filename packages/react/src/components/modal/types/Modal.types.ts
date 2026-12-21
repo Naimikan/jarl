@@ -6,7 +6,7 @@ import type { Positions } from '../constants';
 
 export type ModalPosition = (typeof Positions)[keyof typeof Positions];
 
-export type DialogRole = 'dialog' | 'alertdialog';
+export type ModalRole = 'dialog' | 'alertdialog';
 
 export type ModalCustomOnEscapePropParams = {
   animationState?: AnimationState;
@@ -34,7 +34,7 @@ export interface ModalProps {
   onEscape?: (params?: ModalCustomOnEscapePropParams) => void;
   onOpened?: () => void;
   opened: boolean;
-  role?: DialogRole;
+  role?: ModalRole;
 }
 
 type ModalPropsToContext = Pick<
@@ -56,7 +56,7 @@ export type ModalContextType = ModalPropsToContext & {
   backdropId: string;
   animationState: AnimationState;
   setAnimationState: (newAnimationState: AnimationState) => void;
-  role: DialogRole;
+  role: ModalRole;
   justify: ModalPosition;
   align: ModalPosition;
   avoidCloseOnClickOutside: boolean;

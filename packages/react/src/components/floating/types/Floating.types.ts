@@ -1,4 +1,4 @@
-import type { FocusEvent, HTMLAttributes, Ref, RefCallback, RefObject } from 'react';
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, Ref, RefCallback, RefObject } from 'react';
 
 /**
  * Why the open state is changing. `parent-close`: a floating element that contains this one has
@@ -72,11 +72,12 @@ export interface UseFloatingProps {
   open?: boolean;
   /**
    * Whether focus goes back to where it was before opening, when it is inside the element or lost
-   * (on `<body>`) at the time it closes. After a press outside, focus stays where the press put it.
+   * (on `<body>`) at the time it closes. A ref: focus goes to that element instead, for when the one
+   * that opened it is gone (a deleted row). After a press outside, focus stays where the press put it.
    *
    * @default true
    */
-  restoreFocus?: boolean;
+  restoreFocus?: boolean | RefObject<HTMLElement | null>;
 }
 
 /**
@@ -100,6 +101,8 @@ export interface FloatingElementProps {
   onBlur: (event: FocusEvent<HTMLElement>) => void;
   /** Notes that focus went inside, to give it back to the trigger when the element closes. */
   onFocus: () => void;
+  /** Keeps Tab inside a modal element. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
   /** Lets the element itself take focus when `initialFocus` finds nothing inside to focus. */

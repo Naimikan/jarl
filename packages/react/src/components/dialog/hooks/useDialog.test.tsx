@@ -1,0 +1,555 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { type MouseEvent, type ReactNode, type RefObject, useRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
+import { useFloating } from '@/components/floating/hooks/useFloating';
+
+import { useDialog } from './useDialog';
+import type { UseDialogProps } from '../types/Dialog.types';
+
+stubPopoverApi();
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+type DialogProps = UseDialogProps & {
+  ariaLabel?: string;
+  children?: ReactNode;
+  label?: string;
+  noTitle?: boolean;
+  withDescription?: boolean;
+};
+
+const Dialog = ({
+  ariaLabel,
+  children,
+  label = 'Settings',
+  noTitle = false,
+  withDescription = false,
+  ...options
+}: DialogProps) => {
+  const { getCloseProps, getDescriptionProps, getDialogProps, getTitleProps, getTriggerProps } =
+    useDialog(options);
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Open {label}
+      </button>
+      <div data-testid={label} {...getDialogProps({ 'aria-label': ariaLabel })}>
+        {noTitle ? null : <h2 {...getTitleProps()}>{label}</h2>}
+        {withDescription ? <p {...getDescriptionProps()}>About {label}</p> : null}
+        <button type="button">First in {label}</button>
+        {children}
+        <button type="button" {...getCloseProps()}>
+          Close {label}
+        </button>
+      </div>
+    </>
+  );
+};
+
+const open = (label = 'Settings') => fireEvent.click(screen.getByText(`Open ${label}`));
+
+const dialog = (label = 'Settings') => screen.getByTestId(label);
+
+const nextFrame = () =>
+  act(async () => {
+    await new Promise(requestAnimationFrame);
+  });
+
+const Cancelling = () => {
+  const { getDialogProps, getTitleProps, getTriggerProps } = useDialog();
+
+  return (
+    <>
+      <button
+        type="button"
+        {...getTriggerProps({
+          onClick: (event: MouseEvent<HTMLElement>) => event.preventDefault(),
+        })}
+      >
+        Open
+      </button>
+      <div data-testid="dialog" {...getDialogProps()}>
+        <h2 {...getTitleProps()}>Title</h2>
+      </div>
+    </>
+  );
+};
+
+const Sibling = () => {
+  const outer = useDialog({ defaultOpen: true });
+  const inner = useDialog();
+
+  return (
+    <>
+      <div data-testid="outer" {...outer.getDialogProps({ 'aria-label': 'Outer' })}>
+        <button type="button" {...inner.getTriggerProps()}>
+          Open inner
+        </button>
+      </div>
+      <div data-testid="inner" {...inner.getDialogProps({ 'aria-label': 'Inner' })}>
+        <button type="button">In inner</button>
+      </div>
+    </>
+  );
+};
+
+const WithRefs = () => {
+  const confirm = useRef<HTMLButtonElement>(null);
+  const after = useRef<HTMLButtonElement>(null);
+
+  return (
+    <>
+      <button ref={after} type="button">
+        After
+      </button>
+      <Dialog initialFocus={confirm} restoreFocus={after as RefObject<HTMLElement | null>}>
+        <button ref={confirm} type="button">
+          Confirm
+        </button>
+      </Dialog>
+    </>
+  );
+};
+
+const Menu = () => {
+  const { getFloatingProps, getTriggerProps, open: menuOpen, setOpen } = useFloating();
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps({ onClick: () => setOpen(!menuOpen) })}>
+        Menu
+      </button>
+      <div data-testid="menu" {...getFloatingProps()}>
+        <button type="button">Item</button>
+      </div>
+    </>
+  );
+};
+
+describe('useDialog', () => {
+  it('renders a closed dialog with its role', () => {
+    render(<Dialog />);
+
+    expect(dialog().getAttribute('role')).toBe('dialog');
+    expect(dialog().dataset.state).toBe('closed');
+    expect(dialog().getAttribute('popover')).toBe('manual');
+  });
+
+  it('opens from the trigger, which describes the dialog it controls', () => {
+    render(<Dialog />);
+
+    const trigger = screen.getByText('Open Settings');
+
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe(dialog().id);
+
+    open();
+
+    expect(dialog().dataset.state).toBe('open');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('is labelled by its title and described by its description, only while they exist', () => {
+    const { rerender } = render(<Dialog withDescription />);
+
+    expect(dialog().getAttribute('aria-labelledby')).toBe(
+      screen.getByRole('heading', { hidden: true }).id,
+    );
+    expect(dialog().getAttribute('aria-describedby')).toBe(screen.getByText('About Settings').id);
+
+    rerender(<Dialog ariaLabel="Settings" noTitle />);
+
+    expect(dialog().hasAttribute('aria-labelledby')).toBe(false);
+    expect(dialog().hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('is modal by default: aria-modal, the page inert and the scroll locked', async () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog />
+      </>,
+    );
+
+    open();
+
+    expect(dialog().getAttribute('aria-modal')).toBe('true');
+    expect(dialog().hasAttribute('data-modal')).toBe(true);
+    expect(screen.getByText('Page').inert).toBe(true);
+    expect(screen.getByText('Open Settings').inert).toBe(true);
+    expect(dialog().inert).toBe(false);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(screen.getByText('Page').inert).toBe(false);
+    await waitFor(() => expect(document.documentElement.style.overflow).toBe(''));
+  });
+
+  it('leaves the page usable when it is not modal', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog modal={false} />
+      </>,
+    );
+
+    open();
+
+    expect(dialog().hasAttribute('aria-modal')).toBe(false);
+    expect(dialog().hasAttribute('data-modal')).toBe(false);
+    expect(screen.getByText('Page').inert).toBe(false);
+    expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('toggles from the trigger when it is not modal', () => {
+    render(<Dialog modal={false} />);
+
+    open();
+    open();
+
+    expect(dialog().dataset.state).toBe('closed');
+  });
+
+  it('makes the page inert when it starts open, in StrictMode too', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog defaultOpen />
+      </>,
+    );
+
+    expect(screen.getByText('Page').inert).toBe(true);
+    expect(dialog().inert).toBe(false);
+  });
+
+  it('keeps live regions next to the app active', () => {
+    render(
+      <>
+        <main>Page</main>
+        <div aria-live="polite">Polite</div>
+        <div role="status">Status</div>
+        <Dialog />
+      </>,
+    );
+
+    open();
+
+    expect(screen.getByText('Page').inert).toBe(true);
+    expect(screen.getByText('Polite').inert).toBe(false);
+    expect(screen.getByText('Status').inert).toBe(false);
+  });
+
+  it('makes the rest of a shadow root inert, and the page around its host', () => {
+    const outside = document.createElement('main');
+    const host = document.createElement('div');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const inShadow = document.createElement('p');
+    const container = document.createElement('div');
+
+    outside.textContent = 'Outside';
+    inShadow.textContent = 'In shadow';
+    shadow.append(inShadow, container);
+    document.body.append(outside, host);
+
+    render(<Dialog />, { container });
+    fireEvent.click(container.querySelector('button') as HTMLElement);
+
+    expect(inShadow.inert).toBe(true);
+    expect(outside.inert).toBe(true);
+    expect(container.inert).toBe(false);
+
+    outside.remove();
+    host.remove();
+  });
+
+  it('keeps a page element the consumer made inert as it was', () => {
+    render(
+      <>
+        <main inert>Page</main>
+        <Dialog />
+      </>,
+    );
+
+    open();
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(screen.getByText('Page').inert).toBe(true);
+  });
+
+  it('closes with its close button, with the reason', () => {
+    const onOpenChange = vi.fn();
+
+    render(<Dialog onOpenChange={onOpenChange} />);
+
+    open();
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(dialog().dataset.state).toBe('closed');
+    expect(onOpenChange).toHaveBeenNthCalledWith(
+      1,
+      true,
+      expect.objectContaining({ reason: 'trigger-press' }),
+    );
+    expect(onOpenChange).toHaveBeenNthCalledWith(
+      2,
+      false,
+      expect.objectContaining({ reason: 'close-press' }),
+    );
+  });
+
+  it('runs the consumer handlers first and lets them cancel', () => {
+    render(<Cancelling />);
+
+    fireEvent.click(screen.getByText('Open'));
+
+    expect(screen.getByTestId('dialog').dataset.state).toBe('closed');
+  });
+
+  it('stays open when the controlled open state does not change', () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <>
+        <main>Page</main>
+        <Dialog onOpenChange={onOpenChange} open />
+      </>,
+    );
+
+    fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'outside-press' }),
+    );
+    expect(dialog().dataset.state).toBe('open');
+    expect(screen.getByText('Page').inert).toBe(true);
+  });
+
+  it('closes on Escape and on a press outside', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog />
+      </>,
+    );
+
+    open();
+    fireEvent.keyDown(screen.getByText('First in Settings'), { key: 'Escape' });
+
+    expect(dialog().dataset.state).toBe('closed');
+
+    open();
+    fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('closed');
+  });
+
+  it('closes on a press on its backdrop, but not on a press inside its box', () => {
+    render(<Dialog />);
+
+    open();
+
+    vi.spyOn(dialog(), 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ height: 100, width: 100, x: 100, y: 100 }),
+    );
+
+    fireEvent.pointerDown(dialog(), { clientX: 150, clientY: 150, pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('open');
+
+    fireEvent.pointerDown(dialog(), { clientX: 20, clientY: 20, pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('closed');
+  });
+
+  it('as an alert dialog, is modal and does not close on a press outside', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog modal={false} role="alertdialog" />
+      </>,
+    );
+
+    open();
+
+    expect(dialog().getAttribute('role')).toBe('alertdialog');
+    expect(dialog().getAttribute('aria-modal')).toBe('true');
+
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('open');
+
+    fireEvent.keyDown(screen.getByText('First in Settings'), { key: 'Escape' });
+
+    expect(dialog().dataset.state).toBe('closed');
+  });
+
+  it('closes nested dialogs one at a time, keeping only the top one active', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog label="Outer">
+          <Dialog label="Inner" />
+        </Dialog>
+      </>,
+    );
+
+    open('Outer');
+    open('Inner');
+
+    expect(screen.getByText('First in Outer').inert).toBe(true);
+    expect(dialog('Inner').inert).toBe(false);
+
+    fireEvent.keyDown(screen.getByText('First in Inner'), { key: 'Escape' });
+
+    expect(dialog('Inner').dataset.state).toBe('closed');
+    expect(dialog('Outer').dataset.state).toBe('open');
+    expect(screen.getByText('First in Outer').inert).toBe(false);
+    expect(screen.getByText('Page').inert).toBe(true);
+  });
+
+  it('keeps a dialog opened from another one active when it is not inside it in the DOM', () => {
+    render(<Sibling />);
+
+    fireEvent.click(screen.getByText('Open inner'));
+
+    expect(screen.getByTestId('inner').inert).toBe(false);
+    expect(screen.getByTestId('outer').inert).toBe(true);
+  });
+
+  it('moves focus to the first control when it opens, and back to the trigger when it closes', async () => {
+    render(<Dialog />);
+
+    screen.getByText('Open Settings').focus();
+    open();
+    await nextFrame();
+
+    expect(document.activeElement).toBe(screen.getByText('First in Settings'));
+
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+  });
+
+  it('moves focus to the given element on opening and on closing', async () => {
+    render(<WithRefs />);
+
+    open();
+    await nextFrame();
+
+    expect(document.activeElement).toBe(screen.getByText('Confirm'));
+
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(document.activeElement).toBe(screen.getByText('After'));
+  });
+
+  it('cancels a press outside a modal dialog and gives focus back to the trigger', async () => {
+    render(<Dialog />);
+
+    screen.getByText('Open Settings').focus();
+    open();
+    await nextFrame();
+
+    const press = fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+
+    expect(press).toBe(false);
+    expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+  });
+
+  it('gives focus back to the trigger when the restoreFocus element is gone', async () => {
+    const gone = { current: document.createElement('button') };
+
+    render(<Dialog restoreFocus={gone} />);
+
+    screen.getByText('Open Settings').focus();
+    open();
+    await nextFrame();
+    fireEvent.click(screen.getByText('Close Settings'));
+
+    expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+  });
+
+  it('keeps Tab inside a modal dialog', async () => {
+    render(<Dialog />);
+
+    open();
+    await nextFrame();
+
+    const first = screen.getByText('First in Settings');
+    const last = screen.getByText('Close Settings');
+
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('does not keep Tab inside a dialog that is not modal', async () => {
+    render(<Dialog modal={false} />);
+
+    open();
+    await nextFrame();
+
+    const last = screen.getByText('Close Settings');
+
+    last.focus();
+
+    const event = fireEvent.keyDown(last, { key: 'Tab' });
+
+    expect(event).toBe(true);
+  });
+
+  it('is on the stack useFloating shares: a floating element inside closes first', () => {
+    render(
+      <Dialog>
+        <Menu />
+      </Dialog>,
+    );
+
+    open();
+    fireEvent.click(screen.getByText('Menu'));
+    fireEvent.keyDown(screen.getByText('Item'), { key: 'Escape' });
+
+    expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+    expect(dialog().dataset.state).toBe('open');
+  });
+
+  it('warns in development when the dialog has no accessible name', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    render(<Dialog noTitle />);
+
+    open();
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('accessible name'));
+  });
+
+  it('does not warn when the dialog has a title or an aria-label', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    render(
+      <>
+        <Dialog label="Titled" />
+        <Dialog ariaLabel="Labelled" label="Labelled" noTitle />
+      </>,
+    );
+
+    open('Titled');
+    fireEvent.click(screen.getByText('Close Titled'));
+    open('Labelled');
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

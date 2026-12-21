@@ -464,6 +464,7 @@ describe('useFloating', () => {
         dismiss,
         isDismissable: () => true,
         isTransient: () => false,
+        modal: false,
       });
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
