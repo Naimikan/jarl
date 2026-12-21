@@ -164,7 +164,7 @@ const [open, setOpen] = useState(false);
 
 ### Alert dialog
 
-For a confirmation that interrupts the user, such as deleting something, pass `role="alertdialog"`. It is always modal, and a press outside does not close it, so the user answers the question. Move focus to the least destructive action with `initialFocus`.
+For a confirmation that interrupts the user, such as deleting something, pass `role="alertdialog"`. It is always modal, and a press outside does not close it, so the user answers the question. Put the message in a `DialogDescription`, which screen readers read along with the title (in development, Jarl warns when there is none), and move focus to the least destructive action with `initialFocus`.
 
 <Example preview={<AlertDialogExample />}>
 
@@ -335,10 +335,16 @@ A closed dialog is a hidden popover. If your CSS sets `display` on it, set it on
 | `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. |
 | `Enter` / `Space` | On the trigger, opens the dialog, or closes a non-modal one (behind a modal dialog the trigger is inert). On a `DialogClose`, closes the dialog. |
 
+In a modal dialog, Tab stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
+
 ### Focus
 
 - On open, focus moves to the first control in the dialog, or to the element in `initialFocus`. With no control inside, the dialog itself takes focus. A dialog rendered open with `defaultOpen` does not move focus.
 - On close, focus goes back to the element that had it before, usually the trigger, or to the element in `restoreFocus`.
+
+### Pointer
+
+A press outside the dialog, or on its backdrop, closes it when the press ends, and only if it also started outside ([WCAG 2.5.2 Pointer Cancellation](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)): moving the pointer back into the dialog before releasing cancels it, and selecting text by dragging out of the dialog keeps it open. A touch that scrolls the page closes nothing.
 
 ### Roles and attributes
 
@@ -362,7 +368,7 @@ A closed dialog is a hidden popover. If your CSS sets `display` on it, set it on
 ### Left to you
 
 - A name for every dialog, and a description when the content needs one to be understood.
-- A visible way to close it, and a visible label on an icon-only close button.
+- A visible way to close it, and an `aria-label` on an icon-only close button. The theme does not style `DialogClose`: when you style it yourself, keep it at least 24 by 24 CSS pixels (WCAG 2.5.8) with a visible focus indicator (2.4.7).
 - A heading level that fits your page, through `render` on `DialogTitle`.
 - Content that fits: the dialog scrolls when it is taller than the viewport, so keep the actions reachable.
 
