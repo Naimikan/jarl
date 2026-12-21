@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
 import {
   type DismissReason,
@@ -19,7 +20,6 @@ import {
   pushLayer,
   type UserDismissReason,
 } from '../helpers/layerStack';
-import { createRefComposer, mergeProps } from '../helpers/mergeProps';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
   FloatingOpenChangeDetails,

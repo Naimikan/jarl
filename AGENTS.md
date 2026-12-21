@@ -119,9 +119,9 @@ build exempts it. It moves into the layer along with the styles that come from `
   enforces `import type`. Two things it cannot fix, so keep them by hand: a type and a value from the
   same module go in one import (`import { type ReactNode, useState } from 'react'`), and CSS imports go
   last.
-- No polymorphic `as` prop. A component renders one fixed element; a non-native element goes through
-  the hook with an explicit signal (`nativeButton: false`), and a link is an `<a>` with the theme's
-  class.
+- No polymorphic `as` prop. A component renders one fixed element by default; parts that compose with
+  other elements take a `render` prop (CONVENTIONS.md, rule 12). A non-native element goes through the
+  hook with an explicit signal (`nativeButton: false`), and a link is an `<a>` with the theme's class.
 
 ### Modals
 

@@ -37,10 +37,13 @@ migrated; [AGENTS.md](../../AGENTS.md) lists where they still differ. Do not cop
 11. `'use client'` goes on every module that uses React state/effects/context **and is reachable from a public
     entry point** (components, and the hooks we export). Not on utils, constants, helpers or internal hooks:
     those values would become client references when imported from a Server Component.
-12. No polymorphic `as` prop. A component renders one fixed element. Another element is handled through
-    the hook with an explicit signal (`nativeButton: false`, `nativeInput: false`), and a link is just
-    an `<a>` with the theme's class. Composition (`render`) will be added library-wide, additively, when
-    the first `Trigger` part needs it.
+12. No polymorphic `as` prop. A component renders one fixed element by default. A part that composes
+    with other elements (a `Trigger`, a `Close`, a `Title`) takes a `render` prop instead, through the
+    internal `useRender` hook: an element (`render={<Button />}`) gets the part's props merged into its
+    own, and a function (`render={(props) => <a {...props} />}`) gets the props to spread. Its type is
+    `RenderProp`. Each part decides whether it takes `render`; `Button` and `Checkbox` do not. Another
+    element for them goes through the hook with an explicit signal (`nativeButton: false`,
+    `nativeInput: false`), and a link is just an `<a>` with the theme's class.
 13. Form controls are used inside forms, often managed by a form library. They render the native
     control and behave like it: `name`, `value`, `required` and `form` reach the element, it shows up in
     `FormData` and follows `form.reset()`, `ref` points at the element, `onChange` and `onBlur` get the
