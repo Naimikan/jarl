@@ -71,7 +71,12 @@ in this order. Leave out a section only when it has nothing to say (a single-par
    theme guarantees (WCAG 2.2) and what stays with the consumer.
 7. **`## Known limitations`**.
 8. **`## API reference`**: props of each part, hook options and returned props, data attributes, CSS
-   variables.
+   variables. The props and hook option tables are generated from the types with
+   `<ApiTable entry="<name>" type="<Name>Props" />` and
+   `<ApiTable entry="<name>" label="Option" type="Use<Name>Props" />`. They list the props Jarl declares:
+   every one needs JSDoc or the build fails, and `@default` when it has a default.
+   Below the table, say what happens to `className`, `ref` and the native props. The returned props,
+   data attributes and CSS variables are written by hand.
 
 Writing rules:
 

@@ -14,7 +14,8 @@ import type {
 interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
   /**
    * Whether the checkbox is checked (controlled). Pair it with `onCheckedChange` (or `onChange` on a
-   * native input) to update it.
+   * native input) to update it. Without it, the checkbox keeps its own state: the browser's on a native
+   * input, the hook's on any other element.
    */
   checked?: boolean;
   /**
@@ -73,13 +74,13 @@ interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
    */
   onClick?: MouseEventHandler<E>;
   /**
-   * Called on key down, before Jarl's own handling. Call `event.preventDefault()` to cancel the change.
-   * Not called while `disabled`.
+   * Called on key down. Not called while `disabled`. On a non-native element it runs before Jarl's
+   * keyboard handling: call `event.preventDefault()` to cancel the change.
    */
   onKeyDown?: KeyboardEventHandler<E>;
   /**
-   * Called on key up, before Jarl's own handling. Call `event.preventDefault()` to cancel the change.
-   * Not called while `disabled`.
+   * Called on key up. Not called while `disabled`. On a non-native element it runs before Jarl's
+   * keyboard handling: call `event.preventDefault()` to cancel the change.
    */
   onKeyUp?: KeyboardEventHandler<E>;
 }
@@ -98,8 +99,8 @@ interface CheckboxOwnProps {
  * Props of `Checkbox`: everything a native `<input type="checkbox">` accepts except `type`.
  * `ref` and `className` go to the `<input>`; the class is appended after `jarl-checkbox`.
  */
-export type CheckboxProps = CheckboxBaseProps<HTMLInputElement> &
-  CheckboxOwnProps &
+export type CheckboxProps = CheckboxOwnProps &
+  CheckboxBaseProps<HTMLInputElement> &
   Omit<ComponentPropsWithRef<'input'>, keyof CheckboxBaseProps | keyof CheckboxOwnProps | 'type'>;
 
 /**

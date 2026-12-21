@@ -587,22 +587,9 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
 
 Renders an `<input type="checkbox">` with the `jarl-checkbox` class, wrapped in a `<label class="jarl-checkbox-label">` when it has children.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `ReactNode` | - | The label. Wraps the input and the children in a `<label>`. Without it, only the input is rendered. |
-| `checked` | `boolean` | - | Checked state (controlled). |
-| `defaultChecked` | `boolean` | `false` | Initial checked state (uncontrolled). |
-| `indeterminate` | `boolean` | `false` | Shows and announces the mixed state. Does not change `checked`. |
-| `invalid` | `boolean` | `false` | Sets `aria-invalid="true"` and `data-invalid`. |
-| `disabled` | `boolean` | `false` | Ignores clicks and the keyboard and sets `data-disabled`. Without `focusable`, also sets the native `disabled` attribute, which removes the checkbox from the tab order and the form data. |
-| `focusable` | `boolean` | - | `true` keeps a disabled checkbox focusable (`aria-disabled` instead of `disabled`). `false` removes it from the tab order, but it stays clickable. |
-| `onCheckedChange` | `(checked: boolean, event) => void` | - | Called with the new state when the user changes it. Not called while disabled. |
-| `onChange` | `ChangeEventHandler` | - | The native change event, called before `onCheckedChange`. Not called while disabled or when `onClick` cancelled the click. |
-| `onClick`, `onKeyDown`, `onKeyUp` | Event handlers | - | Passed to the `<input>`. Not called while disabled. Call `event.preventDefault()` in `onClick` to cancel the change. |
-| `className` | `string` | - | Appended after `jarl-checkbox`, on the `<input>`. |
-| `ref` | `Ref<HTMLInputElement>` | - | Forwarded to the `<input>`. |
+<ApiTable entry="checkbox" type="CheckboxProps" />
 
-Every other prop of a native `<input>` (`name`, `value`, `required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `checkbox`.
+`className` is appended after `jarl-checkbox` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onCheckedChange`; it is not called while disabled or when `onClick` cancelled the click. Every other prop of a native `<input>` (`name`, `value`, `required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `checkbox`.
 
 ### useCheckbox
 
@@ -612,19 +599,7 @@ const checkboxProps = useCheckbox(options);
 
 Takes the options below and returns the props to spread on your element. Any other option is returned untouched, so you can pass all your props through it.
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `nativeInput` | `boolean` | `true` | Whether the element you spread the props on is a native `<input type="checkbox">`. Set it to `false` for any other element. |
-| `checked`, `defaultChecked` | `boolean` | - | Same as in `Checkbox`. With `nativeInput: false`, the hook keeps the state when `checked` is not set. |
-| `indeterminate` | `boolean` | `false` | Same as in `Checkbox`. |
-| `invalid` | `boolean` | `false` | Same as in `Checkbox`. |
-| `disabled` | `boolean` | `false` | Same as in `Checkbox`. |
-| `focusable` | `boolean` | - | Same as in `Checkbox`. |
-| `onCheckedChange` | `(checked: boolean, event) => void` | - | Called with the new state on click, or on Space for non-native elements. Not called while disabled. |
-| `onChange` | `ChangeEventHandler` | - | Native input only. Dropped on other elements, which have no change event. |
-| `onClick`, `onKeyDown`, `onKeyUp` | Event handlers | - | Run before the built-in handling. Call `event.preventDefault()` to cancel the change. Not called while disabled. |
-| `onBlur` | `FocusEventHandler` | - | Always called, even when disabled. |
-| `ref` | `Ref` | - | Your ref. It is returned merged with the hook's own, which sets `indeterminate`. |
+<ApiTable entry="checkbox" label="Option" type="UseCheckboxProps" />
 
 The hook does not render a label: `children` is returned untouched like any other prop.
 

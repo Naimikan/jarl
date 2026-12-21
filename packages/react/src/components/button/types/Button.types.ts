@@ -36,13 +36,13 @@ interface ButtonBaseProps<E extends HTMLElement = HTMLElement> {
    */
   onClick?: MouseEventHandler<E>;
   /**
-   * Called on key down, before Jarl's own handling. Call `event.preventDefault()` to cancel the activation.
-   * Not called while `disabled`.
+   * Called on key down. Not called while `disabled`. On a non-native element it runs before Jarl's
+   * keyboard handling: call `event.preventDefault()` to cancel the activation.
    */
   onKeyDown?: KeyboardEventHandler<E>;
   /**
-   * Called on key up, before Jarl's own handling. Call `event.preventDefault()` to cancel the activation.
-   * Not called while `disabled`.
+   * Called on key up. Not called while `disabled`. On a non-native element it runs before Jarl's
+   * keyboard handling: call `event.preventDefault()` to cancel the activation.
    */
   onKeyUp?: KeyboardEventHandler<E>;
   /**

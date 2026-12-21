@@ -410,17 +410,9 @@ Contrast depends on what is behind the button: the numbers assume `--jarl-colors
 
 Renders a `<button>` element with the `jarl-button` class.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | Ignores clicks and keyboard activation and sets `data-disabled`. Without `focusable`, also sets the native `disabled` attribute, which removes the button from the tab order. |
-| `focusable` | `boolean` | - | `true` keeps a disabled button focusable (`aria-disabled` instead of `disabled`). `false` removes the button from the tab order, but it stays clickable. |
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. Defaults to `button` so it never submits a form by accident. |
-| `onClick` | `MouseEventHandler` | - | Called when the button is activated. Not called while disabled. |
-| `onKeyDown`, `onKeyUp` | `KeyboardEventHandler` | - | Passed to the `<button>`. Not called while disabled. |
-| `className` | `string` | - | Appended after `jarl-button`. |
-| `ref` | `Ref<HTMLButtonElement>` | - | Forwarded to the `<button>`. |
+<ApiTable entry="button" type="ButtonProps" />
 
-Every other prop of a native `<button>` (`aria-*`, `data-*`, `form`, `name`, `value`...) is forwarded to the element.
+`className` is appended after `jarl-button` and `ref` is forwarded to the `<button>`. Every other prop of a native `<button>` (`aria-*`, `data-*`, `form`, `name`, `value`...) is forwarded to the element.
 
 ### useButton
 
@@ -430,16 +422,7 @@ const buttonProps = useButton(options);
 
 Takes the options below and returns the props to spread on your element. Any other option is returned untouched, so you can pass all your props through it.
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `nativeButton` | `boolean` | `true` | Whether the element you spread the props on is a native `<button>`. Set it to `false` for any other element. |
-| `disabled` | `boolean` | `false` | Same as in `Button`. |
-| `focusable` | `boolean` | - | Same as in `Button`. |
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Same as in `Button`. Only applied when `nativeButton` is `true`. |
-| `onClick` | `MouseEventHandler` | - | Called on click, or on Enter and Space for non-native elements. Not called while disabled. |
-| `onKeyDown` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
-| `onKeyUp` | `KeyboardEventHandler` | - | Runs before the built-in handling. Call `event.preventDefault()` to cancel the activation. Not called while disabled. |
-| `onBlur` | `FocusEventHandler` | - | Always called, even when disabled. |
+<ApiTable entry="button" label="Option" type="UseButtonProps" />
 
 Returned props:
 
