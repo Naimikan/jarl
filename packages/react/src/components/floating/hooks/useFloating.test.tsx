@@ -28,11 +28,11 @@ afterEach(() => {
 });
 
 const Floating = ({ label, ...props }: UseFloatingProps & { label: string }) => {
-  const { open, setOpen, floatingProps } = useFloating(props);
+  const { open, setOpen, floatingProps, triggerProps } = useFloating(props);
 
   return (
     <>
-      <button onClick={() => setOpen(!open)} type="button">
+      <button {...triggerProps} onClick={() => setOpen(!open)} type="button">
         Toggle {label}
       </button>
       <div data-testid={label} {...floatingProps}>
@@ -178,6 +178,17 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('closes on a press of its trigger without opening again', () => {
+      render(<Floating defaultOpen label="a" />);
+
+      const trigger = screen.getByText('Toggle a');
+
+      pressOutside(trigger);
+      fireEvent.click(trigger);
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
 
     it('keeps the element open on a press inside it', () => {

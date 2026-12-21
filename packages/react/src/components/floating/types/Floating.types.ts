@@ -64,10 +64,20 @@ export interface FloatingElementProps {
   ref: RefCallback<HTMLElement>;
 }
 
+/** Props to spread on the element that opens and closes the floating element. */
+export interface FloatingTriggerProps {
+  ref: RefCallback<HTMLElement>;
+}
+
 export interface UseFloatingReturn {
   floatingProps: FloatingElementProps;
   /** Whether the element is open, or opening. `false` as soon as it starts to close. */
   open: boolean;
   /** Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. */
   setOpen: (open: boolean) => void;
+  /**
+   * Spread on the element that toggles the floating element, if there is one. A press on it is not a
+   * press outside, so it does not close the element right before the element's own click opens it again.
+   */
+  triggerProps: FloatingTriggerProps;
 }

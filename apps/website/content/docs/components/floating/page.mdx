@@ -1,0 +1,227 @@
+import { AnimatedExample } from './AnimatedExample';
+import { BasicExample } from './BasicExample';
+import { NestedExample } from './NestedExample';
+
+import './FloatingExamples.css';
+
+# Floating
+
+Shows an element above the rest of the page and closes it with Escape or a click outside. `useFloating` is a headless hook: it renders nothing and ships no styles. You spread its props on your own element.
+
+It is the base for anything that floats: panels, menus, popovers, tooltips. It does not position the element next to another one, and it does not trap focus or block the page behind like a modal dialog. Use it as it is for an element that the browser can center or that your CSS places; for an element attached to a trigger, the anchored hook will build on it.
+
+## Import
+
+```tsx
+import { useFloating } from '@jarl/react/floating';
+```
+
+`@jarl/theme` has no styles for floating elements: they are yours.
+
+## Anatomy
+
+`useFloating` returns the props of up to two elements:
+
+- `floatingProps`, for the floating element. It becomes a `popover="manual"`: the browser shows it in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer), above everything else and outside any `overflow`, without moving it in the DOM.
+- `triggerProps`, for the element that opens and closes it, if there is one.
+
+```tsx
+const { open, setOpen, floatingProps, triggerProps } = useFloating();
+
+<button {...triggerProps} onClick={() => setOpen(!open)}>Shortcuts</button>
+<section {...floatingProps}>…</section>
+```
+
+```html
+<button>Shortcuts</button>
+<section id="«r1»" popover="manual" data-state="closed">…</section>
+```
+
+Because the element stays where you render it, it keeps the styles of its container and stays inside its application, also in a microfrontend.
+
+## Examples
+
+### Basic usage
+
+Toggle the element from a button and spread `triggerProps` on that button. Without them, a click on the button while the element is open would count as a click outside: it would close the element, and the click would open it again.
+
+<Example preview={<BasicExample />}>
+
+```tsx
+const { open, setOpen, floatingProps, triggerProps } = useFloating();
+
+return (
+  <>
+    <Button
+      {...triggerProps}
+      aria-controls={floatingProps.id}
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+    >
+      Shortcuts
+    </Button>
+    <section aria-label="Keyboard shortcuts" className="floating-panel" {...floatingProps}>
+      <p>Press Escape or click outside to close.</p>
+      <Button onClick={() => setOpen(false)}>Close</Button>
+    </section>
+  </>
+);
+```
+
+</Example>
+
+`aria-expanded` and `aria-controls` tell assistive technologies that the button shows and hides the panel. The hook does not add them, because the right attributes depend on what the element is.
+
+### Nested elements
+
+Floating elements close in the reverse order they opened. Escape closes the last one opened, and so does a click outside it, even when the click lands on an element opened before it. Each key press or click closes one, so the user always knows what is going to close.
+
+<Example preview={<NestedExample />}>
+
+```tsx
+const outer = useFloating();
+const inner = useFloating();
+
+return (
+  <>
+    <Button {...outer.triggerProps} onClick={() => outer.setOpen(!outer.open)}>
+      Open the first panel
+    </Button>
+    <section aria-label="First panel" {...outer.floatingProps}>
+      <Button {...inner.triggerProps} onClick={() => inner.setOpen(!inner.open)}>
+        Open the second panel
+      </Button>
+      <section aria-label="Second panel" {...inner.floatingProps}>…</section>
+    </section>
+  </>
+);
+```
+
+</Example>
+
+The order is shared by every floating element on the page, wherever it is rendered: in another part of the tree, or in another application that bundles its own copy of `@jarl/react`.
+
+### Controlled
+
+Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press` or `programmatic` (a call to `setOpen`), with the event when there is one.
+
+```tsx
+const [open, setOpen] = useState(false);
+const floating = useFloating({
+  open,
+  onOpenChange: (next, { reason }) => {
+    if (reason !== 'outside-press' || !hasUnsavedChanges) {
+      setOpen(next);
+    }
+  },
+});
+```
+
+### Closing only on request
+
+Turn off `closeOnEscape` and `closeOnOutsidePress` for an element that needs an answer, and close it from a button inside. While it is the last one opened, it also keeps the elements below it open.
+
+```tsx
+const floating = useFloating({ closeOnEscape: false, closeOnOutsidePress: false });
+```
+
+### Animations
+
+The hook marks the element while it opens and closes, and your CSS animates it:
+
+- `data-starting-style` is present on the first frame after opening. Give it the styles the entry animation starts from.
+- `data-ending-style` is present while closing. Give it the styles the exit animation ends at.
+
+The hook waits for the animations and transitions of the element before hiding it and calling `onClosed`, and before calling `onOpened`. Without them, it does not wait.
+
+<Example preview={<AnimatedExample />}>
+
+```css
+.floating-panel {
+  transition:
+    opacity 200ms,
+    scale 200ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.95;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+```
+
+</Example>
+
+Animations of the elements inside, and animations that repeat forever, are not awaited: a spinner inside does not keep the element open.
+
+## Theming
+
+Style the element with your own CSS. The browser's default styles for a popover center it in the viewport with a border and a padding; replace them as you need. A hidden popover has `display: none`, so set your `display` on `:popover-open`:
+
+```css
+.floating-panel:popover-open {
+  display: flex;
+}
+```
+
+Use [`data-state`](#data-attributes) for the open and closed looks, and `data-starting-style` and `data-ending-style` for [animations](#animations).
+
+## Accessibility
+
+`useFloating` handles closing and focus. What the element is (a dialog, a menu, a group of controls) is up to you, and so are its role and name.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Escape` | Closes the last floating element opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. |
+
+### Focus
+
+The hook does not move focus into the element when it opens. When it closes, focus goes back to the element that had it before opening, if focus was inside the floating element or had been lost. If the user moved focus elsewhere, it stays there. Turn this off with `restoreFocus={false}`.
+
+### Left to you
+
+- A role and an accessible name for the element: `role="dialog"` with `aria-labelledby`, `aria-label` on a `<section>`...
+- `aria-expanded` and `aria-controls` on the button that toggles it.
+- Moving focus into the element when it holds controls the user needs right away.
+- Making it reachable: the element stays in the DOM where you render it, so it is in the tab order right after its position in the page, which is usually right after the button.
+
+## Known limitations
+
+- There is no modal mode yet: the page behind stays interactive and focus is not trapped. It comes with the migration of `Modal`.
+- The element is not positioned next to its trigger: that is the job of the anchored hook, still to come.
+- In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
+
+## API reference
+
+### useFloating
+
+```tsx
+const { open, setOpen, floatingProps, triggerProps } = useFloating(options);
+```
+
+<ApiTable entry="floating" label="Option" type="UseFloatingProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `open` | Whether the element is open or opening. It is `false` as soon as it starts to close. |
+| `setOpen` | Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. |
+| `floatingProps` | Props for the floating element: `ref`, `id`, `popover="manual"` and the data attributes below. |
+| `triggerProps` | Props for the element that toggles it: `ref`. A press on it does not count as a press outside. |
+
+`floatingProps.ref` and `triggerProps.ref` are callback refs. To keep a ref of your own on the same element, call both from one callback.
+
+### Data attributes
+
+| Attribute | Values | Present when |
+| --- | --- | --- |
+| `data-state` | `open`, `closed` | Always. `closed` as soon as the element starts to close. |
+| `data-starting-style` | - | The first frame after the element opens. |
+| `data-ending-style` | - | While the element closes, until its animations end. |

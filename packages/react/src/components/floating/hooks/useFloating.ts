@@ -39,11 +39,13 @@ const getActiveElement = (root: Document | ShadowRoot): Element | null => {
  * animations, it does not wait.
  *
  * @example
- * const { open, setOpen, floatingProps } = useFloating();
+ * const { open, setOpen, floatingProps, triggerProps } = useFloating();
  *
  * return (
  *   <>
- *     <button type="button" onClick={() => setOpen(!open)}>Notifications</button>
+ *     <button type="button" {...triggerProps} onClick={() => setOpen(!open)}>
+ *       Notifications
+ *     </button>
  *     <div {...floatingProps}>…</div>
  *   </>
  * );
@@ -68,6 +70,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
   const open = openProp ?? uncontrolledOpen;
 
   const [element, setElement] = useState<HTMLElement | null>(null);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
 
   const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
   const [previousOpen, setPreviousOpen] = useState(open);
@@ -144,7 +147,10 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
       focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
       announceOpenedRef.current = true;
 
-      // `data-starting-style` must be painted once, so the styles transition from it.
+      // Transitions start from the styles the browser last computed. Compute them now, with
+      // `data-starting-style`, and remove it on the next frame.
+      getComputedStyle(element).getPropertyValue('opacity');
+
       const frame = requestAnimationFrame(() => setPhase('open'));
 
       return () => cancelAnimationFrame(frame);
@@ -172,13 +178,13 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     }
 
     const layer: Layer = {
-      contains: (path) => path.includes(element),
+      contains: (path) => path.includes(element) || (trigger !== null && path.includes(trigger)),
       dismiss,
       isDismissable,
     };
 
     return pushLayer(layer);
-  }, [element, open]);
+  }, [element, open, trigger]);
 
   return {
     floatingProps: {
@@ -191,5 +197,6 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn => 
     },
     open,
     setOpen,
+    triggerProps: { ref: setTrigger },
   };
 };

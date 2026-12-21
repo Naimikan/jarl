@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { fn } from 'storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { Button } from '@jarl/react/button';
+import { type UseFloatingProps, useFloating } from '@jarl/react/floating';
+
+import './Floating.stories.css';
+
+interface PanelProps extends UseFloatingProps {
+  children?: React.ReactNode;
+  className?: string;
+  label: string;
+  /** Where the panel sits, so nested panels do not cover each other. */
+  offset?: number;
+}
+
+const Panel = ({ children, className = '', label, offset = 0, ...options }: PanelProps) => {
+  const { open, setOpen, floatingProps, triggerProps } = useFloating(options);
+
+  return (
+    <>
+      <Button
+        {...triggerProps}
+        aria-controls={floatingProps.id}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        Open {label}
+      </Button>
+      <section
+        aria-label={label}
+        className={`story-panel ${className}`}
+        style={{ translate: `${offset}rem ${offset}rem` }}
+        {...floatingProps}
+      >
+        <p>{label}</p>
+        {children}
+        <Button onClick={() => setOpen(false)}>Close {label}</Button>
+      </section>
+    </>
+  );
+};
+
+const meta = {
+  title: 'JARL/Floating',
+  component: Panel,
+  parameters: { layout: 'centered' },
+  args: {
+    label: 'Panel',
+    closeOnEscape: true,
+    closeOnOutsidePress: true,
+    restoreFocus: true,
+    onOpenChange: fn(),
+    onOpened: fn(),
+    onClosed: fn(),
+  },
+} satisfies Meta<typeof Panel>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+/** Three levels. Escape and clicks outside close them one at a time, the last opened first. */
+export const Nested: Story = {
+  render: (args) => (
+    <Panel {...args} label="First panel">
+      <Panel label="Second panel" offset={3}>
+        <Panel label="Third panel" offset={6} />
+      </Panel>
+    </Panel>
+  ),
+};
+
+/** The second panel ignores Escape and clicks outside, so it also keeps the first one open. */
+export const ClosingOnlyOnRequest: Story = {
+  render: (args) => (
+    <Panel {...args} label="First panel">
+      <Panel closeOnEscape={false} closeOnOutsidePress={false} label="Second panel" offset={3} />
+    </Panel>
+  ),
+};
+
+export const Animated: Story = {
+  args: { className: 'story-panel--animated', label: 'Animated panel' },
+};
+
+/** The panel is rendered inside a scroll container, but the top layer keeps it outside its overflow. */
+export const InScrollContainer: Story = {
+  render: (args) => (
+    <div className="story-scroll">
+      <p>Scroll down.</p>
+      <div style={{ blockSize: '12rem' }} />
+      <Panel {...args} label="Panel in a scroll container" />
+    </div>
+  ),
+};
+
+const ControlledPanel = () => {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('none yet');
+  const { floatingProps, triggerProps } = useFloating({
+    open,
+    onOpenChange: (next, details) => {
+      setReason(details.reason);
+      setOpen(next);
+    },
+  });
+
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <Button {...triggerProps} aria-expanded={open} onClick={() => setOpen(!open)}>
+        Toggle
+      </Button>
+      <output>Last reason: {reason}</output>
+      <section aria-label="Controlled panel" className="story-panel" {...floatingProps}>
+        <p>Controlled panel</p>
+      </section>
+    </div>
+  );
+};
+
+/** Controlled with `open` and `onOpenChange`, showing the reason of the last change. */
+export const Controlled: Story = {
+  render: () => <ControlledPanel />,
+};

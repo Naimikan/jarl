@@ -47,3 +47,16 @@ export const SaveButton = () => <Button type="submit">Save</Button>;
 
 See each component's page for its parts, examples and accessibility notes, and
 [Releases](/docs/releases) for what changed in each version.
+
+## Browser support
+
+Jarl uses what the browser already does instead of rebuilding it in JavaScript. Most components work in
+any browser React 19 supports. Some rely on newer platform features:
+
+| Part | Relies on | Chrome and Edge | Firefox | Safari (macOS and iOS) |
+| --- | --- | --- | --- | --- |
+| [Floating](/docs/components/floating) | Popover API | 114 | 125 | 17 |
+| `@jarl/theme` | `light-dark()` | 123 | 120 | 17.5 |
+
+In an older browser, a floating element is not hidden: it shows in the page where it is rendered. See
+[Theme](/docs/theme#browser-support) for what happens to the styles.
