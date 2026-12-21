@@ -14,7 +14,7 @@ import type {
   FloatingOpenChangeReason,
   FloatingTriggerProps,
   FloatingUserProps,
-} from '@/components/floating/types/Floating.types';
+} from '@/utilities/floating/types/Floating.types';
 import type { RenderProp } from '@/utils/types/types';
 
 /**

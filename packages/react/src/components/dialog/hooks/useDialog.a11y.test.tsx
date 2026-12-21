@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { type ReactNode, useRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
+import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { useDialog } from './useDialog';
 import type { UseDialogProps } from '../types/Dialog.types';

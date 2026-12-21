@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { type MouseEvent, type ReactNode, type RefObject, useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { stubPopoverApi } from '@/components/floating/hooks/popover.test-utils';
-import { useFloating } from '@/components/floating/hooks/useFloating';
+import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
+import { useFloating } from '@/utilities/floating/hooks/useFloating';
 
 import { useDialog } from './useDialog';
 import type { UseDialogProps } from '../types/Dialog.types';

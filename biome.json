@@ -146,6 +146,7 @@
       "includes": [
         "packages/react/src/index.ts",
         "packages/react/src/components/*/index.ts",
+        "packages/react/src/utilities/*/index.ts",
         "packages/theme/src/index.ts"
       ],
       "linter": {

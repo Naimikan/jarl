@@ -15,8 +15,9 @@ language.
 
 ## Layout
 
-- `packages/react`: `@jarl/react`. Headless components and their hooks. Published. The generic hooks
-  (`hooks/`) and utils (`utils/`) are internal: no entry point exports them.
+- `packages/react`: `@jarl/react`. Headless components and their hooks (`components/`), and the public
+  hooks that are not components (`utilities/`). Published. The generic hooks (`hooks/`) and utils
+  (`utils/`) are internal: no entry point exports them.
 - `packages/theme`: `@jarl/theme`. All the styling: color tokens and component styles in plain CSS.
   Published.
 - `packages/configs/`: private shared configs. `vite-config` (`createReactLibConfig` builds
@@ -86,7 +87,10 @@ Pending migration: every component but `Input` follows these rules. Do not copy 
 
 ### Folder structure
 
-- One folder per primitive (component, hook family, etc.).
+- One folder per primitive (component, hook family, etc.). In `@jarl/react/src`, a component, which
+  renders a `jarl-<name>` element, goes in `components/` (`button`, `dialog`); a public hook family that
+  is not a component and has no theme class goes in `utilities/` (`floating`: `useFloating`,
+  `useAnchored`). `utilities/` is public, with an entry in `exports`; `utils/` and `hooks/` are internal.
 - Utils are internal and grouped in domain folders (`assert`, `css`, `dom`, `react`). No barrel files
   inside those folders; import from the concrete file. Barrels (`index.ts`) exist only at the public
   entry points listed in `exports` of `package.json`.
