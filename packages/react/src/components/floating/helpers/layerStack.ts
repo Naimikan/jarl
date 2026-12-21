@@ -82,14 +82,11 @@ const containsComposed = (parent: Node, child: Node): boolean => {
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
 
 const installListeners = (registry: Registry, document: Document): (() => void) => {
-  // A touch that starts a scroll must not close anything, so touch presses are decided on `click`,
-  // which the browser only fires when the finger did not move.
-  let lastPointerType = '';
-
-  // From the top down: a press outside a layer closes it, and goes on to the layer below only if the
-  // layer was transient. Otherwise a tooltip open on top would keep a menu below it from closing.
-  const pressOutside = (event: Event) => {
+  // The layers a press is outside of, from the top down. A press goes on to the layer below only
+  // past a transient one: otherwise a tooltip open on top would keep a menu below it from closing.
+  const outsideOf = (event: Event): Layer[] => {
     const path = event.composedPath();
+    const outside: Layer[] = [];
 
     for (const layer of registry.layers.slice().reverse()) {
       const transient = layer.isTransient();
@@ -99,38 +96,54 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
           continue;
         }
 
-        return;
+        break;
       }
 
-      // The page behind a modal is inert: the press must not move focus to it either, which would
-      // undo focus going back to the trigger.
-      if (layer.modal) {
-        event.preventDefault();
-      }
+      outside.push(layer);
 
-      if (!layer.isDismissable('outside-press')) {
+      if (!transient) {
+        break;
+      }
+    }
+
+    return outside;
+  };
+
+  // A press closes a layer when it ends, on `click`, and only if it started outside it too (WCAG 2.5.2,
+  // pointer cancellation): moving away before releasing cancels it, a text selection dragged out of
+  // the layer keeps it open, and a touch that scrolls fires no click.
+  let pressStart: Layer[] = [];
+
+  const onPointerDown = (event: PointerEvent) => {
+    pressStart = outsideOf(event);
+
+    // The page behind a modal is inert: the press must not move focus to it either, which would undo
+    // focus going back to the trigger.
+    if (pressStart.some((layer) => layer.modal)) {
+      event.preventDefault();
+    }
+  };
+
+  const onPointerCancel = () => {
+    pressStart = [];
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const started = pressStart;
+
+    pressStart = [];
+
+    // `detail` is 0 on a click from the keyboard: Enter on a button of the page is not a press outside.
+    if (event.detail === 0) {
+      return;
+    }
+
+    for (const layer of outsideOf(event)) {
+      if (!(started.includes(layer) && layer.isDismissable('outside-press'))) {
         return;
       }
 
       layer.dismiss('outside-press', event);
-
-      if (!transient) {
-        return;
-      }
-    }
-  };
-
-  const onPointerDown = (event: PointerEvent) => {
-    lastPointerType = event.pointerType;
-
-    if (event.pointerType !== 'touch') {
-      pressOutside(event);
-    }
-  };
-
-  const onClick = (event: MouseEvent) => {
-    if (lastPointerType === 'touch') {
-      pressOutside(event);
     }
   };
 
@@ -154,11 +167,13 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
   };
 
   document.addEventListener('pointerdown', onPointerDown, true);
+  document.addEventListener('pointercancel', onPointerCancel, true);
   document.addEventListener('click', onClick, true);
   document.addEventListener('keydown', onKeyDown);
 
   return () => {
     document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('pointercancel', onPointerCancel, true);
     document.removeEventListener('click', onClick, true);
     document.removeEventListener('keydown', onKeyDown);
   };

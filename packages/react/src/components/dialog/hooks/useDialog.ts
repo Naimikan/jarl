@@ -99,17 +99,22 @@ export const useDialog = (props: UseDialogProps = {}): UseDialogReturn => {
   );
 
   useEffect(() => {
-    if (
-      process.env.NODE_ENV !== 'production' &&
-      open &&
-      element &&
-      !(title || element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby'))
-    ) {
+    if (process.env.NODE_ENV === 'production' || !(open && element)) {
+      return;
+    }
+
+    if (!(title || element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby'))) {
       console.warn(
         'Jarl: a dialog needs an accessible name. Spread getTitleProps() on its heading (DialogTitle does it) or pass aria-label.',
       );
     }
-  }, [open, element, title]);
+
+    if (alert && !(description || element.hasAttribute('aria-describedby'))) {
+      console.warn(
+        'Jarl: an alert dialog needs a description of its message. Spread getDescriptionProps() on it (DialogDescription does it) or pass aria-describedby.',
+      );
+    }
+  }, [open, element, title, description, alert]);
 
   return {
     getCloseProps: <P extends FloatingUserProps>(user?: P) =>

@@ -11,6 +11,22 @@ const canTakeFocus = (element: HTMLElement) =>
   !element.closest('[inert]') &&
   (typeof element.checkVisibility !== 'function' || element.checkVisibility());
 
+const isRadio = (element: HTMLElement): element is HTMLInputElement =>
+  element instanceof HTMLInputElement && element.type === 'radio' && element.name !== '';
+
+// Tab stops once in a radio group: on the checked radio, or on the first one when none is.
+const isTabStop = (element: HTMLElement, controls: HTMLElement[]) => {
+  if (!isRadio(element)) {
+    return true;
+  }
+
+  const group = controls.filter(
+    (each) => isRadio(each) && each.name === element.name && each.form === element.form,
+  ) as HTMLInputElement[];
+
+  return element === (group.find((radio) => radio.checked) ?? group[0]);
+};
+
 // The rest of the page is inert, so Tab past the last control would leave for the browser's UI.
 const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
   // A dialog nested in the DOM inside another one has already handled this Tab.
@@ -18,7 +34,8 @@ const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
     return;
   }
 
-  const controls = Array.from(getFocusableElements(element)).filter(canTakeFocus);
+  const candidates = Array.from(getFocusableElements(element)).filter(canTakeFocus);
+  const controls = candidates.filter((each) => isTabStop(each, candidates));
   const first = controls[0];
   const last = controls[controls.length - 1];
   const active = getActiveElement(element.ownerDocument);
