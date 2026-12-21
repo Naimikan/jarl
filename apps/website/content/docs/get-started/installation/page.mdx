@@ -1,3 +1,5 @@
+import { PackageManagerTabs } from '@/components/ui/PackageManagerTabs';
+
 # Installation
 
 Jarl comes in two packages: `@jarl/react`, the headless components and hooks, and `@jarl/theme`, the
@@ -11,21 +13,57 @@ You can use the components on their own with your CSS, or add the theme for the 
 > will once `@jarl/react` and `@jarl/theme` are published. Follow [Releases](/docs/releases) for the
 > first version.
 
+<PackageManagerTabs>
+
 ```bash
 pnpm add @jarl/react @jarl/theme
 ```
+
+```bash
+npm install @jarl/react @jarl/theme
+```
+
+```bash
+yarn add @jarl/react @jarl/theme
+```
+
+```bash
+bun add @jarl/react @jarl/theme
+```
+
+</PackageManagerTabs>
 
 `@jarl/react` needs React 19.2 or later.
 
 Both packages are released together and always share a version number. Install the same version of
 each; when you update one, update the other too:
 
+<PackageManagerTabs>
+
 ```bash
 pnpm add @jarl/react@latest @jarl/theme@latest
 ```
 
+```bash
+npm install @jarl/react@latest @jarl/theme@latest
+```
+
+```bash
+yarn add @jarl/react@latest @jarl/theme@latest
+```
+
+```bash
+bun add @jarl/react@latest @jarl/theme@latest
+```
+
+</PackageManagerTabs>
+
 The theme styles the classes and `data-*` attributes the components render, so a theme from another
 version may not match them.
+
+Until 1.0, a minor version can include breaking changes. The range your package manager saves
+(`^0.x.y`) only accepts patch versions while Jarl is in 0.x, so read [Releases](/docs/releases)
+before you move to a new minor version.
 
 ## Load the theme
 
