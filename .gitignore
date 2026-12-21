@@ -24,6 +24,9 @@ apps/website/AGENTS.md
 # Written by the Storybook CLI on every run
 apps/playground/.storybook/storybook.lock
 
+# Claude Code sessions that run in their own worktree
+.claude/worktrees/
+
 # Logs
 *.log
 
