@@ -45,7 +45,7 @@ const Panel = ({ children, className = '', label, offset = 0, ...options }: Pane
 };
 
 const meta = {
-  title: 'JARL/Floating',
+  title: 'Utilities/useFloating',
   component: Panel,
   parameters: { layout: 'centered' },
   args: {

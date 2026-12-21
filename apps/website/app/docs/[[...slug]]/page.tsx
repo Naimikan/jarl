@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { TableOfContents } from '@/components/layout/TableOfContents';
-import { NAVIGATION } from '@/constants';
+import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -15,8 +15,7 @@ interface PageProps {
 
 // Only pages written in MDX: others (like /docs/releases) have their own route.
 export const generateStaticParams = () =>
-  NAVIGATION.flatMap((section) => section.items)
-    .map((item) => item.href.replace('/docs/', ''))
+  NAVIGATION_PAGES.map((item) => item.href.replace('/docs/', ''))
     .filter((slug) => existsSync(join(process.cwd(), 'content', 'docs', slug, 'page.mdx')))
     .map((slug) => ({ slug: slug.split('/') }));
 
@@ -37,10 +36,7 @@ export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;
 
   if (!slug || slug.length === 0) {
-    const defaultRedirectUrl = NAVIGATION.find((each) => each.label === 'Get Started')?.items[0]
-      .href;
-
-    redirect(defaultRedirectUrl ?? '/');
+    redirect(DOCS_HOME_HREF);
   }
 
   const path = slug.join('/');

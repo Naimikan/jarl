@@ -6,11 +6,11 @@ import { TooltipExample } from './TooltipExample';
 
 import './AnchoredExamples.css';
 
-# Anchored
+# useAnchored
 
 Shows a floating element next to the element that opens it, such as a popover or a tooltip. `useAnchored` is a headless hook: it renders nothing and ships no styles. It places and opens the element; it has no keyboard navigation between items, so a menu or a list of options built on it needs that from you (see [Accessibility](#accessibility)).
 
-It is [`useFloating`](/docs/components/floating) placed against a trigger. It has everything that hook has (closing with Escape and clicks outside, last opened first, animations, focus, `lockScroll`) and adds the placement and the ways the trigger opens it. The browser places the element with [CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning): it stays next to the trigger while the page scrolls or resizes, without JavaScript measuring every frame.
+It is [`useFloating`](/docs/utilities/floating) placed against a trigger. It has everything that hook has (closing with Escape and clicks outside, last opened first, animations, focus, `lockScroll`) and adds the placement and the ways the trigger opens it. The browser places the element with [CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning): it stays next to the trigger while the page scrolls or resizes, without JavaScript measuring every frame.
 
 ## Import
 
@@ -181,7 +181,7 @@ The arrow points near the edge of the trigger, not at a spot measured on it: giv
 
 ### Animations
 
-`data-starting-style` and `data-ending-style` mark the first frame after opening and the time while closing, as in [Floating](/docs/components/floating#animations). With `data-side`, the element can move away from the trigger as it opens, whichever side it ended up on. Give the open state its own duration to enter and leave at different speeds.
+`data-starting-style` and `data-ending-style` mark the first frame after opening and the time while closing, as in [`useFloating`](/docs/utilities/floating#animations). With `data-side`, the element can move away from the trigger as it opens, whichever side it ended up on. Give the open state its own duration to enter and leave at different speeds.
 
 <Example preview={<ShiftAwayExample />}>
 
@@ -243,7 +243,7 @@ const tooltip = useAnchored({ delay: { open: 400, close: 100 }, openOn: ['hover'
 
 ### Controlled
 
-Pass `open` and update it from `onOpenChange`. The reason is `click`, `hover` or `focus` for what the user did to the trigger, `anchor-hidden` when the trigger left the view with focus inside the element, or one of the reasons of [`useFloating`](/docs/components/floating#controlled).
+Pass `open` and update it from `onOpenChange`. The reason is `click`, `hover` or `focus` for what the user did to the trigger, `anchor-hidden` when the trigger left the view with focus inside the element, or one of the reasons of [`useFloating`](/docs/utilities/floating#controlled).
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -256,7 +256,7 @@ const anchored = useAnchored({
 
 ## Theming
 
-Style the element with your own CSS, as for [Floating](/docs/components/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS.
+Style the element with your own CSS, as for [`useFloating`](/docs/utilities/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS.
 
 Use `data-side` and `data-align` for styles that depend on where the element ended up, such as an [arrow](#arrow) or the direction of an [animation](#animations).
 
@@ -290,7 +290,7 @@ Content that appears on hover or focus follows [WCAG 1.4.13](https://www.w3.org/
 
 ### Focus
 
-Focus behaves as in [Floating](/docs/components/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
+Focus behaves as in [`useFloating`](/docs/utilities/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
 
 When the trigger is scrolled out of view, the browser hides the element. If focus is inside it then, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling the page to it, so it is not left on something nobody can see.
 
@@ -320,11 +320,11 @@ Returned values:
 | `open` | Whether the element is open or opening. It is `false` as soon as it starts to close. |
 | `setOpen` | Opens or closes the element. Calls `onOpenChange` with the reason `programmatic`. |
 | `getTriggerProps(props?)` | Returns the props for the trigger, merged with `props`: `ref`, `style` with its `anchor-name`, and the handlers that `openOn` needs. |
-| `getFloatingProps(props?)` | Returns the props for the floating element, merged with `props`: those of [`useFloating`](/docs/components/floating#api-reference), `style` with the anchoring, the handlers that `openOn` needs, and the data attributes below. |
+| `getFloatingProps(props?)` | Returns the props for the floating element, merged with `props`: those of [`useFloating`](/docs/utilities/floating#api-reference), `style` with the anchoring, the handlers that `openOn` needs, and the data attributes below. |
 
 ### Data attributes
 
-The floating element has those of [`useFloating`](/docs/components/floating#data-attributes), and:
+The floating element has those of [`useFloating`](/docs/utilities/floating#data-attributes), and:
 
 | Attribute | Values | Present when |
 | --- | --- | --- |

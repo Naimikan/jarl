@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { NAVIGATION, SITE_URL } from '@/constants';
+import { NAVIGATION_PAGES, SITE_URL } from '@/constants';
 import { getReleases } from '@/lib/releases';
 
 // Written to `out/sitemap.xml` by the static export.
@@ -11,7 +11,7 @@ const toUrl = (path: string) => `${SITE_URL}${path}${path.endsWith('/') ? '' : '
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/',
-    ...NAVIGATION.flatMap((section) => section.items.map((item) => item.href)),
+    ...NAVIGATION_PAGES.map((page) => page.href),
     ...getReleases().map((release) => `/docs/releases/${release.slug}`),
   ];
 

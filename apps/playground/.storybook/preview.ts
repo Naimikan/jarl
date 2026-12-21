@@ -9,6 +9,17 @@ const preview: Preview = {
     a11y: {
       test: 'error',
     },
+    // The same order as the website's sidebar.
+    options: {
+      storySort: {
+        order: [
+          'Components',
+          ['Actions', 'Forms', 'Overlays'],
+          'Utilities',
+          ['useFloating', 'useAnchored'],
+        ],
+      },
+    },
     controls: {
       expanded: true,
       matchers: {

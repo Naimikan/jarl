@@ -18,7 +18,7 @@ const NonNativeButton = ({ children, ...props }: NonNativeButtonProps) => {
 };
 
 const meta = {
-  title: 'JARL/Button',
+  title: 'Components/Actions/Button',
   component: Button,
   parameters: {
     layout: 'centered',

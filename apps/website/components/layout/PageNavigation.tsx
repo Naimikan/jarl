@@ -1,7 +1,7 @@
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import Link from 'next/link';
 
-import { NAVIGATION } from '@/constants';
+import { NAVIGATION_PAGES } from '@/constants';
 
 import './PageNavigation.css';
 
@@ -10,7 +10,7 @@ export interface PageNavigationProps {
 }
 
 export const PageNavigation = ({ href }: PageNavigationProps) => {
-  const pages = NAVIGATION.flatMap((section) => section.items);
+  const pages = NAVIGATION_PAGES;
   const index = pages.findIndex((page) => page.href === href);
   const previous = index > 0 ? pages[index - 1] : undefined;
   const next = index >= 0 ? pages[index + 1] : undefined;
@@ -26,7 +26,9 @@ export const PageNavigation = ({ href }: PageNavigationProps) => {
           <span className="page-nav__label">
             <IconArrowLeft aria-hidden size={16} /> Previous
           </span>
-          <span className="page-nav__title">{previous.title}</span>
+          <span className="page-nav__title" data-code={previous.code || undefined}>
+            {previous.pageTitle ?? previous.title}
+          </span>
         </Link>
       )}
       {next && (
@@ -34,7 +36,9 @@ export const PageNavigation = ({ href }: PageNavigationProps) => {
           <span className="page-nav__label">
             Next <IconArrowRight aria-hidden size={16} />
           </span>
-          <span className="page-nav__title">{next.title}</span>
+          <span className="page-nav__title" data-code={next.code || undefined}>
+            {next.pageTitle ?? next.title}
+          </span>
         </Link>
       )}
     </nav>
