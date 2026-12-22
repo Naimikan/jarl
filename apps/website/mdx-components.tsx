@@ -1,8 +1,10 @@
+import { IconArrowUpRight } from '@tabler/icons-react';
 import Link from 'next/link';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { ApiTable } from '@/components/ui/ApiTable';
+import { Callout } from '@/components/ui/Callout';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
 import { Prose } from '@/components/ui/Prose';
@@ -11,9 +13,39 @@ import { Prose } from '@/components/ui/Prose';
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     wrapper: Prose,
-    // Internal links go through next/link so they get the basePath and client navigation.
-    a: ({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) =>
-      href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />,
+    // Internal links go through next/link so they get the basePath and client navigation. Links to
+    // other sites get an arrow, so the reader knows before following them.
+    a: ({ children, href = '', ...props }: ComponentPropsWithoutRef<'a'>) => {
+      if (href.startsWith('/')) {
+        return (
+          <Link href={href} {...props}>
+            {children}
+          </Link>
+        );
+      }
+
+      if (/^https?:\/\//.test(href)) {
+        return (
+          <a className="external-link" href={href} {...props}>
+            {children}
+            <IconArrowUpRight aria-hidden className="external-link__icon" size={14} />
+          </a>
+        );
+      }
+
+      return (
+        <a href={href} {...props}>
+          {children}
+        </a>
+      );
+    },
+    // Markdown only produces a <div> for callouts; JSX written in MDX does not go through here.
+    div: ({ className, ...props }: ComponentPropsWithoutRef<'div'>) =>
+      className === 'callout' ? (
+        <Callout className={className} {...props} />
+      ) : (
+        <div className={className} {...props} />
+      ),
     pre: CodeBlock,
     // Explicit roles: Safari drops table semantics when CSS changes `display`, as tables do on phones.
     /* biome-ignore-start lint/a11y/noRedundantRoles: see above. */

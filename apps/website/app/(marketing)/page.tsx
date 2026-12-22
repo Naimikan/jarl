@@ -1,3 +1,4 @@
+import { IconArrowRight, IconBrandGithub } from '@tabler/icons-react';
 import Link from 'next/link';
 import { Fragment, isValidElement, type ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
@@ -61,8 +62,10 @@ export default function IndexPage() {
         <div className="home__actions">
           <Link className="jarl-button" data-color="blue" href="/docs/get-started/installation">
             Get started
+            <IconArrowRight aria-hidden size={16} />
           </Link>
           <a className="jarl-button" data-variant="ghost" href={REPOSITORY_URL}>
+            <IconBrandGithub aria-hidden size={16} />
             GitHub
           </a>
         </div>
