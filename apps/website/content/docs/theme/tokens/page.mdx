@@ -42,7 +42,7 @@ The components take their colors from these. Each one has a value for light mode
 | `--jarl-color-danger` | red 500 | red 300 | Errors and invalid values. |
 | `--jarl-color-backdrop` | black at 40% | black at 60% | The layer behind a modal dialog. |
 
-`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `text-disabled` on `surface` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface`, `border-disabled` on `surface` and `surface-disabled`, and `on-inverse` on `border-disabled` (3:1). It also checks the palette itself: every shade must have its contrast against `white` in every color, and `blue-500` must stay `#3260ff`.
+Jarl's CI checks the pairs that meet in the components: `text` on each `surface`, `text-disabled` on `surface` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface`, `border-disabled` on `surface` and `surface-disabled`, and `on-inverse` on `border-disabled` (3:1). It also checks the palette itself: every shade must have its contrast against `white` in every color.
 
 The color variants of Button (`data-color="blue"`...) are the exception: a color is not a role, so they read the palette directly.
 
