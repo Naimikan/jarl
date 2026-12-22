@@ -47,11 +47,11 @@ const Contrast = ({ hex, against }: { hex: string; against: (typeof BASE_COLORS)
     <div className="color-detail__contrast-row">
       <dt>
         <span aria-hidden className="color-detail__dot" style={{ backgroundColor: against.hex }} />
-        With {against.name}
+        {against.name === 'white' ? 'Light mode' : 'Dark mode'}
       </dt>
       <dd>
         <span className="color-detail__ratio">{ratio.toFixed(2)}:1</span>
-        <span className="color-detail__level">{level ?? 'Fails AA'}</span>
+        <span className="color-detail__level">{level}</span>
       </dd>
     </div>
   );

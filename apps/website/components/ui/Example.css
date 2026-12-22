@@ -1,7 +1,7 @@
 .example {
   margin-block: 1.5rem;
   overflow: hidden;
-  border: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
+  border: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
   border-radius: 0.25rem;
 }
 
@@ -15,7 +15,7 @@
   justify-content: space-between;
   padding-inline: 0.5rem;
   background-color: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
-  border-bottom: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
+  border-bottom: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 }
 
 .example__tabs {
@@ -25,7 +25,7 @@
 
 .example__tab {
   --jarl-button-radius: 0;
-  --jarl-button-ink: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
+  --jarl-button-ink: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-300));
 
   padding-block: 0.625rem;
   font-size: 0.875rem;

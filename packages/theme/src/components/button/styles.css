@@ -82,6 +82,7 @@
     --jarl-button-tint-active: var(--jarl-color-surface-active);
   }
 
+  /* Every color takes the same steps: the palette gives each step the same contrast in every hue. */
   .jarl-button[data-color="gray"] {
     --jarl-button-accent: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-400));
     --jarl-button-accent-hover: light-dark(
@@ -93,7 +94,7 @@
       var(--jarl-palette-gray-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
+    --jarl-button-ink: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-400));
     --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
     --jarl-button-tint-active: light-dark(
       var(--jarl-palette-gray-100),
@@ -102,17 +103,17 @@
   }
 
   .jarl-button[data-color="blue"] {
-    --jarl-button-accent: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+    --jarl-button-accent: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-400));
     --jarl-button-accent-hover: light-dark(
       var(--jarl-palette-blue-600),
-      var(--jarl-palette-blue-200)
+      var(--jarl-palette-blue-300)
     );
     --jarl-button-accent-active: light-dark(
       var(--jarl-palette-blue-700),
-      var(--jarl-palette-blue-100)
+      var(--jarl-palette-blue-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+    --jarl-button-ink: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-400));
     --jarl-button-tint-hover: light-dark(var(--jarl-palette-blue-50), var(--jarl-palette-blue-900));
     --jarl-button-tint-active: light-dark(
       var(--jarl-palette-blue-100),
@@ -121,17 +122,17 @@
   }
 
   .jarl-button[data-color="cyan"] {
-    --jarl-button-accent: light-dark(var(--jarl-palette-cyan-600), var(--jarl-palette-cyan-400));
+    --jarl-button-accent: light-dark(var(--jarl-palette-cyan-500), var(--jarl-palette-cyan-400));
     --jarl-button-accent-hover: light-dark(
-      var(--jarl-palette-cyan-700),
+      var(--jarl-palette-cyan-600),
       var(--jarl-palette-cyan-300)
     );
     --jarl-button-accent-active: light-dark(
-      var(--jarl-palette-cyan-800),
+      var(--jarl-palette-cyan-700),
       var(--jarl-palette-cyan-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-cyan-600), var(--jarl-palette-cyan-400));
+    --jarl-button-ink: light-dark(var(--jarl-palette-cyan-500), var(--jarl-palette-cyan-400));
     --jarl-button-tint-hover: light-dark(var(--jarl-palette-cyan-50), var(--jarl-palette-cyan-900));
     --jarl-button-tint-active: light-dark(
       var(--jarl-palette-cyan-100),
@@ -140,36 +141,36 @@
   }
 
   .jarl-button[data-color="red"] {
-    --jarl-button-accent: light-dark(var(--jarl-palette-red-500), var(--jarl-palette-red-300));
+    --jarl-button-accent: light-dark(var(--jarl-palette-red-500), var(--jarl-palette-red-400));
     --jarl-button-accent-hover: light-dark(
       var(--jarl-palette-red-600),
-      var(--jarl-palette-red-200)
+      var(--jarl-palette-red-300)
     );
     --jarl-button-accent-active: light-dark(
       var(--jarl-palette-red-700),
-      var(--jarl-palette-red-100)
+      var(--jarl-palette-red-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-red-500), var(--jarl-palette-red-300));
+    --jarl-button-ink: light-dark(var(--jarl-palette-red-500), var(--jarl-palette-red-400));
     --jarl-button-tint-hover: light-dark(var(--jarl-palette-red-50), var(--jarl-palette-red-900));
     --jarl-button-tint-active: light-dark(var(--jarl-palette-red-100), var(--jarl-palette-red-800));
   }
 
   .jarl-button[data-color="orange"] {
     --jarl-button-accent: light-dark(
-      var(--jarl-palette-orange-600),
+      var(--jarl-palette-orange-500),
       var(--jarl-palette-orange-400)
     );
     --jarl-button-accent-hover: light-dark(
-      var(--jarl-palette-orange-700),
+      var(--jarl-palette-orange-600),
       var(--jarl-palette-orange-300)
     );
     --jarl-button-accent-active: light-dark(
-      var(--jarl-palette-orange-800),
+      var(--jarl-palette-orange-700),
       var(--jarl-palette-orange-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-orange-700), var(--jarl-palette-orange-400));
+    --jarl-button-ink: light-dark(var(--jarl-palette-orange-500), var(--jarl-palette-orange-400));
     --jarl-button-tint-hover: light-dark(
       var(--jarl-palette-orange-50),
       var(--jarl-palette-orange-900)
@@ -181,17 +182,17 @@
   }
 
   .jarl-button[data-color="green"] {
-    --jarl-button-accent: light-dark(var(--jarl-palette-green-600), var(--jarl-palette-green-400));
+    --jarl-button-accent: light-dark(var(--jarl-palette-green-500), var(--jarl-palette-green-400));
     --jarl-button-accent-hover: light-dark(
-      var(--jarl-palette-green-700),
+      var(--jarl-palette-green-600),
       var(--jarl-palette-green-300)
     );
     --jarl-button-accent-active: light-dark(
-      var(--jarl-palette-green-800),
+      var(--jarl-palette-green-700),
       var(--jarl-palette-green-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-green-700), var(--jarl-palette-green-400));
+    --jarl-button-ink: light-dark(var(--jarl-palette-green-500), var(--jarl-palette-green-400));
     --jarl-button-tint-hover: light-dark(
       var(--jarl-palette-green-50),
       var(--jarl-palette-green-900)
@@ -205,18 +206,18 @@
   .jarl-button[data-color="purple"] {
     --jarl-button-accent: light-dark(
       var(--jarl-palette-purple-500),
-      var(--jarl-palette-purple-300)
+      var(--jarl-palette-purple-400)
     );
     --jarl-button-accent-hover: light-dark(
       var(--jarl-palette-purple-600),
-      var(--jarl-palette-purple-200)
+      var(--jarl-palette-purple-300)
     );
     --jarl-button-accent-active: light-dark(
       var(--jarl-palette-purple-700),
-      var(--jarl-palette-purple-100)
+      var(--jarl-palette-purple-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-purple-500), var(--jarl-palette-purple-300));
+    --jarl-button-ink: light-dark(var(--jarl-palette-purple-500), var(--jarl-palette-purple-400));
     --jarl-button-tint-hover: light-dark(
       var(--jarl-palette-purple-50),
       var(--jarl-palette-purple-900)
@@ -228,17 +229,17 @@
   }
 
   .jarl-button[data-color="pink"] {
-    --jarl-button-accent: light-dark(var(--jarl-palette-pink-500), var(--jarl-palette-pink-300));
+    --jarl-button-accent: light-dark(var(--jarl-palette-pink-500), var(--jarl-palette-pink-400));
     --jarl-button-accent-hover: light-dark(
       var(--jarl-palette-pink-600),
-      var(--jarl-palette-pink-200)
+      var(--jarl-palette-pink-300)
     );
     --jarl-button-accent-active: light-dark(
       var(--jarl-palette-pink-700),
-      var(--jarl-palette-pink-100)
+      var(--jarl-palette-pink-200)
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-pink-500), var(--jarl-palette-pink-300));
+    --jarl-button-ink: light-dark(var(--jarl-palette-pink-500), var(--jarl-palette-pink-400));
     --jarl-button-tint-hover: light-dark(var(--jarl-palette-pink-50), var(--jarl-palette-pink-900));
     --jarl-button-tint-active: light-dark(
       var(--jarl-palette-pink-100),
@@ -248,19 +249,19 @@
 
   .jarl-button[data-color="yellow"] {
     --jarl-button-accent: light-dark(
-      var(--jarl-palette-yellow-400),
+      var(--jarl-palette-yellow-500),
       var(--jarl-palette-yellow-400)
     );
     --jarl-button-accent-hover: light-dark(
-      var(--jarl-palette-yellow-300),
+      var(--jarl-palette-yellow-600),
       var(--jarl-palette-yellow-300)
     );
     --jarl-button-accent-active: light-dark(
-      var(--jarl-palette-yellow-200),
+      var(--jarl-palette-yellow-700),
       var(--jarl-palette-yellow-200)
     );
-    --jarl-button-on-accent: light-dark(var(--jarl-palette-black), var(--jarl-palette-black));
-    --jarl-button-ink: light-dark(var(--jarl-palette-yellow-700), var(--jarl-palette-yellow-400));
+    --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
+    --jarl-button-ink: light-dark(var(--jarl-palette-yellow-500), var(--jarl-palette-yellow-400));
     --jarl-button-tint-hover: light-dark(
       var(--jarl-palette-yellow-50),
       var(--jarl-palette-yellow-900)
