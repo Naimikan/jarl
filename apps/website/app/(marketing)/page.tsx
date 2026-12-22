@@ -7,10 +7,10 @@ import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
 import { ButtonDemo } from './_components/ButtonDemo';
+import { ComponentList } from './_components/ComponentList';
 import CustomCode from './_components/code/custom.mdx';
 import ThemedCode from './_components/code/themed.mdx';
 import UnstyledCode from './_components/code/unstyled.mdx';
-import { InstallCommand } from './_components/InstallCommand';
 
 import './home.css';
 
@@ -67,7 +67,6 @@ export default function IndexPage() {
             GitHub
           </a>
         </div>
-        <InstallCommand />
         <p className="home__install-note">
           Not on npm yet: see <Link href="/docs/releases">Releases</Link>.
         </p>
@@ -82,6 +81,8 @@ export default function IndexPage() {
           }}
         />
       </section>
+
+      <ComponentList />
 
       <section className="home__packages">
         <div>
