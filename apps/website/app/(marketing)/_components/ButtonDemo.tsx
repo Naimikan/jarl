@@ -44,9 +44,8 @@ export const ButtonDemo = ({ code }: ButtonDemoProps) => {
       <div className="demo__preview" data-mode={mode}>
         <Button {...(themed && buttonTheme({ color: 'blue' }))}>Save</Button>
         <Button {...(themed && buttonTheme({ variant: 'outline' }))}>Cancel</Button>
-        <Button disabled {...(themed && buttonTheme({ color: 'red', variant: 'ghost' }))}>
-          Delete
-        </Button>
+        <Button disabled>Archive</Button>
+        <Button {...(themed && buttonTheme({ color: 'red', variant: 'ghost' }))}>Delete</Button>
       </div>
 
       {/* Every panel stays laid out, so the box keeps the height of the longest one when the mode changes. */}
