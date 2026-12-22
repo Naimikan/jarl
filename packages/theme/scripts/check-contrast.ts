@@ -93,6 +93,7 @@ const readBlock = (selector: string, source = css, prefix = '--jarl-button-'): P
 };
 
 const neutral = readBlock(':root {');
+const solid = readBlock('.jarl-button[data-color],');
 
 const failures: string[] = [];
 let checks = 0;
@@ -102,7 +103,8 @@ const expectContrast = (label: string, a: string, b: string, minimum: number) =>
 
   const ratio = contrast(a, b);
 
-  if (ratio < minimum) {
+  // Also fails on NaN, which a value that is not a hex color gives.
+  if (!(ratio >= minimum)) {
     failures.push(`${label}: ${ratio.toFixed(2)}:1 (needs ${minimum}:1)`);
   }
 };
@@ -115,6 +117,8 @@ const semanticPairs: [string, string, number][] = [
   ['text', 'surface', TEXT],
   ['text', 'surface-hover', TEXT],
   ['text', 'surface-active', TEXT],
+  ['text-disabled', 'surface', TEXT],
+  ['text-disabled', 'surface-disabled', TEXT],
   ['danger', 'surface', TEXT],
   ['on-inverse', 'inverse', TEXT],
   ['on-inverse', 'inverse-hover', TEXT],
@@ -122,6 +126,7 @@ const semanticPairs: [string, string, number][] = [
   ['border-control', 'surface', BORDER],
   ['focus', 'surface', BORDER],
   ['inverse', 'surface', BORDER],
+  ['on-inverse', 'text-disabled', BORDER],
 ];
 
 for (const [foreground, background, minimum] of semanticPairs) {
@@ -198,11 +203,30 @@ for (const scheme of ['light', 'dark'] as const) {
     BORDER,
   );
   expectContrast(
+    `default (${scheme}) disabled text`,
+    t('--jarl-button-disabled-color'),
+    t('--jarl-button-disabled-bg'),
+    TEXT,
+  );
+  expectContrast(
     `default (${scheme}) focus ring`,
     t('--jarl-button-focus-outline-color'),
     pages[scheme],
     BORDER,
   );
+}
+
+// A disabled button has the same colors in every palette, without opacity.
+for (const scheme of ['light', 'dark'] as const) {
+  const disabledColor = neutral['--jarl-button-disabled-color']?.[scheme] as string;
+
+  expectContrast(
+    `disabled (${scheme}) solid text on fill`,
+    disabledColor,
+    solid['--jarl-button-disabled-bg']?.[scheme] as string,
+    TEXT,
+  );
+  expectContrast(`disabled (${scheme}) outline text on page`, disabledColor, pages[scheme], TEXT);
 }
 
 // Checkbox: every part of the box is non-text (1.4.11).
@@ -262,6 +286,30 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-checkbox-focus-outline-color'),
     pages[scheme],
     BORDER,
+  );
+  expectContrast(
+    `${at} disabled border on page`,
+    t('--jarl-checkbox-disabled-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} disabled border on box`,
+    t('--jarl-checkbox-disabled-color'),
+    t('--jarl-checkbox-disabled-bg'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} mark on disabled fill`,
+    t('--jarl-checkbox-indicator-color'),
+    t('--jarl-checkbox-disabled-color'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} disabled label text on page`,
+    t('--jarl-checkbox-label-disabled-color'),
+    pages[scheme],
+    TEXT,
   );
   expectContrast(
     `${at} invalid label text on page`,

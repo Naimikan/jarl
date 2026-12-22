@@ -132,6 +132,8 @@ export type SemanticColorName =
   | 'surface'
   | 'surface-hover'
   | 'surface-active'
+  | 'surface-disabled'
+  | 'text-disabled'
   | 'border'
   | 'border-control'
   | 'focus'
@@ -162,6 +164,9 @@ export const semanticColors: Record<SemanticColorName, SemanticColor> = {
   surface: { light: 'white', dark: 'black' },
   'surface-hover': { light: 'gray-50', dark: 'gray-900' },
   'surface-active': { light: 'gray-100', dark: 'gray-800' },
+  // Disabled controls get their own colors instead of an opacity, so their text stays at 4.5:1.
+  'surface-disabled': { light: 'gray-50', dark: 'gray-900' },
+  'text-disabled': { light: 'gray-500', dark: 'gray-400' },
   border: { light: 'gray-200', dark: 'gray-700' },
   'border-control': { light: 'gray-600', dark: 'gray-300' },
   focus: { light: 'gray-950', dark: 'gray-100' },
