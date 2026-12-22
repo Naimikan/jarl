@@ -68,10 +68,6 @@
   align-items: center;
   padding-inline: 1rem;
   border-block-end: 1px solid var(--site-border-subtle);
-
-  &:focus-within {
-    border-block-end-color: var(--site-accent);
-  }
 }
 
 .search__icon {
@@ -132,9 +128,9 @@
   border-radius: 0.375rem;
 }
 
+/* The selected result looks like the current page in the sidebar. */
 .search__option[aria-selected="true"] a {
-  background-color: light-dark(var(--jarl-palette-blue-50), var(--jarl-palette-blue-950));
-  box-shadow: inset 3px 0 0 var(--site-accent);
+  background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
 }
 
 .search__title {
@@ -144,7 +140,7 @@
 }
 
 .search__option[aria-selected="true"] .search__title {
-  color: var(--site-accent-strong);
+  color: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
 }
 
 .search__excerpt {
@@ -153,11 +149,8 @@
   color: var(--site-text-muted);
 
   mark {
+    font-weight: 600;
     color: var(--site-text-strong);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-decoration-color: var(--site-accent);
-    text-underline-offset: 0.2em;
     background: none;
   }
 }
