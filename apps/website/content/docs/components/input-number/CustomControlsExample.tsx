@@ -1,5 +1,7 @@
 'use client';
 
+import { IconMinus, IconPlus } from '@tabler/icons-react';
+
 import { InputNumber, type RenderFixNumberPropParam } from '@jarl/react/input';
 
 export const CustomControlsExample = () => {
@@ -16,7 +18,7 @@ export const CustomControlsExample = () => {
           tabIndex={-1}
           type="button"
         >
-          -
+          <IconMinus aria-hidden size={16} />
         </button>
       )}
       renderSuffix={({ inputId, increase }: RenderFixNumberPropParam) => (
@@ -28,7 +30,7 @@ export const CustomControlsExample = () => {
           tabIndex={-1}
           type="button"
         >
-          +
+          <IconPlus aria-hidden size={16} />
         </button>
       )}
     />

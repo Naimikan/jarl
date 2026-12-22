@@ -97,24 +97,31 @@ Add `focusable` to keep a disabled field in the tab order. It is exposed with `a
 
 ### Prefix
 
-`renderPrefix` renders content before the field, inside the `jarl-input` container. It receives the `disabled`, `invalid` and `readOnly` state.
+`renderPrefix` renders content before the field, such as an icon, inside the `jarl-input` container. It receives the `disabled`, `invalid` and `readOnly` state. Hide a decorative icon with `aria-hidden`.
 
 <PreviewBox>
   <RenderPrefixExample />
 </PreviewBox>
 
 ```tsx
-<Input aria-label="Price" renderPrefix={() => <span>Prefix</span>} name="price" />
+import { IconSearch } from '@tabler/icons-react';
+
+<Input
+  aria-label="Search"
+  name="search"
+  renderPrefix={() => <IconSearch aria-hidden size={16} />}
+  type="search"
+/>
 ```
 
 ### Suffix
 
-`renderSuffix` renders content after the field, and receives the same state.
+`renderSuffix` renders content after the field, such as a unit, and receives the same state.
 
 <PreviewBox>
   <RenderSuffixExample />
 </PreviewBox>
 
 ```tsx
-<Input aria-label="Weight" renderSuffix={() => <span>Suffix</span>} name="weight" />
+<Input aria-label="Weight" name="weight" renderSuffix={() => <span>kg</span>} />
 ```

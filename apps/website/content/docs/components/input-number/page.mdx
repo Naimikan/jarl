@@ -128,6 +128,8 @@ With `enableWheelChange`, the mouse wheel changes the value by `step` while the 
 </PreviewBox>
 
 ```tsx
+import { IconMinus, IconPlus } from '@tabler/icons-react';
+
 <InputNumber
   aria-label="Items"
   name="items"
@@ -140,7 +142,7 @@ With `enableWheelChange`, the mouse wheel changes the value by `step` while the 
       tabIndex={-1}
       type="button"
     >
-      -
+      <IconMinus aria-hidden size={16} />
     </button>
   )}
   renderSuffix={({ inputId, increase }: RenderFixNumberPropParam) => (
@@ -152,7 +154,7 @@ With `enableWheelChange`, the mouse wheel changes the value by `step` while the 
       tabIndex={-1}
       type="button"
     >
-      +
+      <IconPlus aria-hidden size={16} />
     </button>
   )}
 />
