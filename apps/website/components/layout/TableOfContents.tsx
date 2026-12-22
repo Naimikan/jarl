@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { IconChevronDown } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
 
 import './TableOfContents.css';
 
@@ -90,25 +91,65 @@ const useActiveId = (ids: string[]) => {
   return activeId;
 };
 
-export const TableOfContents = ({ contents }: TableOfContentsProps) => {
+/** The listed headings, and the ids rehype-slug gave them. */
+const useEntries = (contents: Heading[]) => {
   const sections = contents.flatMap((node) => node.children ?? []);
   const entries = sections.flatMap((section) => [section, ...(section.children ?? [])]);
   const ids = useHeadingIds(entries.map(toId));
+
+  return { entries, ids, sections };
+};
+
+interface TocListProps {
+  activeId?: string;
+  entries: Heading[];
+  ids: string[];
+  onNavigate?: () => void;
+  sections: Heading[];
+}
+
+const TocList = ({ activeId, entries, ids, onNavigate, sections }: TocListProps) => {
+  const renderLink = (heading: Heading) => {
+    const id = ids[entries.indexOf(heading)] ?? toId(heading);
+
+    return (
+      <a
+        aria-current={activeId === id ? 'true' : undefined}
+        className="toc__link"
+        href={`#${id}`}
+        onClick={onNavigate}
+      >
+        {heading.value}
+      </a>
+    );
+  };
+
+  return (
+    <ul className="toc__list">
+      {sections.map((section) => (
+        <li key={entries.indexOf(section)}>
+          {renderLink(section)}
+          {section.children && section.children.length > 0 && (
+            <ul className="toc__list toc__list--nested">
+              {section.children.map((child) => (
+                <li key={entries.indexOf(child)}>{renderLink(child)}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/** The sidebar on wide screens, with the current section highlighted. */
+export const TableOfContents = ({ contents }: TableOfContentsProps) => {
+  const { entries, ids, sections } = useEntries(contents);
   const activeId = useActiveId(ids);
 
   if (sections.length === 0) {
     return null;
   }
-
-  const renderLink = (heading: Heading) => {
-    const id = ids[entries.indexOf(heading)] ?? toId(heading);
-
-    return (
-      <a aria-current={activeId === id ? 'true' : undefined} className="toc__link" href={`#${id}`}>
-        {heading.value}
-      </a>
-    );
-  };
 
   return (
     <aside className="toc">
@@ -116,21 +157,39 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
         <p className="toc__title" id="toc-title">
           On this page
         </p>
-        <ul className="toc__list">
-          {sections.map((section) => (
-            <li key={entries.indexOf(section)}>
-              {renderLink(section)}
-              {section.children && section.children.length > 0 && (
-                <ul className="toc__list toc__list--nested">
-                  {section.children.map((child) => (
-                    <li key={entries.indexOf(child)}>{renderLink(child)}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
+        <TocList activeId={activeId} entries={entries} ids={ids} sections={sections} />
       </nav>
     </aside>
+  );
+};
+
+/**
+ * A collapsed list at the top of the page, where the sidebar does not fit. Following a link closes
+ * it, so the section it opens is not pushed down.
+ */
+export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
+  const { entries, ids, sections } = useEntries(contents);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  if (sections.length === 0) {
+    return null;
+  }
+
+  const close = () => {
+    if (detailsRef.current) {
+      detailsRef.current.open = false;
+    }
+  };
+
+  return (
+    <details className="toc-compact" data-pagefind-ignore ref={detailsRef}>
+      <summary className="toc-compact__summary">
+        On this page
+        <IconChevronDown aria-hidden className="toc-compact__icon" size={16} />
+      </summary>
+      <nav aria-label="On this page">
+        <TocList entries={entries} ids={ids} onNavigate={close} sections={sections} />
+      </nav>
+    </details>
   );
 };

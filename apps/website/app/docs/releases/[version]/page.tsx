@@ -3,7 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
-import { type Heading, TableOfContents } from '@/components/layout/TableOfContents';
+import {
+  CompactTableOfContents,
+  type Heading,
+  TableOfContents,
+} from '@/components/layout/TableOfContents';
 import { ReleaseNotes, toGroupId } from '@/components/releases/ReleaseNotes';
 import { Prose } from '@/components/ui/Prose';
 import { pageMetadata } from '@/lib/metadata';
@@ -66,6 +70,7 @@ export default async function ReleasePage({ params }: PageProps) {
         <Link className="release-back" data-pagefind-ignore href="/docs/releases">
           <IconArrowLeft aria-hidden size={16} /> All releases
         </Link>
+        <CompactTableOfContents contents={toc} />
         <Prose>
           <ReleaseNotes release={release} />
         </Prose>

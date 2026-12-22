@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { PageNavigation } from '@/components/layout/PageNavigation';
-import { TableOfContents } from '@/components/layout/TableOfContents';
+import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
 import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
@@ -51,6 +51,7 @@ export default async function DocPage({ params }: PageProps) {
   return (
     <>
       <main className="docs-main" data-pagefind-body id="content">
+        <CompactTableOfContents contents={toc} />
         <Content />
         <PageNavigation href={href} />
       </main>
