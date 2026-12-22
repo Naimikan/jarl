@@ -44,26 +44,6 @@
   margin-block-end: 1.5rem;
 }
 
-.install-command {
-  display: inline-flex;
-  gap: 0.75rem;
-  align-items: center;
-  max-width: 100%;
-  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
-  background-color: var(--site-bg-subtle);
-  border-radius: 0.25rem;
-
-  /* Wraps on narrow screens instead of scrolling: the copy button copies it whole. */
-  code {
-    overflow-wrap: anywhere;
-  }
-}
-
-.install-command__prompt {
-  color: var(--site-text-muted);
-  user-select: none;
-}
-
 .home__install-note {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
@@ -175,13 +155,55 @@
   }
 }
 
+.home__components {
+  grid-column: 1 / -1;
+  padding-block-start: 3rem;
+  margin-block-start: 5rem;
+  border-block-start: 1px solid var(--site-border-subtle);
+
+  h2 {
+    margin: 0 0 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.home__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1.5rem 2.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  a {
+    font-weight: 600;
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--site-text-muted);
+  }
+}
+
+.home__count {
+  margin-inline-start: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--site-text-muted);
+}
+
 .home__packages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-column: 1 / -1;
   gap: 2.5rem;
   padding-block-start: 3rem;
-  margin-block-start: 5rem;
+  margin-block-start: 3rem;
   border-block-start: 1px solid var(--site-border-subtle);
 
   h2 {
@@ -209,6 +231,10 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 3rem;
     padding-block-start: 3rem;
+  }
+
+  .home__components {
+    margin-block-start: 0;
   }
 
   .home__packages {
