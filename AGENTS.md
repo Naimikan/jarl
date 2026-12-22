@@ -82,7 +82,7 @@ Pending migration: every component but `Input` follows these rules. Do not copy 
   var(--jarl-color-text)`); only variants named after a color (`data-color="blue"`) read the palette. A new
   role is a new semantic color, added with its contrast pairs in `check:contrast`.
 - The palette is generated, not edited by hand: `pnpm --filter @jarl/theme generate:palette` builds it
-  from `blue-500` (`#1034a6`, the brand color, which never changes), giving each shade the same contrast
+  from `blue-500` (`#3260ff`, the brand color, which never changes), giving each shade the same contrast
   against `white` in every palette. A color variant uses the same shades in every color; `check:contrast`
   fails when a shade leaves its band.
 - Light and dark mode with `light-dark()`; the consumer's `color-scheme` decides.

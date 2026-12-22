@@ -69,7 +69,7 @@ pnpm devbuild && pnpm size                 # if you changed what a package expor
 
 The palette in `packages/theme/src/tokens.ts` is generated: change the seeds or the contrast targets in
 `packages/theme/scripts/` and run `pnpm --filter @jarl/theme generate:palette`, never the hex values by
-hand. `blue-500` (`#1034a6`) is the brand color and stays as it is.
+hand. `blue-500` (`#3260ff`) is the brand color and stays as it is.
 
 CI runs Biome, the build, the typecheck, the tests, the theme's contrast check, the published packages
 check ([publint](https://publint.dev) and [attw](https://arethetypeswrong.github.io)) and the bundle

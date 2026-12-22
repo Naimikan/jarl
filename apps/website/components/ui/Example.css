@@ -25,7 +25,7 @@
 
 .example__tab {
   --jarl-button-radius: 0;
-  --jarl-button-ink: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-300));
+  --jarl-button-ink: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
 
   padding-block: 0.625rem;
   font-size: 0.875rem;
