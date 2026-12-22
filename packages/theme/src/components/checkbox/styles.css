@@ -97,9 +97,22 @@
       outline-offset: var(--jarl-checkbox-focus-outline-offset, 2px);
     }
 
+    /* Last, so a disabled checkbox looks disabled even when it is also invalid. */
     &[data-disabled] {
       cursor: not-allowed;
-      opacity: var(--jarl-checkbox-disabled-opacity, 0.5);
+      background-color: var(--jarl-checkbox-disabled-bg);
+      border-color: var(--jarl-checkbox-disabled-color);
+
+      &:is(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      ) {
+        background-color: var(--jarl-checkbox-disabled-color);
+        border-color: var(--jarl-checkbox-disabled-color);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -158,14 +171,9 @@
       }
     }
 
-    /* The whole label is dimmed, so the box inside is not dimmed twice. */
     &:has(> .jarl-checkbox[data-disabled]) {
+      color: var(--jarl-checkbox-label-disabled-color);
       cursor: not-allowed;
-      opacity: var(--jarl-checkbox-disabled-opacity, 0.5);
-
-      > .jarl-checkbox {
-        opacity: 1;
-      }
     }
   }
 
@@ -179,6 +187,9 @@
     --jarl-checkbox-hover-indicator-color: var(--jarl-color-text);
     --jarl-checkbox-invalid-color: var(--jarl-color-danger);
     --jarl-checkbox-label-invalid-color: var(--jarl-color-danger);
+    --jarl-checkbox-disabled-bg: var(--jarl-color-surface-disabled);
+    --jarl-checkbox-disabled-color: var(--jarl-color-text-disabled);
+    --jarl-checkbox-label-disabled-color: var(--jarl-color-text-disabled);
     --jarl-checkbox-focus-outline-color: var(--jarl-color-focus);
     --jarl-checkbox-check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.25 3.25L13 4.75' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --jarl-checkbox-indeterminate-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -204,10 +215,19 @@
         border-color: ButtonText;
       }
 
-      &[data-disabled] {
+      &[data-disabled],
+      &[data-disabled]:is(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      ) {
+        background-color: Canvas;
         border-color: GrayText;
-        opacity: 1;
+      }
 
+      &[data-disabled] {
         &::before {
           background-color: GrayText;
         }
@@ -220,7 +240,6 @@
 
     .jarl-checkbox-label:has(> .jarl-checkbox[data-disabled]) {
       color: GrayText;
-      opacity: 1;
     }
 
     .jarl-checkbox-label:has(> .jarl-checkbox:focus-visible) {

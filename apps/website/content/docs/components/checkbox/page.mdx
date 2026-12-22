@@ -239,7 +239,7 @@ The tri-state checkbox in the WAI-ARIA Authoring Practices can also go back to t
 
 </Example>
 
-The input gets `data-disabled`, and the theme dims the whole label.
+The input gets `data-disabled`, and the theme grays out the box and the label text.
 
 ### Disabled but focusable
 
@@ -469,7 +469,7 @@ A native input has no `data-state`: the browser already knows its state, includi
 
 The mixed state is the exception: it has no HTML attribute, so `:indeterminate` only matches once the page is hydrated. `Checkbox` also renders `data-indeterminate` from the prop, so the server-rendered HTML already shows it. Style both, as the theme does: see [Styling the mixed state](#styling-the-mixed-state).
 
-The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line, and follows the state of its checkbox: dimmed when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
+The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line, and follows the state of its checkbox: gray when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
 
 ### Customizing the theme
 
@@ -555,8 +555,8 @@ The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, 
 
 | WCAG 2.2 criterion | What `@jarl/theme` does |
 | --- | --- |
-| 1.4.3 Contrast (Minimum) | The red text of an invalid label is at least 4.5:1, in light and dark mode. |
-| 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. |
+| 1.4.3 Contrast (Minimum) | The red text of an invalid label and the gray text of a disabled one are at least 4.5:1, in light and dark mode. WCAG exempts disabled controls, but the theme keeps them legible with `--jarl-color-text-disabled` instead of fading them with opacity. |
+| 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. So are the border, the fill and the mark of a disabled checkbox. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away). |
 | 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
 | 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. Invalid needs your error text. |
@@ -647,13 +647,15 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-checkbox-hover-border-color` | `--jarl-color-text` | Border on hover, unless disabled or invalid. |
 | `--jarl-checkbox-hover-indicator-color` | `--jarl-color-text` | Color of the mark previewed on hover. |
 | `--jarl-checkbox-hover-indicator-opacity` | `0.5` | Opacity of the mark previewed on hover. `0` turns the preview off. |
-| `--jarl-checkbox-checked-bg` | `--jarl-color-inverse` | Fill and border when checked or indeterminate. |
+| `--jarl-checkbox-checked-bg` | `--jarl-color-inverse` | Fill and border when checked or indeterminate, unless disabled. |
 | `--jarl-checkbox-indicator-color` | `--jarl-color-on-inverse` | Color of the mark. |
-| `--jarl-checkbox-invalid-color` | `--jarl-color-danger` | Border, and fill when checked, of an invalid checkbox. |
+| `--jarl-checkbox-invalid-color` | `--jarl-color-danger` | Border, and fill when checked, of an invalid checkbox, unless disabled. |
 | `--jarl-checkbox-check-icon`, `--jarl-checkbox-indeterminate-icon` | A check and a dash | Images used as the mask of the mark. |
-| `--jarl-checkbox-disabled-opacity` | `0.5` | Opacity of a disabled checkbox, or of its whole label. |
+| `--jarl-checkbox-disabled-bg` | `--jarl-color-surface-disabled` | Fill of an unchecked disabled box. |
+| `--jarl-checkbox-disabled-color` | `--jarl-color-text-disabled` | Border of a disabled box, and its fill when checked or indeterminate. |
 | `--jarl-checkbox-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |
 | `--jarl-checkbox-label-focus-outline-offset` | `4px` | Distance of the focus ring from the label. |
 | `--jarl-checkbox-min-target-size` | `max(1.5rem, 24px)` | Minimum click area around the box. It is invisible and does not change the size of the box. |
 | `--jarl-checkbox-label-gap` | `0.5rem` | Space between the box and the label text. |
 | `--jarl-checkbox-label-invalid-color` | `--jarl-color-danger` | Text color of the label of an invalid checkbox. |
+| `--jarl-checkbox-label-disabled-color` | `--jarl-color-text-disabled` | Text color of the label of a disabled checkbox. It wins over the invalid color. |

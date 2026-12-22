@@ -36,7 +36,8 @@
     &[data-disabled] {
       color: var(--jarl-button-disabled-color);
       cursor: not-allowed;
-      opacity: var(--jarl-button-disabled-opacity, 0.5);
+      background-color: var(--jarl-button-disabled-bg);
+      border-color: var(--jarl-button-disabled-border-color);
     }
 
     &:not([data-disabled]) {
@@ -63,7 +64,9 @@
     --jarl-button-bg: var(--jarl-color-surface);
     --jarl-button-border-color: var(--jarl-color-border-control);
     --jarl-button-color: var(--jarl-color-text);
-    --jarl-button-disabled-color: var(--jarl-color-text);
+    --jarl-button-disabled-color: var(--jarl-color-text-disabled);
+    --jarl-button-disabled-bg: var(--jarl-color-surface);
+    --jarl-button-disabled-border-color: var(--jarl-color-border);
     --jarl-button-hover-color: var(--jarl-color-text);
     --jarl-button-hover-bg: var(--jarl-color-surface-hover);
     --jarl-button-active-color: var(--jarl-color-text);
@@ -273,7 +276,7 @@
     --jarl-button-bg: var(--jarl-button-accent);
     --jarl-button-border-color: var(--jarl-button-accent);
     --jarl-button-color: var(--jarl-button-on-accent);
-    --jarl-button-disabled-color: var(--jarl-button-on-accent);
+    --jarl-button-disabled-bg: var(--jarl-color-surface-disabled);
     --jarl-button-hover-bg: var(--jarl-button-accent-hover);
     --jarl-button-hover-color: var(--jarl-button-on-accent);
     --jarl-button-active-bg: var(--jarl-button-accent-active);
@@ -285,7 +288,7 @@
     --jarl-button-bg: transparent;
     --jarl-button-border-color: var(--jarl-button-ink);
     --jarl-button-color: var(--jarl-button-ink);
-    --jarl-button-disabled-color: var(--jarl-button-ink);
+    --jarl-button-disabled-bg: transparent;
     --jarl-button-hover-bg: var(--jarl-button-tint-hover);
     --jarl-button-hover-color: var(--jarl-button-ink);
     --jarl-button-active-bg: var(--jarl-button-tint-active);
@@ -295,6 +298,7 @@
   /* A transparent border, not none, keeps the size of the other variants. */
   .jarl-button[data-variant="ghost"] {
     --jarl-button-border-color: transparent;
+    --jarl-button-disabled-border-color: transparent;
   }
 
   @media (forced-colors: active) {
@@ -304,7 +308,6 @@
       &[data-disabled] {
         color: GrayText;
         border-color: GrayText;
-        opacity: 1;
       }
 
       &:focus-visible {

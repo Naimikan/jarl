@@ -30,7 +30,9 @@ The components take their colors from these. Each one has a value for light mode
 | `--jarl-color-surface` | white | black | Background of the components (buttons, checkboxes, dialogs, popovers), and the background they assume behind them. The theme does not paint the page. |
 | `--jarl-color-surface-hover` | gray 50 | gray 900 | A surface under the pointer. |
 | `--jarl-color-surface-active` | gray 100 | gray 800 | A surface being pressed. |
-| `--jarl-color-border` | gray 200 | gray 700 | Borders that only separate, such as the edge of a dialog. |
+| `--jarl-color-surface-disabled` | gray 50 | gray 900 | The fill of a disabled control, such as a solid button or the box of a checkbox. |
+| `--jarl-color-text-disabled` | gray 500 | gray 400 | Text, borders and marks of a disabled control. It meets 4.5:1 on `surface` and on `surface-disabled`. |
+| `--jarl-color-border` | gray 200 | gray 700 | Borders that only separate, such as the edge of a dialog, and the border of a disabled button. |
 | `--jarl-color-border-control` | gray 600 | gray 300 | Borders that show where a control is, such as the box of a checkbox. They meet 3:1 contrast against the surface. |
 | `--jarl-color-focus` | gray 950 | gray 100 | The focus ring. |
 | `--jarl-color-inverse` | gray 900 | gray 100 | A solid fill in the opposite tone of the surface: a checked checkbox, a solid button. |
@@ -39,7 +41,7 @@ The components take their colors from these. Each one has a value for light mode
 | `--jarl-color-danger` | red 500 | red 300 | Errors and invalid values. |
 | `--jarl-color-backdrop` | black at 40% | black at 60% | The layer behind a modal dialog. |
 
-`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface` (3:1).
+`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `text-disabled` on `surface` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface` and `on-inverse` on `text-disabled` (3:1).
 
 The color variants of Button (`data-color="blue"`...) are the exception: a color is not a role, so they read the palette directly.
 
