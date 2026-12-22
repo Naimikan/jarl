@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 
+import { EditPageLink } from '@/components/layout/EditPageLink';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
 import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
@@ -53,6 +54,7 @@ export default async function DocPage({ params }: PageProps) {
       <main className="docs-main" data-pagefind-body id="content">
         <CompactTableOfContents contents={toc} />
         <Content />
+        <EditPageLink path={path} />
         <PageNavigation href={href} />
       </main>
       <TableOfContents contents={toc} />
