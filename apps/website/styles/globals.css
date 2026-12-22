@@ -107,8 +107,9 @@ h6 {
   }
 }
 
-/* Links styled as buttons get their look from the theme, so this unlayered rule must not override it. */
-a:not(.jarl-button) {
+/* Links styled as buttons get their look from the theme, so this unlayered rule must not override it.
+   No specificity, so a component's own link rules win whatever order the CSS loads in. */
+:where(a:not(.jarl-button)) {
   color: inherit;
   text-decoration: none;
 
@@ -161,6 +162,13 @@ figure[data-rehype-pretty-code-figure] {
     line-height: 1.7;
     background-color: var(--site-bg-subtle);
     border-radius: 0.25rem;
+
+    /* rehype-pretty-code makes the block focusable, so it scrolls from the keyboard. Inside: an
+       outer outline would be cut by the boxes that clip their corners. */
+    &:focus-visible {
+      outline: 2px solid var(--jarl-color-focus);
+      outline-offset: -2px;
+    }
 
     span {
       color: light-dark(var(--shiki-light), var(--shiki-dark));

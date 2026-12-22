@@ -147,8 +147,6 @@ export const PackageManagerTabs = ({ children }: PackageManagerTabsProps) => {
             panelRefs.current[manager] = element;
           }}
           role="tabpanel"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA Tabs: a panel without focusable content (here, scrollable code) takes tabIndex 0.
-          tabIndex={0}
         >
           {blocks[index]}
         </div>

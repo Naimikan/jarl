@@ -82,12 +82,30 @@
     border-block-start: 1px solid var(--site-border);
   }
 
+  /* Notes. A badge on the edge sets them apart from the text around them. */
   blockquote {
-    padding: 0.75rem 1rem;
-    margin: 1.5rem 0;
+    position: relative;
+    padding: 0.75rem 1.5rem 0.75rem 1.75rem;
+    margin: 2rem 0;
     background-color: var(--site-bg-subtle);
-    border-inline-start: 3px solid var(--site-accent);
-    border-radius: 0.25rem;
+    border-inline-start: 4px solid var(--site-accent);
+
+    &::before {
+      position: absolute;
+      inset-block-start: 1.125rem;
+      inset-inline-start: -0.75rem;
+      display: grid;
+      place-items: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--site-bg);
+      content: "!" / "";
+      background-color: var(--site-accent);
+      border-radius: 50%;
+    }
 
     > p {
       margin-block: 0.5rem;

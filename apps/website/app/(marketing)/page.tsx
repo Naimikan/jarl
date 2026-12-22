@@ -1,15 +1,22 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
+import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
 
 import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
 import { ButtonDemo } from './_components/ButtonDemo';
+import ThemedCode from './_components/code/themed.mdx';
+import UnstyledCode from './_components/code/unstyled.mdx';
 import { InstallCommand } from './_components/InstallCommand';
 
 import './home.css';
 
 export const metadata: Metadata = pageMetadata({ path: '/' });
+
+// Highlighted by the same MDX pipeline as the docs, without the prose wrapper or the code block bar.
+const DEMO_CODE: MDXComponents = { wrapper: Fragment, pre: (props) => <pre {...props} /> };
 
 export default function IndexPage() {
   return (
@@ -38,7 +45,12 @@ export default function IndexPage() {
       </section>
 
       <section aria-label="Example" className="home__demo demo">
-        <ButtonDemo />
+        <ButtonDemo
+          code={{
+            unstyled: <UnstyledCode components={DEMO_CODE} />,
+            themed: <ThemedCode components={DEMO_CODE} />,
+          }}
+        />
       </section>
 
       <section className="home__packages">

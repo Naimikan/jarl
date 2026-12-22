@@ -142,15 +142,33 @@
 }
 
 .demo__code {
-  /* As tall as the themed code (8 lines), so the box does not jump when the mode changes. */
-  min-height: calc(8lh + 2rem);
-  padding: 1rem 1.25rem;
-  margin: 0;
-  overflow-x: auto;
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  background-color: var(--site-bg-subtle);
+  display: grid;
   border-block-start: 1px solid var(--site-border-subtle);
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  /* Out of view, of the tab order and of the accessibility tree. */
+  > :not([data-active]) {
+    visibility: hidden;
+  }
+
+  figure[data-rehype-pretty-code-figure] {
+    height: 100%;
+    margin: 0;
+
+    pre {
+      box-sizing: border-box;
+      height: 100%;
+      font-size: 0.8125rem;
+      border-radius: 0;
+
+      span[data-line] {
+        padding-inline: 1.25rem;
+      }
+    }
+  }
 }
 
 .home__packages {
