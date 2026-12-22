@@ -1,0 +1,19 @@
+/* Two classes, to win over the list styles of the prose around it. */
+.catalog-index .catalog-index__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.25rem 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-index .catalog-index__item {
+  padding: 0;
+  margin: 0;
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--site-text-muted);
+  }
+}
