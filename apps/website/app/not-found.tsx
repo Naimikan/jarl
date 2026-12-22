@@ -1,30 +1,27 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
+import { DOCS_HOME_HREF } from '@/constants';
+
+import './not-found.css';
+
 // Next adds `noindex` to this page on its own.
 export const metadata: Metadata = { title: 'Page not found' };
 
-const NotFound = () => {
-  return (
-    <main
-      id="content"
-      style={{
-        padding: '4rem',
-        display: 'flex',
-        flexDirection: 'column',
-        flex: 1,
-        width: '100%',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <h1>404 - Page Not Found</h1>
-      <p>The page you're looking for doesn't exist.</p>
-      <Link href="/" style={{ textDecoration: 'underline' }}>
-        Go home
+const NotFound = () => (
+  <main className="not-found" id="content">
+    <p className="not-found__code">404</p>
+    <h1>Page not found</h1>
+    <p className="not-found__text">This page does not exist, or it has moved.</p>
+    <div className="not-found__actions">
+      <Link className="jarl-button" data-color="blue" href={DOCS_HOME_HREF}>
+        Go to the docs
       </Link>
-    </main>
-  );
-};
+      <Link className="jarl-button" data-variant="ghost" href="/">
+        Home
+      </Link>
+    </div>
+  </main>
+);
 
 export default NotFound;

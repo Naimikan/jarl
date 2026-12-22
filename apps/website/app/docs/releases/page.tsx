@@ -19,8 +19,8 @@ export default function ReleasesPage() {
       <Prose>
         <h1>Releases</h1>
         <p>
-          Changelogs for each Jarl release: what changed in @jarl/react and @jarl/theme, grouped by
-          component.
+          Changelogs for each Jarl release: what changed in <code>@jarl/react</code> and{' '}
+          <code>@jarl/theme</code>, grouped by component.
         </p>
         <ReleaseTimeline releases={getReleases()} />
       </Prose>

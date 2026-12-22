@@ -21,7 +21,11 @@ It shows increase and decrease buttons, which `hideStepper` removes, and can for
 import { InputNumber } from '@jarl/react/input';
 ```
 
-## Basic usage
+## Examples
+
+### Basic usage
+
+The arrow keys and the stepper buttons change the value by `step`, 1 by default.
 
 <PreviewBox>
   <InputNumber aria-label="Quantity" name="quantity" />
@@ -31,7 +35,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Quantity" name="quantity" />
 ```
 
-## Default value
+### Default value
+
+`defaultValue` sets the initial number and lets the field keep its own state. To control it, pass `value` and update it in `onChange`.
 
 <PreviewBox>
   <InputNumber aria-label="Guests" defaultValue={10} name="guests" />
@@ -41,7 +47,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Guests" defaultValue={10} name="guests" />
 ```
 
-## Hide stepper
+### Without stepper buttons
+
+`hideStepper` removes the buttons. The arrow keys still change the value.
 
 <PreviewBox>
   <InputNumber aria-label="Age" hideStepper name="age" />
@@ -51,7 +59,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Age" hideStepper name="age" />
 ```
 
-## Min & Max
+### Minimum and maximum
+
+`min` and `max` limit the value. The arrow keys and the buttons stop at them, a typed value out of range is corrected when the field loses focus, and Home and End jump to them.
 
 <PreviewBox>
   <InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
@@ -61,7 +71,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
 ```
 
-## Step
+### Step
+
+`step` sets how much the arrow keys and the buttons change the value.
 
 <PreviewBox>
   <InputNumber aria-label="Minutes" step={5} name="minutes" />
@@ -71,7 +83,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Minutes" step={5} name="minutes" />
 ```
 
-## Step with decimals
+### Decimal steps
+
+With a decimal `step`, the arrow keys and the buttons show the value with at least as many decimals as the step.
 
 <PreviewBox>
   <InputNumber aria-label="Price" step={0.01} name="price" />
@@ -81,7 +95,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Price" step={0.01} name="price" />
 ```
 
-## Enable wheel change
+### Changing the value with the wheel
+
+With `enableWheelChange`, the mouse wheel changes the value by `step` while the field has focus, instead of scrolling the page.
 
 <PreviewBox>
   <InputNumber aria-label="Volume" enableWheelChange name="volume" />
@@ -91,7 +107,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Volume" enableWheelChange name="volume" />
 ```
 
-## Display formatter
+### Formatting the value
+
+`displayFormatter` takes an `Intl.NumberFormat` and formats the value while the field does not have focus. While the user edits it, the field shows the plain number.
 
 <PreviewBox>
   <DisplayFormatterExample />
@@ -101,7 +119,9 @@ import { InputNumber } from '@jarl/react/input';
 <InputNumber aria-label="Amount" displayFormatter={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} name="amount" />
 ```
 
-## Custom controls
+### Custom controls
+
+`renderPrefix` and `renderSuffix` receive `increase`, `decrease`, `min`, `max` and the `inputId` of the field, to build your own controls.
 
 <PreviewBox>
   <CustomControlsExample />
