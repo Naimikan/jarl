@@ -2,6 +2,7 @@ import { IconBrandGithub } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { Search } from '@/components/search/Search';
 import { BASE_PATH, REPOSITORY_URL } from '@/constants';
 
 import { NavLinks } from './HeaderNavLinks';
@@ -29,6 +30,8 @@ export const Header = () => (
           <span className="header__tagline">Just another React library</span>
         </span>
       </Link>
+
+      <Search />
 
       <nav aria-label="Main" className="header__nav">
         <NavLinks />

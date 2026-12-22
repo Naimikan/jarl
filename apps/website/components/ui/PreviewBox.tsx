@@ -9,5 +9,7 @@ export interface PreviewBoxProps {
 }
 
 export const PreviewBox = ({ children }: PreviewBoxProps) => (
-  <div className="preview-box">{children}</div>
+  <div className="preview-box" data-pagefind-ignore>
+    {children}
+  </div>
 );
