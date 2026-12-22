@@ -125,7 +125,6 @@
   min-height: 9rem;
   padding: 2.5rem 1.5rem;
 
-  /* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. */
   &[data-mode="unstyled"] {
     background-image: radial-gradient(
       circle,
@@ -134,15 +133,19 @@
     );
     background-position: center;
     background-size: 1rem 1rem;
-
-    .jarl-button {
-      all: revert;
-    }
   }
+}
+
+/* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. Kept at the lowest
+   specificity so the Custom mode's own CSS, applied on top, wins. */
+:where(.demo__preview:is([data-mode="unstyled"], [data-mode="custom"])) .jarl-button {
+  all: revert;
 }
 
 .demo__code {
   display: grid;
+  /* Without it the column takes the width of the longest line and the panel overflows on phones. */
+  grid-template-columns: minmax(0, 1fr);
   border-block-start: 1px solid var(--site-border-subtle);
 
   > * {
@@ -161,6 +164,7 @@
     pre {
       box-sizing: border-box;
       height: 100%;
+      overflow-x: auto;
       font-size: 0.8125rem;
       border-radius: 0;
 

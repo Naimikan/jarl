@@ -1,0 +1,22 @@
+```css
+/* The Unstyled markup, with this CSS and no theme */
+.jarl-button {
+  padding: 0.5rem 1rem;
+  font: 600 0.875rem ui-monospace, monospace;
+  color: CanvasText;
+  background: Canvas;
+  border: 2px solid;
+  box-shadow: 4px 4px 0 currentColor;
+
+  &:active {
+    translate: 4px 4px;
+    box-shadow: none;
+  }
+
+  &[data-disabled] {
+    color: GrayText;
+    border-style: dashed;
+    box-shadow: none;
+  }
+}
+```
