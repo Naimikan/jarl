@@ -87,7 +87,7 @@ export default function IndexPage() {
           <p>
             Components and hooks that follow the WAI-ARIA patterns. Button, Checkbox and Dialog ship
             no styles and expose every state as a <code>data-*</code> attribute you can target from
-            CSS. Input still ships some CSS of its own, which moves to <code>@jarl/theme</code>.
+            CSS.
           </p>
         </div>
         <div>
@@ -100,9 +100,8 @@ export default function IndexPage() {
         <div>
           <h2>Documentation</h2>
           <p>
-            The pages of Button, Checkbox and Dialog cover their anatomy, examples, keyboard support
-            and API; the Input pages get the same once Input moves to the Button model. Start with{' '}
-            <Link href="/docs/components/button">Button</Link>.
+            Installation, theming and a page for each component, with examples you can copy. Start
+            with <Link href="/docs/get-started/installation">Installation</Link>.
           </p>
         </div>
       </section>

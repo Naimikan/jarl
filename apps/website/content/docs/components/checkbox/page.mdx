@@ -551,7 +551,7 @@ Native inputs get this from the browser. With `useCheckbox({ nativeInput: false 
 
 ### Visual accessibility
 
-The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, which fails if the palette drops below them.
+Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
 
 | WCAG 2.2 criterion | What `@jarl/theme` does |
 | --- | --- |
