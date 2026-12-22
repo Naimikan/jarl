@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, isValidElement, type ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
 
@@ -7,6 +7,7 @@ import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
 import { ButtonDemo } from './_components/ButtonDemo';
+import CustomCode from './_components/code/custom.mdx';
 import ThemedCode from './_components/code/themed.mdx';
 import UnstyledCode from './_components/code/unstyled.mdx';
 import { InstallCommand } from './_components/InstallCommand';
@@ -17,6 +18,34 @@ export const metadata: Metadata = pageMetadata({ path: '/' });
 
 // Highlighted by the same MDX pipeline as the docs, without the prose wrapper or the code block bar.
 const DEMO_CODE: MDXComponents = { wrapper: Fragment, pre: (props) => <pre {...props} /> };
+
+const textOf = (node: ReactNode): string => {
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+
+  if (Array.isArray(node)) {
+    return node.map(textOf).join('');
+  }
+
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : '';
+};
+
+// The Custom mode applies the CSS its code block shows, taken from the highlighted block itself, so the
+// two cannot drift apart. Only a CSS block is applied; React hoists the style to the head.
+const CUSTOM_CODE: MDXComponents = {
+  ...DEMO_CODE,
+  pre: (props) => (
+    <>
+      <pre {...props} />
+      {(props as { 'data-language'?: string })['data-language'] === 'css' && (
+        <style href="home-demo-custom" precedence="default">
+          {`.demo__preview[data-mode="custom"] { ${textOf(props.children)} }`}
+        </style>
+      )}
+    </>
+  ),
+};
 
 export default function IndexPage() {
   return (
@@ -49,6 +78,7 @@ export default function IndexPage() {
           code={{
             unstyled: <UnstyledCode components={DEMO_CODE} />,
             themed: <ThemedCode components={DEMO_CODE} />,
+            custom: <CustomCode components={CUSTOM_CODE} />,
           }}
         />
       </section>

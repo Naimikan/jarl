@@ -54,7 +54,7 @@ export default [
   {
     name: '@jarl/theme/button.css',
     path: 'packages/theme/dist/button.css',
-    limit: '1.6 kB',
+    limit: '1.7 kB',
     rolldown: false,
   },
   {

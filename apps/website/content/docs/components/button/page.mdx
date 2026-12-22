@@ -97,7 +97,9 @@ Unlike a plain `<button>`, `type` defaults to `"button"`, so a `Button` inside a
 
 </Example>
 
-The button also gets `data-disabled`, which the theme uses to give it gray text on a muted fill. Style that attribute rather than `:disabled`, because it is also present on focusable disabled buttons.
+The button also gets `data-disabled`, which the theme uses to give it text with less contrast on a muted fill: gray, or the same shades of its own color with `data-color`. Style that attribute rather than `:disabled`, because it is also present on focusable disabled buttons.
+
+A disabled `ghost` button has no fill or border to lose, so only its text, with less contrast, tells it apart. When that matters, use `outline` or `solid`, or keep it [focusable](#disabled-but-focusable) next to a hint that says why it is unavailable.
 
 ### Disabled but focusable
 
@@ -382,7 +384,7 @@ The contrast figures are checked by `pnpm --filter @jarl/theme check:contrast`, 
 
 | WCAG 2.2 criterion | What `@jarl/theme` does |
 | --- | --- |
-| 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. WCAG exempts disabled controls, but the theme keeps their text legible: a disabled button takes `--jarl-color-text-disabled` instead of being faded with opacity, so it looks the same in every color. |
+| 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. WCAG exempts disabled controls, but the theme keeps their text legible: a disabled button takes its own colors, with less contrast, instead of being faded with opacity: `--jarl-color-text-disabled` without a color, and the same shades of its own color with `data-color`. |
 | 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, at least 3:1 against the page. |
 | 2.5.8 Target Size (Minimum), 2.5.5 Target Size (Enhanced) | At least `1.5rem` (24 CSS pixels at the default font size). When the primary pointer is touch (`pointer: coarse`), at least `2.75rem` (44 pixels, level AAA). Both grow with the browser's font size and never drop below 24 and 44 pixels. |
@@ -461,17 +463,18 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-button-gap` | `0.5rem` | Space between an icon and the label. |
 | `--jarl-button-radius` | `0.25rem` | Border radius. |
 | `--jarl-button-border-width`, `--jarl-button-border-style` | `1px`, `solid` | Border. |
-| `--jarl-button-disabled-color` | `--jarl-color-text-disabled` | Text color of a disabled button, in every color and variant. |
-| `--jarl-button-disabled-bg` | `--jarl-color-surface-disabled` (`solid`), transparent (`outline`, `ghost`), `--jarl-color-surface` (no variant) | Fill of a disabled button. |
-| `--jarl-button-disabled-border-color` | `--jarl-color-border`, transparent (`ghost`) | Border of a disabled button. |
+| `--jarl-button-disabled-color` | `--jarl-color-text-disabled`, `--jarl-button-ink-disabled` (with `data-color`) | Text color of a disabled button. |
+| `--jarl-button-disabled-bg` | `--jarl-color-surface-disabled` (`solid`), `--jarl-button-tint-disabled` (`solid` with `data-color`), transparent (`outline`, `ghost`), `--jarl-color-surface` (no variant) | Fill of a disabled button. |
+| `--jarl-button-disabled-border-color` | `--jarl-color-border`, `--jarl-button-edge-disabled` (with `data-color`), transparent (`ghost`) | Border of a disabled button. |
 | `--jarl-button-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `4px` | Focus ring. |
 | `--jarl-button-accent` | Per color | Fill of `solid` buttons. |
 | `--jarl-button-accent-hover`, `--jarl-button-accent-active` | Per color | Fill of `solid` buttons when hovered and pressed. |
 | `--jarl-button-on-accent` | Per color | Text color on the accent. |
 | `--jarl-button-ink` | Per color | Text and border color of `outline` and `ghost` buttons. |
 | `--jarl-button-tint-hover`, `--jarl-button-tint-active` | Per color | Fill of `outline` and `ghost` buttons when hovered and pressed. |
+| `--jarl-button-ink-disabled`, `--jarl-button-tint-disabled`, `--jarl-button-edge-disabled` | Per color | Text, `solid` fill and border of a disabled button with `data-color`. |
 
-With `data-color`, every color takes the same shades of its palette, which have the same contrast in every color (see [Colors](/docs/theme#colors)): the accent is shade 500 in light mode and 400 in dark mode, 600 and 300 hovered, 700 and 200 pressed; `on-accent` is `white` and `black`; the ink is 600 and 300, so outline and ghost text keeps 4.5:1 on its tints; the tints are 50 and 900 hovered, 100 and 800 pressed.
+With `data-color`, every color takes the same shades of its palette, which have the same contrast in every color (see [Colors](/docs/theme#colors)): the accent is shade 500 in light mode and 400 in dark mode, 600 and 300 hovered, 700 and 200 pressed; `on-accent` is `white` and `black`; the ink is 600 and 300, so outline and ghost text keeps 4.5:1 on its tints; the tints are 50 and 900 hovered, 100 and 800 pressed. Disabled, a color button takes the shades a neutral one takes in gray: text 500 and 400, fill 50 and 900, border 200 and 700, so its text keeps 4.5:1 on the page and on its fill.
 
 Without `data-color`, these come from the [semantic colors](/docs/theme/tokens): the accent is `--jarl-color-inverse` (and its `-hover` and `-active`), `on-accent` is `--jarl-color-on-inverse`, the ink is `--jarl-color-inverse` too and the tints are `--jarl-color-surface-hover` and `--jarl-color-surface-active`. A button with no variant takes `--jarl-color-surface`, `--jarl-color-text` and `--jarl-color-border-control`.
 

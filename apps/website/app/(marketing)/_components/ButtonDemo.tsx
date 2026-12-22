@@ -5,11 +5,12 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@jarl/react/button';
 import { buttonTheme } from '@jarl/theme';
 
-type Mode = 'unstyled' | 'themed';
+type Mode = 'unstyled' | 'themed' | 'custom';
 
 const MODES: { mode: Mode; label: string }[] = [
   { mode: 'unstyled', label: 'Unstyled' },
   { mode: 'themed', label: 'Themed' },
+  { mode: 'custom', label: 'Custom CSS' },
 ];
 
 export interface ButtonDemoProps {
@@ -43,12 +44,11 @@ export const ButtonDemo = ({ code }: ButtonDemoProps) => {
       <div className="demo__preview" data-mode={mode}>
         <Button {...(themed && buttonTheme({ color: 'blue' }))}>Save</Button>
         <Button {...(themed && buttonTheme({ variant: 'outline' }))}>Cancel</Button>
-        <Button disabled {...(themed && buttonTheme({ color: 'red', variant: 'ghost' }))}>
-          Delete
-        </Button>
+        <Button disabled>Archive</Button>
+        <Button {...(themed && buttonTheme({ color: 'red', variant: 'ghost' }))}>Delete</Button>
       </div>
 
-      {/* Both stay laid out, so the box keeps the height of the longer one when the mode changes. */}
+      {/* Every panel stays laid out, so the box keeps the height of the longest one when the mode changes. */}
       <div className="demo__code">
         {MODES.map((item) => (
           <div data-active={mode === item.mode || undefined} key={item.mode}>
