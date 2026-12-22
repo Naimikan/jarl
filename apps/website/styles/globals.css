@@ -12,8 +12,8 @@
   --site-text: light-dark(var(--jarl-palette-gray-800), var(--jarl-palette-gray-200));
   --site-text-strong: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-50));
   --site-text-muted: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
-  --site-accent: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
-  --site-accent-strong: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
+  --site-accent: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-300));
+  --site-accent-strong: light-dark(var(--jarl-palette-blue-700), var(--jarl-palette-blue-200));
   --site-bg: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
   --site-bg-subtle: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
   --site-border: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
