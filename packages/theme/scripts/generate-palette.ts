@@ -1,5 +1,5 @@
 /**
- * Generates the palette in `src/tokens.ts` from the brand color, `blue-500` (#1034a6, lapis lazuli).
+ * Generates the palette in `src/tokens.ts` from the brand color, `blue-500` (#3260ff, indigo).
  *
  * Every step has the same WCAG contrast against `white` in every hue, so a step plays the same role
  * whatever the color: swapping `blue-500` for `green-500` keeps the contrast. Step 500 takes the
@@ -23,30 +23,30 @@ import {
 
 /** OKLCH hue and the chroma at step 500, per palette. */
 const SEEDS = {
-  gray: { hue: 273, chroma: 0.029 },
-  blue: { hue: 264.7, chroma: 0.186 },
-  cyan: { hue: 207, chroma: 0.12 },
-  red: { hue: 29, chroma: 0.2 },
-  orange: { hue: 55, chroma: 0.17 },
-  green: { hue: 150, chroma: 0.17 },
-  purple: { hue: 301, chroma: 0.22 },
-  pink: { hue: 6, chroma: 0.19 },
-  yellow: { hue: 93, chroma: 0.16 },
+  gray: { hue: 265, chroma: 0.03 },
+  blue: { hue: 266, chroma: 0.26 },
+  cyan: { hue: 215, chroma: 0.2 },
+  red: { hue: 27, chroma: 0.26 },
+  orange: { hue: 48, chroma: 0.24 },
+  green: { hue: 150, chroma: 0.24 },
+  purple: { hue: 308, chroma: 0.3 },
+  pink: { hue: 2, chroma: 0.26 },
+  yellow: { hue: 85, chroma: 0.22 },
 } as const;
 
 /** Chroma per step, as a share of the chroma at 500: tints and deep shades are less saturated. */
 const CHROMA_CURVE: Record<Step, number> = {
-  50: 0.08,
-  100: 0.2,
-  200: 0.45,
+  50: 0.1,
+  100: 0.25,
+  200: 0.5,
   300: 0.8,
   400: 1,
   500: 1,
-  600: 0.85,
-  700: 0.7,
-  800: 0.55,
-  900: 0.38,
-  950: 0.25,
+  600: 0.9,
+  700: 0.75,
+  800: 0.6,
+  900: 0.42,
+  950: 0.28,
 };
 
 /** The lightness that gives `target` against white, by bisection: contrast falls as lightness rises. */

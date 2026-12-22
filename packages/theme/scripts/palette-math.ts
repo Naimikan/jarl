@@ -3,7 +3,7 @@
  * and the contrast against `white` that each step of the palette must have.
  */
 
-export const BRAND = '#1034a6';
+export const BRAND = '#3260ff';
 export const WHITE = '#fcfcfd';
 export const BLACK = '#0d0f16';
 
@@ -53,15 +53,15 @@ export const contrast = (a: string, b: string) => {
  */
 export const CONTRAST_TARGETS: Record<Step, number> = {
   50: 1.06,
-  100: 1.16,
-  200: 1.42,
-  300: 2,
+  100: 1.17,
+  200: 1.45,
+  300: 2.05,
   400: 3.3,
   500: contrast(BRAND, WHITE),
-  600: 12,
-  700: 13.7,
-  800: 15.2,
-  900: 16.4,
+  600: 7,
+  700: 10,
+  800: 13.3,
+  900: 15.8,
   950: 17.3,
 };
 

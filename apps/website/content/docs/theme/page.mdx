@@ -31,25 +31,25 @@ The palette is available in JavaScript too, with its types:
 ```ts
 import { palette } from '@jarl/theme';
 
-palette.blue[500]; // '#1034a6'
+palette.blue[500]; // '#3260ff'
 ```
 
 ## Colors
 
 Nine palettes of eleven shades each, from 50 (lightest) to 950 (darkest), plus `white` and `black`, the page backgrounds of the light and dark modes.
 
-The palette is built from one color, `blue-500` (`#1034a6`, lapis lazuli). Each shade has the same contrast against `white` in all nine palettes, so a shade plays the same role whatever the color, and `green-500` can replace `blue-500` without losing contrast:
+The palette is built from one color, `blue-500` (`#3260ff`, indigo). Each shade has the same contrast against `white` in all nine palettes, so a shade plays the same role whatever the color, and `green-500` can replace `blue-500` without losing contrast:
 
 | Shade | Contrast with `white` | Contrast with `black` | Use in light mode | Use in dark mode |
 | --- | --- | --- | --- | --- |
-| 50, 100, 200 | 1.06 to 1.42:1 | 13 to 18:1 | Backgrounds, tints and separators | Text |
-| 300 | 2:1 | 9.3:1 | Fills | Text |
+| 50, 100, 200 | 1.06 to 1.45:1 | 13 to 18:1 | Backgrounds, tints and separators | Text, and pressed fills |
+| 300 | 2.05:1 | 9.1:1 | Fills | Text, and hovered fills |
 | 400 | 3.3:1 | 5.6:1 | Borders and icons | Text, and fills with `black` text |
-| 500 | 9.9:1 | 1.9:1 | Text, and fills with `white` text | Fills |
-| 600, 700 | 12 and 13.7:1 | 1.6 and 1.4:1 | Text, and hovered and pressed fills | Separators |
-| 800, 900, 950 | 15 to 17:1 | 1.1 to 1.2:1 | Text | Backgrounds and tints |
+| 500 | 4.8:1 | 3.9:1 | Text, and fills with `white` text | Borders and icons |
+| 600, 700 | 7 and 10:1 | 2.6 and 1.9:1 | Text, and hovered and pressed fills | Separators |
+| 800, 900, 950 | 13 to 17:1 | 1.1 to 1.4:1 | Text | Backgrounds and tints |
 
-Because `blue-500` is a deep color, there is a jump between 400 and 500: no shade sits around 4.5:1. In warm palettes 500 is a deep tone too (`orange-500` is brown, `yellow-500` olive); their bright tones are 300 and 400.
+500 is the first shade that meets 4.5:1 against `white`, so it takes `white` text. In warm palettes it is a darker tone than the name suggests (`yellow-500` is mustard): a bright yellow cannot reach 4.5:1 against `white`, so the bright yellows are 200 and 300.
 
 Pick a palette and a shade to see its value, its contrast in light mode (against `white`) and in dark mode (against `black`), and its token. With the keyboard, move between palettes and between shades with the arrow keys.
 
