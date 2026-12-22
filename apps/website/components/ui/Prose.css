@@ -82,13 +82,25 @@
     border-block-start: 1px solid var(--site-border);
   }
 
-  /* Notes. A badge on the edge sets them apart from the text around them. */
   blockquote {
+    padding-inline-start: 1rem;
+    margin: 1.5rem 0;
+    color: var(--site-text-muted);
+    border-inline-start: 2px solid var(--site-border);
+  }
+
+  /* `> [!NOTE]` and `> [!WARNING]` (see `bin/remark-callouts.mjs`). The badge on the edge tells them
+     apart by its sign, not only by its color, and gives screen readers the kind. */
+  .callout {
+    --callout-accent: var(--site-accent);
+    --callout-on-accent: var(--site-bg);
+    --callout-bg: var(--site-bg-subtle);
+
     position: relative;
     padding: 0.75rem 1.5rem 0.75rem 1.75rem;
     margin: 2rem 0;
-    background-color: var(--site-bg-subtle);
-    border-inline-start: 4px solid var(--site-accent);
+    background-color: var(--callout-bg);
+    border-inline-start: 4px solid var(--callout-accent);
 
     &::before {
       position: absolute;
@@ -101,10 +113,20 @@
       font-size: 0.875rem;
       font-weight: 700;
       line-height: 1;
-      color: var(--site-bg);
-      content: "!" / "";
-      background-color: var(--site-accent);
+      color: var(--callout-on-accent);
+      content: "i" / "Note:";
+      background-color: var(--callout-accent);
       border-radius: 50%;
+    }
+
+    &[data-kind="warning"] {
+      --callout-accent: var(--site-warning);
+      --callout-on-accent: var(--site-on-warning);
+      --callout-bg: var(--site-warning-bg);
+
+      &::before {
+        content: "!" / "Warning:";
+      }
     }
 
     > p {

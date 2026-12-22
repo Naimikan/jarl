@@ -19,6 +19,9 @@
   --site-border: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
   --site-border-subtle: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-900));
   --site-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --site-warning: light-dark(var(--jarl-palette-yellow-400), var(--jarl-palette-yellow-300));
+  --site-warning-bg: light-dark(var(--jarl-palette-yellow-50), var(--jarl-palette-yellow-950));
+  --site-on-warning: var(--jarl-palette-black);
 
   --jarl-header-height: 4rem;
   color-scheme: light dark;
