@@ -7,7 +7,6 @@ import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
 import { ButtonDemo } from './_components/ButtonDemo';
-import { CatalogSummary } from './_components/CatalogSummary';
 import CustomCode from './_components/code/custom.mdx';
 import ThemedCode from './_components/code/themed.mdx';
 import UnstyledCode from './_components/code/unstyled.mdx';
@@ -81,8 +80,6 @@ export default function IndexPage() {
           }}
         />
       </section>
-
-      <CatalogSummary />
 
       <section className="home__packages">
         <div>
