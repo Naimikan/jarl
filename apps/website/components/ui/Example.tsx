@@ -87,8 +87,6 @@ export const Example = ({ children, preview }: ExampleProps) => {
         id={`${id}-code-panel`}
         ref={codeRef}
         role="tabpanel"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA Tabs: a panel without focusable content (here, scrollable code) takes tabIndex 0.
-        tabIndex={0}
       >
         {children}
       </div>

@@ -6,13 +6,14 @@ import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
 import rehypeTableLayout from './bin/rehype-table-layout.mjs';
+import remarkCallouts from './bin/remark-callouts.mjs';
 import remarkPageMeta from './bin/remark-page-meta.mjs';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
 const withMdx = createMdx({
   options: {
-    remarkPlugins: [remarkGfm, remarkMdxToc, remarkPageMeta],
+    remarkPlugins: [remarkGfm, remarkCallouts, remarkMdxToc, remarkPageMeta],
     rehypePlugins: [
       rehypeSlug,
       rehypeTableLayout,
