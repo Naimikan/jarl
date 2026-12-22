@@ -91,6 +91,21 @@ export const SaveButton = () => <Button type="submit">Save</Button>;
 See each component's page for its parts, examples and accessibility notes, and
 [Releases](/docs/releases) for what changed in each version.
 
+## What the components leave out
+
+Jarl components handle behavior, state and accessibility. They have no props for appearance, and
+they do not change the element they render.
+
+| Instead of | Use |
+| --- | --- |
+| `variant`, `color` or `size` props | The theme's `data-*` attributes, set with a helper such as `buttonTheme({ variant: 'outline' })`, or your own CSS. See [Theming](/docs/components/button#theming). |
+| An `as` prop | A `render` prop on the parts that can render another element: `<DialogTrigger render={<Button />}>`. See [Render another element](/docs/components/dialog#render-another-element). |
+| A button that renders a link | An `<a>`, or your router's link, with the `jarl-button` class. See [Link with button styles](/docs/components/button#link-with-button-styles). |
+| A button on another element | `useButton({ nativeButton: false })` on that element. See [Custom element](/docs/components/button#custom-element). |
+
+Both packages are ES modules only, with no CommonJS build. `@jarl/react` has no dependencies
+besides `react` and `react-dom`.
+
 ## Browser support
 
 Jarl uses what the browser already does instead of rebuilding it in JavaScript. Most components work in
