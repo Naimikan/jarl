@@ -186,9 +186,11 @@ const check = (name: string, palette: Palette) => {
 
 check('neutral', {});
 
-for (const name of Object.keys(palette).filter(
+const colorNames = Object.keys(palette).filter(
   (key) => typeof palette[key as keyof typeof palette] === 'object',
-)) {
+);
+
+for (const name of colorNames) {
   check(name, readBlock(`.jarl-button[data-color="${name}"]`));
 }
 
@@ -229,7 +231,7 @@ for (const scheme of ['light', 'dark'] as const) {
   );
 }
 
-// A disabled button has the same colors in every palette, without opacity.
+// A disabled button without a color is gray, without opacity.
 for (const scheme of ['light', 'dark'] as const) {
   const disabledColor = neutral['--jarl-button-disabled-color']?.[scheme] as string;
 
@@ -240,6 +242,51 @@ for (const scheme of ['light', 'dark'] as const) {
     TEXT,
   );
   expectContrast(`disabled (${scheme}) outline text on page`, disabledColor, pages[scheme], TEXT);
+}
+
+// A disabled color button keeps its hue: its text on its own fill (solid) and on the page.
+// The checks read the per-color variables, so make sure the rule that applies them is still there.
+checks += 1;
+
+const disabledRule = css.slice(css.indexOf('.jarl-button[data-color] {'));
+
+if (
+  !(
+    disabledRule.startsWith('.jarl-button[data-color] {') &&
+    [
+      'color: var(--jarl-button-ink-disabled)',
+      'bg: var(--jarl-button-tint-disabled)',
+      'border-color: var(--jarl-button-edge-disabled)',
+    ].every((mapping) =>
+      disabledRule
+        .slice(0, disabledRule.indexOf('}'))
+        .includes(`--jarl-button-disabled-${mapping}`),
+    )
+  )
+) {
+  failures.push('.jarl-button[data-color] no longer applies the disabled color of each palette');
+}
+
+for (const name of colorNames) {
+  const block = readBlock(`.jarl-button[data-color="${name}"]`);
+
+  for (const scheme of ['light', 'dark'] as const) {
+    const get = (token: string) => block[token]?.[scheme] as string;
+    const at = `${name} (${scheme}) disabled`;
+
+    expectContrast(
+      `${at} solid text on fill`,
+      get('--jarl-button-ink-disabled'),
+      get('--jarl-button-tint-disabled'),
+      TEXT,
+    );
+    expectContrast(
+      `${at} outline text on page`,
+      get('--jarl-button-ink-disabled'),
+      pages[scheme],
+      TEXT,
+    );
+  }
 }
 
 // Checkbox: every part of the box is non-text (1.4.11).
