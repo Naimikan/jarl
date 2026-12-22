@@ -185,7 +185,7 @@
 
 .color-detail__level {
   display: inline-block;
-  min-width: 3.75rem;
+  min-width: 4.5rem;
   margin-inline-start: 0.5rem;
   font-weight: 600;
   color: var(--site-text-strong);

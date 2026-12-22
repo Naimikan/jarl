@@ -11,15 +11,15 @@
 
   --site-text: light-dark(var(--jarl-palette-gray-800), var(--jarl-palette-gray-200));
   --site-text-strong: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-50));
-  --site-text-muted: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-400));
+  --site-text-muted: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-400));
   --site-accent: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
   --site-accent-strong: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
-  --site-bg: light-dark(var(--jarl-palette-white), var(--jarl-palette-gray-950));
+  --site-bg: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
   --site-bg-subtle: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
-  --site-border: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800));
-  --site-border-subtle: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-900));
+  --site-border: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
+  --site-border-subtle: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
   --site-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
-  --site-warning: light-dark(var(--jarl-palette-yellow-400), var(--jarl-palette-yellow-300));
+  --site-warning: light-dark(var(--jarl-palette-yellow-300), var(--jarl-palette-yellow-300));
   --site-warning-bg: light-dark(var(--jarl-palette-yellow-50), var(--jarl-palette-yellow-950));
   --site-on-warning: var(--jarl-palette-black);
 

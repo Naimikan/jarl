@@ -9,7 +9,7 @@ The theme names its colors at three levels: two of tokens, the palette and the s
 | Component | `--jarl-<component>-<part>` | Where one component uses it | `--jarl-button-color` |
 
 ```css
---jarl-palette-gray-950: #0f1015;
+--jarl-palette-gray-950: #17191c;
 --jarl-color-text: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-100));
 --jarl-button-color: var(--jarl-color-text);
 ```
@@ -31,17 +31,18 @@ The components take their colors from these. Each one has a value for light mode
 | `--jarl-color-surface-hover` | gray 50 | gray 900 | A surface under the pointer. |
 | `--jarl-color-surface-active` | gray 100 | gray 800 | A surface being pressed. |
 | `--jarl-color-surface-disabled` | gray 50 | gray 900 | The fill of a disabled control, such as a solid button or the box of a checkbox. |
-| `--jarl-color-text-disabled` | gray 500 | gray 400 | Text, borders and marks of a disabled control. It meets 4.5:1 on `surface` and on `surface-disabled`. |
-| `--jarl-color-border` | gray 200 | gray 700 | Borders that only separate, such as the edge of a dialog, and the border of a disabled button. |
-| `--jarl-color-border-control` | gray 600 | gray 300 | Borders that show where a control is, such as the box of a checkbox. They meet 3:1 contrast against the surface. |
+| `--jarl-color-text-disabled` | gray 500 | gray 400 | Text of a disabled control. It meets 4.5:1 on `surface` and on `surface-disabled`. |
+| `--jarl-color-border-disabled` | gray 400 | gray 400 | Borders, fills and marks of a disabled control, such as the box of a disabled checkbox. Less contrast against the surface than `border-control`, and at least 3:1 on `surface` and on `surface-disabled`. |
+| `--jarl-color-border` | gray 200 | gray 600 | Borders that only separate, such as the edge of a dialog, and the border of a disabled button. |
+| `--jarl-color-border-control` | gray 500 | gray 300 | Borders that show where a control is, such as the box of a checkbox. They meet 3:1 contrast against the surface. |
 | `--jarl-color-focus` | gray 950 | gray 100 | The focus ring. |
 | `--jarl-color-inverse` | gray 900 | gray 100 | A solid fill in the opposite tone of the surface: a checked checkbox, a solid button. |
-| `--jarl-color-inverse-hover`, `--jarl-color-inverse-active` | gray 800, gray 700 | gray 200, gray 300 | That fill under the pointer and being pressed. |
+| `--jarl-color-inverse-hover`, `--jarl-color-inverse-active` | gray 700, gray 600 | gray 200, gray 300 | That fill under the pointer and being pressed. |
 | `--jarl-color-on-inverse` | white | black | Text and marks on an inverse fill. |
 | `--jarl-color-danger` | red 500 | red 300 | Errors and invalid values. |
 | `--jarl-color-backdrop` | black at 40% | black at 60% | The layer behind a modal dialog. |
 
-`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `text-disabled` on `surface` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface` and `on-inverse` on `text-disabled` (3:1).
+`pnpm --filter @jarl/theme check:contrast` checks the pairs that meet in the components: `text` on each `surface`, `text-disabled` on `surface` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` (4.5:1), and `border-control`, `focus` and `inverse` on `surface`, `border-disabled` on `surface` and `surface-disabled`, and `on-inverse` on `border-disabled` (3:1). It also checks the palette itself: every shade must have its contrast against `white` in every color, and `blue-500` must stay `#1034a6`.
 
 The color variants of Button (`data-color="blue"`...) are the exception: a color is not a role, so they read the palette directly.
 

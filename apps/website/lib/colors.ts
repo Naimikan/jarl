@@ -63,13 +63,20 @@ export const contrastRatio = (a: string, b: string) => {
   return (lighter + 0.05) / (darker + 0.05);
 };
 
-/** The WCAG level reached by normal-size text: AAA from 7:1, AA from 4.5:1. */
+/**
+ * What a ratio allows: AAA from 7:1 and AA from 4.5:1 for normal-size text, and from 3:1 large text and
+ * non-text elements such as borders and icons (WCAG 2.2, 1.4.3 and 1.4.11).
+ */
 export const contrastLevel = (ratio: number) => {
   if (ratio >= 7) {
     return 'AAA';
   }
 
-  return ratio >= 4.5 ? 'AA' : undefined;
+  if (ratio >= 4.5) {
+    return 'AA';
+  }
+
+  return ratio >= 3 ? 'UI only' : 'Fill only';
 };
 
 /** `white` or `black`, whichever reads better on the given color. */

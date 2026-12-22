@@ -2,12 +2,15 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox
- * and Dialog. Checks the pairs of semantic colors that meet in the components, then every state of each
- * component against the default page background (`surface`). Run it with `pnpm check:contrast`.
+ * and Dialog. Checks that every step of the palette has its contrast against white in every hue (see
+ * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
+ * state of each component against the default page background (`surface`). Run it with
+ * `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
 
 import { palette, type SemanticColorName, semanticColors } from '../src/tokens.ts';
+import { BRAND, CONTRAST_TARGETS, CONTRAST_TOLERANCE, contrast, STEPS } from './palette-math.ts';
 
 const readStyles = (component: string) =>
   readFileSync(new URL(`../src/components/${component}/styles.css`, import.meta.url), 'utf8');
@@ -35,24 +38,6 @@ const hexOfColor = (color: string): string => {
 
 const hexOf = (reference: string): string =>
   hexOfColor(/var\(--jarl-palette-([a-z0-9-]+)\)/.exec(reference)?.[1] ?? reference);
-
-const luminance = (hex: string) => {
-  const n = Number.parseInt(hex.slice(1), 16);
-
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((value) => {
-    const channel = value / 255;
-
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-const contrast = (a: string, b: string) => {
-  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-
-  return (lighter + 0.05) / (darker + 0.05);
-};
 
 type Scheme = 'light' | 'dark';
 type Palette = Record<string, Record<Scheme, string>>;
@@ -109,6 +94,32 @@ const expectContrast = (label: string, a: string, b: string, minimum: number) =>
   }
 };
 
+// The palette: each step has the same contrast against white in every hue, and blue-500 is the brand.
+checks += 1;
+
+if (palette.blue[500] !== BRAND) {
+  failures.push(`blue-500 is ${palette.blue[500]}, not the brand color ${BRAND}`);
+}
+
+for (const [name, steps] of Object.entries(palette)) {
+  if (typeof steps !== 'object') {
+    continue;
+  }
+
+  for (const step of STEPS) {
+    checks += 1;
+
+    const target = CONTRAST_TARGETS[step];
+    const ratio = contrast(steps[step], palette.white);
+
+    if (Math.abs(ratio - target) > target * CONTRAST_TOLERANCE) {
+      failures.push(
+        `${name}-${step}: ${ratio.toFixed(2)}:1 against white (the step needs ${target.toFixed(2)}:1)`,
+      );
+    }
+  }
+}
+
 const pages: Record<Scheme, string> = semantic('surface');
 
 // The semantic colors that meet in the components: text on a surface, a control on a surface, the
@@ -126,7 +137,9 @@ const semanticPairs: [string, string, number][] = [
   ['border-control', 'surface', BORDER],
   ['focus', 'surface', BORDER],
   ['inverse', 'surface', BORDER],
-  ['on-inverse', 'text-disabled', BORDER],
+  ['border-disabled', 'surface', BORDER],
+  ['border-disabled', 'surface-disabled', BORDER],
+  ['on-inverse', 'border-disabled', BORDER],
 ];
 
 for (const [foreground, background, minimum] of semanticPairs) {

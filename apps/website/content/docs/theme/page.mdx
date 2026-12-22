@@ -36,11 +36,26 @@ palette.blue[500]; // '#1034a6'
 
 ## Colors
 
-Nine palettes of eleven shades each, from 50 (lightest) to 950 (darkest), plus `white` and `black`, the page backgrounds of the light and dark modes. Pick a palette and a shade to see its value, how it contrasts with `white` and `black`, and its token. With the keyboard, move between palettes and between shades with the arrow keys.
+Nine palettes of eleven shades each, from 50 (lightest) to 950 (darkest), plus `white` and `black`, the page backgrounds of the light and dark modes.
+
+The palette is built from one color, `blue-500` (`#1034a6`, lapis lazuli). Each shade has the same contrast against `white` in all nine palettes, so a shade plays the same role whatever the color, and `green-500` can replace `blue-500` without losing contrast:
+
+| Shade | Contrast with `white` | Contrast with `black` | Use in light mode | Use in dark mode |
+| --- | --- | --- | --- | --- |
+| 50, 100, 200 | 1.06 to 1.42:1 | 13 to 18:1 | Backgrounds, tints and separators | Text |
+| 300 | 2:1 | 9.3:1 | Fills | Text |
+| 400 | 3.3:1 | 5.6:1 | Borders and icons | Text, and fills with `black` text |
+| 500 | 9.9:1 | 1.9:1 | Text, and fills with `white` text | Fills |
+| 600, 700 | 12 and 13.7:1 | 1.6 and 1.4:1 | Text, and hovered and pressed fills | Separators |
+| 800, 900, 950 | 15 to 17:1 | 1.1 to 1.2:1 | Text | Backgrounds and tints |
+
+Because `blue-500` is a deep color, there is a jump between 400 and 500: no shade sits around 4.5:1. In warm palettes 500 is a deep tone too (`orange-500` is brown, `yellow-500` olive); their bright tones are 300 and 400.
+
+Pick a palette and a shade to see its value, its contrast in light mode (against `white`) and in dark mode (against `black`), and its token. With the keyboard, move between palettes and between shades with the arrow keys.
 
 <ColorExplorer />
 
-Contrast is the WCAG 2.2 ratio for normal-size text: AA needs 4.5:1, AAA 7:1. Large text (24px, or 18.66px bold) and non-text elements such as borders and icons need 3:1.
+Contrast is the WCAG 2.2 ratio. Normal-size text needs 4.5:1 for AA and 7:1 for AAA. Large text (24px, or 18.66px bold) and non-text elements such as borders and icons need 3:1 ("UI only"). Below 3:1 a shade works as a background or a fill behind other content, not as text ("Fill only"). No shade meets 4.5:1 against both `white` and `black`, because the two are 18.7:1 apart: every shade is for one mode or the other.
 
 ## All colors
 
