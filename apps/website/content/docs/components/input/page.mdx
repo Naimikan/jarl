@@ -21,7 +21,11 @@ For numbers, use [InputNumber](/docs/components/input-number), which adds steppe
 import { Input } from '@jarl/react/input';
 ```
 
-## Basic usage
+## Examples
+
+### Basic usage
+
+Give the field an accessible name. These examples use `aria-label`; in a form, a visible `<label>` is clearer.
 
 <PreviewBox>
   <Input aria-label="Name" name="name" />
@@ -31,7 +35,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Name" name="name" />
 ```
 
-## Placeholder
+### Placeholder
+
+A placeholder is a hint, not a label: it disappears as soon as the user types.
 
 <PreviewBox>
   <Input aria-label="Search" placeholder="Text here..." name="search" />
@@ -41,7 +47,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Search" placeholder="Text here..." name="search" />
 ```
 
-## Disabled
+### Disabled
+
+`disabled` sets the native `disabled` attribute: the field cannot be focused or edited, and its value is not submitted with the form.
 
 <PreviewBox>
   <Input aria-label="Company" disabled name="company" />
@@ -51,7 +59,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Company" disabled name="company" />
 ```
 
-## Disable and Focusable
+### Disabled but focusable
+
+Add `focusable` to keep a disabled field in the tab order. It is exposed with `aria-disabled="true"` instead of the native attribute, and `onChange` is not called.
 
 <PreviewBox>
   <Input aria-label="Coupon code" disabled focusable name="coupon" />
@@ -61,7 +71,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Coupon code" disabled focusable name="coupon" />
 ```
 
-## Readonly
+### Read-only
+
+`readOnly` lets the user focus the field and select its value, but not change it. Unlike a disabled field, its value is submitted with the form.
 
 <PreviewBox>
   <Input aria-label="User ID" readOnly name="user-id" />
@@ -71,7 +83,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="User ID" readOnly name="user-id" />
 ```
 
-## Invalid
+### Invalid
+
+`invalid` sets `aria-invalid="true"`. Describe the error with text and link it with `aria-describedby`.
 
 <PreviewBox>
   <Input aria-label="Email" invalid name="email" />
@@ -81,7 +95,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Email" invalid name="email" />
 ```
 
-## Prefix
+### Prefix
+
+`renderPrefix` renders content before the field, inside the `jarl-input` container. It receives the `disabled`, `invalid` and `readOnly` state.
 
 <PreviewBox>
   <RenderPrefixExample />
@@ -91,7 +107,9 @@ import { Input } from '@jarl/react/input';
 <Input aria-label="Price" renderPrefix={() => <span>Prefix</span>} name="price" />
 ```
 
-## Suffix
+### Suffix
+
+`renderSuffix` renders content after the field, and receives the same state.
 
 <PreviewBox>
   <RenderSuffixExample />
