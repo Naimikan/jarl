@@ -17,27 +17,6 @@ export const scrollIntoList = (link: HTMLElement | null | undefined) => {
   link?.scrollIntoView({ block: 'nearest', container: 'nearest' } as ScrollIntoViewOptions);
 };
 
-interface NavigationLinkProps {
-  item: NavigationItem;
-  pathname: string;
-}
-
-const NavigationLink = ({ item, pathname }: NavigationLinkProps) => {
-  const current = pathname === item.href;
-
-  return (
-    <Link
-      aria-current={current ? 'page' : undefined}
-      className="docs-nav__link"
-      data-code={item.code || undefined}
-      href={item.href}
-      ref={current ? scrollIntoList : undefined}
-    >
-      {item.title}
-    </Link>
-  );
-};
-
 interface NavigationLinksProps {
   items: NavigationItem[];
   labelledBy: string;
@@ -46,11 +25,23 @@ interface NavigationLinksProps {
 
 const NavigationLinks = ({ items, labelledBy, pathname }: NavigationLinksProps) => (
   <ul aria-labelledby={labelledBy} className="docs-nav__items">
-    {items.map((item) => (
-      <li key={item.href}>
-        <NavigationLink item={item} pathname={pathname} />
-      </li>
-    ))}
+    {items.map((item) => {
+      const current = pathname === item.href;
+
+      return (
+        <li key={item.href}>
+          <Link
+            aria-current={current ? 'page' : undefined}
+            className="docs-nav__link"
+            data-code={item.code || undefined}
+            href={item.href}
+            ref={current ? scrollIntoList : undefined}
+          >
+            {item.title}
+          </Link>
+        </li>
+      );
+    })}
   </ul>
 );
 
@@ -69,18 +60,9 @@ export const DocsNavigation = () => {
               {section.label}
             </span>
             {section.items ? (
-              <NavigationLinks
-                items={section.overview ? [section.overview, ...section.items] : section.items}
-                labelledBy={sectionId}
-                pathname={pathname}
-              />
+              <NavigationLinks items={section.items} labelledBy={sectionId} pathname={pathname} />
             ) : (
               <ul aria-labelledby={sectionId} className="docs-nav__groups">
-                {section.overview && (
-                  <li>
-                    <NavigationLink item={section.overview} pathname={pathname} />
-                  </li>
-                )}
                 {section.groups.map((group, groupIndex) => {
                   const groupId = `${sectionId}-${groupIndex}`;
 

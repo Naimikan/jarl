@@ -22,14 +22,10 @@ export interface NavigationGroup {
   label: string;
 }
 
-/**
- * A section lists its pages, or groups of pages, never both. `overview` is a page that lists the
- * others: it comes first in the sidebar.
- */
-export type NavigationSection = { label: string; overview?: NavigationItem } & (
-  | { groups?: never; items: NavigationItem[] }
-  | { groups: NavigationGroup[]; items?: never }
-);
+/** A section lists its pages, or groups of pages, never both. */
+export type NavigationSection =
+  | { groups?: never; items: NavigationItem[]; label: string }
+  | { groups: NavigationGroup[]; items?: never; label: string };
 
 /** The sidebar, in order. Previous and next links, the sitemap and the static pages follow it. */
 export const NAVIGATION: NavigationSection[] = [
@@ -42,15 +38,14 @@ export const NAVIGATION: NavigationSection[] = [
   },
   {
     label: 'Theme',
-    overview: { title: 'Overview', pageTitle: 'Theme', href: '/docs/theme' },
     items: [
+      { title: 'Overview', pageTitle: 'Theme', href: '/docs/theme' },
       { title: 'Color tokens', href: '/docs/theme/tokens' },
       { title: 'Using with other CSS', href: '/docs/theme/integration' },
     ],
   },
   {
     label: 'Components',
-    overview: { title: 'Overview', pageTitle: 'Components', href: '/docs/components' },
     groups: [
       { label: 'Actions', items: [{ title: 'Button', href: '/docs/components/button' }] },
       {
@@ -66,7 +61,6 @@ export const NAVIGATION: NavigationSection[] = [
   },
   {
     label: 'Utilities',
-    overview: { title: 'Overview', pageTitle: 'Utilities', href: '/docs/utilities' },
     items: [
       { title: 'useFloating', href: '/docs/utilities/floating', code: true },
       { title: 'useAnchored', href: '/docs/utilities/anchored', code: true },
@@ -75,10 +69,9 @@ export const NAVIGATION: NavigationSection[] = [
 ];
 
 /** Every page of the sidebar, in order. */
-export const NAVIGATION_PAGES: NavigationItem[] = NAVIGATION.flatMap((section) => [
-  ...(section.overview ? [section.overview] : []),
-  ...(section.items ?? section.groups.flatMap((group) => group.items)),
-]);
+export const NAVIGATION_PAGES: NavigationItem[] = NAVIGATION.flatMap(
+  (section) => section.items ?? section.groups.flatMap((group) => group.items),
+);
 
 /** Where `/docs` and the header's Docs link go. */
 export const DOCS_HOME_HREF: string = NAVIGATION_PAGES[0].href;
