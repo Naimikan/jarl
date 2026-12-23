@@ -41,6 +41,7 @@ describe('parseNumber', () => {
     expect(read('fr-FR', '1 234,5')).toBe(1234.5);
     expect(read('fr-FR', '1.5')).toBe(1.5);
     expect(read('de-CH', '1\u2019234.5')).toBe(1234.5);
+    expect(read('de-CH', "1'234.5")).toBe(1234.5);
     expect(read('sv-SE', '\u22121,5')).toBe(-1.5);
     expect(read('ar-EG', '\u0661\u066c\u0662\u0663\u0664\u066b\u0665')).toBe(1234.5);
   });
@@ -52,6 +53,14 @@ describe('sanitizeNumber', () => {
 
     expect(sanitizeNumber('€1a2,3.4-', symbols)).toBe('12,3.4');
     expect(sanitizeNumber('-12', symbols)).toBe('-12');
+  });
+
+  it('round-trips what each locale formats, whatever its ICU version', () => {
+    for (const locale of ['en-US', 'es-ES', 'de-DE', 'de-CH', 'fr-FR', 'sv-SE', 'ar-EG', 'hi-IN']) {
+      const text = new Intl.NumberFormat(locale).format(-1234567.25);
+
+      expect(read(locale, sanitizeNumber(text, getNumberSymbols(locale)))).toBe(-1234567.25);
+    }
   });
 
   it('keeps the characters of the locale', () => {

@@ -3,7 +3,9 @@ import type { NumberSymbols } from './getNumberSymbols';
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 // Bidirectional marks that some locales (`ar`) put around the sign.
 const BIDI_MARKS = /[\u061c\u200e\u200f]/g;
-const SPACES = /[\s\u00a0\u202f]/g;
+// Spaces and apostrophes only ever group digits; which one a locale uses depends on the ICU version
+// (`de-CH` has both `'` and `’`), so any of them is left out.
+const GROUP_MARKS = /[\s\u00a0\u202f'\u2018\u2019\u02bc]/g;
 
 const count = (text: string, char: string) => text.split(char).length - 1;
 
@@ -28,7 +30,7 @@ export const parseNumber = (text: string, symbols: NumberSymbols): number | null
   normalized = normalized
     .replaceAll(symbols.minus, '-')
     .replaceAll('\u2212', '-')
-    .replace(SPACES, '');
+    .replace(GROUP_MARKS, '');
 
   const { decimal, group } = symbols;
   const isSeparator = (char: string) => char === '.' || char === ',';
