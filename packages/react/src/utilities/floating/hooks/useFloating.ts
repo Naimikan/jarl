@@ -74,8 +74,8 @@ const notTransient = () => false;
  *
  * The element is a `popover="manual"`: the browser shows it in the top layer, above everything and
  * outside any `overflow`, without moving it in the DOM. The hook keeps a stack of the open floating
- * elements, shared by every copy of Jarl on the page: Escape and presses outside close only the one
- * on top, so nested ones close one at a time, last opened first.
+ * elements, shared by every copy of Jarl on the page: Escape closes only the one on top, so nested ones
+ * close one at a time, last opened first, and a press closes every one it is outside of.
  *
  * `data-state` is `open` or `closed`. Entry and exit animations are CSS of yours: `data-starting-style`
  * is present on the first frame after opening and `data-ending-style` while closing, and the hook waits
@@ -177,9 +177,13 @@ export const useFloatingInternal = (
     reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
   );
 
-  const dismiss = useEffectEvent((reason: DismissReason, event?: Event) =>
-    requestOpenChange(false, event ? { reason, event } : { reason }),
-  );
+  // A press closes a parent and the child inside it in one commit: the parent's cleanup would ask the
+  // child, already closed by the press, to close again for `parent-close`.
+  const dismiss = useEffectEvent((reason: DismissReason, event?: Event) => {
+    if (open) {
+      requestOpenChange(false, event ? { reason, event } : { reason });
+    }
+  });
 
   const containsPath = useEffectEvent(
     (path: EventTarget[], event: Event) =>

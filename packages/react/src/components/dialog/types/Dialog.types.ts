@@ -41,8 +41,9 @@ export interface UseDialogProps {
    */
   closeOnEscape?: boolean;
   /**
-   * Whether a press outside the dialog, on its backdrop included, closes it. Only the one on top
-   * closes. An alert dialog asks for a decision, so it does not close this way unless you set it.
+   * Whether a press outside the dialog, on its backdrop included, closes it. A modal dialog closes
+   * alone, one per press; a dialog with `modal={false}` closes along with the floating elements on
+   * top of it, as they do. An alert dialog asks for a decision, so it does not close this way unless you set it.
    *
    * @default true, false with role="alertdialog"
    */

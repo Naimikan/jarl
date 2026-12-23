@@ -32,8 +32,9 @@ export interface UseFloatingProps {
   /**
    * Whether the element closes on a press outside it, with the main button. The press counts when it
    * ends, and only if it also started outside, so moving away before releasing cancels it (WCAG 2.5.2),
-   * and a right click opens the context menu without closing anything. Only the floating
-   * element on top of the stack closes, so nested ones close one per press, last opened first.
+   * and a right click opens the context menu without closing anything. The press closes every
+   * floating element it is outside of, from the last opened down, and stops at the first one it is
+   * inside, at a modal dialog, which closes alone, and at one where this option is `false`.
    *
    * @default true
    */

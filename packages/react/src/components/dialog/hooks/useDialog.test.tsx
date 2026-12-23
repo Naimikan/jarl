@@ -563,6 +563,38 @@ describe('useDialog', () => {
     expect(screen.getByText('Page').inert).toBe(true);
   });
 
+  it('closes nested dialogs one press outside at a time', () => {
+    render(
+      <Dialog label="Outer">
+        <Dialog label="Inner" />
+      </Dialog>,
+    );
+
+    open('Outer');
+    open('Inner');
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+    expect(dialog('Inner').dataset.state).toBe('closed');
+    expect(dialog('Outer').dataset.state).toBe('open');
+  });
+
+  it('closes nested dialogs that are not modal with one press outside both', () => {
+    render(
+      <Dialog label="Outer" modal={false}>
+        <Dialog label="Inner" modal={false} />
+      </Dialog>,
+    );
+
+    open('Outer');
+    open('Inner');
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+    expect(dialog('Inner').dataset.state).toBe('closed');
+    expect(dialog('Outer').dataset.state).toBe('closed');
+  });
+
   it('keeps a dialog opened from another one active when it is not inside it in the DOM', () => {
     render(<Sibling />);
 
@@ -686,6 +718,22 @@ describe('useDialog', () => {
     open();
     fireEvent.click(screen.getByText('Menu'));
     fireEvent.keyDown(screen.getByText('Item'), { key: 'Escape' });
+
+    expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+    expect(dialog().dataset.state).toBe('open');
+  });
+
+  it('closes a floating element inside before the dialog on a press outside both', () => {
+    render(
+      <Dialog>
+        <Menu />
+      </Dialog>,
+    );
+
+    open();
+    fireEvent.click(screen.getByText('Menu'));
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
     expect(screen.getByTestId('menu').dataset.state).toBe('closed');
     expect(dialog().dataset.state).toBe('open');

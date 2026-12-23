@@ -26,7 +26,7 @@ declare const process: { env: { NODE_ENV?: string } };
  * on the button that opens it.
  *
  * The dialog is a `popover="manual"` shown in the browser's top layer, on the stack `useFloating`
- * shares: Escape and presses outside close only the one on top, so nested dialogs close one at a time.
+ * shares: Escape closes only the one on top, and a press outside closes one modal dialog at a time.
  * A modal dialog (the default) makes the rest of the page inert, stops it from scrolling and keeps Tab
  * inside. Its backdrop is the element's `::backdrop`.
  *

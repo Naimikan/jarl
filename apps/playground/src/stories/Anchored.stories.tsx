@@ -99,7 +99,7 @@ export const MatchTriggerWidth: Story = {
   args: { label: 'A rather wide trigger button', matchTriggerWidth: true },
 };
 
-/** A select-like list inside a popover: Escape and clicks outside close them one at a time. */
+/** A select-like list inside a popover: Escape closes them one at a time, a click outside both closes both. */
 export const Nested: Story = {
   render: (args) => (
     <Demo {...args} label="Open the popover" placement="bottom-start">

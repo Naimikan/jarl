@@ -294,17 +294,58 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
 
-    it('closes only the last opened on a press outside, one per press', () => {
-      openBoth();
+    it('closes every element a press is outside of, with one press', () => {
+      const onOpenChange = vi.fn();
 
+      render(
+        <>
+          <Floating label="a" onOpenChange={onOpenChange} />
+          <Floating label="b" />
+        </>,
+      );
+
+      toggle('a');
+      toggle('b');
       pressOutside();
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
-      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, {
+        event: expect.any(Event),
+        reason: 'outside-press',
+      });
+    });
 
+    it('keeps the elements below open when the one on top does not close on a press outside', () => {
+      render(
+        <>
+          <Floating label="a" />
+          <Floating closeOnOutsidePress={false} label="b" />
+        </>,
+      );
+
+      toggle('a');
+      toggle('b');
       pressOutside();
 
-      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('still closes the elements below one that declines the press in onOpenChange', () => {
+      render(
+        <>
+          <Floating label="b" />
+          <ClosedFromInside />
+        </>,
+      );
+
+      toggle('b');
+      toggle('a');
+      pressOutside();
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
     });
 
     it('treats a press inside an element below as outside the one on top', () => {
@@ -414,7 +455,7 @@ describe('useFloating', () => {
       fireEvent.pointerUp(document.body, { pointerType: 'touch' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
-      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
 
     it('stays open when the press started inside, as a text selection dragged out', () => {
@@ -424,6 +465,36 @@ describe('useFloating', () => {
       fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('closes only the elements a press both started and ended outside of', () => {
+      openBoth();
+
+      fireEvent.pointerDown(screen.getByText('Inside a'), { pointerType: 'mouse' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('asks an element inside another to close once when a press closes both', () => {
+      const onChildOpenChange = vi.fn();
+
+      render(<ParentAndChild onChildOpenChange={onChildOpenChange} />);
+
+      fireEvent.click(screen.getByText('Open parent'));
+      fireEvent.click(screen.getByText('Open child'));
+      onChildOpenChange.mockClear();
+      pressOutside();
+
+      expect(screen.getByTestId('parent').dataset.state).toBe('closed');
+      expect(screen.getByTestId('child').dataset.state).toBe('closed');
+      expect(onChildOpenChange).toHaveBeenCalledOnce();
+      expect(onChildOpenChange).toHaveBeenCalledWith(false, {
+        event: expect.any(Event),
+        reason: 'outside-press',
+      });
     });
 
     it('stays open when the press moves back in before it ends', () => {

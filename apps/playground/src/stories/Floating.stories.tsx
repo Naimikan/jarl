@@ -66,7 +66,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Three levels. Escape and clicks outside close them one at a time, the last opened first. */
+/** Three levels. Escape closes them one at a time, the last opened first; a click closes every panel it is outside of. */
 export const Nested: Story = {
   render: (args) => (
     <Panel {...args} label="First panel">

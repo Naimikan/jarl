@@ -34,7 +34,7 @@ export const NestedExample = () => {
           className="floating-panel floating-panel--inner"
           {...inner.getFloatingProps()}
         >
-          <p>Escape or a click outside closes this one first.</p>
+          <p>Escape closes this one first. A click on the page closes both.</p>
         </section>
       </section>
     </>
