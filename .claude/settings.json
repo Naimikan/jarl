@@ -5,7 +5,18 @@
     "pr": ""
   },
   "permissions": {
-    "deny": ["Bash(gh pr merge:*)"]
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *pulls/*/merge*)",
+      "mcp__ccd_pr__set_auto_merge",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(* changeset publish*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -19,14 +30,13 @@
         ]
       }
     ],
-    "PostToolUse": [
+    "SubagentStop": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "jarl-reviewer|jarl-a11y-reviewer",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.mjs\"",
-            "statusMessage": "Biome"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/reviewed.mjs\""
           }
         ]
       }
@@ -38,7 +48,7 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.mjs\"",
             "timeout": 600,
-            "statusMessage": "Typecheck and tests"
+            "statusMessage": "Biome, typecheck and tests"
           }
         ]
       }

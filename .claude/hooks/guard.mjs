@@ -1,9 +1,11 @@
-// PreToolUse: stops edits and commands that break the rules in AGENTS.md before they happen.
-import { existsSync, readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+// PreToolUse: stops a push to main, asks before a new dependency, and holds a pull request until it has
+// been reviewed and its checks pass.
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const input = JSON.parse(readFileSync(0, 'utf8'));
+import { changedFiles, git, input, REVIEWS, rootOf } from './checkout.mjs';
+
 const { tool_name: tool, tool_input: args = {} } = input;
 
 const decide = (permissionDecision, reason) => {
@@ -19,7 +21,6 @@ const decide = (permissionDecision, reason) => {
   process.exit(0);
 };
 
-const PUBLISHED = { 'packages/react': '@jarl/react', 'packages/theme': '@jarl/theme' };
 const DEP_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies'];
 
 const depNames = (json) => {
@@ -30,9 +31,6 @@ const depNames = (json) => {
     return new Set();
   }
 };
-
-const cssImports = (text) =>
-  new Set(text.match(/^\s*import\s+(?:[^'"]+from\s+)?['"][^'"]+\.css['"]/gm) ?? []);
 
 const nextContent = (current) => {
   if (tool === 'Write') {
@@ -45,63 +43,109 @@ const nextContent = (current) => {
 };
 
 if (tool === 'Write' || tool === 'Edit') {
-  const file = relative(root, resolve(root, args.file_path ?? ''));
-  const current = existsSync(resolve(root, file)) ? readFileSync(resolve(root, file), 'utf8') : '';
+  const file = args.file_path ?? '';
+  const [, name] = file.match(/\/packages\/(react|theme)\/package\.json$/) ?? [];
 
-  for (const [dir, name] of Object.entries(PUBLISHED)) {
-    if (file === `${dir}/package.json`) {
-      const before = depNames(current);
-      const added = [...depNames(nextContent(current))].filter((dep) => !before.has(dep));
-      if (added.length > 0) {
-        decide(
-          'ask',
-          `Adds ${added.join(', ')} as a runtime dependency of ${name}. AGENTS.md: ask first.`,
-        );
-      }
-    }
-  }
-
-  if (file.startsWith('packages/react/src/')) {
-    const before = cssImports(current);
-    const added = [...cssImports(nextContent(current))].filter((line) => !before.has(line));
+  if (name) {
+    const current = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    const before = depNames(current);
+    const added = [...depNames(nextContent(current))].filter((dep) => !before.has(dep));
     if (added.length > 0) {
-      decide(
-        'deny',
-        '@jarl/react is headless: no CSS imports. Put the styles in packages/theme/src/components/<name>/styles.css inside @layer jarl.',
-      );
+      decide('ask', `Adds ${added.join(', ')} to @jarl/${name}. AGENTS.md: ask first.`);
     }
   }
 }
 
-if (tool === 'Bash') {
-  const command = args.command ?? '';
+// Which changes each reviewer has to see. Tests on their own need neither.
+const REVIEWERS = {
+  'jarl-reviewer':
+    /^(packages\/(react|theme)\/src|apps\/website\/(app|components|content|lib))\/(?!.*\.test)/,
+  'jarl-a11y-reviewer':
+    /^(packages\/(react|theme)\/src|apps\/website\/(app|components))\/(?!.*\.test)/,
+};
 
-  for (const segment of command.split(/&&|\|\||;|\n/)) {
-    const words = segment.trim().split(/\s+/);
-    const at = words.indexOf('push');
-    if (words[0] !== 'git' || at === -1) {
-      continue;
-    }
+const missingReviews = (files) => {
+  const done = existsSync(REVIEWS) ? readFileSync(REVIEWS, 'utf8').split('\n') : [];
 
-    const refs = words.slice(at + 1).filter((word) => !word.startsWith('-'));
-    const targetsMain = refs.slice(1).some((ref) => /(^|:)(refs\/heads\/)?main$/.test(ref));
-    let onMain = false;
-    try {
-      onMain =
-        refs.length < 2 &&
-        readFileSync(resolve(root, '.git/HEAD'), 'utf8').trim() === 'ref: refs/heads/main';
-    } catch {}
+  return done.includes('reminded')
+    ? []
+    : Object.keys(REVIEWERS).filter(
+        (name) => !done.includes(name) && files.some((file) => REVIEWERS[name].test(file)),
+      );
+};
 
-    if (targetsMain || onMain) {
-      decide('deny', 'No pushing to main: create a branch and open a pull request.');
+const holdPullRequest = (root, head) => {
+  const otherBranch = head === git(root, 'branch', '--show-current') ? undefined : head;
+
+  if (!otherBranch) {
+    const { status, stderr } = spawnSync(
+      process.execPath,
+      [resolve(import.meta.dirname, 'checks.mjs')],
+      { encoding: 'utf8', input: JSON.stringify({ ...input, cwd: root }) },
+    );
+    if (status === 2) {
+      decide('deny', stderr);
     }
   }
 
-  const adds = /\bpnpm\b.*\s(?:add|install|i)\s+\S/.test(command);
-  const filtersPublished =
-    /--filter[= ]+(?:@jarl\/(?:react|theme)|\.\/packages\/(?:react|theme))\b/.test(command);
-  const insidePublished = /\bcd\s+\S*packages\/(?:react|theme)\b/.test(command);
-  if (adds && (filtersPublished || insidePublished) && !/\s(?:-D|--save-dev)\b/.test(command)) {
-    decide('ask', 'Adds a runtime dependency to @jarl/react or @jarl/theme. AGENTS.md: ask first.');
+  const missing = missingReviews(changedFiles(root, otherBranch));
+  if (missing.length > 0) {
+    appendFileSync(REVIEWS, 'reminded\n');
+    decide(
+      'deny',
+      `Not reviewed yet: run ${missing.join(' and ')} on this change, fix what they find, then open the pull request. If a review already covered it, or the user asked to skip it, say so in the PR body and run this again.`,
+    );
+  }
+  rmSync(REVIEWS, { force: true });
+};
+
+/** The command without its quoted text: a commit message or a heredoc can mention other commands. */
+const withoutText = (command) =>
+  command
+    .replace(/\\\n/g, ' ')
+    .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n(?:[\s\S]*?\n)?\s*\2\b/g, '$3')
+    .replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, (text) => (/\s/.test(text) ? '""' : text.slice(1, -1)));
+
+if (tool === 'Bash') {
+  let { cwd } = input;
+  let switchedTo;
+
+  for (const part of withoutText(args.command ?? '').split(/&&|\|\||[\n;|&()]/)) {
+    const line = part
+      .trim()
+      .replace(/^(?:\w+=\S*\s+)+/, '')
+      .replace(/\s\d?[<>].*$/, '');
+
+    const [, dir] = line.match(/^cd\s+(\S+)/) ?? [];
+    if (dir) {
+      cwd = resolve(cwd, dir);
+    }
+
+    if (/^gh\s+pr\s+(?:create|new)\b/.test(line)) {
+      holdPullRequest(rootOf(cwd), line.match(/\s(?:--head|-H)[=\s]+(\S+)/)?.[1]);
+    }
+
+    [, switchedTo = switchedTo] =
+      line.match(/^git\s+(?:switch|checkout\s+-b)\s+(?:-\S+\s+)*(\S+)/) ?? [];
+    const [, options, pushed] = line.match(/^git((?:\s+-[Cc]\s+\S+)*)\s+push\b(.*)$/) ?? [];
+    if (pushed !== undefined) {
+      const [, ...refs] = pushed.split(/\s+/).filter((word) => word && !word.startsWith('-'));
+      const [, gitDir = ''] = options.match(/\s-C\s+(\S+)/) ?? [];
+      const current = switchedTo ?? git(resolve(cwd, gitDir), 'branch', '--show-current');
+      if (
+        refs.some((ref) => /^(?:\+|.*:)?(?:refs\/heads\/)?main$/.test(ref)) ||
+        (current === 'main' && (refs.length === 0 || refs.includes('HEAD')))
+      ) {
+        decide('deny', 'No pushing to main: create a branch and open a pull request.');
+      }
+    }
+
+    const published =
+      /\/packages\/(?:react|theme)(?:\/|$)/.test(cwd) ||
+      /\s(?:--filter|-F|--dir|-C)[=\s]+(?:@jarl\/|\S*packages\/)(?:react|theme)\b/.test(line);
+    const adds = /^pnpm\b.*\s(?:add|install|i)\s(?:.*\s)?[^-\s]/.test(line);
+    if (published && adds && !/\s(?:-D|--save-dev)\b/.test(line)) {
+      decide('ask', 'Adds a dependency to @jarl/react or @jarl/theme. AGENTS.md: ask first.');
+    }
   }
 }
