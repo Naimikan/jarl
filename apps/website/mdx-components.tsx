@@ -7,6 +7,7 @@ import { ApiTable } from '@/components/ui/ApiTable';
 import { Callout } from '@/components/ui/Callout';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
+import { PackageSizes } from '@/components/ui/PackageSizes';
 import { Prose } from '@/components/ui/Prose';
 
 // biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
@@ -63,6 +64,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
     ApiTable,
     Example,
+    PackageSizes,
     ...components,
   };
 };

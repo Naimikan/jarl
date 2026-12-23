@@ -13,6 +13,25 @@ What is published, what is tested, and when Jarl is not the right choice yet.
 Both packages are released together and always share a version number. Until 1.0, a minor version can
 include breaking changes; the [release notes](/docs/releases) say what changed.
 
+## Bundle size
+
+What each entry point adds to your bundle, compressed with brotli: the JavaScript minified and without
+React, the CSS as published. The sizes are measured from the built packages every time this site is built. CI fails a pull request that
+takes an entry point over its limit.
+
+### `@jarl/react`
+
+<PackageSizes package="@jarl/react" />
+
+Each component has its own entry point, and the root entry is tree-shakeable: CI checks that importing
+`Button` from `@jarl/react` stays within the limit of `@jarl/react/button`, and that importing only
+`useFloating` from `@jarl/react/floating` stays under a limit that `useAnchored` would exceed. The
+sizes of `@jarl/react/input` and of the root entry do not include the CSS files Input imports.
+
+### `@jarl/theme`
+
+<PackageSizes package="@jarl/theme" />
+
 ## Browser support
 
 Some components rely on newer platform features: see

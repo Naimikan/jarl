@@ -29,6 +29,11 @@
     },
     "check:package": {
       "dependsOn": ["build"]
+    },
+    "@jarl/website#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.size-limit.mjs"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     }
   }
 }
