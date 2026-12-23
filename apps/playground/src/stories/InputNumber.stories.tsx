@@ -92,7 +92,7 @@ export const Percent: Story = {
 
 export const Locale: Story = {
   args: {
-    'aria-label': 'Preis',
+    'aria-label': 'Price',
     defaultValue: 1234.5,
     format: { style: 'currency', currency: 'EUR' },
     locale: 'de-DE',

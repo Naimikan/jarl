@@ -156,7 +156,9 @@ The field shows `2.50`, or `2,50` in a locale that writes decimals with a comma 
 
 ### Format
 
-`format` takes the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat). The field shows the formatted value while it does not have focus, and the plain number while you edit it, without currency sign or grouping. A percentage is edited as the number it shows: the field shows `15%` and you edit `15`, for a value of `0.15`. Screen readers get the formatted text through `aria-valuetext`.
+`format` takes the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat): it decides what the value looks like, such as a currency or a percentage. The field shows the formatted value while it does not have focus, and the plain number while you edit it, without currency sign or grouping. A percentage is edited as the number it shows: the field shows `15%` and you edit `15`, for a value of `0.15`. Screen readers get the formatted text through `aria-valuetext`.
+
+The formatted text is written in the field's [locale](#locale), a separate prop that applies with or without `format`. These examples set it to `en-US`.
 
 <Example preview={<div className="input-number-example"><label htmlFor="format-price">Price</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="format-price" locale="en-US" min={0} name="price" step={0.01} /><label htmlFor="format-discount">Discount</label><InputNumber defaultValue={0.15} format={{ style: 'percent' }} id="format-discount" locale="en-US" max={1} min={0} name="discount" step={0.01} /></div>}>
 
@@ -203,12 +205,15 @@ The values are the numbers, `1234.5` and `0.15`, and those are what the form sub
 
 ### Locale
 
-`locale` sets the language the field shows and reads numbers in: the decimal and group separators, the digits and, with `format`, the position of the currency sign. Without it, the field follows the browser's locale.
+`locale` sets how the field writes and reads numbers, with or without `format`: the decimal separator, the digits, and the group separator it reads in what is typed (and shows with a `format`). Without it, the field follows the browser's locale.
 
-<Example preview={<div className="input-number-example"><label htmlFor="locale-price">Preis</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="locale-price" locale="de-DE" min={0} name="price" step={0.01} /><label htmlFor="locale-weight">Peso (kg)</label><InputNumber defaultValue={2.5} id="locale-weight" locale="es-ES" min={0} name="weight" step={0.05} /></div>}>
+<Example preview={<div className="input-number-example"><label htmlFor="locale-weight">Weight in kg (es-ES)</label><InputNumber defaultValue={2.5} id="locale-weight" locale="es-ES" min={0} name="weight" step={0.05} /><label htmlFor="locale-price">Price (de-DE)</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="locale-price" locale="de-DE" min={0} name="price" step={0.01} /></div>}>
 
 ```tsx
-<label htmlFor="price">Preis</label>
+<label htmlFor="weight">Weight in kg (es-ES)</label>
+<InputNumber defaultValue={2.5} id="weight" locale="es-ES" min={0} name="weight" step={0.05} />
+
+<label htmlFor="price">Price (de-DE)</label>
 <InputNumber
   defaultValue={1234.5}
   format={{ style: 'currency', currency: 'EUR' }}
@@ -218,14 +223,13 @@ The values are the numbers, `1234.5` and `0.15`, and those are what the form sub
   name="price"
   step={0.01}
 />
-
-<label htmlFor="weight">Peso (kg)</label>
-<InputNumber defaultValue={2.5} id="weight" locale="es-ES" min={0} name="weight" step={0.05} />
 ```
 
 </Example>
 
-The price shows `1.234,50 €` and is edited as `1234,5`; the weight shows `2,50`. Typing follows the locale too: in `es-ES`, `1.234,5` is `1234.5` and `1.234` is a thousand two hundred thirty-four, the dot being its group separator. A `.` or `,` that is not a separator of the locale reads as a decimal separator, so `1.5` works in `fr-FR`. Locales with their own digits, such as `ar-EG`, show and read them. The form always gets the plain number, `1234.5`.
+The weight has no `format` and shows `2,50`. Typing follows the locale too: in `es-ES`, `1.234,5` is `1234.5` and `1.234` is a thousand two hundred thirty-four, the dot being its group separator. A `.` or `,` that is not a separator of the locale reads as a decimal separator, so `1.5` works in `fr-FR`. Locales with their own digits, such as `ar-EG`, show and read them.
+
+With a `format`, the locale also places the currency sign: the price shows `1.234,50 €` and is edited as `1234,5`. Either way, the form gets the plain numbers, `2.5` and `1234.5`.
 
 Set `locale` when the page is rendered on the server. Without it, the server's HTML uses `en-US`, and the field switches to the browser's locale once the page hydrates, so a visitor with another locale sees it change.
 
