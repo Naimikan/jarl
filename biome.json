@@ -12,7 +12,8 @@
       "!.changeset/*.md",
       "!**/CHANGELOG.md",
       "!pnpm-lock.yaml",
-      "!.claude/agents"
+      "!.claude/agents",
+      "!.claude/skills"
     ]
   },
   "assist": {

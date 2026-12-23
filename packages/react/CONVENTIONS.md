@@ -19,8 +19,11 @@ Button is the reference implementation. Every new component follows the same rul
    parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler runs.
-3. Do not reimplement what the browser already does. Keyboard logic only runs when the hook is told
-   the element is not native (`nativeButton: false`); it is never guessed from the tag.
+3. Start from the closest native element that can meet the APG pattern, and add only what it lacks: do
+   not reimplement what the browser already does. When the native control falls short (`InputNumber` is a
+   text `<input role="spinbutton">`, since `type="number"` cannot show a formatted value), the docs say
+   why. Keyboard logic only runs when the hook is told the element is not native (`nativeButton: false`);
+   it is never guessed from the tag.
 4. State is exposed as `data-*` attributes (`data-disabled`, `data-active`, `data-state`...), driven by
    React state. Never `setAttribute` on the DOM. Exception: a state the native element already exposes
    to CSS (`:checked`, `:indeterminate` on an `<input>`) is not copied, because a copy would miss changes
@@ -30,9 +33,11 @@ Button is the reference implementation. Every new component follows the same rul
 5. No design props: no `variant`, `color`, `size`, `align`, `position`. The consumer passes `data-*`
    and the theme (or their CSS) reads them.
 6. The component works with **no CSS loaded**. Inline styles only for computed or essential values.
-7. Nothing reads `ref.current` during render and nothing touches `document` / `window` in render.
+7. Nothing reads `ref.current` during render and nothing touches `document` / `window` in render. Hooks
+   take refs, never an element or "an element or a ref".
 8. No `querySelector` to coordinate components. Use context or a shared registry.
-9. Default classes (`jarl-<name>`) exist only as the theme's contract. Document them. The theme may add
+9. Default classes (`jarl-<name>` on the component, `jarl-<name>-<part>` on its parts, like
+   `jarl-dialog-close`) exist only as the theme's contract. Document them. The theme may add
    layout classes that no component renders, for the consumer's own elements (`jarl-dialog-footer`): name
    them after the component and document them as theme classes.
 10. Public API = hook + component + types, exported by name (no static properties like `Dialog.Content`).
@@ -58,6 +63,9 @@ Button is the reference implementation. Every new component follows the same rul
 14. Public types are written, not inferred (`isolatedDeclarations` is on). A component is typed as
     `JarlComponent<NameProps>` and sets `displayName` to `Jarl.<Name>`. A hook's return type is named
     `Use<Name>Return` and exported next to `Use<Name>Props`.
+15. An effect only syncs with something outside React: a DOM API, a listener, a timer. What can be computed
+    is computed during render, and what answers an event goes in its handler
+    ([You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)).
 
 ## Documentation page
 
@@ -91,8 +99,6 @@ Writing rules:
 - Every example is an `<Example preview={...}>` with the fenced code block inside it (blank lines around
   the fence). It renders Preview and Code tabs and a copy button. Previews that need state live next to
   the page as `<Name>Example.tsx` client components.
-- The website is built with `@jarl/react` and `@jarl/theme`: its own UI (tabs, copy buttons...) uses Jarl
-  components and theme tokens, never one-off colors.
 - In previews, keep text children on the same line as their JSX tags (`<Button>Save</Button>`): MDX wraps
   text on its own line in a `<p>`, which adds margins inside the component.
 - Every claim is checked against the source and the tests; nothing describes planned behavior as if it
@@ -123,10 +129,11 @@ breaking change for both packages, even if the theme's code did not change:
 Adding a new attribute, value or class is not breaking. While the version is `0.x`, breaking changes are
 released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
 
-Every PR that changes a published package adds a changeset (`pnpm changeset`);
-[RELEASING.md](../../RELEASING.md) explains what happens next. Write its description for the user, in the
-imperative, and start it with the component it is about, followed by a colon. The website's Releases page
-groups changes by that name; without it, the change goes under "General changes":
+Once the first release is on npm, every PR that changes a published package adds a changeset
+(`pnpm changeset`); until then none does, because a changeset would describe changes to code nobody has
+installed. [RELEASING.md](../../RELEASING.md) explains what happens next. Write its description for the
+user, in the imperative, and start it with the component it is about, followed by a colon. The website's
+Releases page groups changes by that name; without it, the change goes under "General changes":
 
 ```md
 Button: Only activate on Space key up when the key went down on the same element.
@@ -134,19 +141,19 @@ Button: Only activate on Space key up when the key went down on the same element
 
 ## Checklist for a component PR
 
-- [ ] Hook exported from the component's `index.ts`
-- [ ] Component typed `JarlComponent<NameProps>`; hook return typed `Use<Name>Return` and exported from `index.ts` (rule 14)
-- [ ] Imports from outside the component's folder use the `@/` alias; imports inside it stay relative
-- [ ] No CSS import inside `packages/react`; styles moved to `packages/theme/src/components/<name>/styles.css`, inside `@layer jarl`, with its `./<name>.css` entry in the theme's `exports`
+What the linter, the types and CI already check is not listed.
+
+- [ ] Hook, component and types exported from the component's `index.ts` (rules 10 and 14)
+- [ ] Styles in `packages/theme/src/components/<name>/styles.css`, with their `./<name>.css` entry in the theme's `exports`
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
 - [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx`, and its entry in `.size-limit.mjs`
 - [ ] A story in `apps/playground/src/stories`, titled after its place in the sidebar
-- [ ] Theme colors pass `pnpm --filter @jarl/theme check:contrast`
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
-- [ ] A changeset, starting with the component name (see "Versioning and changesets")
-- [ ] `pnpm --filter @jarl/react typecheck && pnpm --filter @jarl/react test` and `pnpm lint`
+- [ ] Every other place that lists or names components: the home page, the Theme docs page, the READMEs. After a rename, nothing still uses the old name
+- [ ] Tried in a browser, with touch too if it handles the pointer: a ghost click on touch once went unnoticed
+- [ ] A changeset, once the first release is on npm (see "Versioning and changesets")
 
 A public hook family that is not a component goes in `src/utilities/<name>/` and follows the same
 checklist, minus the parts about the component and the theme: its `index.ts` barrel, an entry in the
