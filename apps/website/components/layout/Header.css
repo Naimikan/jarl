@@ -63,7 +63,6 @@ a.header__brand {
 .header__nav {
   display: flex;
   gap: 0.25rem;
-  margin-inline-start: auto;
 }
 
 a.header__nav-link {
@@ -107,9 +106,5 @@ a.header__nav-link {
 @media (max-width: 36rem) {
   .header__nav {
     display: none;
-  }
-
-  .header__actions {
-    margin-inline-start: auto;
   }
 }

@@ -46,7 +46,8 @@ export const Example = ({ children, preview }: ExampleProps) => {
 
   return (
     <div className="example">
-      <div className="example__toolbar">
+      {/* The tab labels and the live preview stay out of the search index; the code is indexed. */}
+      <div className="example__toolbar" data-pagefind-ignore>
         <div aria-label="Example" className="example__tabs" role="tablist">
           {TABS.map((tab) => (
             <Button
@@ -74,6 +75,7 @@ export const Example = ({ children, preview }: ExampleProps) => {
       <div
         aria-labelledby={`${id}-preview-tab`}
         className="example__preview"
+        data-pagefind-ignore
         hidden={selected !== 'preview'}
         id={`${id}-preview-panel`}
         role="tabpanel"
