@@ -132,6 +132,10 @@ Every interactive component must be keyboard operable and expose correct ARIA ro
 relationships. Follow the WAI-ARIA Authoring Practices pattern for the widget type and cover keyboard
 behavior in tests (including an axe-core check, as in `Button.a11y.test.tsx`).
 
+The axe-core unit tests run without CSS or layout, so they miss focus indicators, contrast on the page and
+the top layer. Before reporting a change to a component, a hook, the theme or the website's UI as done,
+run the `jarl-a11y-reviewer` agent next to `jarl-reviewer`.
+
 ## Website
 
 - Built with `@jarl/react` and `@jarl/theme`: its own UI (tabs, copy buttons, navigation...) uses Jarl
