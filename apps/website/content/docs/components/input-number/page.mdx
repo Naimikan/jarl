@@ -12,7 +12,7 @@ A field for a number. `InputNumber` is headless: it renders a native text `<inpu
 
 The arrow keys change the value by `step`, Page Up and Page Down by a larger step, and Home and End jump to `min` and `max`. The value can be shown formatted (a currency, a percentage) while the field does not have focus, and a hidden input submits the plain number. `InputNumberIncrement` and `InputNumberDecrement` are optional stepper buttons, placed in an `InputGroup` where you want them.
 
-It is not `<input type="number">`. The native number input is the closest element, and Jarl starts from native elements, but it falls short here: it cannot show a formatted value, it changes the value when the page scrolls over it, browsers treat invalid text differently (some empty the value, some keep the text), and its spin buttons cannot be styled or labelled. `InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) on a text input instead, which keeps what the native field does well (typing, selection, autofill, the label) and adds the rest.
+It is not `<input type="number">`. The native number input is the closest element, and Jarl starts from native elements, but it falls short here: it cannot show a formatted value, it changes the value when the page scrolls over it, browsers treat invalid text differently (some empty the value, some keep the text), and its spin buttons cannot be styled or labelled. `InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) on a text input instead, which keeps what the native field does well (typing, selection, the label) and adds the rest.
 
 ## Import
 
@@ -362,12 +362,22 @@ export const HookExample = () => {
     <div className="rating">
       <label htmlFor={inputProps.id}>Rating</label>
       <div className="rating__row">
-        <Button aria-label="One star less" disabled={!canDecrement} onClick={decrement}>
+        <Button
+          aria-label="One star less"
+          disabled={!canDecrement}
+          focusable
+          onClick={decrement}
+        >
           −
         </Button>
         <input className="jarl-input rating__field" {...inputProps} />
         {hiddenInputProps && <input {...hiddenInputProps} />}
-        <Button aria-label="One star more" disabled={!canIncrement} onClick={increment}>
+        <Button
+          aria-label="One star more"
+          disabled={!canIncrement}
+          focusable
+          onClick={increment}
+        >
           +
         </Button>
         <span aria-hidden="true" className="rating__stars">
@@ -387,7 +397,7 @@ export const HookExample = () => {
 
 </Example>
 
-These buttons are in the tab order, unlike `InputNumberIncrement` and `InputNumberDecrement`. That is a choice of this example: they are a second way to change the value, which the arrow keys already cover.
+These buttons are in the tab order, unlike `InputNumberIncrement` and `InputNumberDecrement`. That is a choice of this example: they are a second way to change the value, which the arrow keys already cover. They take `focusable` for that reason: without it, a button that reaches its limit while focused is disabled and loses the focus.
 
 ## Theming
 
@@ -431,7 +441,7 @@ Nothing in `@jarl/react` depends on the theme. Without any CSS, `InputNumber` is
 | `PageUp` / `PageDown` | Adds or subtracts `largeStep`, within `min` and `max`. |
 | `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
 
-Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. With `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Cmd+ArrowUp` moves the caret on macOS). No key changes the value while the field is disabled or read-only.
+Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. With `Shift`, `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Shift+Home` selects, `Cmd+ArrowUp` moves the caret on macOS). No key changes the value while the field is disabled or read-only.
 
 ### Roles and attributes
 
@@ -442,8 +452,8 @@ Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. Wit
 | Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
 | Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
-| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby`. |
-| Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them. They are disabled at the limits. |
+| Invalid state | `aria-invalid="true"` with `invalid`, and while the value is out of `min` and `max`. The error message is yours, linked with `aria-describedby`. |
+| Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. |
 | Virtual keyboard | `inputmode="decimal"` when the value can have decimals, `numeric` otherwise. |
 
 ### Visual accessibility
@@ -454,11 +464,12 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 | --- | --- |
 | 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. |
 | 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring. |
-| 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the field (2.5rem) at the default size, above the 24 by 24 CSS pixels minimum. |
+| 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the inside of the field (2.375rem) at the default size, above the 24 by 24 CSS pixels minimum. |
 
 ### Left to you
 
-- A label for every field, and labels for the stepper buttons that name what they change when there is more than one field nearby.
+- A label for every field, and labels for the stepper buttons: in the language of the page when it is not English, and naming what they change when there is more than one field nearby.
+- The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus, with no message. `onValueChange` gets the reason `'blur'` if you want to show one.
 - An error message for invalid fields, linked with `aria-describedby`.
 - `aria-describedby` on the field for a unit in an addon.
 
@@ -470,6 +481,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 - Without `locale`, server-rendered fields show `en-US` until the page hydrates (see [Locale](#locale)).
 - A formatted value is edited in plain form, without its currency sign or unit.
 - The stepper buttons are disabled in the HTML rendered on the server: they find their field once the page hydrates.
+- The stepper buttons do not announce the new value. A screen reader may say nothing when they are pressed with the focus outside the field.
 - An `InputGroup` holds one field, so the stepper buttons always belong to the `InputNumber` of their group.
 
 ## API reference
@@ -488,7 +500,7 @@ Render a `<button type="button">` with the `jarl-input-number-increment` or `jar
 
 <ApiTable entry="input-number" type="InputNumberStepperProps" />
 
-`className` is appended after the class and `ref` is forwarded. `tabIndex` is `-1` unless you pass one. Your `onClick`, `onPointerDown` and `onMouseDown` run first, and not at all while the button is disabled. A press with the mouse moves the focus to the field; a touch leaves it where it is, so the virtual keyboard does not open. Holding repeats the step until you release it or the pointer leaves the button.
+`className` is appended after the class and `ref` is forwarded. `tabIndex` is `-1` unless you pass one; with `tabIndex={0}`, pass `focusable` too, so the button keeps the focus at its limit. Your `onClick`, `onPointerDown` and `onMouseDown` run first, and not at all while the button is disabled. A press with the mouse moves the focus to the field; a touch leaves it where it is, so the virtual keyboard does not open. The mouse steps when the button goes down, and a finger or a pen when it is lifted, so scrolling the page from a button does not step unless you hold it first. Holding repeats the step until you release it or the pointer leaves the button.
 
 ### useInputNumber
 

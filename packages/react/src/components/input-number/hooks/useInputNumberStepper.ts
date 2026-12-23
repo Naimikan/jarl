@@ -17,6 +17,8 @@ import type { InputNumberControl } from '../types/InputNumber.types';
 
 const HOLD_DELAY = 400;
 const HOLD_INTERVAL = 60;
+// How long after a press a click with no `detail` still belongs to it.
+const CLICK_DELAY = 300;
 
 const getServerControl = () => null;
 
@@ -32,7 +34,8 @@ interface UseInputNumberStepperReturn {
 /**
  * The state and the press handling of a stepper part: one step on a press, then one every
  * `HOLD_INTERVAL` while the press is held, and one step on a click from the keyboard or assistive
- * technologies (which have no press).
+ * technologies (which have no press). With a finger or a pen, the first step waits for the click or
+ * the hold, so scrolling the page from the button does not step.
  */
 export const useInputNumberStepper = (
   direction: 'increment' | 'decrement',
@@ -55,11 +58,16 @@ export const useInputNumberStepper = (
     interval?: ReturnType<typeof setInterval>;
     timeout?: ReturnType<typeof setTimeout>;
   }>({});
+  const press = useRef<{ endedAt: number; state: 'none' | 'pending' | 'stepped' }>({
+    endedAt: 0,
+    state: 'none',
+  });
 
   const stop = useCallback(() => {
     clearTimeout(timers.current.timeout);
     clearInterval(timers.current.interval);
     timers.current = {};
+    press.current.endedAt = Date.now();
     window.removeEventListener('pointerup', stop);
     window.removeEventListener('pointercancel', stop);
   }, []);
@@ -71,6 +79,7 @@ export const useInputNumberStepper = (
   // A button disabled at the limit gets no `pointerup`, so each repeat checks the limit itself.
   const repeat = () => {
     if (latestControl.current?.[can]) {
+      press.current.state = 'stepped';
       stepOnce();
     } else {
       stop();
@@ -90,9 +99,15 @@ export const useInputNumberStepper = (
       latestControl.current?.focus();
     }
 
-    stepOnce();
-
     stop();
+
+    if (event.pointerType === 'mouse') {
+      press.current.state = 'stepped';
+      stepOnce();
+    } else {
+      press.current.state = 'pending';
+    }
+
     timers.current.timeout = setTimeout(() => {
       timers.current.interval = setInterval(repeat, HOLD_INTERVAL);
     }, HOLD_DELAY);
@@ -105,9 +120,17 @@ export const useInputNumberStepper = (
     event.preventDefault();
   };
 
-  // `detail` is 0 for a click without a press: Enter, Space, or a screen reader.
+  // `detail` is 0 for a click without a press: Enter, Space, or a screen reader. Some assistive
+  // technologies send the press too, and then the click is not a second step.
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    if (event.detail === 0) {
+    const { endedAt, state } = press.current;
+
+    press.current.state = 'none';
+
+    if (
+      state === 'pending' ||
+      (event.detail === 0 && !(state === 'stepped' && Date.now() - endedAt < CLICK_DELAY))
+    ) {
       stepOnce();
     }
   };

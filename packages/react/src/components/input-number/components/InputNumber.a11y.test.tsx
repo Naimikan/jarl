@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 
@@ -81,6 +81,48 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
     expect(field.getAttribute('aria-valuemin')).toBe('0');
     expect(field.getAttribute('aria-valuemax')).toBe('10');
     expect(field.getAttribute('aria-valuetext')).toBe('$5.00');
+  });
+
+  it('is invalid while its value is out of the limits', () => {
+    render(<InputNumber aria-label="Quantity" defaultValue={5} locale="en-US" max={10} min={1} />);
+
+    const field = screen.getByRole('spinbutton');
+
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+
+    fireEvent.change(field, { target: { value: '20' } });
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+
+    fireEvent.blur(field);
+    expect(field.getAttribute('aria-valuenow')).toBe('10');
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+
+    fireEvent.change(field, { target: { value: '0' } });
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('keeps your aria-invalid out of the limits', () => {
+    render(<InputNumber aria-invalid={false} aria-label="Quantity" defaultValue={20} max={10} />);
+
+    expect(screen.getByRole('spinbutton').getAttribute('aria-invalid')).toBe('false');
+  });
+
+  it('keeps the focus on a stepper button in the tab order at its limit, with focusable', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} max={2} />
+        <InputNumberIncrement focusable tabIndex={0} />
+      </InputGroup>,
+    );
+
+    const button = screen.getByRole('button') as HTMLButtonElement;
+
+    button.focus();
+    fireEvent.click(button);
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(button);
   });
 
   it('keeps the stepper buttons out of the tab order: the keyboard uses the arrow keys', () => {

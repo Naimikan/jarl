@@ -87,6 +87,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onKeyDown,
     onFocus,
     onBlur,
+    'aria-invalid': ariaInvalid,
     'aria-valuetext': ariaValueText,
     ...rest
   } = props;
@@ -235,15 +236,45 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const canDecrement = !locked && (value === null || value > min);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = sanitizeNumber(event.currentTarget.value, symbols);
+    const element = event.currentTarget;
+    const raw = element.value;
+    const text = sanitizeNumber(raw, symbols);
+    const caret = sanitizeNumber(
+      raw.slice(0, element.selectionStart ?? raw.length),
+      symbols,
+    ).length;
 
     setEditText(text);
     onChange?.(event);
+
+    // Drops the rejected characters here: when React does it, the caret jumps to the end.
+    if (text !== raw && element.value === raw) {
+      element.value = text;
+      element.setSelectionRange(caret, caret);
+    }
+
     commit(readText(text), 'input', event.nativeEvent);
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     onFocus?.(event);
+
+    const element = event.currentTarget;
+    const text = plainText(value);
+
+    // Tab selects the text, and a change of the text loses the selection: what is typed next would
+    // be added to the number instead of replacing it.
+    if (element.value !== text) {
+      const selected =
+        element.selectionStart === 0 && element.selectionEnd === element.value.length;
+
+      element.value = text;
+
+      if (selected) {
+        element.select();
+      }
+    }
+
     setFocused(true);
   };
 
@@ -267,13 +298,15 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
     onKeyDown,
     (event) => {
-      // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS).
+      // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS,
+      // Shift+Home selects).
       if (
         locked ||
         event.nativeEvent.isComposing ||
         event.altKey ||
         event.ctrlKey ||
-        event.metaKey
+        event.metaKey ||
+        event.shiftKey
       ) {
         return;
       }
@@ -404,6 +437,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onChange: handleChange,
   });
 
+  const outOfRange = value !== null && (value < min || value > max);
+
   const formatDigits = formatter?.resolvedOptions().maximumFractionDigits ?? 0;
   const decimal = editPrecision > 0 || formatDigits > 0;
 
@@ -425,6 +460,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       type: 'text',
       role: 'spinbutton',
       value: displayText,
+      'aria-invalid': ariaInvalid ?? (invalid || outOfRange || undefined),
       'aria-valuenow': value ?? undefined,
       'aria-valuemin': Number.isFinite(min) ? min : undefined,
       'aria-valuemax': Number.isFinite(max) ? max : undefined,

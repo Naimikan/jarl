@@ -3,6 +3,7 @@
   .jarl-input-number-decrement {
     box-sizing: border-box;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     inline-size: var(--jarl-input-number-stepper-size, 2rem);
@@ -88,5 +89,11 @@
     --jarl-input-number-stepper-disabled-color: var(--jarl-color-text-disabled);
     --jarl-input-number-stepper-hover-bg: var(--jarl-color-surface-hover);
     --jarl-input-number-stepper-active-bg: var(--jarl-color-surface-active);
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --jarl-input-number-stepper-disabled-color: GrayText;
+    }
   }
 }
