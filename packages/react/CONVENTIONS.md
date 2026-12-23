@@ -2,8 +2,8 @@
 
 Button is the reference implementation. Every new component follows the same rules.
 
-`Input` predates these rules and is being migrated; [AGENTS.md](../../AGENTS.md) lists where it still
-differs. Do not copy it.
+`InputNumber` predates these rules and is being migrated; [AGENTS.md](../../AGENTS.md) lists where it
+still differs. Do not copy it.
 
 ## Layers
 

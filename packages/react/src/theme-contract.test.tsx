@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
+import { Input, InputGroup, InputGroupAddon, useInput } from './components/input';
 import { stubPopoverApi } from './utilities/floating/hooks/popover.test-utils';
 
 stubPopoverApi();
@@ -116,6 +117,10 @@ const NonNativeButton = () => (
 
 const NonNativeCheckbox = (props: { checked?: boolean; indeterminate?: boolean }) => (
   <div className="jarl-checkbox" {...useCheckbox({ nativeInput: false, ...props })} />
+);
+
+const TextArea = (props: { disabled?: boolean; invalid?: boolean }) => (
+  <textarea aria-label="Comment" className="jarl-input" {...useInput<HTMLTextAreaElement>(props)} />
 );
 
 describe('theme contract', () => {
@@ -329,6 +334,84 @@ describe('theme contract', () => {
           'data-ending-style',
         ]),
       ).toEqual([]);
+    });
+  });
+
+  describe('Input', () => {
+    const inputContract = () =>
+      renderStates({
+        default: <Input aria-label="Name" />,
+        disabled: <Input aria-label="Name" disabled />,
+        'disabled and focusable': <Input aria-label="Name" disabled focusable />,
+        'read-only': <Input aria-label="Name" readOnly />,
+        invalid: <Input aria-label="Name" invalid />,
+        'useInput on a textarea': <TextArea disabled invalid />,
+        group: (
+          <InputGroup>
+            <InputGroupAddon>€</InputGroupAddon>
+            <Input aria-label="Price" invalid />
+          </InputGroup>
+        ),
+      });
+
+    it('renders the classes and data attributes the theme styles', () => {
+      expect(inputContract()).toMatchInlineSnapshot(`
+        {
+          "default": {
+            "className": "jarl-input",
+            "data": {},
+          },
+          "disabled": {
+            "className": "jarl-input",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "disabled and focusable": {
+            "className": "jarl-input",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "group": {
+            "children": [
+              {
+                "className": "jarl-input-group-addon",
+                "data": {},
+              },
+              {
+                "className": "jarl-input",
+                "data": {
+                  "data-invalid": "true",
+                },
+              },
+            ],
+            "className": "jarl-input-group",
+            "data": {},
+          },
+          "invalid": {
+            "className": "jarl-input",
+            "data": {
+              "data-invalid": "true",
+            },
+          },
+          "read-only": {
+            "className": "jarl-input",
+            "data": {},
+          },
+          "useInput on a textarea": {
+            "className": "jarl-input",
+            "data": {
+              "data-disabled": "true",
+              "data-invalid": "true",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('input', inputContract())).toEqual([]);
     });
   });
 });

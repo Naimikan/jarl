@@ -1,4 +1,4 @@
-import { isDefinedAndNotNull } from '../../../utils/assert/isDefinedAndNotNull';
+import { isDefinedAndNotNull } from '@/utils/assert/isDefinedAndNotNull';
 
 interface GetValidatedValueParams {
   max: number;

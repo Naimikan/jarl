@@ -13,12 +13,14 @@ import {
   DialogTitle,
   useDialog,
 } from './components/dialog';
-import { Input, InputNumber } from './components/input';
+import { Input, InputGroup, InputGroupAddon, InputNumber, useInput } from './components/input';
 import { useAnchored, useFloating } from './utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 
 const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Accept</div>;
+
+const TextArea = () => <textarea aria-label="Comment" {...useInput<HTMLTextAreaElement>({})} />;
 
 const FloatingExample = ({ defaultOpen }: { defaultOpen: boolean }) => (
   <div {...useFloating({ defaultOpen }).getFloatingProps()}>Panel</div>
@@ -68,6 +70,15 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
   ['useCheckbox on a non-native element', <NonNativeCheckbox key="c" />, 'role="checkbox"'],
   ['Input', <Input key="i" name="name" />, 'jarl-input'],
   ['InputNumber', <InputNumber key="i" name="amount" />, 'jarl-input'],
+  [
+    'InputGroup with an addon',
+    <InputGroup key="i">
+      <InputGroupAddon>€</InputGroupAddon>
+      <Input aria-label="Price" />
+    </InputGroup>,
+    'jarl-input-group-addon',
+  ],
+  ['useInput on a textarea', <TextArea key="i" />, '<textarea'],
   // Floating elements stay where they are rendered: the browser shows them in the top layer.
   ['useFloating closed', <FloatingExample defaultOpen={false} key="f" />, 'popover="manual"'],
   ['useFloating open', <FloatingExample defaultOpen key="f" />, 'data-state="open"'],

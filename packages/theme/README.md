@@ -43,7 +43,8 @@ Or only the tokens and the components you use. The component files read the colo
 @import "@jarl/theme/dialog.css";
 ```
 
-Each component the theme styles has its own file: `button.css`, `checkbox.css` and `dialog.css`.
+Each component the theme styles has its own file: `button.css`, `checkbox.css`, `dialog.css`,
+`input.css` and `input-number.css` (InputNumber also needs `input.css`).
 `@jarl/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
 your own component styles.
 

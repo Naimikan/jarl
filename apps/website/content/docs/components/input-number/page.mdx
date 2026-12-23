@@ -21,6 +21,14 @@ It shows increase and decrease buttons, which `hideStepper` removes, and can for
 import { InputNumber } from '@jarl/react/input';
 ```
 
+Its styles are in `@jarl/theme/index.css`. If you load the theme one file per component, it needs the Input styles and its own (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl/theme/tokens.css';
+@import '@jarl/theme/input.css';
+@import '@jarl/theme/input-number.css';
+```
+
 ## Examples
 
 ### Basic usage

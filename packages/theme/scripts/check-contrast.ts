@@ -1,8 +1,8 @@
 /**
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
- * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox
- * and Dialog. Checks that every step of the palette has its contrast against white in every hue (see
+ * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
+ * Dialog, Input and InputNumber. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`). Run it with
  * `pnpm check:contrast`.
@@ -18,6 +18,8 @@ const readStyles = (component: string) =>
 const css = readStyles('button');
 const checkboxCss = readStyles('checkbox');
 const dialogCss = readStyles('dialog');
+const inputCss = readStyles('input');
+const inputNumberCss = readStyles('input-number');
 
 const TEXT = 4.5;
 const BORDER = 3;
@@ -388,6 +390,73 @@ for (const scheme of ['light', 'dark'] as const) {
     dialog['--jarl-dialog-color']?.[scheme] as string,
     dialog['--jarl-dialog-bg']?.[scheme] as string,
     TEXT,
+  );
+}
+
+// Input: the text, the placeholder and the addons on the field, and the frame on the page.
+const input = readBlock(':root {', inputCss, '--jarl-input-');
+const stepper = readBlock(':root {', inputNumberCss, '--jarl-input-number-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  const t = (token: string) => (input[token] ?? stepper[token])?.[scheme] as string;
+  const at = `input (${scheme})`;
+
+  expectContrast(`${at} text`, t('--jarl-input-color'), t('--jarl-input-bg'), TEXT);
+  expectContrast(
+    `${at} placeholder`,
+    t('--jarl-input-placeholder-color'),
+    t('--jarl-input-bg'),
+    TEXT,
+  );
+  expectContrast(`${at} addon text`, t('--jarl-input-addon-color'), t('--jarl-input-bg'), TEXT);
+  expectContrast(
+    `${at} read-only text`,
+    t('--jarl-input-color'),
+    t('--jarl-input-readonly-bg'),
+    TEXT,
+  );
+  expectContrast(
+    `${at} disabled text`,
+    t('--jarl-input-disabled-color'),
+    t('--jarl-input-disabled-bg'),
+    TEXT,
+  );
+  expectContrast(`${at} border on page`, t('--jarl-input-border-color'), pages[scheme], BORDER);
+  expectContrast(
+    `${at} hover border on page`,
+    t('--jarl-input-hover-border-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} invalid border on page`,
+    t('--jarl-input-invalid-border-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} focus ring on page`,
+    t('--jarl-input-focus-outline-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
+    `${at} stepper icon`,
+    t('--jarl-input-number-stepper-color'),
+    t('--jarl-input-bg'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} stepper icon on hover`,
+    t('--jarl-input-number-stepper-color'),
+    t('--jarl-input-number-stepper-hover-bg'),
+    BORDER,
+  );
+  expectContrast(
+    `${at} stepper icon pressed`,
+    t('--jarl-input-number-stepper-color'),
+    t('--jarl-input-number-stepper-active-bg'),
+    BORDER,
   );
 }
 

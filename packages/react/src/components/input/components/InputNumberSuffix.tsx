@@ -9,11 +9,10 @@ import {
   useRef,
 } from 'react';
 
-import { useInterval } from '../../../../hooks/useInterval';
-import { isDefined } from '../../../../utils/assert/isDefined';
-import { isLeftMouseClickEvent } from '../../helpers/isLeftMouseClickEvent';
+import { useInterval } from '@/hooks/useInterval';
+import { isDefined } from '@/utils/assert/isDefined';
 
-import './InputNumberSuffix.styles.css';
+import { isLeftMouseClickEvent } from '../helpers/isLeftMouseClickEvent';
 
 const CHANGE_INTERVAL = 20;
 const TIMEOUT_TO_START_CHANGE = 300;

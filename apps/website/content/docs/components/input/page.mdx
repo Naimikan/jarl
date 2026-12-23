@@ -1,127 +1,494 @@
-import { Input } from '@jarl/react/input';
+import { Button } from '@jarl/react/button';
+import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
 
-import { PreviewBox } from '@/components/ui/PreviewBox';
+import { ControlledExample } from './ControlledExample';
+import { HookExample } from './HookExample';
+import { SearchExample } from './SearchExample';
 
-import { RenderPrefixExample } from './RenderPrefixExample';
-import { RenderSuffixExample } from './RenderSuffixExample';
+import './InputExamples.css';
 
 # Input
 
-> [!NOTE]
-> **This page is incomplete.** It shows examples only: the anatomy, accessibility notes and API
-> reference are not written yet.
+A single-line text field. `Input` is headless: it renders a native `<input>` and ships no styles.
 
-A native text input, with optional content before and after the field (`renderPrefix`, `renderSuffix`). It supports disabled, read-only and invalid states.
+It adds what the native input lacks: an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl/theme` or from your own CSS.
 
-For numbers, use [InputNumber](/docs/components/input-number), which adds stepper buttons and keyboard steps.
+For numbers, use [InputNumber](/docs/components/input-number).
 
 ## Import
 
 ```tsx
-import { Input } from '@jarl/react/input';
+import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl/react/input';
 ```
+
+Load the theme once, at the root of your application, if you want the default styles:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+Or only the tokens and the Input styles, if every component you use has its own file (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl/theme/tokens.css';
+@import '@jarl/theme/input.css';
+```
+
+## Anatomy
+
+`Input` renders an `<input>` with the `jarl-input` class. `ref`, `className`, `id` and every other prop go to that `<input>`, so a `<label htmlFor>` points at it as it would at a native field.
+
+```tsx
+<label htmlFor="email">Email</label>
+<Input id="email" type="email" name="email" />
+```
+
+```html
+<label for="email">Email</label>
+<input class="jarl-input" id="email" type="email" name="email" />
+```
+
+To put content before or after the field, wrap it in an `InputGroup` and put the content in `InputGroupAddon`s. The group draws the frame and the focus ring; the field and the addons sit inside it, in the order you write them.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon>€</InputGroupAddon>
+  <Input id="price" />
+</InputGroup>
+```
+
+```html
+<div class="jarl-input-group">
+  <div class="jarl-input-group-addon">€</div>
+  <input class="jarl-input" id="price" type="text" />
+</div>
+```
+
+The behavior of the field also exists on its own as the `useInput` hook, for a `<textarea>` or an `<input>` you render yourself. See [Custom element](#custom-element).
 
 ## Examples
 
 ### Basic usage
 
-Give the field an accessible name. These examples use `aria-label`; in a form, a visible `<label>` is clearer.
+Give every field a label. A visible `<label>` is clearer than `aria-label`, and clicking it focuses the field.
 
-<PreviewBox>
-  <Input aria-label="Name" name="name" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="basic-name">Name</label><Input id="basic-name" name="name" /></div>}>
 
 ```tsx
-<Input aria-label="Name" name="name" />
+<label htmlFor="name">Name</label>
+<Input id="name" name="name" />
 ```
+
+</Example>
+
+### Types
+
+`type` accepts the text types: `text` (the default), `email`, `password`, `search`, `tel` and `url`. Each one changes the virtual keyboard on touch devices and what the browser validates. Add `autoComplete` so the browser can fill the field.
+
+<Example preview={<div className="input-example"><label htmlFor="types-email">Email</label><Input autoComplete="email" id="types-email" name="email" type="email" /></div>}>
+
+```tsx
+<label htmlFor="email">Email</label>
+<Input autoComplete="email" id="email" name="email" type="email" />
+```
+
+</Example>
+
+### Controlled
+
+Pass `value` and update it in `onValueChange`, which receives the new value as a string. The native `onChange` also works and runs first, with the change event. Without `value`, the field keeps its own state, like a native input; `defaultValue` sets where it starts.
+
+<Example preview={<div className="input-example"><ControlledExample /></div>}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Input } from '@jarl/react/input';
+
+export const ControlledExample = () => {
+  const [name, setName] = useState('');
+
+  return (
+    <div>
+      <label htmlFor="name">Name</label>
+      <Input id="name" onValueChange={setName} value={name} />
+      <p>{name ? `Hello, ${name}.` : 'Type your name.'}</p>
+    </div>
+  );
+};
+```
+
+</Example>
 
 ### Placeholder
 
-A placeholder is a hint, not a label: it disappears as soon as the user types.
+A placeholder is an example of the expected value, not a label: it disappears as soon as the user types.
 
-<PreviewBox>
-  <Input aria-label="Search" placeholder="Text here..." name="search" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="placeholder-city">City</label><Input id="placeholder-city" name="city" placeholder="For example, Girona" /></div>}>
 
 ```tsx
-<Input aria-label="Search" placeholder="Text here..." name="search" />
+<label htmlFor="city">City</label>
+<Input id="city" name="city" placeholder="For example, Girona" />
 ```
+
+</Example>
+
+### Addons
+
+`InputGroupAddon` holds text, an icon or a control next to the field. A press on the group outside a control (on the unit, an icon or the padding) moves the focus to the field.
+
+An addon has no role. If its text matters to understand the field, such as a unit or a currency, link it with `aria-describedby`, so screen readers announce it with the field.
+
+<Example preview={<div className="input-example"><label htmlFor="addon-price">Price</label><InputGroup><InputGroupAddon id="addon-price-currency">€</InputGroupAddon><Input aria-describedby="addon-price-currency" id="addon-price" inputMode="decimal" name="price" /></InputGroup></div>}>
+
+```tsx
+<label htmlFor="price">Price</label>
+<InputGroup>
+  <InputGroupAddon id="price-currency">€</InputGroupAddon>
+  <Input aria-describedby="price-currency" id="price" inputMode="decimal" name="price" />
+</InputGroup>
+```
+
+</Example>
+
+An addon can hold a button. It keeps its own place in the tab order, after the field.
+
+<Example preview={<div className="input-example"><label htmlFor="addon-coupon">Coupon</label><InputGroup><Input id="addon-coupon" name="coupon" /><InputGroupAddon><Button type="button">Apply</Button></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="coupon">Coupon</label>
+<InputGroup>
+  <Input id="coupon" name="coupon" />
+  <InputGroupAddon>
+    <Button type="button">Apply</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+### Search
+
+A search field with an icon and a button that clears it. The icon is decorative, so its addon is hidden with `aria-hidden`. The clear button has its own label, and it returns the focus to the field.
+
+Chromium and Safari draw their own clear button in a search field. With a button of your own, hide theirs so there is only one: `input[type="search"]::-webkit-search-cancel-button { appearance: none; }`.
+
+<Example preview={<div className="input-example"><SearchExample /></div>}>
+
+```tsx
+'use client';
+
+import { IconSearch, IconX } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
+
+import { Button } from '@jarl/react/button';
+import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
+
+export const SearchExample = () => {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const clear = () => {
+    setQuery('');
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div>
+      <label htmlFor="search">Search the docs</label>
+      <InputGroup>
+        <InputGroupAddon aria-hidden>
+          <IconSearch size={16} />
+        </InputGroupAddon>
+        <Input id="search" onValueChange={setQuery} ref={inputRef} type="search" value={query} />
+        {query && (
+          <InputGroupAddon>
+            <Button aria-label="Clear search" onClick={clear} type="button">
+              <IconX aria-hidden size={16} />
+            </Button>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+    </div>
+  );
+};
+```
+
+</Example>
+
+### Forms
+
+`Input` is a native input, so it takes part in forms as usual: it sends its `name` and value, `form.reset()` restores `defaultValue`, and `required`, `pattern`, `minLength` and the rest of the browser's constraint validation work. Form actions (`<form action={fn}>`) get the same `FormData`.
+
+`disabled` leaves the field out of the submitted data. A `readOnly` field, or a disabled one with `focusable`, still sends its value.
+
+### Form libraries
+
+`Input` is the native input, so form libraries handle it as they handle an `<input>`:
+
+- Libraries that keep fields uncontrolled spread `name`, `onChange`, `onBlur` and a `ref`. The `ref` reaches the `<input>`, also inside an `InputGroup`, and `onChange` gets the native event.
+- Libraries that control the field pass `value` and `onChange`. If the library gives you a value and an `onChange(value)` instead, pass them as `value` and `onValueChange`.
+
+```tsx
+// Uncontrolled: the library registers the input
+<Input {...register('email')} id="email" type="email" />
+
+// Controlled, with a value and onChange(value)
+<Input id="email" onValueChange={field.onChange} type="email" value={field.value} />
+```
+
+Show the library's error message as text, link it with `aria-describedby`, and pass `invalid`.
 
 ### Disabled
 
-`disabled` sets the native `disabled` attribute: the field cannot be focused or edited, and its value is not submitted with the form.
+`disabled` sets the native attribute: the field cannot be focused or edited, and its value is not submitted.
 
-<PreviewBox>
-  <Input aria-label="Company" disabled name="company" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="disabled-company">Company</label><Input defaultValue="Jarl" disabled id="disabled-company" name="company" /></div>}>
 
 ```tsx
-<Input aria-label="Company" disabled name="company" />
+<label htmlFor="company">Company</label>
+<Input defaultValue="Jarl" disabled id="company" name="company" />
 ```
+
+</Example>
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled field in the tab order. It is exposed with `aria-disabled="true"` instead of the native attribute, and `onChange` is not called.
+Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute, and `onChange` is not called.
 
-<PreviewBox>
-  <Input aria-label="Coupon code" disabled focusable name="coupon" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="focusable-coupon">Coupon</label><Input defaultValue="WELCOME10" disabled focusable id="focusable-coupon" name="coupon" /></div>}>
 
 ```tsx
-<Input aria-label="Coupon code" disabled focusable name="coupon" />
+<label htmlFor="coupon">Coupon</label>
+<Input defaultValue="WELCOME10" disabled focusable id="coupon" name="coupon" />
 ```
+
+</Example>
 
 ### Read-only
 
-`readOnly` lets the user focus the field and select its value, but not change it. Unlike a disabled field, its value is submitted with the form.
+`readOnly` lets the user focus the field and select or copy its value, but not change it. Unlike a disabled field, its value is submitted.
 
-<PreviewBox>
-  <Input aria-label="User ID" readOnly name="user-id" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="readonly-id">User ID</label><Input defaultValue="4815162342" id="readonly-id" name="user-id" readOnly /></div>}>
 
 ```tsx
-<Input aria-label="User ID" readOnly name="user-id" />
+<label htmlFor="user-id">User ID</label>
+<Input defaultValue="4815162342" id="user-id" name="user-id" readOnly />
 ```
+
+</Example>
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"`. Describe the error with text and link it with `aria-describedby`.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`.
 
-<PreviewBox>
-  <Input aria-label="Email" invalid name="email" />
-</PreviewBox>
+<Example preview={<div className="input-example"><label htmlFor="invalid-username">Username</label><Input aria-describedby="invalid-username-error" defaultValue="admin" id="invalid-username" invalid name="username" /><p id="invalid-username-error">That username is taken.</p></div>}>
 
 ```tsx
-<Input aria-label="Email" invalid name="email" />
+<label htmlFor="username">Username</label>
+<Input aria-describedby="username-error" defaultValue="admin" id="username" invalid name="username" />
+<p id="username-error">That username is taken.</p>
 ```
 
-### Prefix
+</Example>
 
-`renderPrefix` renders content before the field, such as an icon, inside the `jarl-input` container. It receives the `disabled`, `invalid` and `readOnly` state. Hide a decorative icon with `aria-hidden`.
+### Custom element
 
-<PreviewBox>
-  <RenderPrefixExample />
-</PreviewBox>
+`useInput` returns the props of `Input` for an element you render yourself, such as a `<textarea>`: the disabled, focusable and invalid states and `onValueChange`. Spread them on the element. Inside an `InputGroup`, the element becomes the field the group focuses.
+
+<Example preview={<div className="input-example"><HookExample /></div>}>
 
 ```tsx
-import { IconSearch } from '@tabler/icons-react';
+'use client';
 
-<Input
-  aria-label="Search"
-  name="search"
-  renderPrefix={() => <IconSearch aria-hidden size={16} />}
-  type="search"
-/>
+import { type UseInputProps, useInput } from '@jarl/react/input';
+
+type CommentProps = UseInputProps<HTMLTextAreaElement> & {
+  id: string;
+  rows?: number;
+};
+
+const Comment = ({ rows = 3, ...props }: CommentProps) => {
+  const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
+
+  return <textarea className="jarl-input" rows={rows} {...inputProps} />;
+};
+
+export const HookExample = () => (
+  <div>
+    <label htmlFor="comment">Comment</label>
+    <Comment id="comment" />
+  </div>
+);
 ```
 
-### Suffix
+</Example>
 
-`renderSuffix` renders content after the field, such as a unit, and receives the same state.
+The `jarl-input` class gives the textarea the theme's look.
 
-<PreviewBox>
-  <RenderSuffixExample />
-</PreviewBox>
+## Theming
+
+`Input` has no `size` or `variant` props: design decisions belong to the theme. `@jarl/theme` styles the field through the `jarl-input` class, the group through `jarl-input-group` and these states:
+
+| State | Selector |
+| --- | --- |
+| Focused | `:focus-visible` on the field; `:has(> .jarl-input:focus-visible)` on the group |
+| Disabled | `[data-disabled]`, also when it is `focusable` |
+| Read-only | `:read-only`, except when disabled |
+| Invalid | `[data-invalid]` |
+
+The group has no state of its own: the theme reads the field's state with `:has()`, so the frame, the focus ring and the colors of the addons follow it. Inside a group, the field loses its own border, background and focus ring.
+
+A field on its own takes the width the browser gives an `<input>`; inside a group, it fills the space the addons leave. Set the width on the field, or on the group: `.jarl-input-group { inline-size: 100%; }`.
+
+### Customizing the theme
+
+The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them on `.jarl-input, .jarl-input-group` for every field, or on a single one:
+
+```css
+/* Taller fields with rounder corners */
+.jarl-input,
+.jarl-input-group {
+  --jarl-input-height: 3rem;
+  --jarl-input-radius: 0.5rem;
+}
+```
+
+The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without raising specificity. Check contrast when you change colors: the accessibility guarantees below only hold for the built-in palette. See [CSS variables](#css-variables) for the full list.
+
+### Your own styles
+
+Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the classes and the states in the table above. Without any CSS, `Input` is the browser's own text field, and `InputGroup` and `InputGroupAddon` are plain `<div>`s. See [Data attributes](#data-attributes).
+
+## Accessibility
+
+`Input` is a native text field, and `@jarl/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to or away from the field, then to the controls in its addons, in document order. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+
+Typing, selecting and moving the caret are the browser's own. The group and the addons add no tab stops.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role | The native one: `textbox`, or `searchbox` with `type="search"`. A password field has no role. |
+| Accessible name | Your `<label htmlFor>`, `aria-label` or `aria-labelledby`. The `id` goes to the `<input>`. |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead, and the field stays reachable. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby`. |
+| Addons | No role. Text the field needs is linked by you with `aria-describedby`; decorative icons are hidden by you with `aria-hidden`. |
+
+### Visual accessibility
+
+Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
+
+| WCAG 2.2 criterion | What `@jarl/theme` does |
+| --- | --- |
+| 1.4.3 Contrast (Minimum) | The text, the placeholder and the text of the addons are at least 4.5:1 on the field, in light and dark mode. So are the text of a read-only field and the gray text of a disabled one. |
+| 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
+| 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
+| Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
+
+Contrast depends on what is behind the field: the numbers assume `--jarl-color-surface` behind it (white in light mode, black in dark mode).
+
+### Left to you
+
+- A label for every field, and an accessible name for every button in an addon.
+- An error message for invalid fields, linked with `aria-describedby`.
+- `aria-describedby` on the field for addon text it needs, and `aria-hidden` on decorative addons.
+- `autoComplete` on fields the browser can fill (WCAG 1.3.5).
+
+## Known limitations
+
+- `Input` covers single-line text. Multi-line text is a `<textarea>` with `useInput` (see [Custom element](#custom-element)); numbers are [InputNumber](/docs/components/input-number).
+- An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
+- There is no field component yet that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
+
+## API reference
+
+### Input
+
+Renders an `<input>` with the `jarl-input` class.
+
+<ApiTable entry="input" type="InputProps" />
+
+`className` is appended after `jarl-input` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled. Every other prop of a native `<input>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to the `<input>`.
+
+### InputGroup
+
+Renders a `<div>` with the `jarl-input-group` class around a field and its addons. It takes every prop of a `<div>`; `className` is appended after `jarl-input-group` and `ref` is forwarded. Your `onMouseDown` runs first: call `event.preventDefault()` to keep the group from moving the focus.
+
+### InputGroupAddon
+
+Renders a `<div>` with the `jarl-input-group-addon` class. It takes every prop of a `<div>`; `className` is appended after `jarl-input-group-addon` and `ref` is forwarded.
+
+### useInput
 
 ```tsx
-<Input aria-label="Weight" name="weight" renderSuffix={() => <span>kg</span>} />
+const inputProps = useInput(options);
 ```
+
+Takes the options below and returns the props to spread on your `<input>` or `<textarea>`. Any other option is returned untouched, so you can pass all your props through it.
+
+<ApiTable entry="input" label="Option" type="UseInputProps" />
+
+Returned props:
+
+| Prop | Present when | Description |
+| --- | --- | --- |
+| `disabled` | Disabled and not `focusable` | The native attribute. |
+| `aria-disabled` | Disabled and `focusable` | `true`. |
+| `readOnly` | `readOnly`, or disabled and `focusable` | `true`. |
+| `tabIndex` | `focusable={false}` | `-1`. |
+| `aria-invalid` | `invalid` | `true`. Yours wins if you pass it. |
+| `data-disabled`, `data-invalid` | See [Data attributes](#data-attributes) | |
+| `ref` | Always | Merged ref: yours, and the one `InputGroup` uses to focus the field. |
+| `onChange` | Always | Calls your `onChange`, then `onValueChange`, unless disabled. |
+
+### Data attributes
+
+`@jarl/react/input` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+
+| Selector | When |
+| --- | --- |
+| `.jarl-input` | Always, on the `<input>`. Your `className` is appended after it. |
+| `.jarl-input-group` | On the `<div>` of `InputGroup`. |
+| `.jarl-input-group-addon` | On the `<div>` of `InputGroupAddon`. |
+| `[data-disabled]` | On the field, while disabled, also when it is `focusable`. |
+| `[data-invalid]` | On the field, while `invalid` is set. |
+| `:read-only` | On the field, while `readOnly` is set, or disabled and `focusable`. |
+
+Any other `data-*` attribute you pass is forwarded untouched.
+
+### CSS variables
+
+Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme. They apply to a field on its own and to a group.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-input-height` | `2.5rem` | Minimum height of the field, or of the group. |
+| `--jarl-input-px`, `--jarl-input-py` | `0.75rem`, `0.375rem` | Padding of the field. `--jarl-input-px` is also the padding of the addons. |
+| `--jarl-input-radius` | `0.25rem` | Border radius. |
+| `--jarl-input-border-width`, `--jarl-input-border-style` | `1px`, `solid` | Border. |
+| `--jarl-input-color` | `--jarl-color-text` | Text color. |
+| `--jarl-input-bg` | `--jarl-color-surface` | Background. |
+| `--jarl-input-border-color` | `--jarl-color-border-control` | Border. |
+| `--jarl-input-hover-border-color` | `--jarl-color-text` | Border on hover, unless disabled or invalid. |
+| `--jarl-input-placeholder-color` | `--jarl-color-text-disabled` | Placeholder text. |
+| `--jarl-input-addon-color` | `--jarl-color-text` | Text color of the addons. |
+| `--jarl-input-addon-gap` | `0.25rem` | Space between the items of an addon. |
+| `--jarl-input-addon-button-inset` | `0.25rem` | Space around a `jarl-button` in an addon. |
+| `--jarl-input-addon-button-px`, `--jarl-input-addon-button-py` | `0.5rem`, `0.125rem` | Padding of a `jarl-button` in an addon, smaller than the default so it fits the field's height. |
+| `--jarl-input-invalid-border-color` | `--jarl-color-danger` | Border of an invalid field, unless disabled. |
+| `--jarl-input-readonly-bg` | `--jarl-color-surface-disabled` | Background of a read-only field. |
+| `--jarl-input-disabled-color` | `--jarl-color-text-disabled` | Text of a disabled field and of its addons. |
+| `--jarl-input-disabled-bg` | `--jarl-color-surface-disabled` | Background of a disabled field. |
+| `--jarl-input-disabled-border-color` | `--jarl-color-border-disabled` | Border of a disabled field. |
+| `--jarl-input-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |

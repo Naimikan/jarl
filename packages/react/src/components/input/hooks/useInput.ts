@@ -1,0 +1,74 @@
+'use client';
+
+import { type ChangeEvent, type Ref, useContext, useMemo } from 'react';
+
+import { useFocusable } from '@/hooks/useFocusable';
+import { composeRefs } from '@/utils/react/composeRefs';
+
+import { InputGroupContext } from '../contexts/InputGroup.context';
+import type { UseInputProps, UseInputReturn } from '../types/Input.types';
+
+/**
+ * The behavior of `Input` with no markup and no styles. Spread the result on your `<input>` or
+ * `<textarea>`.
+ *
+ * Inside an `InputGroup`, the element becomes the field the group focuses when a press lands on it.
+ *
+ * @example
+ * const Comment = (props) => {
+ *   const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
+ *
+ *   return <textarea className="comment" {...inputProps} />;
+ * };
+ *
+ * @see https://naimikan.github.io/jarl/docs/components/input
+ */
+export const useInput = <
+  E extends HTMLInputElement | HTMLTextAreaElement,
+  P extends UseInputProps<E> = UseInputProps<E>,
+>(
+  props: P & UseInputProps<E>,
+): UseInputReturn<E, P> => {
+  const {
+    disabled = false,
+    focusable,
+    invalid = false,
+    readOnly = false,
+    ref,
+    onChange,
+    onValueChange,
+    ...rest
+  } = props;
+
+  const group = useContext(InputGroupContext);
+  const fieldRef = group?.fieldRef;
+
+  const focusableProps = useFocusable('input', { disabled, focusable });
+  const mergedRef = useMemo(
+    () => composeRefs<E>(ref, fieldRef as Ref<E> | undefined),
+    [ref, fieldRef],
+  );
+
+  // Kept even while disabled, so React does not warn about a controlled field without `onChange`.
+  const handleChange = (event: ChangeEvent<E>) => {
+    if (disabled) {
+      return;
+    }
+
+    onChange?.(event);
+    onValueChange?.(event.currentTarget.value, event);
+  };
+
+  return {
+    ...focusableProps,
+    'aria-invalid': invalid || undefined,
+    ...rest,
+    // A disabled field that stays focusable has no `disabled` attribute: `readOnly` keeps it from
+    // being edited.
+    readOnly: readOnly || (disabled && focusableProps.disabled !== true) || undefined,
+    'data-disabled': disabled || undefined,
+    'data-invalid': invalid || undefined,
+    ref: mergedRef,
+    onChange: handleChange,
+  };
+};

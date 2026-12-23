@@ -1,0 +1,66 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { InputGroup } from '../components/InputGroup';
+import { InputGroupAddon } from '../components/InputGroupAddon';
+import { useInput } from './useInput';
+import type { UseInputProps } from '../types/Input.types';
+
+const TextArea = (props: UseInputProps<HTMLTextAreaElement> & { 'aria-label': string }) => {
+  const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
+
+  return <textarea {...inputProps} />;
+};
+
+const getTextArea = () => screen.getByRole('textbox') as HTMLTextAreaElement;
+
+describe('useInput', () => {
+  it('returns the props it does not handle untouched', () => {
+    render(<TextArea aria-label="Comment" />);
+
+    expect(getTextArea().getAttribute('aria-label')).toBe('Comment');
+  });
+
+  it('works on a textarea: value, disabled and invalid', () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(
+      <TextArea aria-label="Comment" invalid onValueChange={onValueChange} />,
+    );
+
+    fireEvent.change(getTextArea(), { target: { value: 'Hello' } });
+
+    expect(onValueChange).toHaveBeenCalledWith('Hello', expect.anything());
+    expect(getTextArea().getAttribute('aria-invalid')).toBe('true');
+
+    rerender(<TextArea aria-label="Comment" disabled />);
+
+    expect(getTextArea().disabled).toBe(true);
+  });
+
+  it('merges the consumer ref with the one of the group', () => {
+    const ref = createRef<HTMLTextAreaElement>();
+
+    render(
+      <InputGroup>
+        <InputGroupAddon>Note</InputGroupAddon>
+        <TextArea aria-label="Comment" ref={ref} />
+      </InputGroup>,
+    );
+
+    expect(ref.current).toBe(getTextArea());
+
+    fireEvent.mouseDown(screen.getByText('Note'));
+
+    expect(document.activeElement).toBe(getTextArea());
+  });
+
+  it('clears the refs on unmount', () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    const { unmount } = render(<TextArea aria-label="Comment" ref={ref} />);
+
+    unmount();
+
+    expect(ref.current).toBeNull();
+  });
+});
