@@ -24,17 +24,27 @@ const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
 const RELATIVE_SPECIFIER = /(\bfrom\s+|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
 const BARE_SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(\s*)(['"])([^'".][^'"]*)\1/g;
 
-/** The packages the output may import: the package's dependencies and peer dependencies. */
+/**
+ * The packages the output may import: the package's peer dependencies. Runtime dependencies fail the
+ * build, because the published packages promise none.
+ */
 const readAllowedPackages = (root: string) => {
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+  const {
+    name,
+    dependencies = {},
+    peerDependencies = {},
+  } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    name: string;
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
   };
+  const runtime = Object.keys(dependencies);
 
-  return new Set([
-    ...Object.keys(pkg.dependencies ?? {}),
-    ...Object.keys(pkg.peerDependencies ?? {}),
-  ]);
+  if (runtime.length > 0) {
+    throw new Error(`${name} must have no runtime dependencies, and it has ${runtime.join(', ')}.`);
+  }
+
+  return new Set(Object.keys(peerDependencies));
 };
 
 /** `react/jsx-runtime` → `react`, `@scope/name/sub` → `@scope/name`. */
@@ -45,11 +55,11 @@ const packageName = (specifier: string) =>
     .join('/');
 
 const notAllowedMessage = (file: string, specifier: string) =>
-  `${file} imports "${specifier}", which is neither a relative path nor a dependency or peer ` +
-  'dependency of the package. A source alias (`@/...`) that was not rewritten ends up like this.';
+  `${file} imports "${specifier}", which is neither a relative path nor a peer dependency of the ` +
+  'package. A source alias (`@/...`) that was not rewritten ends up like this.';
 
 /**
- * Fails the build when the JavaScript output imports something that is not one of the package's
+ * Fails the build when the JavaScript output imports something that is not one of the package's peer
  * dependencies, such as a source alias the bundler did not resolve: consumers could not load it.
  */
 const checkOutputImports = (allowed: Set<string>): Plugin => ({

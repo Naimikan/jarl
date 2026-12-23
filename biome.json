@@ -193,11 +193,49 @@
       }
     },
     {
-      "includes": ["packages/react/src/**/*.css"],
+      "includes": ["packages/react/src/**"],
       "linter": {
         "rules": {
           "style": {
-            "noDescendingSpecificity": "off"
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/*.css"],
+                    "message": "@jarl/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from other parts of src through the @/ alias."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/{components,utilities}/*/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/*.css"],
+                    "message": "@jarl/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
+                  },
+                  {
+                    "group": ["../../**"],
+                    "message": "Import from other parts of src through the @/ alias."
+                  }
+                ]
+              }
+            }
           }
         }
       }
