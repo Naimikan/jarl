@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { Dialog, DialogContent, DialogTrigger } from '@jarl/react/dialog';
+import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
 import { dialogTheme } from '@jarl/theme';
 
 import { loadPagefind, type SearchHit, searchDocs } from '@/lib/search';
@@ -182,16 +183,17 @@ export const Search = () => {
         className="search"
         {...dialogTheme({ placement: 'top' })}
       >
-        <div className="search__field">
-          <IconSearch aria-hidden className="search__icon" size={18} />
-          <input
+        <InputGroup className="search__field">
+          <InputGroupAddon>
+            <IconSearch aria-hidden size={18} />
+          </InputGroupAddon>
+          <Input
             aria-activedescendant={hasResults ? optionId(active) : undefined}
             aria-autocomplete="list"
             aria-controls={listId}
             aria-expanded={hasResults}
             aria-label="Search docs"
             autoComplete="off"
-            className="search__input"
             onChange={onChange}
             onKeyDown={onKeyDown}
             placeholder="Search docs"
@@ -201,7 +203,7 @@ export const Search = () => {
             type="search"
             value={query}
           />
-        </div>
+        </InputGroup>
 
         <div className="search__body">
           <div aria-label="Results" className="search__results" id={listId} role="listbox">
