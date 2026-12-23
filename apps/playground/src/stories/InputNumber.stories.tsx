@@ -90,6 +90,20 @@ export const Percent: Story = {
   },
 };
 
+export const Locale: Story = {
+  args: {
+    'aria-label': 'Preis',
+    defaultValue: 1234.5,
+    format: { style: 'currency', currency: 'EUR' },
+    locale: 'de-DE',
+    step: 0.01,
+  },
+};
+
+export const LocaleDigits: Story = {
+  args: { 'aria-label': 'Quantity', defaultValue: 1234.5, locale: 'ar-EG', step: 0.5 },
+};
+
 export const WithUnit: Story = {
   args: { 'aria-label': 'Height', 'aria-describedby': 'story-height-unit', defaultValue: 180 },
   render: (args) => (

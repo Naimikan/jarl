@@ -141,7 +141,7 @@ One button on each side works too, with your own content:
 
 ### Step and decimals
 
-`step` sets how much the arrow keys and the buttons change the value, and its decimals set how many the field shows. `largeStep` is the change of Page Up and Page Down, ten steps by default. A step from an empty field starts at 0, or at the closest limit.
+`step` sets how much the arrow keys and the buttons change the value, and its decimals set how many the field shows. As with `<input type="number">`, a step moves to the next value of the grid that starts at `min` (or at 0): with `min={1}` and `step={2}`, up from 4 is 5. `largeStep` is the change of Page Up and Page Down, ten steps by default, added as is. A step from an empty field starts at 0, or at the closest limit.
 
 <Example preview={<div className="input-number-example"><label htmlFor="step-weight">Weight (kg)</label><InputNumber defaultValue={2.5} id="step-weight" largeStep={1} min={0} name="weight" step={0.05} /></div>}>
 
@@ -152,11 +152,11 @@ One button on each side works too, with your own content:
 
 </Example>
 
-The field shows `2.50`. The value stays a number, `2.5`.
+The field shows `2.50`, or `2,50` in a locale that writes decimals with a comma (see [Locale](#locale)). The value stays a number, `2.5`.
 
 ### Format
 
-`format` takes the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat) and `locale` its locale. The field shows the formatted value while it does not have focus, and the plain number while you edit it. Screen readers get the formatted text through `aria-valuetext`.
+`format` takes the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat). The field shows the formatted value while it does not have focus, and the plain number while you edit it, without currency sign or grouping. A percentage is edited as the number it shows: the field shows `15%` and you edit `15`, for a value of `0.15`. Screen readers get the formatted text through `aria-valuetext`.
 
 <Example preview={<div className="input-number-example"><label htmlFor="format-price">Price</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="format-price" locale="en-US" min={0} name="price" step={0.01} /><label htmlFor="format-discount">Discount</label><InputNumber defaultValue={0.15} format={{ style: 'percent' }} id="format-discount" locale="en-US" max={1} min={0} name="discount" step={0.01} /></div>}>
 
@@ -201,6 +201,34 @@ The values are the numbers, `1234.5` and `0.15`, and those are what the form sub
 
 </Example>
 
+### Locale
+
+`locale` sets the language the field shows and reads numbers in: the decimal and group separators, the digits and, with `format`, the position of the currency sign. Without it, the field follows the browser's locale.
+
+<Example preview={<div className="input-number-example"><label htmlFor="locale-price">Preis</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="locale-price" locale="de-DE" min={0} name="price" step={0.01} /><label htmlFor="locale-weight">Peso (kg)</label><InputNumber defaultValue={2.5} id="locale-weight" locale="es-ES" min={0} name="weight" step={0.05} /></div>}>
+
+```tsx
+<label htmlFor="price">Preis</label>
+<InputNumber
+  defaultValue={1234.5}
+  format={{ style: 'currency', currency: 'EUR' }}
+  id="price"
+  locale="de-DE"
+  min={0}
+  name="price"
+  step={0.01}
+/>
+
+<label htmlFor="weight">Peso (kg)</label>
+<InputNumber defaultValue={2.5} id="weight" locale="es-ES" min={0} name="weight" step={0.05} />
+```
+
+</Example>
+
+The price shows `1.234,50 €` and is edited as `1234,5`; the weight shows `2,50`. Typing follows the locale too: in `es-ES`, `1.234,5` is `1234.5` and `1.234` is a thousand two hundred thirty-four, the dot being its group separator. A `.` or `,` that is not a separator of the locale reads as a decimal separator, so `1.5` works in `fr-FR`. Locales with their own digits, such as `ar-EG`, show and read them. The form always gets the plain number, `1234.5`.
+
+Set `locale` when the page is rendered on the server. Without it, the server's HTML uses `en-US`, and the field switches to the browser's locale once the page hydrates, so a visitor with another locale sees it change.
+
 ### Controlled
 
 `value` and `onValueChange` control the field. The value is a number, or `null` when the field is empty or its text is not a number yet (`-`, `.`). `onValueChange` also gets the reason of the change: `'input'`, `'keyboard'`, `'increment'`, `'decrement'`, `'wheel'`, `'blur'` or `'reset'`.
@@ -231,7 +259,7 @@ export const ControlledExample = () => {
 
 ### Typing and limits
 
-The field keeps only what a number can hold: digits, a sign at the start, and `.` and `,`. A single `.` or `,` is the decimal separator, so `1,5` is `1.5` with any keyboard. A pasted number with both is read with the last one as the decimal separator (`1,234.5` and `1.234,5` are both `1234.5`), and a separator repeated on its own groups thousands (`1,234,567`). Typing can go past `min` and `max` for a moment; when the field loses focus, the value is brought within them, and text that is not a number empties it.
+The field keeps only what a number can hold: digits, a sign at the start and separators. It reads them in its [locale](#locale). A pasted number with both `.` and `,` is read with the last one as the decimal separator, whatever the locale (`1,234.5` and `1.234,5` are both `1234.5`). Typing can go past `min` and `max` for a moment; when the field loses focus, the value is brought within them, and text that is not a number empties it.
 
 ### Mouse wheel
 
@@ -395,11 +423,11 @@ Nothing in `@jarl/react` depends on the theme. Without any CSS, `InputNumber` is
 | Key | Action |
 | --- | --- |
 | `Tab` / `Shift+Tab` | Moves focus to or away from the field. The stepper buttons are skipped. |
-| `ArrowUp` / `ArrowDown` | Adds or subtracts `step`, within `min` and `max`. |
+| `ArrowUp` / `ArrowDown` | Moves to the next or previous value of the `step` grid, within `min` and `max`. |
 | `PageUp` / `PageDown` | Adds or subtracts `largeStep`, within `min` and `max`. |
 | `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
 
-Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. No key changes the value while the field is disabled or read-only.
+Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. With `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Cmd+ArrowUp` moves the caret on macOS). No key changes the value while the field is disabled or read-only.
 
 ### Roles and attributes
 
@@ -434,7 +462,9 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 
 - Libraries that read the field from the DOM get the visible text, which may be formatted. Use `value` and `onValueChange`, or the library's controlled wrapper (see [Form libraries](#form-libraries)).
 - The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
-- A single `.` or `,` is always the decimal separator: `1.234` is read as one point two three four, not as a thousand. Formatted values are shown in any locale, but edited in plain form.
+- The field reads the separators of its locale: in `en-US`, `1,5` is fifteen, as the comma groups thousands there. Users who type with another convention need a field in their locale.
+- Without `locale`, server-rendered fields show `en-US` until the page hydrates (see [Locale](#locale)).
+- A formatted value is edited in plain form, without its currency sign or unit.
 - The stepper buttons are disabled in the HTML rendered on the server: they find their field once the page hydrates.
 - An `InputGroup` holds one field, so the stepper buttons always belong to the `InputNumber` of their group.
 

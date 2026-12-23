@@ -1,34 +1,55 @@
+import type { NumberSymbols } from './getNumberSymbols';
+
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
+// Bidirectional marks that some locales (`ar`) put around the sign.
+const BIDI_MARKS = /[\u061c\u200e\u200f]/g;
+const SPACES = /[\s\u00a0\u202f]/g;
 
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
- * The number the user typed or pasted, or `null` for an empty field or one that is not a number yet
- * (`-`, `.`). `.` and `,` both work as the decimal separator. With both in the text, the last one is
- * the decimal separator and the other groups thousands (`1,234.5`, `1.234,5`); a separator repeated
- * on its own also groups thousands (`1,234,567`).
+ * The number in a text written in the locale of `symbols`, or `null` for an empty text or one that
+ * is not a number yet (`-`, `,`).
+ *
+ * The locale's decimal separator is the decimal separator and its group separator is left out
+ * (`1.234,5` in `es`). A `.` or `,` that is neither, such as `.` in `fr`, is a decimal separator too,
+ * so any keyboard can type one. A pasted text with both `.` and `,` takes the last one as the decimal
+ * separator, whatever the locale (`1,234.5` in `es`).
  */
-export const parseNumber = (text: string): number | null => {
-  let normalized = text.trim();
-  const dots = count(normalized, '.');
-  const commas = count(normalized, ',');
+export const parseNumber = (text: string, symbols: NumberSymbols): number | null => {
+  let normalized = text.replace(BIDI_MARKS, '');
 
-  if (dots && commas) {
-    const decimal = normalized.lastIndexOf('.') > normalized.lastIndexOf(',') ? '.' : ',';
-    const group = decimal === '.' ? ',' : '.';
-
-    normalized = normalized.replaceAll(group, '');
-
-    if (count(normalized, decimal) > 1) {
-      return null;
+  symbols.digits.forEach((digit, index) => {
+    if (digit !== String(index)) {
+      normalized = normalized.replaceAll(digit, String(index));
     }
+  });
 
-    normalized = normalized.replace(decimal, '.');
-  } else if (dots > 1 || commas > 1) {
-    normalized = normalized.replace(/[.,]/g, '');
-  } else {
-    normalized = normalized.replace(',', '.');
+  normalized = normalized
+    .replaceAll(symbols.minus, '-')
+    .replaceAll('\u2212', '-')
+    .replace(SPACES, '');
+
+  const { decimal, group } = symbols;
+  const isSeparator = (char: string) => char === '.' || char === ',';
+
+  if (group && !isSeparator(group)) {
+    normalized = normalized.replaceAll(group, '');
   }
+
+  if (!isSeparator(decimal)) {
+    normalized = normalized.replaceAll(decimal, '.');
+  }
+
+  if (count(normalized, '.') && count(normalized, ',')) {
+    const last = normalized.lastIndexOf('.') > normalized.lastIndexOf(',') ? '.' : ',';
+
+    normalized = normalized.replaceAll(last === '.' ? ',' : '.', '');
+  } else if (isSeparator(group)) {
+    normalized = normalized.replaceAll(group, '');
+  }
+
+  normalized = normalized.replaceAll(',', '.');
 
   return NUMBER.test(normalized) ? Number(normalized) : null;
 };

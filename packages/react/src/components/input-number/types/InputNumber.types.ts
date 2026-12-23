@@ -68,7 +68,8 @@ export interface UseInputNumberProps {
   /**
    * How the value is shown while the field does not have focus, with the options of
    * `Intl.NumberFormat` (`{ style: 'currency', currency: 'EUR' }`). While editing, the plain number is
-   * shown. The formatted text is also the `aria-valuetext`.
+   * shown, in the same locale and without grouping; a percentage is edited as the number it shows
+   * (15 for 0.15). The formatted text is also the `aria-valuetext`.
    */
   format?: Intl.NumberFormatOptions;
   /** The `id` of the visible field. A generated one is used without it. */
@@ -86,7 +87,10 @@ export interface UseInputNumberProps {
    */
   largeStep?: number;
   /**
-   * The locale of `format`.
+   * The locale the field shows and reads numbers in: its decimal and group separators, its digits
+   * and, with `format`, its currency and percent signs. Set it when the page is rendered on the
+   * server: without it, the server's HTML uses `en-US` and the field switches to the browser's
+   * locale once the page hydrates.
    *
    * @default the browser's locale
    */
@@ -118,8 +122,9 @@ export interface UseInputNumberProps {
   /** The ref of the visible field. */
   ref?: Ref<HTMLInputElement>;
   /**
-   * How much the arrow keys and the stepper buttons change the value. Its decimals set the precision
-   * of each step.
+   * How much the arrow keys and the stepper buttons change the value. A step moves to the next value
+   * of the grid `min + n * step` (or `n * step` without `min`), as `<input type="number">` does. Its
+   * decimals set the precision of each step.
    *
    * @default 1
    */

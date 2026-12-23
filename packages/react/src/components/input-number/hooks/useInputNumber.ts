@@ -11,6 +11,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import { InputGroupContext } from '@/components/input/contexts/InputGroup.context';
@@ -20,6 +21,7 @@ import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 import { composeRefs } from '@/utils/react/composeRefs';
 
 import { clamp } from '../helpers/clamp';
+import { getNumberSymbols } from '../helpers/getNumberSymbols';
 import { getPrecision } from '../helpers/getPrecision';
 import { parseNumber } from '../helpers/parseNumber';
 import { sanitizeNumber } from '../helpers/sanitizeNumber';
@@ -30,7 +32,13 @@ import type {
   UseInputNumberReturn,
 } from '../types/InputNumber.types';
 
-const round = (value: number, precision: number) => Number(value.toFixed(precision));
+const round = (value: number, precision: number) => Number(value.toFixed(Math.min(precision, 100)));
+
+const subscribeToNothing = () => () => {};
+
+// The locale of the server's HTML when `locale` is not set, so the first render in the browser
+// matches it. React does not update an input's value on hydration, so a mismatch would stay.
+const SERVER_LOCALE = 'en-US';
 
 /**
  * The behavior of `InputNumber` with no markup and no styles: a text field with the WAI-ARIA
@@ -62,8 +70,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onValueChange,
     min = Number.NEGATIVE_INFINITY,
     max = Number.POSITIVE_INFINITY,
-    step = 1,
-    largeStep = step * 10,
+    step: stepProp = 1,
+    largeStep: largeStepProp,
     format,
     locale,
     enableWheelChange = false,
@@ -86,9 +94,13 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const generatedId = useId();
   const id = idProp ?? generatedId;
 
+  const step = stepProp > 0 ? stepProp : 1;
+  const largeStep = largeStepProp !== undefined && largeStepProp > 0 ? largeStepProp : step * 10;
+
   const isControlled = valueProp !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(defaultValue);
-  const value = isControlled ? valueProp : uncontrolledValue;
+  const rawValue = isControlled ? valueProp : uncontrolledValue;
+  const value = rawValue !== null && Number.isFinite(rawValue) ? rawValue : null;
 
   const [focused, setFocused] = useState(false);
   // What the user typed, until a step or a blur replaces it; `null` shows the value.
@@ -98,24 +110,72 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const mergedRef = useMemo(() => composeRefs(ref, elementRef), [ref]);
 
   const locked = disabled || readOnly;
-  const precision = Math.max(getPrecision(step), getPrecision(Number.isFinite(min) ? min : 0));
-
-  const formatKey = format ? JSON.stringify(format) : '';
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `formatKey` stands for `format`, often a new object each render.
-  const formatter = useMemo(
-    () => (format ? new Intl.NumberFormat(locale, format) : null),
-    [formatKey, locale],
+  const finite = (limit: number) => (Number.isFinite(limit) ? limit : 0);
+  const precision = Math.max(
+    getPrecision(step),
+    getPrecision(finite(min)),
+    getPrecision(finite(max)),
   );
 
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  const resolvedLocale = locale ?? (hydrated ? undefined : SERVER_LOCALE);
+  const localeKey = String(resolvedLocale);
+  const formatKey = format ? JSON.stringify(format) : '';
+
+  // Keyed by strings: `format` and `locale` are often new objects each render.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `localeKey` and `formatKey` stand for them.
+  const { formatter, plainFormatter, symbols } = useMemo(() => {
+    const plain = new Map<number, Intl.NumberFormat>();
+
+    return {
+      formatter: format ? new Intl.NumberFormat(resolvedLocale, format) : null,
+      plainFormatter: (digits: number) => {
+        let cached = plain.get(digits);
+
+        if (!cached) {
+          cached = new Intl.NumberFormat(resolvedLocale, {
+            useGrouping: false,
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+          });
+          plain.set(digits, cached);
+        }
+
+        return cached;
+      },
+      symbols: getNumberSymbols(resolvedLocale),
+    };
+  }, [localeKey, formatKey]);
+
+  // A percentage is edited as the number it shows: 15 for 0.15.
+  const percent = format?.style === 'percent';
+  const editPrecision = percent ? Math.max(0, precision - 2) : precision;
+  const toEdited = (number: number) =>
+    percent ? round(number * 100, Math.max(0, getPrecision(number) - 2)) : number;
+  const fromEdited = (number: number) =>
+    percent ? round(number / 100, getPrecision(number) + 2) : number;
+
+  /** The value as the field shows it while editing: in the locale, with no grouping. */
   const plainText = (number: number | null) => {
     if (number === null) {
       return '';
     }
 
-    const digits = Math.max(precision, getPrecision(number));
+    const edited = toEdited(number);
 
-    // `toFixed` switches to exponential notation from 1e21 and throws past 100 digits.
-    return Math.abs(number) >= 1e21 || digits > 100 ? String(number) : number.toFixed(digits);
+    return plainFormatter(Math.min(Math.max(editPrecision, getPrecision(edited)), 100)).format(
+      edited,
+    );
+  };
+
+  const readText = (text: string) => {
+    const parsed = parseNumber(text, symbols);
+
+    return parsed === null ? null : fromEdited(parsed);
   };
 
   const commit = (next: number | null, reason: InputNumberChangeReason, event?: Event) => {
@@ -139,28 +199,47 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     commit(next, reason, event);
   };
 
+  /**
+   * One `step` up or down moves to the next value of the grid `min + n * step`, as
+   * `<input type="number">` does: from 3, with `min` 0 and `step` 2, up is 4. A `largeStep` adds
+   * as is.
+   */
   const stepBy = (amount: number, reason: InputNumberChangeReason, event?: Event) => {
-    const next =
-      value === null
-        ? clamp(0, min, max)
-        : clamp(
-            round(value + amount, Math.max(precision, getPrecision(value), getPrecision(amount))),
-            min,
-            max,
-          );
+    if (value === null) {
+      setTo(clamp(0, min, max), reason, event);
 
-    setTo(next, reason, event);
+      return;
+    }
+
+    const digits = Math.max(precision, getPrecision(value), getPrecision(amount));
+    let next = value + amount;
+
+    if (Math.abs(amount) === step) {
+      const base = finite(min);
+      const steps = (value - base) / step;
+      const nearest = Math.round(steps);
+      const aligned = Math.abs(steps - nearest) < 1e-9;
+      const target = aligned
+        ? nearest + Math.sign(amount)
+        : amount > 0
+          ? Math.ceil(steps)
+          : Math.floor(steps);
+
+      next = base + target * step;
+    }
+
+    setTo(clamp(round(next, digits), min, max), reason, event);
   };
 
   const canIncrement = !locked && (value === null || value < max);
   const canDecrement = !locked && (value === null || value > min);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = sanitizeNumber(event.currentTarget.value);
+    const text = sanitizeNumber(event.currentTarget.value, symbols);
 
     setEditText(text);
     onChange?.(event);
-    commit(parseNumber(text), 'input', event.nativeEvent);
+    commit(readText(text), 'input', event.nativeEvent);
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
@@ -180,7 +259,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       return;
     }
 
-    const parsed = parseNumber(text);
+    const parsed = readText(text);
 
     commit(parsed === null ? null : clamp(parsed, min, max), 'blur', event.nativeEvent);
   };
@@ -188,7 +267,14 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
     onKeyDown,
     (event) => {
-      if (locked || event.nativeEvent.isComposing) {
+      // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS).
+      if (
+        locked ||
+        event.nativeEvent.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
         return;
       }
 
@@ -318,15 +404,14 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onChange: handleChange,
   });
 
-  const fractionDigits = format?.maximumFractionDigits ?? format?.minimumFractionDigits ?? 0;
-  const decimal =
-    precision > 0 ||
-    getPrecision(Number.isFinite(max) ? max : 0) > 0 ||
-    fractionDigits > 0 ||
-    format?.style === 'currency';
+  const formatDigits = formatter?.resolvedOptions().maximumFractionDigits ?? 0;
+  const decimal = editPrecision > 0 || formatDigits > 0;
 
   const formatted = formatter && value !== null ? formatter.format(value) : undefined;
-  const displayText = editText ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
+  // The typed text, while it still reads as the value: a parent that rejects it, or a value
+  // changed from outside, shows the value instead.
+  const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
+  const displayText = typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
   return {
     inputProps: {

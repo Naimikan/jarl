@@ -1,14 +1,25 @@
+import type { NumberSymbols } from './getNumberSymbols';
+
+const SIGNS = new Set(['-', '+', '\u2212']);
+
 /**
- * Keeps what a number can hold while it is typed or pasted: digits, a sign at the start, and `.` and
- * `,`, which `parseNumber` reads as decimal or thousands separators.
+ * Keeps what a number can hold while it is typed or pasted: digits, a sign at the start, and the
+ * separators `parseNumber` reads (`.`, `,` and those of the locale).
  */
-export const sanitizeNumber = (text: string): string => {
+export const sanitizeNumber = (text: string, symbols: NumberSymbols): string => {
+  const allowed = new Set(['.', ',', symbols.decimal, symbols.group, ...symbols.digits]);
+
+  // A locale that groups with a space (`fr`) gets a plain space from the keyboard.
+  if (symbols.group.trim() === '') {
+    allowed.add(' ');
+  }
+
   let result = '';
 
   for (const char of text) {
-    if ((char >= '0' && char <= '9') || char === '.' || char === ',') {
+    if ((char >= '0' && char <= '9') || allowed.has(char)) {
       result += char;
-    } else if ((char === '-' || char === '+') && result === '') {
+    } else if ((SIGNS.has(char) || char === symbols.minus) && result === '') {
       result += char;
     }
   }
