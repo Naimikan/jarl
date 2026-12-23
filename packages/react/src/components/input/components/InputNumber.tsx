@@ -13,18 +13,20 @@ import {
   useState,
 } from 'react';
 
+import { useControlledField } from '@/hooks/useControlledField';
+import { isDefined } from '@/utils/assert/isDefined';
+import { isDefinedAndNotNull } from '@/utils/assert/isDefinedAndNotNull';
+import { withClassName } from '@/utils/css/withClassName';
 import type { JarlComponent } from '@/utils/types/types';
 
-import { useControlledField } from '../../../../hooks/useControlledField';
-import { isDefined } from '../../../../utils/assert/isDefined';
-import { isDefinedAndNotNull } from '../../../../utils/assert/isDefinedAndNotNull';
-import { getPrecisionByNumber } from '../../helpers/getPrecisionByNumber';
-import { getValidatedValue } from '../../helpers/getValidatedValue';
-import { isIncompleteNumericValue } from '../../helpers/isIncompleteNumericValue';
-import { sanitizeInputValue } from '../../helpers/sanitizeNumericValue';
-import { BaseInput } from '../BaseInput/BaseInput';
+import { getPrecisionByNumber } from '../helpers/getPrecisionByNumber';
+import { getValidatedValue } from '../helpers/getValidatedValue';
+import { isIncompleteNumericValue } from '../helpers/isIncompleteNumericValue';
+import { sanitizeInputValue } from '../helpers/sanitizeNumericValue';
+import { useInput } from '../hooks/useInput';
+import { InputGroup } from './InputGroup';
 import { InputNumberSuffix } from './InputNumberSuffix';
-import type { InputNumberProps } from '../../types/InputNumber.types';
+import type { InputNumberProps } from '../types/InputNumber.types';
 
 export const InputNumber: JarlComponent<InputNumberProps> = ({
   inputMode = 'numeric',
@@ -46,6 +48,10 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
   ref,
   renderPrefix,
   renderSuffix,
+  className,
+  containerClassName,
+  inputClassName,
+  focusable,
   onBlur,
   onFocus,
   onChange,
@@ -53,7 +59,7 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
   ...otherProps
 }) => {
   const defaultId = useId();
-  const idToUse = id || defaultId;
+  const inputId = id || defaultId;
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -307,8 +313,6 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
   );
 
   const renderPrefixToUse = useMemo(() => {
-    const inputId = `${idToUse}:input`;
-
     if (isDefinedAndNotNull(renderPrefix)) {
       return () =>
         renderPrefix({
@@ -324,11 +328,9 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
     }
 
     return () => null;
-  }, [disabled, readOnly, min, max, idToUse, invalid, renderPrefix, increase, decrease]);
+  }, [disabled, readOnly, min, max, inputId, invalid, renderPrefix, increase, decrease]);
 
   const renderSuffixToUse = useMemo(() => {
-    const inputId = `${idToUse}:input`;
-
     if (isDefinedAndNotNull(renderSuffix)) {
       return () =>
         renderSuffix({
@@ -364,7 +366,7 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
     fieldValue,
     min,
     max,
-    idToUse,
+    inputId,
     invalid,
     renderSuffix,
     increase,
@@ -398,43 +400,50 @@ export const InputNumber: JarlComponent<InputNumberProps> = ({
     () => inputRef.current,
   );
 
+  const inputProps = useInput<HTMLInputElement>({
+    ...otherProps,
+    disabled,
+    focusable,
+    invalid,
+    readOnly,
+    ref: inputRef,
+    onChange: handleChange,
+  });
+
   return (
-    <BaseInput
-      aria-valuemax={max !== Number.MAX_SAFE_INTEGER ? max : undefined}
-      aria-valuemin={min !== Number.MIN_SAFE_INTEGER ? min : undefined}
-      aria-valuenow={fieldValue}
-      aria-valuetext={
-        fieldValue !== undefined
-          ? !isFocused && displayFormatter && fieldValue !== undefined
+    <InputGroup className={withClassName('jarl-input-number', containerClassName)}>
+      {renderPrefixToUse()}
+      <input
+        aria-valuemax={max !== Number.MAX_SAFE_INTEGER ? max : undefined}
+        aria-valuemin={min !== Number.MIN_SAFE_INTEGER ? min : undefined}
+        aria-valuenow={fieldValue}
+        aria-valuetext={
+          fieldValue !== undefined
+            ? !isFocused && displayFormatter && fieldValue !== undefined
+              ? displayFormatter.format(fieldValue)
+              : inputDisplayValue
+            : undefined
+        }
+        autoComplete={autoComplete}
+        className={withClassName(withClassName('jarl-input', inputClassName), className)}
+        id={inputId}
+        inputMode={inputMode}
+        name={name}
+        onBlur={handleBlur}
+        onFocus={handleFocus}
+        onKeyDown={handleKeydown}
+        role="spinbutton"
+        spellCheck={spellCheck}
+        type="text"
+        value={
+          !isFocused && displayFormatter && fieldValue !== undefined
             ? displayFormatter.format(fieldValue)
             : inputDisplayValue
-          : undefined
-      }
-      autoComplete={autoComplete}
-      containerClassName="jarl-input-number"
-      disabled={disabled}
-      id={idToUse}
-      inputMode={inputMode}
-      invalid={invalid}
-      name={name}
-      onBlur={handleBlur}
-      onChange={handleChange}
-      onFocus={handleFocus}
-      onKeyDown={handleKeydown}
-      readOnly={readOnly}
-      ref={inputRef}
-      renderPrefix={renderPrefixToUse}
-      renderSuffix={renderSuffixToUse}
-      role="spinbutton"
-      spellCheck={spellCheck}
-      type="text"
-      value={
-        !isFocused && displayFormatter && fieldValue !== undefined
-          ? displayFormatter.format(fieldValue)
-          : inputDisplayValue
-      }
-      {...otherProps}
-    />
+        }
+        {...inputProps}
+      />
+      {renderSuffixToUse()}
+    </InputGroup>
   );
 };
 

@@ -2,24 +2,11 @@
 // `pnpm devbuild`. Each limit leaves some room over the current size; raise it on purpose, in the PR
 // that needs it.
 
-// @jarl/react still imports its own CSS from Input (pending migration to @jarl/theme). Rolldown
-// cannot bundle CSS, so those imports stay out: these are JavaScript sizes, which is what
-// @jarl/react will ship once that CSS moves to the theme.
-const withoutCss = (config) => {
-  const { external } = config;
-
-  return {
-    ...config,
-    external: (id) => id.endsWith('.css') || (external instanceof RegExp && external.test(id)),
-  };
-};
-
 const react = (name, path, limit, extra = {}) => ({
   name,
   path: `packages/react/dist/${path}`,
   limit,
   ignore: ['react', 'react-dom'],
-  modifyRolldownConfig: withoutCss,
   ...extra,
 });
 
@@ -42,7 +29,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '4 kB',
+    limit: '5 kB',
     rolldown: false,
   },
   {
@@ -67,6 +54,18 @@ export default [
     name: '@jarl/theme/dialog.css',
     path: 'packages/theme/dist/dialog.css',
     limit: '1 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme/input.css',
+    path: 'packages/theme/dist/input.css',
+    limit: '1.1 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl/theme/input-number.css',
+    path: 'packages/theme/dist/input-number.css',
+    limit: '500 B',
     rolldown: false,
   },
   {

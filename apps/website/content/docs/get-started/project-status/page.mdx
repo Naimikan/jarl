@@ -25,8 +25,7 @@ takes an entry point over its limit.
 
 Each component has its own entry point, and the root entry is tree-shakeable: CI checks that importing
 `Button` from `@jarl/react` stays within the limit of `@jarl/react/button`, and that importing only
-`useFloating` from `@jarl/react/floating` stays under a limit that `useAnchored` would exceed. The
-sizes of `@jarl/react/input` and of the root entry do not include the CSS files Input imports.
+`useFloating` from `@jarl/react/floating` stays under a limit that `useAnchored` would exceed.
 
 ### `@jarl/theme`
 
@@ -43,15 +42,15 @@ what happens in older browsers.
 Button, Checkbox and Dialog follow the WAI-ARIA Authoring Practices pattern for their widget type.
 What is checked on every change:
 
-- **axe-core:** Button, Checkbox, Dialog, `useFloating` and `useAnchored` have tests that run axe-core
-  on their supported states.
+- **axe-core:** Button, Checkbox, Dialog, Input, `useFloating` and `useAnchored` have tests that run
+  axe-core on their supported states.
 - **Keyboard:** tests cover Enter and Space on Button and Checkbox and, for Dialog and the floating
   hooks, where focus moves on open and close, Tab order and Escape.
 - **Contrast:** every text and border color of `@jarl/theme` meets WCAG 2.2 AA in light and dark mode.
 
 What is not checked:
 
-- Input and InputNumber have no accessibility or keyboard tests yet.
+- InputNumber has no accessibility or keyboard tests yet.
 - The tests run in a simulated DOM, not in real browsers or with screen readers.
 - None of this is a WCAG conformance audit. The accessibility of an application still depends on how
   it uses the components: an accessible name for an icon button, for example, is yours to provide.

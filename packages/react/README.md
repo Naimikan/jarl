@@ -13,9 +13,6 @@ renders plain HTML. Style it with your own CSS, or with
 ES modules only, no runtime dependencies, and one module per file, so your bundler keeps only what you
 import.
 
-> Every component but `Input` renders no styles at all. `Input` still ships some CSS of its own; it moves
-> to `@jarl/theme` before 1.0.
-
 > Jarl is in early development. Until 1.0, minor versions can include breaking changes.
 
 ## Installation

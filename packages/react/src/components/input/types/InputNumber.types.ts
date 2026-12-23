@@ -1,7 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import type { RenderFixPropParams } from './BaseInput.types';
-import type { InputProps } from './Input.types';
+export interface RenderFixPropParams {
+  disabled?: boolean;
+  invalid?: boolean;
+  readOnly?: boolean;
+}
+
+export type RenderFixProp = (params: RenderFixPropParams) => ReactNode;
 
 export interface OnChangeNumberParams {
   name: InputNumberProps['name'];
@@ -19,7 +24,7 @@ export interface RenderFixNumberPropParam extends RenderFixPropParams {
 export type RenderFixNumberProp = (params: RenderFixNumberPropParam) => ReactNode;
 
 export type InputNumberProps = Omit<
-  InputProps,
+  ComponentPropsWithRef<'input'>,
   | 'type'
   | 'role'
   | 'inputMode'
@@ -34,6 +39,14 @@ export type InputNumberProps = Omit<
   | 'renderPrefix'
   | 'renderSuffix'
 > & {
+  /** Classes for the `InputGroup` around the field, appended after `jarl-input-group`. */
+  containerClassName?: string;
+  /** Classes for the `<input>`, appended after `jarl-input`. */
+  inputClassName?: string;
+  /** Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`. */
+  invalid?: boolean;
+  /** Keeps the field focusable while `disabled`. See `Input`. */
+  focusable?: boolean;
   inputMode?: 'numeric' | 'decimal';
   defaultValue?: number;
   value?: number;

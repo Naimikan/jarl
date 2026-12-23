@@ -64,13 +64,16 @@ component.
 - Keep tree-shaking intact: one module per file in the output, no side effects at import time, no
   runtime dependencies.
 
-Pending migration: every component but `Input` follows these rules. Do not copy the patterns below;
-`Input` moves to the `Button` model:
+Pending migration: every component but `InputNumber` follows these rules. Do not copy the patterns
+below; `InputNumber` moves to the model of `Input` (a field, `InputGroup` and parts):
 
-- `Input` (`BaseInput`, `InputNumberSuffix`) imports its own CSS. Its styles move to `@jarl/theme`.
-- `Input` has no axe-core or keyboard tests.
-- `Input` reaches other folders of `src` through relative paths (`../../../../utils/...`) instead of
-  the `@/` alias.
+- Its stepper is built in, and custom controls go through `renderPrefix` / `renderSuffix` functions
+  instead of parts inside an `InputGroup`.
+- Its `onChange` gets a `{ value, name }` object instead of the native event.
+- Its stepper classes use BEM (`jarl-input-number__stepper-button`) instead of `jarl-<name>-<part>`.
+- It calls the consumer's `onKeyDown` after its own, so `event.preventDefault()` cannot cancel a step.
+- It takes `containerClassName` and `inputClassName` instead of a `className` per part.
+- It has no axe-core or keyboard tests.
 
 ### @jarl/theme
 
