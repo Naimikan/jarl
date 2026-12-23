@@ -9,8 +9,14 @@
   padding: 5rem 1.5rem 4rem;
   margin-inline: auto;
 
-  code {
+  /* Inline code, as in the docs prose (Prose.css). */
+  :not(pre) > code {
+    padding: 0.125rem 0.375rem;
     font-size: 0.875em;
+    color: var(--site-text-strong);
+    background-color: var(--site-bg-subtle);
+    border: 1px solid var(--site-border-subtle);
+    border-radius: 0.25rem;
   }
 }
 
@@ -31,10 +37,6 @@
   font-size: 1.125rem;
   line-height: 1.65;
   color: var(--site-text-muted);
-
-  code {
-    color: var(--site-text);
-  }
 }
 
 .home__actions {
@@ -129,6 +131,8 @@
   border-block-start: 1px solid var(--site-border-subtle);
 
   > * {
+    display: flex;
+    flex-direction: column;
     grid-area: 1 / 1;
   }
 
@@ -138,8 +142,17 @@
   }
 
   figure[data-rehype-pretty-code-figure] {
-    height: 100%;
     margin: 0;
+
+    /* The last block of a panel fills the rest of the box. */
+    &:last-child {
+      flex: 1;
+    }
+
+    /* A second block under the JSX: the HTML it renders, or the stylesheet it needs. */
+    & + figure {
+      border-block-start: 1px dashed var(--site-border-subtle);
+    }
 
     pre {
       box-sizing: border-box;

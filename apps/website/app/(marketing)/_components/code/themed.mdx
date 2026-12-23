@@ -9,7 +9,16 @@ import { buttonTheme } from '@jarl/theme';
   Cancel
 </Button>
 <Button disabled>Archive</Button>
-<Button {...buttonTheme({ color: 'red', variant: 'ghost' })}>
+<Button
+  {...buttonTheme({
+    color: 'red',
+    variant: 'ghost',
+  })}
+>
   Delete
 </Button>
+```
+```css
+/* In your stylesheet */
+@import '@jarl/theme/index.css';
 ```
