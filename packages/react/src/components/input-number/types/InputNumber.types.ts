@@ -67,9 +67,9 @@ export interface UseInputNumberProps {
   form?: string;
   /**
    * How the value is shown while the field does not have focus, with the options of
-   * `Intl.NumberFormat` (`{ style: 'currency', currency: 'EUR' }`). While editing, the plain number is
-   * shown, in the same locale and without grouping; a percentage is edited as the number it shows
-   * (15 for 0.15). The formatted text is also the `aria-valuetext`.
+   * `Intl.NumberFormat` (`{ style: 'currency', currency: 'EUR' }`), in the field's `locale`. While
+   * editing, the plain number is shown, without grouping; a percentage is edited as the number it
+   * shows (15 for 0.15). The formatted text is also the `aria-valuetext`.
    */
   format?: Intl.NumberFormatOptions;
   /** The `id` of the visible field. A generated one is used without it. */
@@ -87,10 +87,12 @@ export interface UseInputNumberProps {
    */
   largeStep?: number;
   /**
-   * The locale the field shows and reads numbers in: its decimal and group separators, its digits
-   * and, with `format`, its currency and percent signs. Set it when the page is rendered on the
-   * server: without it, the server's HTML uses `en-US` and the field switches to the browser's
-   * locale once the page hydrates.
+   * The locale the field shows and reads numbers in, with or without `format`: its decimal separator,
+   * its digits, and the group separator it reads in what is typed (and shows with a `format`). In
+   * `es-ES`, `2.5` shows as `2,5` and typing `1.234,5` gives `1234.5`. A `format` is shown in this
+   * locale too (`1.234,50 €` in `de-DE`). Set it when the page is rendered on the server: without
+   * it, the server's HTML uses `en-US` and the field switches to the browser's locale once the page
+   * hydrates.
    *
    * @default the browser's locale
    */
