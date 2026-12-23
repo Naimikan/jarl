@@ -139,6 +139,19 @@ Releases page groups changes by that name; without it, the change goes under "Ge
 Button: Only activate on Space key up when the key went down on the same element.
 ```
 
+## States to cover
+
+Many bugs were in a state nobody had looked at. List the ones that apply before writing the code. Value,
+Content, Place and the disabled states each have a story, or a control in one; the rest is checked on those
+stories, in a browser. What happy-dom can see also gets a test.
+
+- **Interaction**: hover, keyboard focus (the whole ring shows), pressed, disabled, disabled and `focusable`
+- **Value**: empty, invalid, read-only, checked, indeterminate, at a limit
+- **Content**: long text with no room, no text (an icon with an `aria-label`)
+- **Place**: inside a dialog or a popover, nested in itself, in a container that scrolls
+- **Screen**: 320px wide, dark mode, forced colors, reduced motion
+- **Input**: mouse, touch (tap, hold, a scroll that starts on it), keyboard only
+
 ## Checklist for a component PR
 
 What the linter, the types and CI already check is not listed.
@@ -149,7 +162,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
 - [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx`, and its entry in `.size-limit.mjs`
-- [ ] A story in `apps/playground/src/stories`, titled after its place in the sidebar
+- [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] Every other place that lists or names components: the home page, the Theme docs page, the READMEs. After a rename, nothing still uses the old name
 - [ ] Tried in a browser, with touch too if it handles the pointer: a ghost click on touch once went unnoticed

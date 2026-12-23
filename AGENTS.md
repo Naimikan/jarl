@@ -87,6 +87,12 @@ stacking), even though the docs advise against them.
   a hook, the theme or the website's UI changes: the axe-core tests run without CSS or layout, so they miss
   focus indicators, contrast on the page and the top layer. Check each finding against the code, fix the
   real ones, and list in the pull request the ones you discard and why.
+- A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
+  The happy-dom tests see no CSS, layout, top layer or real touch: when no test in the repo can see the bug,
+  the pull request says so and how the fix was checked. A reviewer's finding that a test can catch gets one
+  too.
+- Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
+  to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.
 - Ask before adding a dependency to `@jarl/react` or `@jarl/theme`.
 - A comment gives a reason the code cannot show: a browser quirk, a workaround, a WCAG target. No comments
