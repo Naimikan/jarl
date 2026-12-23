@@ -37,10 +37,12 @@ Headless and tree-shaking (`@jarl/react`)
 - No new runtime dependency, no import-time side effects, no barrel files inside `utils/*` folders.
   Hooks take refs, not elements.
 
-Accessibility
+Accessibility and tests
 
-- The WAI-ARIA APG pattern for the widget: roles, states, relationships, focus management.
-- Tests cover keyboard behavior and include an axe-core check (`<Name>.a11y.test.tsx`).
+- Accessibility is reviewed in depth by `jarl-a11y-reviewer`, which the caller runs next to you. Here,
+  only check that `<Name>.a11y.test.tsx` exists with keyboard tests and an axe-core check, and say in the
+  report whether the change needs that review (it does for any component, hook, theme or website UI
+  change).
 - Form controls: `<Name>.form.test.tsx` covers `FormData`, `form.reset()`, native events, controlled use.
 - Dialogs: nested dialogs still work (focus, Escape, presses outside, inert page, scroll lock, stacking).
 
