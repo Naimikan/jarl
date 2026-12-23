@@ -70,7 +70,7 @@ export default [
     rolldown: false,
   },
   {
-    name: '@jarl/theme: tokens (JS)',
+    name: '@jarl/theme',
     path: 'packages/theme/dist/index.js',
     limit: '650 B',
   },
