@@ -169,15 +169,9 @@ export const Search = () => {
 
   return (
     <Dialog initialFocus={inputRef} onOpenChange={openSearch} open={open}>
-      <DialogTrigger
-        aria-keyshortcuts="Control+K Meta+K /"
-        aria-label="Search docs"
-        className="search-trigger"
-      >
+      <DialogTrigger aria-keyshortcuts="Control+K Meta+K /" className="search-trigger">
         <IconSearch aria-hidden size={16} />
-        <span aria-hidden className="search-trigger__label">
-          Search docs
-        </span>
+        <span className="search-trigger__label">Search docs</span>
         <kbd aria-hidden className="search-trigger__keys">
           {apple ? '⌘K' : 'Ctrl K'}
         </kbd>
