@@ -21,8 +21,8 @@ files, commit or push.
 
 Headless and tree-shaking (`@jarl/react`)
 
-- No CSS imports, no visual class names, no inline visual styles. The only class is `jarl-<name>`
-  (plus `jarl-<name>-label` for the Checkbox-style label).
+- No CSS imports, no visual class names, no inline visual styles. Classes are `jarl-<name>` on the
+  component and `jarl-<name>-<part>` on its parts (`jarl-dialog-close`, `jarl-checkbox-label`).
 - No design props (`variant`, `color`, `size`, `align`, `position`), no `as` prop, no static parts
   (`Dialog.Title`): parts are named exports.
 - Every part renders one element, spreads `...rest`, forwards `ref`, merges `className` with

@@ -55,8 +55,9 @@ component.
 
 ### @jarl/react is headless
 
-- No CSS, no class names tied to a visual design, no inline visual styles. The only class a component
-  renders is `jarl-<name>`, the contract the theme styles.
+- No CSS, no class names tied to a visual design, no inline visual styles. A component renders
+  `jarl-<name>` and its parts render `jarl-<name>-<part>` (`jarl-dialog-close`); those classes are the
+  contract the theme styles.
 - Components expose behavior, state, accessibility and `data-*` attributes; `@jarl/theme` styles them
   from the outside.
 - No design props (`variant`, `color`, `size`...): those belong to the theme.
@@ -87,7 +88,7 @@ component.
   renders a `jarl-<name>` element, goes in `components/` (`button`, `dialog`); a public hook family that
   is not a component and has no theme class goes in `utilities/` (`floating`: `useFloating`,
   `useAnchored`). `utilities/` is public, with an entry in `exports`; `utils/` and `hooks/` are internal.
-- Utils are internal and grouped in domain folders (`assert`, `css`, `dom`, `react`). No barrel files
+- Utils are internal and grouped in domain folders (`assert`, `css`, `dom`, `react`, `types`). No barrel files
   inside those folders; import from the concrete file. Barrels (`index.ts`) exist only at the public
   entry points listed in `exports` of `package.json`.
 - In `@jarl/react`, an import that leaves the primitive's folder uses the `@/` alias for `src/`
