@@ -190,7 +190,16 @@
     border-color: transparent;
   }
 
-  .search-trigger__label,
+  /* Still names the icon-only button. */
+  .search-trigger__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
   .search-trigger__keys {
     display: none;
   }
