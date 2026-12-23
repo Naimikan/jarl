@@ -1,0 +1,583 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { createRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+
+import { InputNumber } from './InputNumber';
+
+const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
+
+const type = (text: string) => fireEvent.change(getField(), { target: { value: text } });
+
+const Controlled = ({ onValueChange }: { onValueChange?: (value: number | null) => void }) => {
+  const [value, setValue] = useState<number | null>(5);
+
+  return (
+    <>
+      <InputNumber
+        aria-label="Quantity"
+        locale="en-US"
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange?.(next);
+        }}
+        value={value}
+      />
+      <output data-testid="value">{String(value)}</output>
+    </>
+  );
+};
+
+describe('InputNumber', () => {
+  it('renders a text input with the spinbutton role and the base classes', () => {
+    render(<InputNumber aria-label="Quantity" className="custom" locale="en-US" />);
+
+    const field = getField();
+
+    expect(field.type).toBe('text');
+    expect(field.className).toBe('jarl-input jarl-input-number custom');
+    expect(field.getAttribute('autocomplete')).toBe('off');
+    expect(field.getAttribute('spellcheck')).toBe('false');
+  });
+
+  it('puts the id and the ref on the visible input', () => {
+    const ref = createRef<HTMLInputElement>();
+
+    render(
+      <>
+        <label htmlFor="qty">Quantity</label>
+        <InputNumber id="qty" locale="en-US" ref={ref} />
+      </>,
+    );
+
+    expect(screen.getByLabelText('Quantity')).toBe(getField());
+    expect(ref.current).toBe(getField());
+  });
+
+  it('exposes the value and the limits with ARIA', () => {
+    render(<InputNumber aria-label="Quantity" defaultValue={3} locale="en-US" max={10} min={1} />);
+
+    const field = getField();
+
+    expect(field.value).toBe('3');
+    expect(field.getAttribute('aria-valuenow')).toBe('3');
+    expect(field.getAttribute('aria-valuemin')).toBe('1');
+    expect(field.getAttribute('aria-valuemax')).toBe('10');
+  });
+
+  it('leaves out the limits it does not have, and the value when empty', () => {
+    render(<InputNumber aria-label="Quantity" locale="en-US" />);
+
+    const field = getField();
+
+    expect(field.value).toBe('');
+    expect(field.hasAttribute('aria-valuenow')).toBe(false);
+    expect(field.hasAttribute('aria-valuemin')).toBe(false);
+    expect(field.hasAttribute('aria-valuemax')).toBe(false);
+  });
+
+  it('picks the virtual keyboard from the precision', () => {
+    const { rerender } = render(<InputNumber aria-label="Quantity" locale="en-US" />);
+
+    expect(getField().inputMode).toBe('numeric');
+
+    rerender(<InputNumber aria-label="Quantity" locale="en-US" step={0.5} />);
+    expect(getField().inputMode).toBe('decimal');
+
+    rerender(
+      <InputNumber
+        aria-label="Quantity"
+        format={{ style: 'currency', currency: 'EUR' }}
+        locale="en-US"
+      />,
+    );
+    expect(getField().inputMode).toBe('decimal');
+
+    rerender(<InputNumber aria-label="Quantity" inputMode="text" locale="en-US" />);
+    expect(getField().inputMode).toBe('text');
+  });
+
+  describe('typing', () => {
+    it('reports the number, and null while it is not a number yet', () => {
+      const onValueChange = vi.fn();
+
+      render(<InputNumber aria-label="Quantity" locale="en-US" onValueChange={onValueChange} />);
+
+      type('-');
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(getField().value).toBe('-');
+
+      type('-1.5');
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        -1.5,
+        expect.objectContaining({ reason: 'input' }),
+      );
+    });
+
+    it('drops what a number cannot hold, and reads the decimal separator of the locale', () => {
+      const onValueChange = vi.fn();
+
+      render(<InputNumber aria-label="Quantity" locale="en-US" onValueChange={onValueChange} />);
+
+      type('a1b2.5');
+
+      expect(getField().value).toBe('12.5');
+      expect(onValueChange).toHaveBeenLastCalledWith(12.5, expect.anything());
+    });
+
+    it('reads a pasted number with thousands separators', () => {
+      const onValueChange = vi.fn();
+
+      render(<InputNumber aria-label="Quantity" locale="en-US" onValueChange={onValueChange} />);
+
+      type('1,234.5');
+
+      expect(onValueChange).toHaveBeenLastCalledWith(1234.5, expect.anything());
+    });
+
+    it('calls the native onChange with the event first', () => {
+      const calls: string[] = [];
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          locale="en-US"
+          onChange={() => calls.push('onChange')}
+          onValueChange={() => calls.push('onValueChange')}
+        />,
+      );
+
+      type('4');
+
+      expect(calls).toEqual(['onChange', 'onValueChange']);
+    });
+
+    it('brings the value within min and max when the field loses focus', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          locale="en-US"
+          max={10}
+          min={1}
+          onValueChange={onValueChange}
+        />,
+      );
+
+      fireEvent.focus(getField());
+      type('50');
+      fireEvent.blur(getField());
+
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        10,
+        expect.objectContaining({ reason: 'blur' }),
+      );
+      expect(getField().value).toBe('10');
+    });
+
+    it('empties the value when the text is not a number on blur', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={2}
+          locale="en-US"
+          onValueChange={onValueChange}
+        />,
+      );
+
+      fireEvent.focus(getField());
+      type('-');
+      fireEvent.blur(getField());
+
+      expect(onValueChange).toHaveBeenLastCalledWith(null, expect.anything());
+      expect(getField().value).toBe('');
+    });
+  });
+
+  describe('keyboard', () => {
+    const press = (key: string) => fireEvent.keyDown(getField(), { key });
+
+    it('steps with the arrows, Page Up and Page Down, and jumps with Home and End', () => {
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={50}
+          locale="en-US"
+          max={100}
+          min={0}
+          step={2}
+        />,
+      );
+
+      press('ArrowUp');
+      expect(getField().value).toBe('52');
+
+      press('ArrowDown');
+      press('ArrowDown');
+      expect(getField().value).toBe('48');
+
+      press('PageUp');
+      expect(getField().value).toBe('68');
+
+      press('PageDown');
+      expect(getField().value).toBe('48');
+
+      press('End');
+      expect(getField().value).toBe('100');
+
+      press('Home');
+      expect(getField().value).toBe('0');
+    });
+
+    it('stops at the limits', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={9} locale="en-US" max={10} />);
+
+      press('PageUp');
+
+      expect(getField().value).toBe('10');
+    });
+
+    it('starts from 0, within the limits, when empty', () => {
+      const { unmount } = render(<InputNumber aria-label="Quantity" locale="en-US" />);
+
+      press('ArrowUp');
+      expect(getField().value).toBe('0');
+      unmount();
+
+      render(<InputNumber aria-label="Quantity" locale="en-US" min={5} />);
+      press('ArrowDown');
+      expect(getField().value).toBe('5');
+    });
+
+    it('lets Home and End move the caret when there is no limit', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={3} locale="en-US" />);
+
+      expect(fireEvent.keyDown(getField(), { key: 'Home' })).toBe(true);
+      expect(getField().value).toBe('3');
+    });
+
+    it('keeps the precision of the step and avoids floating point noise', () => {
+      render(<InputNumber aria-label="Price" defaultValue={0.2} locale="en-US" step={0.1} />);
+
+      press('ArrowUp');
+
+      expect(getField().value).toBe('0.3');
+    });
+
+    it('moves to the next value of the step grid, as type="number" does', () => {
+      render(
+        <InputNumber aria-label="Quantity" defaultValue={3} locale="en-US" min={1} step={2} />,
+      );
+
+      press('ArrowUp');
+      expect(getField().value).toBe('5');
+
+      press('PageUp');
+      expect(getField().value).toBe('25');
+
+      render(<InputNumber aria-label="Even" defaultValue={3} locale="en-US" step={2} />);
+
+      const even = screen.getByRole('spinbutton', { name: 'Even' });
+
+      fireEvent.keyDown(even, { key: 'ArrowUp' });
+      expect((even as HTMLInputElement).value).toBe('4');
+
+      fireEvent.keyDown(even, { key: 'ArrowDown' });
+      expect((even as HTMLInputElement).value).toBe('2');
+    });
+
+    it('leaves the keys to the text field with a modifier', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={1} locale="en-US" />);
+
+      fireEvent.keyDown(getField(), { key: 'ArrowUp', metaKey: true });
+      fireEvent.keyDown(getField(), { key: 'ArrowUp', altKey: true });
+
+      expect(getField().value).toBe('1');
+    });
+
+    it("runs the consumer's onKeyDown first, and lets it cancel the step", () => {
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={1}
+          locale="en-US"
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowUp') {
+              event.preventDefault();
+            }
+          }}
+        />,
+      );
+
+      press('ArrowUp');
+      expect(getField().value).toBe('1');
+
+      press('ArrowDown');
+      expect(getField().value).toBe('0');
+    });
+
+    it('reports keyboard changes with their reason and event', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={1}
+          locale="en-US"
+          onValueChange={onValueChange}
+        />,
+      );
+
+      press('ArrowUp');
+
+      expect(onValueChange).toHaveBeenCalledWith(
+        2,
+        expect.objectContaining({ reason: 'keyboard', event: expect.any(KeyboardEvent) }),
+      );
+    });
+
+    it('does nothing while disabled, read-only or disabled and focusable', () => {
+      const onValueChange = vi.fn();
+      const { rerender } = render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={1}
+          locale="en-US"
+          onValueChange={onValueChange}
+          readOnly
+        />,
+      );
+
+      press('ArrowUp');
+
+      rerender(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={1}
+          disabled
+          focusable
+          locale="en-US"
+          onValueChange={onValueChange}
+        />,
+      );
+      press('ArrowUp');
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(getField().value).toBe('1');
+    });
+  });
+
+  describe('format', () => {
+    const euros = { style: 'currency', currency: 'EUR' } as const;
+
+    it('shows the formatted value without focus and the plain number while editing', () => {
+      render(
+        <InputNumber aria-label="Price" defaultValue={1234.5} format={euros} locale="en-US" />,
+      );
+
+      expect(getField().value).toBe('€1,234.50');
+      expect(getField().getAttribute('aria-valuetext')).toBe('€1,234.50');
+      expect(getField().getAttribute('aria-valuenow')).toBe('1234.5');
+
+      fireEvent.focus(getField());
+      expect(getField().value).toBe('1234.5');
+
+      fireEvent.blur(getField());
+      expect(getField().value).toBe('€1,234.50');
+    });
+
+    it('shows the precision of the step without a format', () => {
+      render(<InputNumber aria-label="Price" defaultValue={1.5} locale="en-US" step={0.01} />);
+
+      expect(getField().value).toBe('1.50');
+      expect(getField().hasAttribute('aria-valuetext')).toBe(false);
+    });
+  });
+
+  describe('locale', () => {
+    it('shows and reads numbers with the separators of the locale', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Weight"
+          defaultValue={1.5}
+          locale="es-ES"
+          onValueChange={onValueChange}
+          step={0.01}
+        />,
+      );
+
+      expect(getField().value).toBe('1,50');
+
+      type('1234,75');
+      expect(onValueChange).toHaveBeenLastCalledWith(1234.75, expect.anything());
+
+      type('1.234');
+      expect(onValueChange).toHaveBeenLastCalledWith(1234, expect.anything());
+    });
+
+    it('formats in the locale, and edits in it', () => {
+      render(
+        <InputNumber
+          aria-label="Price"
+          defaultValue={1234.5}
+          format={{ style: 'currency', currency: 'EUR' }}
+          locale="de-DE"
+        />,
+      );
+
+      expect(getField().value).toBe('1.234,50\u00a0€');
+
+      fireEvent.focus(getField());
+      expect(getField().value).toBe('1234,5');
+    });
+
+    it('uses the digits of the locale', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={12} locale="ar-EG" />);
+
+      expect(getField().value).toBe('\u0661\u0662');
+      expect(getField().getAttribute('aria-valuenow')).toBe('12');
+    });
+
+    it('edits a percentage as the number it shows', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Discount"
+          defaultValue={0.15}
+          format={{ style: 'percent' }}
+          locale="en-US"
+          onValueChange={onValueChange}
+          step={0.01}
+        />,
+      );
+
+      expect(getField().value).toBe('15%');
+      expect(getField().inputMode).toBe('numeric');
+
+      fireEvent.focus(getField());
+      expect(getField().value).toBe('15');
+
+      fireEvent.keyDown(getField(), { key: 'ArrowUp' });
+      expect(getField().value).toBe('16');
+      expect(onValueChange).toHaveBeenLastCalledWith(0.16, expect.anything());
+
+      type('7.5');
+      expect(onValueChange).toHaveBeenLastCalledWith(0.075, expect.anything());
+    });
+
+    it('renders the server HTML in en-US without a locale, so hydration matches', () => {
+      const html = renderToString(
+        <InputNumber aria-label="Weight" defaultValue={1.5} step={0.1} />,
+      );
+
+      expect(html).toContain('value="1.5"');
+    });
+  });
+
+  it('shows a value changed from outside while the user types', () => {
+    const { rerender } = render(
+      <InputNumber aria-label="Quantity" locale="en-US" onValueChange={() => {}} value={1} />,
+    );
+
+    fireEvent.focus(getField());
+    type('12');
+    rerender(
+      <InputNumber aria-label="Quantity" locale="en-US" onValueChange={() => {}} value={3} />,
+    );
+
+    expect(getField().value).toBe('3');
+  });
+
+  it('shows the controlled value when the parent rejects a step', () => {
+    render(<InputNumber aria-label="Quantity" locale="en-US" onValueChange={() => {}} value={5} />);
+
+    fireEvent.focus(getField());
+    fireEvent.keyDown(getField(), { key: 'ArrowUp' });
+
+    expect(getField().value).toBe('5');
+    expect(getField().getAttribute('aria-valuenow')).toBe('5');
+  });
+
+  it("keeps the consumer's aria-valuetext", () => {
+    render(
+      <InputNumber
+        aria-label="Weight"
+        aria-valuetext="1 kilogram"
+        defaultValue={1}
+        locale="en-US"
+      />,
+    );
+
+    expect(getField().getAttribute('aria-valuetext')).toBe('1 kilogram');
+  });
+
+  it('steps by a largeStep finer than step', () => {
+    render(<InputNumber aria-label="Quantity" defaultValue={1} largeStep={0.25} locale="en-US" />);
+
+    fireEvent.keyDown(getField(), { key: 'PageUp' });
+
+    expect(getField().value).toBe('1.25');
+  });
+
+  it('keeps very large numbers on focus and blur', () => {
+    render(<InputNumber aria-label="Quantity" defaultValue={1e21} locale="en-US" />);
+
+    fireEvent.focus(getField());
+    fireEvent.blur(getField());
+
+    expect(getField().getAttribute('aria-valuenow')).toBe('1e+21');
+  });
+
+  it('follows value when controlled', () => {
+    const onValueChange = vi.fn();
+
+    render(<Controlled onValueChange={onValueChange} />);
+
+    fireEvent.keyDown(getField(), { key: 'ArrowUp' });
+
+    expect(screen.getByTestId('value').textContent).toBe('6');
+    expect(getField().value).toBe('6');
+  });
+
+  it('changes with the wheel only with enableWheelChange and while focused', () => {
+    const { rerender } = render(
+      <InputNumber aria-label="Quantity" defaultValue={1} locale="en-US" />,
+    );
+
+    getField().focus();
+    fireEvent.wheel(getField(), { deltaY: -100 });
+    expect(getField().value).toBe('1');
+
+    rerender(
+      <InputNumber aria-label="Quantity" defaultValue={1} enableWheelChange locale="en-US" />,
+    );
+
+    fireEvent.wheel(getField(), { deltaY: -100 });
+    expect(getField().value).toBe('2');
+
+    getField().blur();
+    fireEvent.wheel(getField(), { deltaY: 100 });
+    expect(getField().value).toBe('2');
+  });
+
+  it('sets the disabled, read-only and invalid states like Input', () => {
+    const { rerender } = render(<InputNumber aria-label="Quantity" disabled locale="en-US" />);
+
+    expect(getField().disabled).toBe(true);
+    expect(getField().hasAttribute('data-disabled')).toBe(true);
+
+    rerender(<InputNumber aria-label="Quantity" disabled focusable invalid locale="en-US" />);
+
+    expect(getField().disabled).toBe(false);
+    expect(getField().readOnly).toBe(true);
+    expect(getField().getAttribute('aria-disabled')).toBe('true');
+    expect(getField().getAttribute('aria-invalid')).toBe('true');
+    expect(getField().hasAttribute('data-invalid')).toBe(true);
+  });
+});

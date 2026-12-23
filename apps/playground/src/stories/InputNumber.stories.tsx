@@ -1,11 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
+import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { InputGroup, InputGroupAddon } from '@jarl/react/input';
 import {
   InputNumber,
-  type OnChangeNumberParams,
-  type RenderFixNumberPropParam,
-} from '@jarl/react/input';
+  InputNumberDecrement,
+  InputNumberIncrement,
+  useInputNumber,
+} from '@jarl/react/input-number';
 
 const meta = {
   title: 'Components/Forms/InputNumber',
@@ -14,7 +17,14 @@ const meta = {
     layout: 'centered',
   },
   args: {
-    name: 'input-number',
+    'aria-label': 'Quantity',
+    name: 'quantity',
+    onValueChange: fn(),
+    disabled: false,
+    focusable: undefined,
+    invalid: false,
+    readOnly: false,
+    enableWheelChange: false,
   },
 } satisfies Meta<typeof InputNumber>;
 
@@ -24,104 +34,170 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const DefaultValue: Story = {
-  args: {
-    defaultValue: 10,
-  },
+export const WithLimits: Story = {
+  args: { defaultValue: 5, min: 0, max: 10 },
 };
 
-export const HideStepper: Story = {
-  args: {
-    hideStepper: true,
-  },
+export const WithStepper: Story = {
+  args: { defaultValue: 1, min: 0, max: 10 },
+  render: (args) => (
+    <InputGroup>
+      <InputNumber {...args} />
+      <InputGroupAddon>
+        <InputNumberDecrement />
+        <InputNumberIncrement />
+      </InputGroupAddon>
+    </InputGroup>
+  ),
 };
 
-export const MinAndMax: Story = {
-  args: {
-    min: 0,
-    max: 100,
-  },
+export const StepperOnBothSides: Story = {
+  args: { defaultValue: 1, min: 0, max: 10, style: { inlineSize: '4rem', textAlign: 'center' } },
+  render: (args) => (
+    <InputGroup>
+      <InputGroupAddon>
+        <InputNumberDecrement>−</InputNumberDecrement>
+      </InputGroupAddon>
+      <InputNumber {...args} />
+      <InputGroupAddon>
+        <InputNumberIncrement>+</InputNumberIncrement>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
 };
 
-export const ReadOnly: Story = {
-  args: {
-    readOnly: true,
-  },
+export const Decimals: Story = {
+  args: { 'aria-label': 'Weight', defaultValue: 2.5, min: 0, step: 0.05, largeStep: 1 },
 };
 
-export const Step: Story = {
+export const Currency: Story = {
   args: {
-    step: 5,
-  },
-};
-
-export const StepWithDecimals: Story = {
-  args: {
+    'aria-label': 'Price',
+    defaultValue: 1234.5,
+    format: { style: 'currency', currency: 'EUR' },
     step: 0.01,
   },
 };
 
-export const EnableWheelChange: Story = {
+export const Percent: Story = {
   args: {
-    enableWheelChange: true,
+    'aria-label': 'Discount',
+    defaultValue: 0.15,
+    format: { style: 'percent' },
+    min: 0,
+    max: 1,
+    step: 0.01,
   },
 };
 
-export const DisplayFormatter: Story = {
+export const Locale: Story = {
   args: {
-    displayFormatter: new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }),
+    'aria-label': 'Preis',
+    defaultValue: 1234.5,
+    format: { style: 'currency', currency: 'EUR' },
+    locale: 'de-DE',
+    step: 0.01,
   },
+};
+
+export const LocaleDigits: Story = {
+  args: { 'aria-label': 'Quantity', defaultValue: 1234.5, locale: 'ar-EG', step: 0.5 },
+};
+
+export const WithUnit: Story = {
+  args: { 'aria-label': 'Height', 'aria-describedby': 'story-height-unit', defaultValue: 180 },
+  render: (args) => (
+    <InputGroup>
+      <InputNumber {...args} />
+      <InputGroupAddon id="story-height-unit">cm</InputGroupAddon>
+    </InputGroup>
+  ),
+};
+
+export const Disabled: Story = {
+  args: { defaultValue: 4, disabled: true },
+  render: WithStepper.render,
+};
+
+export const DisabledFocusable: Story = {
+  args: { defaultValue: 4, disabled: true, focusable: true },
+  render: WithStepper.render,
+};
+
+export const ReadOnly: Story = {
+  args: { defaultValue: 4, readOnly: true },
+  render: WithStepper.render,
+};
+
+export const Invalid: Story = {
+  args: { defaultValue: 0, invalid: true },
+};
+
+const ControlledStory = () => {
+  const [value, setValue] = useState<number | null>(3);
+
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      <InputNumber aria-label="Controlled" onValueChange={setValue} value={value} />
+      <output>Value: {String(value)}</output>
+    </div>
+  );
 };
 
 export const Controlled: Story = {
-  render: () => {
-    const [value, setValue] = useState<number | undefined>();
-
-    const onChange = useCallback(({ value }: OnChangeNumberParams) => {
-      setValue(value);
-    }, []);
-
-    return <InputNumber onChange={onChange} value={value} />;
-  },
+  render: () => <ControlledStory />,
 };
 
-export const Prefix: Story = {
-  args: {
-    renderPrefix: () => <span>$</span>,
-  },
+const FormStory = () => {
+  const [submitted, setSubmitted] = useState('');
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(new URLSearchParams(new FormData(event.currentTarget) as never).toString());
+      }}
+      style={{ display: 'grid', gap: 6 }}
+    >
+      <label htmlFor="story-form-price">Price</label>
+      <InputNumber
+        defaultValue={1234.5}
+        format={{ style: 'currency', currency: 'EUR' }}
+        id="story-form-price"
+        name="price"
+        required
+      />
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+      </div>
+      <output>{submitted}</output>
+    </form>
+  );
 };
 
-export const Suffix: Story = {
-  args: {
-    renderSuffix: () => <span>$</span>,
-  },
+export const FormSubmit: Story = {
+  render: () => <FormStory />,
 };
 
-export const CustomControls: Story = {
-  args: {
-    renderPrefix: ({ inputId, decrease }: RenderFixNumberPropParam) => (
-      <button
-        aria-controls={inputId}
-        aria-label="Increase"
-        className="jarl-input-number__stepper-button"
-        onClick={() => decrease?.()}
-        tabIndex={-1}
-        type="button"
-      >
-        -
+const HookStory = () => {
+  const { inputProps, hiddenInputProps, increment, decrement, canIncrement, canDecrement } =
+    useInputNumber({ defaultValue: 3, min: 0, max: 5, name: 'rating' });
+
+  return (
+    <div style={{ display: 'flex', gap: 6 }}>
+      <button disabled={!canDecrement} onClick={decrement} type="button">
+        −
       </button>
-    ),
-    renderSuffix: ({ inputId, increase }: RenderFixNumberPropParam) => (
-      <button
-        aria-controls={inputId}
-        aria-label="Increase"
-        className="jarl-input-number__stepper-button"
-        onClick={() => increase?.()}
-        tabIndex={-1}
-        type="button"
-      >
+      <input aria-label="Rating" className="jarl-input" {...inputProps} />
+      {hiddenInputProps && <input {...hiddenInputProps} />}
+      <button disabled={!canIncrement} onClick={increment} type="button">
         +
       </button>
-    ),
-  },
+    </div>
+  );
+};
+
+export const Hook: Story = {
+  render: () => <HookStory />,
 };

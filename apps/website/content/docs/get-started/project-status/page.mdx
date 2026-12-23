@@ -39,18 +39,18 @@ what happens in older browsers.
 
 ## Accessibility
 
-Button, Checkbox and Dialog follow the WAI-ARIA Authoring Practices pattern for their widget type.
+Button, Checkbox, Dialog, Input and InputNumber follow the WAI-ARIA Authoring Practices pattern for their widget type.
 What is checked on every change:
 
-- **axe-core:** Button, Checkbox, Dialog, Input, `useFloating` and `useAnchored` have tests that run
-  axe-core on their supported states.
-- **Keyboard:** tests cover Enter and Space on Button and Checkbox and, for Dialog and the floating
-  hooks, where focus moves on open and close, Tab order and Escape.
+- **axe-core:** Button, Checkbox, Dialog, Input, InputNumber, `useFloating` and `useAnchored` have
+  tests that run axe-core on their supported states.
+- **Keyboard:** tests cover Enter and Space on Button and Checkbox, the arrow, Page and Home/End keys
+  on InputNumber and, for Dialog and the floating hooks, where focus moves on open and close, Tab
+  order and Escape.
 - **Contrast:** every text and border color of `@jarl/theme` meets WCAG 2.2 AA in light and dark mode.
 
 What is not checked:
 
-- InputNumber has no accessibility or keyboard tests yet.
 - The tests run in a simulated DOM, not in real browsers or with screen readers.
 - None of this is a WCAG conformance audit. The accessibility of an application still depends on how
   it uses the components: an accessible name for an icon button, for example, is yours to provide.

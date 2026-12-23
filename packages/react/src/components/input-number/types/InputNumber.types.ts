@@ -1,0 +1,224 @@
+import type {
+  ChangeEventHandler,
+  ComponentPropsWithRef,
+  FocusEventHandler,
+  HTMLAttributes,
+  InputHTMLAttributes,
+  KeyboardEventHandler,
+  Ref,
+  RefCallback,
+} from 'react';
+
+import type { ButtonProps } from '@/components/button/types/Button.types';
+import type { RenderProp } from '@/utils/types/types';
+
+/** What changed the value. */
+export type InputNumberChangeReason =
+  /** The user typed in the field. */
+  | 'input'
+  /** Arrow keys, Page Up, Page Down, Home or End. */
+  | 'keyboard'
+  /** `InputNumberIncrement`, or `increment()` from the hook. */
+  | 'increment'
+  /** `InputNumberDecrement`, or `decrement()` from the hook. */
+  | 'decrement'
+  /** The mouse wheel, with `enableWheelChange`. */
+  | 'wheel'
+  /** The field lost focus and the value was brought within `min` and `max`. */
+  | 'blur'
+  /** The form was reset. */
+  | 'reset';
+
+export interface InputNumberChangeDetails {
+  /** The event behind the change, when there is one. */
+  event?: Event;
+  reason: InputNumberChangeReason;
+}
+
+export interface UseInputNumberProps {
+  /**
+   * The number the field starts with (uncontrolled), and the one `form.reset()` goes back to.
+   *
+   * @default null
+   */
+  defaultValue?: number | null;
+  /**
+   * Disables the field and its stepper buttons, and sets `data-disabled`. The native `disabled`
+   * attribute is used, so the value is not submitted. Combine it with `focusable` to keep it
+   * reachable with the keyboard.
+   *
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Lets the mouse wheel change the value while the field has focus and the pointer is over it.
+   *
+   * @default false
+   */
+  enableWheelChange?: boolean;
+  /**
+   * Controls whether the field takes part in keyboard focus. See `Input`.
+   */
+  focusable?: boolean;
+  /**
+   * The `id` of the form the field belongs to, when it is outside the form. The hidden input is
+   * submitted with it, and the field follows its `reset()`.
+   */
+  form?: string;
+  /**
+   * How the value is shown while the field does not have focus, with the options of
+   * `Intl.NumberFormat` (`{ style: 'currency', currency: 'EUR' }`). While editing, the plain number is
+   * shown, in the same locale and without grouping; a percentage is edited as the number it shows
+   * (15 for 0.15). The formatted text is also the `aria-valuetext`.
+   */
+  format?: Intl.NumberFormatOptions;
+  /** The `id` of the visible field. A generated one is used without it. */
+  id?: string;
+  /**
+   * Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`.
+   *
+   * @default false
+   */
+  invalid?: boolean;
+  /**
+   * How much Page Up and Page Down change the value.
+   *
+   * @default step * 10
+   */
+  largeStep?: number;
+  /**
+   * The locale the field shows and reads numbers in: its decimal and group separators, its digits
+   * and, with `format`, its currency and percent signs. Set it when the page is rendered on the
+   * server: without it, the server's HTML uses `en-US` and the field switches to the browser's
+   * locale once the page hydrates.
+   *
+   * @default the browser's locale
+   */
+  locale?: Intl.LocalesArgument;
+  /** The highest value. The arrow keys, the buttons and leaving the field stop at it. */
+  max?: number;
+  /** The lowest value. The arrow keys, the buttons and leaving the field stop at it. */
+  min?: number;
+  /**
+   * The name the number is submitted with. It goes to a hidden input that holds the plain number
+   * (`1234.5`), not to the visible field, which may show it formatted.
+   */
+  name?: string;
+  /** Called when the field loses focus, before the value is brought within `min` and `max`. */
+  onBlur?: FocusEventHandler<HTMLInputElement>;
+  /** The native `change` event of the visible field, with its text. Not called while `disabled`. */
+  onChange?: ChangeEventHandler<HTMLInputElement>;
+  /** Called when the field gets focus. */
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  /** Called on key down, before Jarl's keys: call `event.preventDefault()` to cancel a step. */
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+  /**
+   * Called with the new number, or `null` when the field is empty or its text is not a number yet
+   * (`-`, `.`). Not called while `disabled` or `readOnly`, except when the form is reset.
+   */
+  onValueChange?: (value: number | null, details: InputNumberChangeDetails) => void;
+  /** The field can be focused and its value is submitted, but it cannot be changed. */
+  readOnly?: boolean;
+  /** The ref of the visible field. */
+  ref?: Ref<HTMLInputElement>;
+  /**
+   * How much the arrow keys and the stepper buttons change the value. A step moves to the next value
+   * of the grid `min + n * step` (or `n * step` without `min`), as `<input type="number">` does. Its
+   * decimals set the precision of each step.
+   *
+   * @default 1
+   */
+  step?: number;
+  /**
+   * The number (controlled), or `null` for an empty field. Pair it with `onValueChange` to update it.
+   * Without it, the field keeps its own value.
+   */
+  value?: number | null;
+}
+
+/**
+ * Props of `InputNumber`: those of `useInputNumber`, plus every prop of a native `<input>` except
+ * `type`, `role`, the `aria-value*` it sets from the value and limits (`aria-valuetext` is yours to
+ * pass, for a unit) and the ones it handles. `ref` and `className` go to the visible `<input>`; the
+ * class is appended after `jarl-input jarl-input-number`.
+ */
+export type InputNumberProps = UseInputNumberProps &
+  Omit<
+    ComponentPropsWithRef<'input'>,
+    | keyof UseInputNumberProps
+    | 'type'
+    | 'role'
+    | 'aria-valuenow'
+    | 'aria-valuemin'
+    | 'aria-valuemax'
+    | 'checked'
+    | 'defaultChecked'
+    | 'multiple'
+    | 'accept'
+    | 'list'
+  >;
+
+/** The props `useInputNumber` returns for the hidden input. */
+export interface InputNumberHiddenInputProps {
+  disabled?: boolean;
+  form?: string;
+  name?: string;
+  type: 'hidden';
+  value: string;
+}
+
+/** What `useInputNumber` returns. */
+export interface UseInputNumberReturn {
+  /** Whether `decrement()` would change the value: not at `min`, not disabled or read-only. */
+  canDecrement: boolean;
+  /** Whether `increment()` would change the value: not at `max`, not disabled or read-only. */
+  canIncrement: boolean;
+  /** Subtracts one `step`, within `min`. */
+  decrement: () => void;
+  /** The props of the hidden input that submits the number, or `null` without `name`. */
+  hiddenInputProps: InputNumberHiddenInputProps | null;
+  /** Adds one `step`, within `max`. */
+  increment: () => void;
+  /** The props to spread on the visible `<input>`. */
+  inputProps: InputHTMLAttributes<HTMLInputElement> & {
+    'data-disabled': true | undefined;
+    'data-invalid': true | undefined;
+    ref: RefCallback<HTMLInputElement>;
+  };
+  /** The current number, or `null`. */
+  value: number | null;
+}
+
+/** What `InputNumber` registers in its `InputGroup` for the stepper parts. Internal. */
+export interface InputNumberControl {
+  canDecrement: boolean;
+  canIncrement: boolean;
+  decrement: () => void;
+  focus: () => void;
+  increment: () => void;
+  inputId: string;
+  kind: 'number';
+}
+
+/** The props a stepper part renders with, for its `render` prop. */
+export type InputNumberStepperRenderProps = HTMLAttributes<HTMLElement> & {
+  ref?: RefCallback<HTMLElement>;
+};
+
+/** Props of `InputNumberIncrement` and `InputNumberDecrement`: those of `Button`, plus `render`. */
+export interface InputNumberStepperProps extends Omit<ButtonProps, 'ref'> {
+  /**
+   * Set to `false` when `render` renders something other than a `<button>`: the part then adds the
+   * button role and keyboard. See `useButton`.
+   *
+   * @default true
+   */
+  nativeButton?: boolean;
+  /** The element rendered: the default `<button>`, or the one in `render`. */
+  ref?: Ref<HTMLElement>;
+  /**
+   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
+   * part's props merged into its own; a function gets them to spread.
+   */
+  render?: RenderProp<InputNumberStepperRenderProps>;
+}

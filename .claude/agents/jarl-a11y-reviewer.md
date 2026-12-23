@@ -50,7 +50,8 @@ pattern is a finding even when axe passes. For the primitives that exist today:
 | `Checkbox` | Checkbox (native input) | The label is associated; `indeterminate` exposes `mixed`; `required` and invalid states reach the input; nothing replaces the native input in the accessibility tree. |
 | `Dialog`, `useDialog` | Dialog (Modal), Alert Dialog | Name (`aria-labelledby` to the title, or `aria-label`), `aria-describedby`; `aria-modal` only while modal; initial focus, focus trap and wrap, focus restored on close (also when the trigger is gone); Escape closes the top dialog only; `inert` on the rest of the page; scroll lock; nested dialogs (see below). |
 | `useFloating`, `useAnchored` | Depends on the consumer (disclosure, menu, listbox, tooltip...) | The trigger's `aria-expanded` and `aria-controls` follow the open state; Escape closes one layer at a time; a press outside closes every layer it is outside of; focus is not lost when a layer closes; a non-modal layer does not trap focus. Check that the docs tell the consumer which pattern's roles they must add. |
-| `Input`, `InputNumber` | Native text input, Spinbutton | Pending migration: report problems, but do not ask for fixes that belong to the migration unless they are accessibility bugs users hit today. |
+| `Input`, `useInput`, `InputGroup` | Native text input | The `id` and the label reach the `<input>`; `aria-invalid` and the focusable disabled state; addons add no tab stops and no roles. |
+| `InputNumber`, `useInputNumber`, stepper parts | Spinbutton | `role="spinbutton"` on a text input; `aria-valuenow` (left out when empty), `aria-valuemin`/`aria-valuemax` only when finite, `aria-valuetext` with a format; arrows, Page Up/Down, Home/End; the consumer's `onKeyDown` can cancel; stepper buttons out of the tab order, named and with `aria-controls`, disabled at the limits. |
 
 A new primitive gets the same treatment: find its APG pattern first, then compare the hook against it.
 

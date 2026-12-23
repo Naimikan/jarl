@@ -1,0 +1,123 @@
+'use client';
+
+import {
+  type MouseEvent,
+  type PointerEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
+
+import { InputGroupContext } from '@/components/input/contexts/InputGroup.context';
+import { useLatest } from '@/hooks/useLatest';
+
+import type { InputNumberControl } from '../types/InputNumber.types';
+
+const HOLD_DELAY = 400;
+const HOLD_INTERVAL = 60;
+
+const getServerControl = () => null;
+
+interface UseInputNumberStepperReturn {
+  enabled: boolean;
+  handleClick: (event: MouseEvent<HTMLElement>) => void;
+  handleMouseDown: (event: MouseEvent<HTMLElement>) => void;
+  handlePointerDown: (event: PointerEvent<HTMLElement>) => void;
+  handlePointerLeave: () => void;
+  inputId: string | undefined;
+}
+
+/**
+ * The state and the press handling of a stepper part: one step on a press, then one every
+ * `HOLD_INTERVAL` while the press is held, and one step on a click from the keyboard or assistive
+ * technologies (which have no press).
+ */
+export const useInputNumberStepper = (
+  direction: 'increment' | 'decrement',
+  part: string,
+  disabled: boolean,
+): UseInputNumberStepperReturn => {
+  const group = useContext(InputGroupContext);
+
+  if (!group) {
+    throw new Error(`Jarl: ${part} must be used inside an InputGroup, next to an InputNumber.`);
+  }
+
+  const stored = useSyncExternalStore(group.control.subscribe, group.control.get, getServerControl);
+  const control = stored?.kind === 'number' ? (stored as InputNumberControl) : null;
+  const can = direction === 'increment' ? 'canIncrement' : 'canDecrement';
+  const enabled = !disabled && control !== null && control[can];
+
+  const latestControl = useLatest(control);
+  const timers = useRef<{
+    interval?: ReturnType<typeof setInterval>;
+    timeout?: ReturnType<typeof setTimeout>;
+  }>({});
+
+  const stop = useCallback(() => {
+    clearTimeout(timers.current.timeout);
+    clearInterval(timers.current.interval);
+    timers.current = {};
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop);
+  }, []);
+
+  useEffect(() => stop, [stop]);
+
+  const stepOnce = () => latestControl.current?.[direction]();
+
+  // A button disabled at the limit gets no `pointerup`, so each repeat checks the limit itself.
+  const repeat = () => {
+    if (latestControl.current?.[can]) {
+      stepOnce();
+    } else {
+      stop();
+    }
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || !enabled) {
+      return;
+    }
+
+    // Keeps the text of the field from being selected while the press is held.
+    event.preventDefault();
+
+    // On touch, focusing the field would open the virtual keyboard on every press.
+    if (event.pointerType === 'mouse') {
+      latestControl.current?.focus();
+    }
+
+    stepOnce();
+
+    stop();
+    timers.current.timeout = setTimeout(() => {
+      timers.current.interval = setInterval(repeat, HOLD_INTERVAL);
+    }, HOLD_DELAY);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+  };
+
+  // A press keeps the focus in the field.
+  const handleMouseDown = (event: MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+  };
+
+  // `detail` is 0 for a click without a press: Enter, Space, or a screen reader.
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    if (event.detail === 0) {
+      stepOnce();
+    }
+  };
+
+  return {
+    enabled,
+    handleClick,
+    handleMouseDown,
+    handlePointerDown,
+    handlePointerLeave: stop,
+    inputId: control?.inputId,
+  };
+};

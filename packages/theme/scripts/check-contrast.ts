@@ -453,6 +453,12 @@ for (const scheme of ['light', 'dark'] as const) {
     BORDER,
   );
   expectContrast(
+    `${at} separator of the stepper on page`,
+    t('--jarl-input-number-stepper-border-color'),
+    pages[scheme],
+    BORDER,
+  );
+  expectContrast(
     `${at} stepper icon pressed`,
     t('--jarl-input-number-stepper-color'),
     t('--jarl-input-number-stepper-active-bg'),
