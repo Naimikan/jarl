@@ -13,12 +13,12 @@ export const HookExample = () => {
     <div className="rating">
       <label htmlFor={inputProps.id}>Rating</label>
       <div className="rating__row">
-        <Button aria-label="One star less" disabled={!canDecrement} onClick={decrement}>
+        <Button aria-label="One star less" disabled={!canDecrement} focusable onClick={decrement}>
           −
         </Button>
         <input className="jarl-input rating__field" {...inputProps} />
         {hiddenInputProps && <input {...hiddenInputProps} />}
-        <Button aria-label="One star more" disabled={!canIncrement} onClick={increment}>
+        <Button aria-label="One star more" disabled={!canIncrement} focusable onClick={increment}>
           +
         </Button>
         <span aria-hidden="true" className="rating__stars">

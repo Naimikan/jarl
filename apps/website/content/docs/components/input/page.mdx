@@ -394,6 +394,8 @@ Jarl's CI checks these ratios on every change, so a palette below them cannot sh
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
 | 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
+| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps. |
+| Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
 
 Contrast depends on what is behind the field: the numbers assume `--jarl-color-surface` behind it (white in light mode, black in dark mode).

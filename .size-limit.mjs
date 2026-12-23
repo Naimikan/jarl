@@ -20,17 +20,17 @@ export default [
     import: '{ useFloating }',
   }),
   react('@jarl/react/input', 'components/input/index.js', '1 kB'),
-  react('@jarl/react/input-number', 'components/input-number/index.js', '4.2 kB'),
+  react('@jarl/react/input-number', 'components/input-number/index.js', '4.4 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '9.9 kB'),
+  react('@jarl/react: everything', 'index.js', '10.2 kB'),
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '5 kB',
+    limit: '5.1 kB',
     rolldown: false,
   },
   {
@@ -66,7 +66,7 @@ export default [
   {
     name: '@jarl/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
-    limit: '750 B',
+    limit: '800 B',
     rolldown: false,
   },
   {

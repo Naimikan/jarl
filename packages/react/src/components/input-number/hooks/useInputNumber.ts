@@ -235,15 +235,45 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const canDecrement = !locked && (value === null || value > min);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = sanitizeNumber(event.currentTarget.value, symbols);
+    const element = event.currentTarget;
+    const raw = element.value;
+    const text = sanitizeNumber(raw, symbols);
+    const caret = sanitizeNumber(
+      raw.slice(0, element.selectionStart ?? raw.length),
+      symbols,
+    ).length;
 
     setEditText(text);
     onChange?.(event);
+
+    // Drops the rejected characters here: when React does it, the caret jumps to the end.
+    if (text !== raw && element.value === raw) {
+      element.value = text;
+      element.setSelectionRange(caret, caret);
+    }
+
     commit(readText(text), 'input', event.nativeEvent);
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     onFocus?.(event);
+
+    const element = event.currentTarget;
+    const text = plainText(value);
+
+    // Tab selects the text, and a change of the text loses the selection: what is typed next would
+    // be added to the number instead of replacing it.
+    if (element.value !== text) {
+      const selected =
+        element.selectionStart === 0 && element.selectionEnd === element.value.length;
+
+      element.value = text;
+
+      if (selected) {
+        element.select();
+      }
+    }
+
     setFocused(true);
   };
 
@@ -267,13 +297,15 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
     onKeyDown,
     (event) => {
-      // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS).
+      // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS,
+      // Shift+Home selects).
       if (
         locked ||
         event.nativeEvent.isComposing ||
         event.altKey ||
         event.ctrlKey ||
-        event.metaKey
+        event.metaKey ||
+        event.shiftKey
       ) {
         return;
       }
@@ -394,11 +426,13 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     return () => group.control.set(null);
   }, [group, control]);
 
+  const outOfRange = value !== null && (value < min || value > max);
+
   const fieldProps = useInput<HTMLInputElement>({
     ...rest,
     disabled,
     focusable,
-    invalid,
+    invalid: invalid || outOfRange,
     readOnly,
     ref: mergedRef,
     onChange: handleChange,

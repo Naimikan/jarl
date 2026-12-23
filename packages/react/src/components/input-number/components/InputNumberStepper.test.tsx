@@ -148,11 +148,70 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
   it('leave the focus where it is on touch, so the virtual keyboard stays closed', () => {
     render(<Stepper defaultValue={0} />);
 
-    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'touch' });
+    const increment = getButton('Increase');
+
+    fireEvent.pointerDown(increment, { button: 0, pointerType: 'touch' });
+    expect(getField().value).toBe('0');
+
+    fireEvent.pointerUp(increment, { pointerType: 'touch' });
+    // Touch leaves the button when the finger is lifted, before the click.
+    fireEvent.pointerLeave(increment, { pointerType: 'touch' });
+    fireEvent.click(increment, { detail: 1 });
 
     expect(getField().value).toBe('1');
     expect(document.activeElement).not.toBe(getField());
   });
+
+  it.each(['touch', 'pen'])('do not step when a %s press turns into a scroll', (pointerType) => {
+    render(<Stepper defaultValue={0} />);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType });
+    fireEvent.pointerCancel(getButton('Increase'), { pointerType });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(getField().value).toBe('0');
+  });
+
+  it('repeat while a touch is held, and do not step again when it is released', () => {
+    render(<Stepper defaultValue={0} />);
+
+    const increment = getButton('Increase');
+
+    fireEvent.pointerDown(increment, { button: 0, pointerType: 'touch' });
+    for (const ms of [400, 60, 60]) {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    }
+    expect(getField().value).toBe('2');
+
+    fireEvent.pointerUp(increment, { pointerType: 'touch' });
+    fireEvent.click(increment, { detail: 1 });
+
+    expect(getField().value).toBe('2');
+  });
+
+  it.each(['mouse', 'touch'])(
+    'step once when assistive technologies send a %s press and a click with no detail',
+    (pointerType) => {
+      render(<Stepper defaultValue={5} />);
+
+      const increment = getButton('Increase');
+
+      fireEvent.pointerDown(increment, { button: 0, pointerType });
+      fireEvent.pointerUp(increment, { pointerType });
+      fireEvent.click(increment, { detail: 0 });
+      expect(getField().value).toBe('6');
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      fireEvent.click(increment, { detail: 0 });
+      expect(getField().value).toBe('7');
+    },
+  );
 
   it('run no handler and do not step while you disable them', () => {
     const onPointerDown = vi.fn();

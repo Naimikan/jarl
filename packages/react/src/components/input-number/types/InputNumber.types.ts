@@ -75,7 +75,8 @@ export interface UseInputNumberProps {
   /** The `id` of the visible field. A generated one is used without it. */
   id?: string;
   /**
-   * Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`.
+   * Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`. A value out of `min`
+   * and `max` sets them too.
    *
    * @default false
    */

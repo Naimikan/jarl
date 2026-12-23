@@ -2,6 +2,7 @@
   .jarl-input,
   .jarl-input-group {
     box-sizing: border-box;
+    max-inline-size: 100%;
     min-block-size: var(--jarl-input-height, 2.5rem);
     font: inherit;
     color: var(--jarl-input-color);
@@ -37,6 +38,7 @@
 
     > .jarl-input {
       flex: 1;
+      min-inline-size: 3rem;
       min-block-size: auto;
       background-color: transparent;
       border: none;
@@ -55,12 +57,11 @@
 
   .jarl-input-group-addon {
     display: flex;
-    flex-shrink: 0;
     gap: var(--jarl-input-addon-gap, 0.25rem);
     align-items: center;
     padding-inline: var(--jarl-input-px, 0.75rem);
     color: var(--jarl-input-addon-color);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     cursor: default;
 
     /* A smaller button, inset from the frame, so its border does not run into the group's. */
@@ -134,5 +135,18 @@
     --jarl-input-disabled-bg: var(--jarl-color-surface-disabled);
     --jarl-input-disabled-border-color: var(--jarl-color-border-disabled);
     --jarl-input-focus-outline-color: var(--jarl-color-focus);
+  }
+
+  /* The system colors replace the ones above, so the states need another sign. */
+  @media (forced-colors: active) {
+    :root {
+      --jarl-input-disabled-color: GrayText;
+      --jarl-input-disabled-border-color: GrayText;
+    }
+
+    .jarl-input[data-invalid]:not(.jarl-input-group > *),
+    .jarl-input-group:has(> .jarl-input[data-invalid]) {
+      border-style: dashed;
+    }
   }
 }

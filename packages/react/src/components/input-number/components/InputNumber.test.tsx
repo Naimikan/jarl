@@ -98,6 +98,19 @@ describe('InputNumber', () => {
   });
 
   describe('typing', () => {
+    it('keeps the caret in place when it drops a character', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={34} locale="en-US" />);
+
+      const field = getField();
+
+      field.focus();
+      fireEvent.input(field, { target: { value: '3x4', selectionStart: 2, selectionEnd: 2 } });
+
+      expect(field.value).toBe('34');
+      expect(field.selectionStart).toBe(1);
+      expect(field.selectionEnd).toBe(1);
+    });
+
     it('reports the number, and null while it is not a number yet', () => {
       const onValueChange = vi.fn();
 
@@ -298,6 +311,17 @@ describe('InputNumber', () => {
       expect(getField().value).toBe('1');
     });
 
+    it('leaves Shift with a key to the text field, which selects', () => {
+      render(<InputNumber aria-label="Quantity" defaultValue={5} locale="en-US" max={9} min={1} />);
+
+      for (const key of ['Home', 'End', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']) {
+        // `true`: the browser's own action is not prevented.
+        expect(fireEvent.keyDown(getField(), { key, shiftKey: true })).toBe(true);
+      }
+
+      expect(getField().value).toBe('5');
+    });
+
     it("runs the consumer's onKeyDown first, and lets it cancel the step", () => {
       render(
         <InputNumber
@@ -371,6 +395,26 @@ describe('InputNumber', () => {
   });
 
   describe('format', () => {
+    it('keeps the text selected when the focus selects it, so typing replaces the number', () => {
+      render(
+        <InputNumber
+          aria-label="Price"
+          defaultValue={1234.5}
+          format={{ style: 'currency', currency: 'EUR' }}
+          locale="en-US"
+        />,
+      );
+
+      const field = getField();
+
+      field.select();
+      fireEvent.focus(field);
+
+      expect(field.value).toBe('1234.5');
+      expect(field.selectionStart).toBe(0);
+      expect(field.selectionEnd).toBe(6);
+    });
+
     const euros = { style: 'currency', currency: 'EUR' } as const;
 
     it('shows the formatted value without focus and the plain number while editing', () => {
