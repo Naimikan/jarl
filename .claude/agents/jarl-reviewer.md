@@ -34,6 +34,6 @@ as a test that fails.
 ## Report
 
 Write in Spanish, since the user reads it. First what is wrong, from most to least severe: `file:line`, what
-happens and when, the evidence, the fix, and the test that would catch it again, or why none can. Then at
-most five suggestions, one line each. Report everything that matters now, since there is no second round, and
-leave out what you checked and found right. If nothing is wrong, say so in one line.
+happens and when, the evidence, the fix and, for a bug, the test that would catch it again, or why none
+can. Then at most five suggestions, one line each. Report everything that matters now, since there is no
+second round, and leave out what you checked and found right. If nothing is wrong, say so in one line.

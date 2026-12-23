@@ -101,7 +101,8 @@ A new primitive gets the same treatment: find its APG pattern first, then compar
 ### Tests and docs
 
 - Tests cover the APG keyboard model key by key, not only the axe check, and they cover the states that
-  matter: go through "States to cover" in CONVENTIONS.md and point out the ones no test or story renders.
+  matter: go through "States to cover" in CONVENTIONS.md, point out the ones that need a story or a test
+  and have none, and list the ones only a browser can check under "Not verified".
 - A test that expects a violation (as Button's missing name) documents what the consumer must do; that
   is fine.
 - The docs page `## Accessibility` section matches the source and the tests: the pattern, the keyboard
