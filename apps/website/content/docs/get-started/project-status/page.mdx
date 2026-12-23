@@ -1,0 +1,68 @@
+import { JARL_VERSION } from '@/lib/version';
+
+# Project status
+
+What is published, what is tested, and when Jarl is not the right choice yet.
+
+## Release
+
+> [!WARNING]
+> **Not on npm yet.** The first release will publish `@jarl/react` and `@jarl/theme` as
+> <code>{JARL_VERSION}</code>. Follow [Releases](/docs/releases) for it.
+
+Both packages are released together and always share a version number. Until 1.0, a minor version can
+include breaking changes; the [release notes](/docs/releases) say what changed.
+
+## Browser support
+
+Some components rely on newer platform features: see
+[Browser support](/docs/get-started/installation#browser-support) in Installation for the versions and
+what happens in older browsers.
+
+## Accessibility
+
+Button, Checkbox and Dialog follow the WAI-ARIA Authoring Practices pattern for their widget type.
+What is checked on every change:
+
+- **axe-core:** Button, Checkbox, Dialog, `useFloating` and `useAnchored` have tests that run axe-core
+  on their supported states.
+- **Keyboard:** tests cover Enter and Space on Button and Checkbox and, for Dialog and the floating
+  hooks, where focus moves on open and close, Tab order and Escape.
+- **Contrast:** every text and border color of `@jarl/theme` meets WCAG 2.2 AA in light and dark mode.
+
+What is not checked:
+
+- Input and InputNumber have no accessibility or keyboard tests yet.
+- The tests run in a simulated DOM, not in real browsers or with screen readers.
+- None of this is a WCAG conformance audit. The accessibility of an application still depends on how
+  it uses the components: an accessible name for an icon button, for example, is yours to provide.
+
+## Tests and CI
+
+Every pull request runs these checks in
+[GitHub Actions](https://github.com/Naimikan/jarl/blob/main/.github/workflows/ci.yml):
+
+- Lint and formatting.
+- Build and typecheck of both packages, and the tests of `@jarl/react`, including server rendering
+  and the contract between the class names it renders and the ones `@jarl/theme` styles.
+- Contrast of the theme colors.
+- The published packages: their entry points and types resolve under `bundler` and `node16` (ESM)
+  module resolution.
+- Bundle size of each entry point, and that importing one component from the root entry leaves the
+  rest out.
+
+## When not to use Jarl
+
+Jarl may not fit your project yet if:
+
+- You need React 18 or earlier: `@jarl/react` needs React 19.2 or later.
+- You support browsers older than the ones in [Browser support](/docs/get-started/installation#browser-support).
+- You need a component Jarl does not have yet: the sidebar lists every one there is.
+- You need a stable API today: until 1.0, minor versions can include breaking changes.
+
+## License and contributing
+
+Jarl is released under the [MIT License](https://github.com/Naimikan/jarl/blob/main/LICENSE). To
+report a bug or propose a change, read the
+[contributing guide](https://github.com/Naimikan/jarl/blob/main/CONTRIBUTING.md). To report a
+security issue, follow the [security policy](https://github.com/Naimikan/jarl/blob/main/SECURITY.md).
