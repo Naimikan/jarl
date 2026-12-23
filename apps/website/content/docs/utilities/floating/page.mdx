@@ -214,6 +214,56 @@ The hook waits for the animations and transitions of the element before hiding i
 
 Animations of the elements inside, and animations that repeat forever, are not awaited: a spinner inside does not keep the element open.
 
+### Using with other libraries
+
+Menus, selects and popovers from other libraries are often rendered at the end of `<body>` through a portal. When one opens from inside a floating element, or one from [`useAnchored`](/docs/utilities/anchored), things go wrong:
+
+- A press inside it lands outside the floating element, which closes.
+- It is placed with `z-index`, and the floating element is in the top layer, above any `z-index`: it shows under the floating element where they overlap, and under a modal [`Dialog`](/docs/components/dialog#using-with-other-libraries) it is hidden.
+- With `closeOnFocusOut`, focus moving into it closes the floating element too.
+
+Render that portal inside the floating element instead. Libraries usually let you choose the portal's container; in Radix, it is the `container` prop of `Portal`:
+
+```tsx
+const [element, setElement] = useState<HTMLElement | null>(null);
+const floating = useFloating();
+
+return (
+  <div {...floating.getFloatingProps({ ref: setElement })}>
+    <Select.Root>
+      <Select.Trigger>…</Select.Trigger>
+      <Select.Portal container={element}>
+        <Select.Content>…</Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  </div>
+);
+```
+
+When the portal cannot move, control `open` and ignore the presses that land inside the other library's content, found here by an attribute Radix sets on the wrapper of its positioned content. Radix does not document that attribute, so it can change; a class or attribute of your own on the content is safer when the library lets you set one. This covers presses only, not `focus-out`, and the content still shows under the floating element where they overlap:
+
+```tsx
+const [open, setOpen] = useState(false);
+const floating = useFloating({
+  open,
+  onOpenChange: (next, { event, reason }) => {
+    const target = event?.target;
+
+    if (
+      reason === 'outside-press' &&
+      target instanceof Element &&
+      target.closest('[data-radix-popper-content-wrapper]')
+    ) {
+      return;
+    }
+
+    setOpen(next);
+  },
+});
+```
+
+When the other library's layer is on top and its Escape handler calls `event.preventDefault()`, as Radix does, Escape closes only that layer. Without that, Escape is left to the other layer only when it is a native modal `<dialog>` or popover: see [Keyboard interactions](#keyboard-interactions).
+
 ## Theming
 
 Style the element with your own CSS. The browser's default styles for a popover center it in the viewport with a border and a padding; replace them as you need. A hidden popover has `display: none`, so set your `display` on `:popover-open`:
@@ -253,6 +303,7 @@ Focus goes back right away, not after the exit animation, and the element is `in
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`. Use [`Dialog`](/docs/components/dialog) for that.
 - The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/utilities/anchored).
 - With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element.
+- A floating element rendered inside another library's popover or dialog can close with it on Escape: a library that closes its layer on Escape before Jarl sees the key (Radix listens in the capture phase) closes its own layer first, and the floating element goes with it.
 - In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
 
 ## API reference
