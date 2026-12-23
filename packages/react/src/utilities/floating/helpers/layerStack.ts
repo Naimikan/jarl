@@ -65,24 +65,67 @@ const getRegistry = (): Registry => {
   return host[REGISTRY_KEY];
 };
 
-/** `contains` that also looks through shadow roots, for a layer rendered inside a web component. */
-const containsComposed = (parent: Node, child: Node): boolean => {
-  let node: Node | null = child;
+/**
+ * `contains` along the flat tree, for a layer rendered inside a web component: up through shadow hosts,
+ * and through the slot that shows a light DOM node.
+ */
+const containsComposed = (parent: Node, child: Node | null): boolean => {
+  let node = child;
 
-  while (node) {
-    if (parent.contains(node)) {
-      return true;
-    }
-
-    const root = node.getRootNode();
-
-    node = 'host' in root ? (root as ShadowRoot).host : null;
+  while (node && node !== parent) {
+    node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null;
   }
 
-  return false;
+  return node !== null;
 };
 
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
+
+// Whether a dialog or popover that Jarl did not open is above the top layer, so Escape is the browser's
+// or its library's to handle. A modal `<dialog>` makes everything outside it inert, so a layer outside
+// one is below it, wherever the focus is: a click on its text leaves the focus on the body. A popover is
+// above when it holds the focus, unless the layer is rendered inside it, the focus is on the layer or its
+// trigger, or the layer only shows on hover or focus, as a tooltip. The tag name leaves out fullscreen
+// elements, which also match `:modal`. Where a browser or a test DOM has no modal dialogs or no Popover
+// API, the matching selector may not be valid.
+const isBelowForeignLayer = (
+  registry: Registry,
+  layer: Layer,
+  event: Event,
+  document: Document,
+): boolean => {
+  const path = event.composedPath();
+  const isForeign = (element: Element) =>
+    !(
+      registry.layers.some((each) => each.element === element) ||
+      containsComposed(element, layer.element)
+    );
+
+  if (
+    typeof globalThis.HTMLDialogElement?.prototype.showModal === 'function' &&
+    [...document.querySelectorAll('dialog'), ...path].some(
+      (target) =>
+        (target as Element).localName === 'dialog' &&
+        (target as Element).matches(':modal') &&
+        isForeign(target as Element),
+    )
+  ) {
+    return true;
+  }
+
+  const index =
+    typeof HTMLElement.prototype.showPopover === 'function'
+      ? path.findIndex((target) => (target as Element).matches?.(':popover-open'))
+      : -1;
+  const popover = path[index] as Element | undefined;
+
+  return (
+    !!popover &&
+    !layer.isTransient() &&
+    isForeign(popover) &&
+    !layer.contains(path.slice(0, index), event)
+  );
+};
 
 const installListeners = (registry: Registry, document: Document): (() => void) => {
   // The layers a press closes, from the top down: every layer it is outside of, as the browser's light
@@ -174,7 +217,8 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
       event.key !== 'Escape' ||
       event.isComposing ||
       event.defaultPrevented ||
-      !layer?.isDismissable('escape')
+      !layer?.isDismissable('escape') ||
+      isBelowForeignLayer(registry, layer, event, document)
     ) {
       return;
     }

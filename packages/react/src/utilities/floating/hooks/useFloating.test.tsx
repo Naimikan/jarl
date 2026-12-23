@@ -66,6 +66,49 @@ const Nested = () => {
   );
 };
 
+// A native dialog opened from inside the element, as another library's would be.
+const WithDialogInside = () => {
+  const { getFloatingProps } = useFloating({ defaultOpen: true });
+
+  return (
+    <div data-testid="a" {...getFloatingProps()}>
+      <dialog>
+        <button type="button">In dialog</button>
+      </dialog>
+    </div>
+  );
+};
+
+// The element opened from inside a native dialog.
+const InsideDialog = () => {
+  const { getFloatingProps } = useFloating({ defaultOpen: true });
+
+  return (
+    <dialog>
+      <button type="button">In dialog</button>
+      <div data-testid="a" {...getFloatingProps()}>
+        <button type="button">Inside a</button>
+      </div>
+    </dialog>
+  );
+};
+
+// The trigger inside a popover that Jarl did not open, and the element rendered outside it.
+const TriggerInPopover = () => {
+  const { getFloatingProps, getTriggerProps } = useFloating({ defaultOpen: true });
+
+  return (
+    <>
+      <div popover="auto">
+        <button {...getTriggerProps()} type="button">
+          Trigger
+        </button>
+      </div>
+      <div data-testid="a" {...getFloatingProps()} />
+    </>
+  );
+};
+
 // "child" is rendered inside "parent", as a menu inside a panel.
 const ParentAndChild = ({
   onChildOpenChange,
@@ -560,6 +603,123 @@ describe('useFloating', () => {
       fireEvent.keyDown(inside, { key: 'Escape' });
 
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    describe('with dialogs and popovers that Jarl did not open', () => {
+      const appended: Element[] = [];
+
+      afterEach(() => {
+        for (const each of appended.splice(0)) {
+          each.remove();
+        }
+      });
+
+      const append = (element: Element) => {
+        appended.push(element);
+        document.body.append(element);
+      };
+
+      const pressEscape = (target: Element) => !fireEvent.keyDown(target, { key: 'Escape' });
+
+      const showDialog = () => {
+        const dialog = document.querySelector('dialog') as HTMLDialogElement;
+
+        dialog.showModal();
+
+        return dialog;
+      };
+
+      it('leaves Escape to a dialog on top that has the focus', () => {
+        render(<WithDialogInside />);
+        showDialog();
+
+        const prevented = pressEscape(screen.getByText('In dialog'));
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+        expect(prevented).toBe(false);
+      });
+
+      it('closes an element opened from inside a dialog, with the focus in the dialog', () => {
+        render(<InsideDialog />);
+        showDialog();
+
+        const prevented = pressEscape(screen.getByText('In dialog'));
+
+        expect(screen.getByTestId('a').dataset.state).toBe('closed');
+        expect(prevented).toBe(true);
+      });
+
+      it('closes an element opened from inside a dialog, with the focus in the element', () => {
+        render(<InsideDialog />);
+        showDialog();
+
+        pressEscape(screen.getByText('Inside a'));
+
+        expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      });
+
+      it('leaves Escape to another popover that has the focus', () => {
+        render(<Floating defaultOpen label="a" />);
+
+        const popover = document.createElement('div');
+        const button = document.createElement('button');
+
+        popover.popover = 'auto';
+        popover.append(button);
+        append(popover);
+        popover.showPopover();
+
+        const prevented = pressEscape(button);
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+        expect(prevented).toBe(false);
+      });
+
+      it('leaves Escape to a dialog inside a shadow root', () => {
+        render(<Floating defaultOpen label="a" />);
+
+        const host = document.createElement('div');
+        const dialog = document.createElement('dialog');
+        const button = document.createElement('button');
+
+        host.attachShadow({ mode: 'open' }).append(dialog);
+        dialog.append(button);
+        append(host);
+        dialog.showModal();
+
+        pressEscape(button);
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+      });
+
+      it('leaves Escape to a modal dialog above it, with the focus on the body', () => {
+        render(<WithDialogInside />);
+        showDialog();
+
+        const prevented = pressEscape(document.body);
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+        expect(prevented).toBe(false);
+      });
+
+      it('closes an element whose trigger is inside another popover', () => {
+        render(<TriggerInPopover />);
+        (document.querySelector('[popover="auto"]') as HTMLElement).showPopover();
+
+        const prevented = pressEscape(screen.getByText('Trigger'));
+
+        expect(screen.getByTestId('a').dataset.state).toBe('closed');
+        expect(prevented).toBe(true);
+      });
+
+      it('closes as before once the dialog closes', () => {
+        render(<WithDialogInside />);
+        showDialog().close();
+
+        pressEscape(screen.getByText('In dialog'));
+
+        expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      });
     });
 
     it('shares the stack with other copies of Jarl on the page', () => {

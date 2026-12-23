@@ -1,12 +1,17 @@
 import { afterEach, beforeEach } from 'vitest';
 
 /**
- * happy-dom has no Popover API. While a test runs, `showPopover` and `hidePopover` keep the shown state
- * on the element and `:popover-open` matches it, as in the browser. Call it at the top of a test file.
+ * happy-dom has no Popover API, and its dialogs never match `:modal`. While a test runs, `showPopover`
+ * and `hidePopover` keep the shown state on the element and `:popover-open` matches it, and a dialog
+ * opened with `showModal` matches `:modal` until it closes, as in the browser. Call it at the top of a
+ * test file.
  */
 export const stubPopoverApi = (): void => {
   const shown = new WeakSet<Element>();
+  const modal = new WeakSet<Element>();
   const originalMatches = Element.prototype.matches;
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  const originalClose = HTMLDialogElement.prototype.close;
   // Kept for when happy-dom has the API: the stub must put it back, not delete it.
   const originalShow = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover');
   const originalHide = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidePopover');
@@ -26,13 +31,38 @@ export const stubPopoverApi = (): void => {
     HTMLElement.prototype.hidePopover = function hidePopover() {
       shown.delete(this);
     };
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      originalShowModal.call(this);
+      modal.add(this);
+    };
+    HTMLDialogElement.prototype.close = function close(returnValue?: string) {
+      modal.delete(this);
+      originalClose.call(this, returnValue);
+    };
+    const matchesOne = (element: Element, selector: string) => {
+      if (selector === ':popover-open') {
+        return shown.has(element);
+      }
+
+      if (selector === ':modal') {
+        return modal.has(element);
+      }
+
+      return originalMatches.call(element, selector);
+    };
+
     Element.prototype.matches = function matches(this: Element, selector: string) {
-      return selector === ':popover-open' ? shown.has(this) : originalMatches.call(this, selector);
+      // Split only the lists of these two: a comma can also be inside `:is()`.
+      return /:popover-open|:modal/.test(selector)
+        ? selector.split(',').some((each) => matchesOne(this, each.trim()))
+        : originalMatches.call(this, selector);
     } as typeof originalMatches;
   });
 
   afterEach(() => {
     Element.prototype.matches = originalMatches;
+    HTMLDialogElement.prototype.showModal = originalShowModal;
+    HTMLDialogElement.prototype.close = originalClose;
     restore('showPopover', originalShow);
     restore('hidePopover', originalHide);
   });

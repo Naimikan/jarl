@@ -335,7 +335,7 @@ A closed dialog is a hidden popover. If your CSS sets `display` on it, set it on
 | Key | Action |
 | --- | --- |
 | `Tab` / `Shift+Tab` | Moves focus to the next or previous control in the dialog. In a modal dialog it wraps from the last to the first and back, and never reaches the page. |
-| `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. |
+| `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the dialog, Escape is left to it, as in [`useFloating`](/docs/utilities/floating#keyboard-interactions). |
 | `Enter` / `Space` | On the trigger, opens the dialog, or closes a non-modal one (behind a modal dialog the trigger is inert). On a `DialogClose`, closes the dialog. |
 
 In a modal dialog, Tab stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
