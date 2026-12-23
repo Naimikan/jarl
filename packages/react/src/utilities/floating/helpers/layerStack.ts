@@ -12,7 +12,10 @@ export type UserDismissReason = 'escape' | 'outside-press';
 export type DismissReason = UserDismissReason | 'parent-close';
 
 export interface Layer {
-  /** Whether the event happened inside the layer: its element and, for anchored layers, the trigger. */
+  /**
+   * Whether the event happened inside the layer: its element, its trigger, and for a press, what its
+   * `closeOnOutsidePress` function turns down.
+   */
   contains: (path: EventTarget[], event: Event) => boolean;
   /**
    * Asks the layer to close. It may decline, from `onOpenChange`: the layer stays, and the press still

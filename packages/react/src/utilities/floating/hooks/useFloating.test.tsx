@@ -992,6 +992,83 @@ describe('useFloating', () => {
     });
   });
 
+  describe('closeOnOutsidePress as a function', () => {
+    // Another library's content, rendered at the end of the body through a portal.
+    const appendPortal = () => {
+      const portal = document.createElement('div');
+
+      portal.className = 'portal';
+      document.body.append(portal);
+
+      return portal;
+    };
+
+    const insidePortal = (event: PointerEvent) => !(event.target as Element).closest?.('.portal');
+
+    afterEach(() => {
+      for (const portal of document.querySelectorAll('.portal')) {
+        portal.remove();
+      }
+    });
+
+    it('counts a press it turns down as inside: neither the element nor the ones below close', () => {
+      render(
+        <>
+          <Floating defaultOpen label="a" />
+          <Floating closeOnOutsidePress={insidePortal} defaultOpen label="b" />
+        </>,
+      );
+
+      pressOutside(appendPortal());
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+
+      pressOutside();
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+    });
+
+    it('keeps pointer cancellation: a press that starts or ends in the content closes nothing', () => {
+      render(<Floating closeOnOutsidePress={insidePortal} defaultOpen label="a" />);
+
+      const portal = appendPortal();
+
+      fireEvent.pointerDown(portal, { pointerType: 'mouse' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.pointerUp(portal, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('gets the pointer event of the press', () => {
+      const closeOnOutsidePress = vi.fn(() => true);
+
+      render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
+      pressOutside();
+
+      expect(closeOnOutsidePress).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'pointerup' }),
+      );
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+
+    it('is not asked about Escape', () => {
+      const closeOnOutsidePress = vi.fn(() => false);
+
+      render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(closeOnOutsidePress).not.toHaveBeenCalled();
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+  });
+
   describe('closeOnFocusOut', () => {
     const renderWithElsewhere = (props: UseFloatingProps) =>
       render(
@@ -1035,6 +1112,23 @@ describe('useFloating', () => {
       });
 
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('asks a function where focus went', () => {
+      const closeOnFocusOut = vi.fn((target: Element) => target.textContent !== 'Elsewhere');
+
+      renderWithElsewhere({ closeOnFocusOut });
+
+      fireEvent.blur(screen.getByText('Inside a'), {
+        relatedTarget: screen.getByText('Elsewhere'),
+      });
+
+      expect(closeOnFocusOut).toHaveBeenCalledWith(screen.getByText('Elsewhere'));
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: document.body });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
   });
 

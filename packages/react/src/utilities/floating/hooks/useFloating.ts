@@ -165,7 +165,8 @@ export const useFloatingInternal = (
     if (
       !(closeOnFocusOut && open && next instanceof Node) ||
       element?.contains(next) ||
-      trigger?.contains(next)
+      trigger?.contains(next) ||
+      (typeof closeOnFocusOut === 'function' && !closeOnFocusOut(next as Element))
     ) {
       return;
     }
@@ -174,7 +175,7 @@ export const useFloatingInternal = (
   };
 
   const isDismissable = useEffectEvent((reason: UserDismissReason) =>
-    reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
+    reason === 'escape' ? closeOnEscape : closeOnOutsidePress !== false,
   );
 
   // A press closes a parent and the child inside it in one commit: the parent's cleanup would ask the
@@ -188,7 +189,11 @@ export const useFloatingInternal = (
   const containsPath = useEffectEvent(
     (path: EventTarget[], event: Event) =>
       (element !== null && path.includes(element) && !isOnBackdrop(element, path, event)) ||
-      (trigger !== null && path.includes(trigger)),
+      (trigger !== null && path.includes(trigger)) ||
+      // By type, not `instanceof`: an iframe's events come from another realm.
+      (typeof closeOnOutsidePress === 'function' &&
+        event.type.startsWith('pointer') &&
+        !closeOnOutsidePress(event as PointerEvent)),
   );
 
   const isTransient = useEffectEvent(() => isTransientOption());

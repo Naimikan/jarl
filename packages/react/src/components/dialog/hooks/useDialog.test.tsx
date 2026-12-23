@@ -327,6 +327,37 @@ describe('useDialog', () => {
     expect(screen.getByTestId('dialog').dataset.state).toBe('closed');
   });
 
+  it('counts a press that closeOnOutsidePress turns down as inside', () => {
+    render(
+      <>
+        <main>Page</main>
+        <Dialog
+          closeOnOutsidePress={(event) => !(event.target as Element).closest('.portal')}
+          defaultOpen
+          modal={false}
+        />
+      </>,
+    );
+
+    // Another library's content, mounted at the end of the body after the dialog opened.
+    const portal = document.createElement('div');
+
+    portal.className = 'portal';
+    document.body.append(portal);
+
+    fireEvent.pointerDown(portal, { pointerType: 'mouse' });
+    fireEvent.pointerUp(portal, { pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('open');
+
+    fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'mouse' });
+    fireEvent.pointerUp(screen.getByText('Page'), { pointerType: 'mouse' });
+
+    expect(dialog().dataset.state).toBe('closed');
+
+    portal.remove();
+  });
+
   it('stays open when the controlled open state does not change', () => {
     const onOpenChange = vi.fn();
 

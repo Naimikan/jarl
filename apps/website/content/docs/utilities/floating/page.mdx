@@ -136,7 +136,7 @@ The order is shared by every floating element on the page, wherever it is render
 
 Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press`, `focus-out` (with `closeOnFocusOut`), `parent-close` (an element that contains it closed) or `programmatic` (a call to `setOpen`), with the event when there is one.
 
-An element that turns down an `outside-press` this way stays open, but the click still closes the elements below it. To keep those open too, turn off `closeOnOutsidePress`.
+An element that turns down an `outside-press` this way stays open, but the click still closes the elements below it. To keep those open too, turn off `closeOnOutsidePress`, or pass it a function that returns `false` for that click.
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -152,7 +152,7 @@ const floating = useFloating({
 
 ### Closing only on request
 
-Turn off `closeOnEscape` and `closeOnOutsidePress` for an element that needs an answer, and close it from a button inside. While it is the last one opened, it also keeps the elements below it open.
+Turn off `closeOnEscape` and `closeOnOutsidePress` for an element that needs an answer, and close it from a button inside. While it is the last one opened, it also keeps the elements below it open. To keep it open only for some presses, pass a function to `closeOnOutsidePress` instead: see [Using with other libraries](#using-with-other-libraries).
 
 ```tsx
 const floating = useFloating({ closeOnEscape: false, closeOnOutsidePress: false });
@@ -240,25 +240,15 @@ return (
 );
 ```
 
-When the portal cannot move, control `open` and ignore the presses that land inside the other library's content, found here by an attribute Radix sets on the wrapper of its positioned content. Radix does not document that attribute, so it can change; a class or attribute of your own on the content is safer when the library lets you set one. This covers presses only, not `focus-out`, and the content still shows under the floating element where they overlap:
+When the portal cannot move, pass a function to `closeOnOutsidePress` that turns down the presses inside the other library's content, and, if you use `closeOnFocusOut`, one to it too for the focus moves into it. A press turned down counts as inside the element, so the floating elements below it stay open too: match only the other library's content, never a container the page also lives in, or no press closes them. A function in `closeOnFocusOut` turns that option on; and focus that later leaves the other library's content for the page does not reach the floating element, which then stays open. Here the content is found by an attribute Radix sets on the wrapper of its positioned content; Radix does not document it, so it can change, and a class or attribute of your own on the content is safer when the library lets you set one. The content still shows under the floating element where they overlap:
 
 ```tsx
-const [open, setOpen] = useState(false);
+const inOtherLibrary = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('[data-radix-popper-content-wrapper]') !== null;
+
 const floating = useFloating({
-  open,
-  onOpenChange: (next, { event, reason }) => {
-    const target = event?.target;
-
-    if (
-      reason === 'outside-press' &&
-      target instanceof Element &&
-      target.closest('[data-radix-popper-content-wrapper]')
-    ) {
-      return;
-    }
-
-    setOpen(next);
-  },
+  closeOnFocusOut: (target) => !inOtherLibrary(target),
+  closeOnOutsidePress: (event) => !inOtherLibrary(event.target),
 });
 ```
 
@@ -292,6 +282,8 @@ The hook moves focus into the element when it opens only with [`initialFocus`](#
 
 Focus goes back right away, not after the exit animation, and the element is `inert` while it fades out: it no longer takes focus, clicks or the attention of a screen reader.
 
+Focus that a `closeOnFocusOut` function lets move into another library's content is outside the element: Tab moves through that content as the other library decides.
+
 ### Left to you
 
 - A role and an accessible name for the element: `role="dialog"` with `aria-labelledby`, `aria-label` on a `<section>`...
@@ -302,7 +294,7 @@ Focus goes back right away, not after the exit animation, and the element is `in
 
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`. Use [`Dialog`](/docs/components/dialog) for that.
 - The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/utilities/anchored).
-- With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element.
+- With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element. A function in `closeOnFocusOut` can turn that move down.
 - A floating element rendered inside another library's popover or dialog can close with it on Escape: a library that closes its layer on Escape before Jarl sees the key (Radix listens in the capture phase) closes its own layer first, and the floating element goes with it.
 - In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
 

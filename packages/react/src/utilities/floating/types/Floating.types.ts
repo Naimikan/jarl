@@ -24,11 +24,14 @@ export interface UseFloatingProps {
   /**
    * Whether the element closes when focus moves out of it and its trigger, as with Tab past its last
    * control. An open element that focus has left stays on top of the page with no easy way back to it
-   * from the keyboard. Focus that leaves the window does not count.
+   * from the keyboard. Focus that leaves the window does not count. A function turns it on and decides
+   * for each move: it gets the element that takes focus, and returning `false` keeps the element open,
+   * as for focus that moves into another library's content rendered through a portal. Focus that later
+   * leaves that content does not reach the element, which then stays open.
    *
    * @default false
    */
-  closeOnFocusOut?: boolean;
+  closeOnFocusOut?: boolean | ((target: Element) => boolean);
   /**
    * Whether the element closes on a press outside it, with the main button. The press counts when it
    * ends, and only if it also started outside, so moving away before releasing cancels it (WCAG 2.5.2),
@@ -36,9 +39,17 @@ export interface UseFloatingProps {
    * floating element it is outside of, from the last opened down, and stops at the first one it is
    * inside, at a modal dialog, which closes alone, and at one where this option is `false`.
    *
+   * A function decides for each press: returning `false` counts the press as inside the element, so it
+   * closes neither the element nor the ones below it (unless the element only shows on hover or focus,
+   * as a tooltip, which a press inside does not keep the others open for), as for a press in another
+   * library's content rendered through a portal. Return `false` only for that content, never for a
+   * container the page also lives in, or no press closes the element and the ones below it. It runs when the press starts and when
+   * it ends, so keep it free of side effects. In a shadow root, `event.target` is the host: read the
+   * target from `event.composedPath()`.
+   *
    * @default true
    */
-  closeOnOutsidePress?: boolean;
+  closeOnOutsidePress?: boolean | ((event: PointerEvent) => boolean);
   /**
    * Whether the element starts open (uncontrolled). It is open from the first render, so it does not
    * move focus in with `initialFocus` nor call `onOpened`.

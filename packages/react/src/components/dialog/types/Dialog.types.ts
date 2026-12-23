@@ -44,10 +44,14 @@ export interface UseDialogProps {
    * Whether a press outside the dialog, on its backdrop included, closes it. A modal dialog closes
    * alone, one per press; a dialog with `modal={false}` closes along with the floating elements on
    * top of it, as they do. An alert dialog asks for a decision, so it does not close this way unless you set it.
+   * A function decides for each press, as in `useFloating`: returning `false` counts the press as
+   * inside the dialog, as for a press in another library's content rendered through a portal. Use it
+   * with `modal={false}`: a modal dialog leaves that content outside its focus trap, so render the
+   * content inside the dialog instead.
    *
    * @default true, false with role="alertdialog"
    */
-  closeOnOutsidePress?: boolean;
+  closeOnOutsidePress?: boolean | ((event: PointerEvent) => boolean);
   /**
    * Whether the dialog starts open (uncontrolled). It is open from the first render, so it does not
    * move focus in nor call `onOpened`.
