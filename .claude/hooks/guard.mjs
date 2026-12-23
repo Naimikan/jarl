@@ -113,7 +113,7 @@ if (tool === 'Bash') {
   for (const part of withoutText(args.command ?? '').split(/&&|\|\||[\n;|&()]/)) {
     const line = part
       .trim()
-      .replace(/^(?:\w+=\S*\s+)+/, '')
+      .replace(/^(?:(?:\w+=\S*|time|env|timeout\s+\S+)\s+)+/, '')
       .replace(/\s\d?[<>].*$/, '');
 
     const [, dir] = line.match(/^cd\s+(\S+)/) ?? [];
