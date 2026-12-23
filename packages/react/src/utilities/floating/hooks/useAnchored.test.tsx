@@ -514,6 +514,15 @@ describe('useAnchored', () => {
     }
   });
 
+  it('passes a closeOnOutsidePress function on to the stack', () => {
+    render(<Anchored closeOnOutsidePress={() => false} defaultOpen />);
+
+    fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+    fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+    expect(state()).toBe('open');
+  });
+
   describe('disabled', () => {
     it('does not open from the trigger', () => {
       render(<Anchored disabled openOn={['click', 'hover', 'focus']} />);

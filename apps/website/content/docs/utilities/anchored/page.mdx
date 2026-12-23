@@ -302,6 +302,7 @@ When the trigger is scrolled out of view, the browser hides the element. If focu
 - The trigger must be in view when the element opens with focus inside, from `setOpen` or `initialFocus`: otherwise it closes at once with the reason `anchor-hidden`.
 - The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
 - The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
+- Another library's menu or select opened from inside the element, through a portal, closes it on a press and shows under it. See [Using with other libraries](/docs/utilities/floating#using-with-other-libraries).
 
 ## API reference
 

@@ -143,6 +143,7 @@ export const useFloatingInternal = (
   // trigger first would make a screen reader announce the trigger for nothing. Behind a modal the
   // page is inert, so the press focuses nothing and focus goes back as after Escape.
   const closedByOutsidePressRef = useRef(false);
+  const focusLetOutRef = useRef(false);
   const announceOpenedRef = useRef(false);
 
   const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
@@ -157,24 +158,48 @@ export const useFloatingInternal = (
 
   const setOpen = (next: boolean) => requestOpenChange(next, { reason: 'programmatic' });
 
+  const isOwn = (node: Node) => element?.contains(node) || trigger?.contains(node);
+
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     const next = event.relatedTarget;
 
     // No next target: focus left the window, or went to the body after a press, which is handled as
-    // a press outside.
-    if (
-      !(closeOnFocusOut && open && next instanceof Node) ||
-      element?.contains(next) ||
-      trigger?.contains(next)
-    ) {
+    // a press outside. A blur that React brings up from a portal it rendered is not the element's:
+    // with a `closeOnFocusOut` function, `onFocusMovedOn` follows that focus instead.
+    if (!(closeOnFocusOut && open && next instanceof Node && isOwn(event.target)) || isOwn(next)) {
+      return;
+    }
+
+    if (typeof closeOnFocusOut === 'function' && !closeOnFocusOut(next as Element)) {
+      focusLetOutRef.current = true;
+
       return;
     }
 
     requestOpenChange(false, { event: event.nativeEvent, reason: 'focus-out' });
   };
 
+  // Focus that a `closeOnFocusOut` function let out into another library's content leaves no blur of
+  // the element's own behind it. Close once it moves from there to something the function accepts.
+  const onFocusMovedOn = useEffectEvent((event: globalThis.FocusEvent) => {
+    // At the document, the target is the host of a shadow root that holds focus: own if the element
+    // holds either the host or, when it lives in that shadow root too, the node itself.
+    const to = event.target as Element;
+
+    if (isOwn(to) || isOwn(event.composedPath()[0] as Node)) {
+      focusLetOutRef.current = false;
+    } else if (
+      focusLetOutRef.current &&
+      typeof closeOnFocusOut === 'function' &&
+      closeOnFocusOut(to)
+    ) {
+      focusLetOutRef.current = false;
+      requestOpenChange(false, { event, reason: 'focus-out' });
+    }
+  });
+
   const isDismissable = useEffectEvent((reason: UserDismissReason) =>
-    reason === 'escape' ? closeOnEscape : closeOnOutsidePress,
+    reason === 'escape' ? closeOnEscape : closeOnOutsidePress !== false,
   );
 
   // A press closes a parent and the child inside it in one commit: the parent's cleanup would ask the
@@ -188,7 +213,11 @@ export const useFloatingInternal = (
   const containsPath = useEffectEvent(
     (path: EventTarget[], event: Event) =>
       (element !== null && path.includes(element) && !isOnBackdrop(element, path, event)) ||
-      (trigger !== null && path.includes(trigger)),
+      (trigger !== null && path.includes(trigger)) ||
+      // By type, not `instanceof`: an iframe's events come from another realm.
+      (typeof closeOnOutsidePress === 'function' &&
+        event.type.startsWith('pointer') &&
+        !closeOnOutsidePress(event as PointerEvent)),
   );
 
   const isTransient = useEffectEvent(() => isTransientOption());
@@ -327,6 +356,23 @@ export const useFloatingInternal = (
 
     return lockDocumentScroll(element.ownerDocument);
   }, [element, scrollLocked]);
+
+  const followsFocus = open && typeof closeOnFocusOut === 'function';
+
+  useEffect(() => {
+    if (!(element && followsFocus)) {
+      return;
+    }
+
+    const { ownerDocument } = element;
+
+    ownerDocument.addEventListener('focusin', onFocusMovedOn);
+
+    return () => {
+      focusLetOutRef.current = false;
+      ownerDocument.removeEventListener('focusin', onFocusMovedOn);
+    };
+  }, [element, followsFocus]);
 
   useEffect(() => {
     if (!(element && open && modal)) {

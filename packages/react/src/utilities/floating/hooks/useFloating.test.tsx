@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef, type Ref, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { lockDocumentScroll } from '../helpers/layerStack';
@@ -240,6 +241,29 @@ const pressOutside = (target: Element = document.body, pointerType = 'mouse') =>
   fireEvent.pointerDown(target, { pointerType });
   fireEvent.pointerUp(target, { pointerType });
 };
+
+function PortalInside({ onOpenChange }: Pick<UseFloatingProps, 'onOpenChange'>) {
+  const floating = useFloating({
+    closeOnFocusOut: (target) => !target.closest('.portal'),
+    defaultOpen: true,
+    onOpenChange,
+  });
+
+  return (
+    <>
+      <div {...floating.getFloatingProps()} data-testid="a">
+        <button type="button">Inside</button>
+        {createPortal(
+          <div className="portal">
+            <button type="button">In the portal</button>
+          </div>,
+          document.body,
+        )}
+      </div>
+      <button type="button">Elsewhere</button>
+    </>
+  );
+}
 
 describe('useFloating', () => {
   it('renders a manual popover with an id, closed by default', () => {
@@ -992,6 +1016,83 @@ describe('useFloating', () => {
     });
   });
 
+  describe('closeOnOutsidePress as a function', () => {
+    // Another library's content, rendered at the end of the body through a portal.
+    const appendPortal = () => {
+      const portal = document.createElement('div');
+
+      portal.className = 'portal';
+      document.body.append(portal);
+
+      return portal;
+    };
+
+    const insidePortal = (event: PointerEvent) => !(event.target as Element).closest?.('.portal');
+
+    afterEach(() => {
+      for (const portal of document.querySelectorAll('.portal')) {
+        portal.remove();
+      }
+    });
+
+    it('counts a press it turns down as inside: neither the element nor the ones below close', () => {
+      render(
+        <>
+          <Floating defaultOpen label="a" />
+          <Floating closeOnOutsidePress={insidePortal} defaultOpen label="b" />
+        </>,
+      );
+
+      pressOutside(appendPortal());
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+      expect(screen.getByTestId('b').dataset.state).toBe('open');
+
+      pressOutside();
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(screen.getByTestId('b').dataset.state).toBe('closed');
+    });
+
+    it('keeps pointer cancellation: a press that starts or ends in the content closes nothing', () => {
+      render(<Floating closeOnOutsidePress={insidePortal} defaultOpen label="a" />);
+
+      const portal = appendPortal();
+
+      fireEvent.pointerDown(portal, { pointerType: 'mouse' });
+      fireEvent.pointerUp(document.body, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      fireEvent.pointerUp(portal, { pointerType: 'mouse' });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('gets the pointer event of the press', () => {
+      const closeOnOutsidePress = vi.fn(() => true);
+
+      render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
+      pressOutside();
+
+      expect(closeOnOutsidePress).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'pointerup' }),
+      );
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+
+    it('is not asked about Escape', () => {
+      const closeOnOutsidePress = vi.fn(() => false);
+
+      render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(closeOnOutsidePress).not.toHaveBeenCalled();
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+    });
+  });
+
   describe('closeOnFocusOut', () => {
     const renderWithElsewhere = (props: UseFloatingProps) =>
       render(
@@ -1035,6 +1136,113 @@ describe('useFloating', () => {
       });
 
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('follows focus that a function let into other content, and closes once it reaches the page', () => {
+      const onOpenChange = vi.fn();
+
+      renderWithElsewhere({
+        closeOnFocusOut: (target) => !target.closest('.portal'),
+        onOpenChange,
+      });
+
+      const portal = document.createElement('div');
+      const first = document.createElement('button');
+      const second = document.createElement('button');
+
+      portal.className = 'portal';
+      portal.append(first, second);
+      document.body.append(portal);
+
+      try {
+        fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: first });
+        fireEvent.focusIn(first, { relatedTarget: screen.getByText('Inside a') });
+        fireEvent.focusIn(second, { relatedTarget: first });
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+        // Back to the trigger, as a select does when it closes: still open.
+        fireEvent.focusIn(screen.getByText('Toggle a'), { relatedTarget: second });
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+        fireEvent.blur(screen.getByText('Toggle a'), { relatedTarget: first });
+        fireEvent.focusIn(first, { relatedTarget: screen.getByText('Toggle a') });
+        fireEvent.focusIn(screen.getByText('Elsewhere'), { relatedTarget: first });
+
+        expect(screen.getByTestId('a').dataset.state).toBe('closed');
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).toHaveBeenCalledWith(
+          false,
+          expect.objectContaining({ reason: 'focus-out' }),
+        );
+      } finally {
+        portal.remove();
+      }
+    });
+
+    it('closes once, when React brings the blur of a portal it rendered up to the element', () => {
+      const onOpenChange = vi.fn();
+
+      render(<PortalInside onOpenChange={onOpenChange} />);
+
+      const inPortal = screen.getByText('In the portal');
+      const elsewhere = screen.getByText('Elsewhere');
+
+      act(() => screen.getByText('Inside').focus());
+      act(() => inPortal.focus());
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      act(() => elsewhere.focus());
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not close for focus that reaches the other content from the page, not from the element', () => {
+      renderWithElsewhere({ closeOnFocusOut: (target) => !target.closest('.portal') });
+
+      const portal = document.createElement('div');
+      const inPortal = document.createElement('button');
+
+      portal.className = 'portal';
+      portal.append(inPortal);
+      document.body.append(portal);
+
+      try {
+        fireEvent.focusIn(inPortal, { relatedTarget: screen.getByText('Elsewhere') });
+        fireEvent.focusIn(screen.getByText('Elsewhere'), { relatedTarget: inPortal });
+
+        expect(screen.getByTestId('a').dataset.state).toBe('open');
+      } finally {
+        portal.remove();
+      }
+    });
+
+    it('does not close for focus that moves around the page, outside the element', () => {
+      renderWithElsewhere({ closeOnFocusOut: () => true });
+
+      fireEvent.focusIn(screen.getByText('Elsewhere'), { relatedTarget: document.body });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+    });
+
+    it('asks a function where focus went', () => {
+      const closeOnFocusOut = vi.fn((target: Element) => target.textContent !== 'Elsewhere');
+
+      renderWithElsewhere({ closeOnFocusOut });
+
+      fireEvent.blur(screen.getByText('Inside a'), {
+        relatedTarget: screen.getByText('Elsewhere'),
+      });
+
+      expect(closeOnFocusOut).toHaveBeenCalledWith(screen.getByText('Elsewhere'));
+      expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: document.body });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
     });
   });
 
