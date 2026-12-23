@@ -103,7 +103,7 @@ const floating = useFloating({ initialFocus: searchRef });
 
 ### Nested elements
 
-Floating elements close in the reverse order they opened. Escape closes the last one opened, and so does a click outside it, even when the click lands on an element opened before it. Each key press or click closes one, so the user always knows what is going to close. The same goes for a floating element inside a [`Dialog`](/docs/components/dialog): Escape or a click outside closes the floating element first, and the dialog on the next one.
+Escape closes the last floating element opened, one per key press, so the user always knows what is going to close. A click closes every element it is outside of, from the last opened down, and stops at the first one it lands in: a click on the first panel closes the second, and a click on the page closes both. Browsers close popovers the same way (`popover="auto"`). A modal [`Dialog`](/docs/components/dialog) stops it: a click outside a floating element inside a dialog closes the floating element, and the dialog on the next click.
 
 <Example preview={<NestedExample />}>
 
@@ -135,6 +135,8 @@ The order is shared by every floating element on the page, wherever it is render
 ### Controlled
 
 Pass `open` and update it from `onOpenChange`. The second argument tells why the element should change: `escape`, `outside-press`, `focus-out` (with `closeOnFocusOut`), `parent-close` (an element that contains it closed) or `programmatic` (a call to `setOpen`), with the event when there is one.
+
+An element that turns down an `outside-press` this way stays open, but the click still closes the elements below it. To keep those open too, turn off `closeOnOutsidePress`.
 
 ```tsx
 const [open, setOpen] = useState(false);

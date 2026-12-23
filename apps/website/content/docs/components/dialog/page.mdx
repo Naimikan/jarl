@@ -210,7 +210,7 @@ With `modal={false}` the page stays usable: it is not inert, Tab leaves the dial
 
 ### Nested dialogs
 
-A dialog can open another one: put the inner `Dialog` inside the outer `DialogContent`. Escape and presses outside close the dialog on top first, and focus goes back to the trigger in the dialog below. Each dialog has its own backdrop.
+A dialog can open another one: put the inner `Dialog` inside the outer `DialogContent`. Escape and presses outside close the dialog on top first, and focus goes back to the trigger in the dialog below. Dialogs with `modal={false}` close like [floating elements](/docs/utilities/floating#nested-elements): a press outside both closes both. Each dialog has its own backdrop.
 
 Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a screen reader. A confirmation is the usual exception, as in this example.
 

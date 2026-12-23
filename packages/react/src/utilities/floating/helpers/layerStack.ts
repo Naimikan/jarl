@@ -14,7 +14,10 @@ export type DismissReason = UserDismissReason | 'parent-close';
 export interface Layer {
   /** Whether the event happened inside the layer: its element and, for anchored layers, the trigger. */
   contains: (path: EventTarget[], event: Event) => boolean;
-  /** Asks the layer to close. It may decline: the layer stays and blocks the layers below. */
+  /**
+   * Asks the layer to close. It may decline, from `onOpenChange`: the layer stays, and the press still
+   * reaches the layers below. A layer that is not dismissable blocks them instead.
+   */
   dismiss: (reason: DismissReason, event?: Event) => void;
   /** The floating element. A layer whose element is inside another one closes with it. */
   element: Element;
@@ -82,26 +85,31 @@ const containsComposed = (parent: Node, child: Node): boolean => {
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
 
 const installListeners = (registry: Registry, document: Document): (() => void) => {
-  // The layers a press is outside of, from the top down. A press goes on to the layer below only
-  // past a transient one: otherwise a tooltip open on top would keep a menu below it from closing.
+  // The layers a press closes, from the top down: every layer it is outside of, as the browser's light
+  // dismiss of popovers does, down to the first one it is inside. A press inside a transient layer does
+  // not count, so a tooltip on top does not keep a menu below it open. A modal closes alone, one press
+  // per dialog: a press outside a layer on top of it stops there, and nothing goes past it, since the
+  // page under it is inert.
   const outsideOf = (event: Event): Layer[] => {
     const path = event.composedPath();
     const outside: Layer[] = [];
 
     for (const layer of registry.layers.slice().reverse()) {
-      const transient = layer.isTransient();
-
       if (layer.contains(path, event)) {
-        if (transient) {
+        if (layer.isTransient()) {
           continue;
         }
 
         break;
       }
 
+      if (layer.modal && outside.some((each) => !each.isTransient())) {
+        break;
+      }
+
       outside.push(layer);
 
-      if (!transient) {
+      if (layer.modal) {
         break;
       }
     }
@@ -189,8 +197,9 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
 };
 
 /**
- * Puts a layer on top of the stack. Escape and presses outside only reach the layer on top, so nested
- * layers close one at a time, last opened first. Returns the function that removes it.
+ * Puts a layer on top of the stack. Escape only reaches the layer on top, so it closes layers one at a
+ * time, last opened first; a press closes every layer it is outside of, from the top down. Returns the
+ * function that removes it.
  */
 export const pushLayer = (layer: Layer): (() => void) => {
   const registry = getRegistry();
