@@ -493,6 +493,27 @@ describe('useAnchored', () => {
     }
   });
 
+  it('closes a tooltip on Escape while another popover has the focus', () => {
+    render(<Anchored openOn="hover" />);
+    hover(trigger());
+
+    const popover = document.createElement('div');
+    const button = document.createElement('button');
+
+    popover.popover = 'auto';
+    popover.append(button);
+    document.body.append(popover);
+    popover.showPopover();
+
+    try {
+      fireEvent.keyDown(button, { key: 'Escape' });
+
+      expect(state()).toBe('closed');
+    } finally {
+      popover.remove();
+    }
+  });
+
   describe('disabled', () => {
     it('does not open from the trigger', () => {
       render(<Anchored disabled openOn={['click', 'hover', 'focus']} />);

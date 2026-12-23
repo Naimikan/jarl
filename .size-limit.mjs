@@ -26,10 +26,10 @@ const react = (name, path, limit, extra = {}) => ({
 export default [
   react('@jarl/react/button', 'components/button/index.js', '750 B'),
   react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
-  react('@jarl/react/dialog', 'components/dialog/index.js', '4.5 kB'),
-  react('@jarl/react/floating', 'utilities/floating/index.js', '4.2 kB'),
+  react('@jarl/react/dialog', 'components/dialog/index.js', '4.6 kB'),
+  react('@jarl/react/floating', 'utilities/floating/index.js', '4.35 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
-  react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '2.7 kB', {
+  react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '2.85 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl/react/input', 'components/input/index.js', '3.2 kB'),

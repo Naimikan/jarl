@@ -234,7 +234,7 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 | Key | Action |
 | --- | --- |
-| `Escape` | Closes the last floating element opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. Escape does nothing while an input method (IME) is composing text, so it only cancels the composition. |
+| `Escape` | Closes the last floating element opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. Escape does nothing while an input method (IME) is composing text, so it only cancels the composition. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the floating element, Escape is left to it. A modal `<dialog>` is above unless the floating element is rendered inside it; inside a shadow root, it is only found while focus is inside it. A popover is above while focus is inside it, unless the floating element is rendered inside it, focus is on the floating element or its trigger, or the floating element opened on hover or focus. Dialogs that other libraries render outside the top layer are not detected. |
 
 ### Focus
 
