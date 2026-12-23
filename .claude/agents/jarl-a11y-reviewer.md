@@ -101,7 +101,7 @@ A new primitive gets the same treatment: find its APG pattern first, then compar
 ### Tests and docs
 
 - Tests cover the APG keyboard model key by key, not only the axe check, and they cover the states that
-  matter (open, nested, disabled, indeterminate). Point out states no test renders.
+  matter: go through "States to cover" in CONVENTIONS.md and point out the ones no test or story renders.
 - A test that expects a violation (as Button's missing name) documents what the consumer must do; that
   is fine.
 - The docs page `## Accessibility` section matches the source and the tests: the pattern, the keyboard
@@ -125,6 +125,6 @@ Write in Spanish, since the user reads it. Group findings into:
 3. **Recommendation**: good practice that goes beyond AA or makes the consumer's job easier. At most five.
 
 Within each group, from most to least severe. Each finding has `file:line`, who it affects (keyboard,
-screen reader, low vision, touch, cognitive), the fix, and the test that would catch it again. Then list
-what was not verified. Report everything that matters now, since there is no second round, and leave out
-what you checked and found right. If nothing is wrong, say so in one line.
+screen reader, low vision, touch, cognitive), the fix, and the test that would catch it again, or why
+none can. Then list what was not verified. Report everything that matters now, since there is no second
+round, and leave out what you checked and found right. If nothing is wrong, say so in one line.

@@ -20,8 +20,8 @@ caller names something else. Read the touched files whole, not only the diff, an
   docs, the JSDoc and the comments against the source and the tests.
 - State: a value read too late, a race between two events, an effect that syncs what could be computed, the
   disabled, controlled and unmounted cases.
-- Tests: a name that promises more than the test checks, a behavior no test covers, a component missing from
-  `ssr.test.tsx` or `theme-contract.test.tsx`.
+- Tests: a bug fix with no test that fails without it, a name that promises more than the test
+  checks, a behavior no test covers, a component missing from `ssr.test.tsx` or `theme-contract.test.tsx`.
 - CSS: a rule with no effect, a focus ring clipped by `overflow`, a color that fails in dark mode.
 - Leftovers of a rename or a removal, anywhere in the repo.
 - Breaking changes the author did not call out: a prop, a `jarl-*` class, a `data-*` attribute or value, the
@@ -34,6 +34,6 @@ as a test that fails.
 ## Report
 
 Write in Spanish, since the user reads it. First what is wrong, from most to least severe: `file:line`, what
-happens and when, the evidence, and the fix. Then at most five suggestions, one line each. Report everything
-that matters now, since there is no second round, and leave out what you checked and found right. If nothing
-is wrong, say so in one line.
+happens and when, the evidence, the fix, and the test that would catch it again, or why none can. Then at
+most five suggestions, one line each. Report everything that matters now, since there is no second round, and
+leave out what you checked and found right. If nothing is wrong, say so in one line.

@@ -42,8 +42,10 @@ pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch m
 2. **Keep it accessible.** Interactive components follow the
    [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
    keyboard operable and have tests for it, including an axe-core check.
-3. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
-4. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme` (not needed until the first
+3. **Start a bug fix with a failing test.** If no test in the repo can see the bug (they run without CSS
+   or layout), say in the pull request how you checked the fix.
+4. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
+5. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme` (not needed until the first
    release reaches npm):
 
    ```bash
