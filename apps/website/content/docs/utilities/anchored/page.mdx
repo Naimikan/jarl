@@ -300,7 +300,7 @@ When the trigger is scrolled out of view, the browser hides the element. If focu
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
 - An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
 - The trigger must be in view when the element opens with focus inside, from `setOpen` or `initialFocus`: otherwise it closes at once with the reason `anchor-hidden`.
-- The element is placed against the viewport. It cannot be kept inside a container, as a micro frontend may want.
+- The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
 - The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
 
 ## API reference
