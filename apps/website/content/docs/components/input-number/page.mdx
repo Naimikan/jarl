@@ -207,13 +207,13 @@ The values are the numbers, `1234.5` and `0.15`, and those are what the form sub
 
 `locale` sets how the field writes and reads numbers, with or without `format`: the decimal separator, the digits, and the group separator it reads in what is typed (and shows with a `format`). Without it, the field follows the browser's locale.
 
-<Example preview={<div className="input-number-example"><label htmlFor="locale-weight">Weight (kg)</label><InputNumber defaultValue={2.5} id="locale-weight" locale="es-ES" min={0} name="weight" step={0.05} /><label htmlFor="locale-price">Price</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="locale-price" locale="de-DE" min={0} name="price" step={0.01} /></div>}>
+<Example preview={<div className="input-number-example"><label htmlFor="locale-weight">Weight in kg (es-ES)</label><InputNumber defaultValue={2.5} id="locale-weight" locale="es-ES" min={0} name="weight" step={0.05} /><label htmlFor="locale-price">Price (de-DE)</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="locale-price" locale="de-DE" min={0} name="price" step={0.01} /></div>}>
 
 ```tsx
-<label htmlFor="weight">Weight (kg)</label>
+<label htmlFor="weight">Weight in kg (es-ES)</label>
 <InputNumber defaultValue={2.5} id="weight" locale="es-ES" min={0} name="weight" step={0.05} />
 
-<label htmlFor="price">Price</label>
+<label htmlFor="price">Price (de-DE)</label>
 <InputNumber
   defaultValue={1234.5}
   format={{ style: 'currency', currency: 'EUR' }}
