@@ -26,8 +26,8 @@ export interface UseFloatingProps {
    * control. An open element that focus has left stays on top of the page with no easy way back to it
    * from the keyboard. Focus that leaves the window does not count. A function turns it on and decides
    * for each move: it gets the element that takes focus, and returning `false` keeps the element open,
-   * as for focus that moves into another library's content rendered through a portal. Focus that later
-   * leaves that content does not reach the element, which then stays open.
+   * as for focus that moves into another library's content rendered through a portal. The hook follows
+   * focus from there, and the element closes once it moves on to something the function accepts.
    *
    * @default false
    */
