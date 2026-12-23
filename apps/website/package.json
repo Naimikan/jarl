@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "pnpm -w devbuild",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "postbuild": "pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
