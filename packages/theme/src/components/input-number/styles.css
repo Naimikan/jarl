@@ -1,39 +1,85 @@
 @layer jarl {
-  .jarl-input-number__stepper {
-    display: flex;
-    flex-direction: column;
-    border-inline-start: var(--jarl-input-border-width, 1px) var(--jarl-input-border-style, solid)
-      var(--jarl-input-number-stepper-border-color);
+  .jarl-input-number-increment,
+  .jarl-input-number-decrement {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--jarl-input-number-stepper-size, 2rem);
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--jarl-input-number-stepper-color);
+    appearance: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    background-color: transparent;
+    border: none;
 
-    .jarl-input-number__stepper-button {
-      display: inline-flex;
-      flex: 1;
-      align-items: center;
-      justify-content: center;
-      inline-size: var(--jarl-input-number-stepper-size, 1.5rem);
-      padding: 0;
-      margin: 0;
-      color: var(--jarl-input-number-stepper-color);
-      appearance: none;
-      cursor: pointer;
-      background-color: transparent;
-      border: none;
+    &:focus-visible {
+      outline: var(--jarl-input-focus-outline-width, 2px)
+        var(--jarl-input-focus-outline-style, solid) var(--jarl-input-focus-outline-color);
+      outline-offset: -2px;
+    }
 
-      &:disabled {
-        color: var(--jarl-input-number-stepper-disabled-color);
-        cursor: not-allowed;
-      }
+    &:is(:disabled, [data-disabled]) {
+      color: var(--jarl-input-number-stepper-disabled-color);
+      cursor: not-allowed;
+    }
 
-      @media (hover: hover) {
-        &:not(:disabled):hover {
-          background-color: var(--jarl-input-number-stepper-hover-bg);
-        }
-      }
-
-      &:not(:disabled):active {
-        background-color: var(--jarl-input-number-stepper-active-bg);
+    @media (hover: hover) {
+      &:not(:disabled, [data-disabled]):hover {
+        background-color: var(--jarl-input-number-stepper-hover-bg);
       }
     }
+
+    &:not(:disabled, [data-disabled]):active {
+      background-color: var(--jarl-input-number-stepper-active-bg);
+    }
+  }
+
+  /* An addon of stepper buttons fills the height of the group, with a line towards the field. */
+  .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement)) {
+    gap: 0;
+    align-items: stretch;
+    padding: 0;
+    border-color: var(--jarl-input-number-stepper-border-color);
+    border-style: var(--jarl-input-border-style, solid);
+    border-width: 0;
+
+    /* Before the field or after it: the hidden input of `InputNumber` sits between them. */
+    &:has(~ .jarl-input) {
+      border-inline-end-width: var(--jarl-input-border-width, 1px);
+    }
+
+    .jarl-input ~ & {
+      border-inline-start-width: var(--jarl-input-border-width, 1px);
+    }
+
+    > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+      + :is(.jarl-input-number-increment, .jarl-input-number-decrement) {
+      border-inline-start: var(--jarl-input-border-width, 1px) var(--jarl-input-border-style, solid)
+        var(--jarl-input-number-stepper-border-color);
+    }
+  }
+
+  .jarl-input-number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Next to a stepper addon, the field keeps its padding: the line separates them. */
+  .jarl-input-group
+    > .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement))
+    ~ .jarl-input {
+    padding-inline-start: var(--jarl-input-px, 0.75rem);
+  }
+
+  .jarl-input-group
+    > .jarl-input:has(
+      ~ .jarl-input-group-addon > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+    ) {
+    padding-inline-end: var(--jarl-input-px, 0.75rem);
   }
 
   :root {

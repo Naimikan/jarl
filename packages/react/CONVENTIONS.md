@@ -2,9 +2,6 @@
 
 Button is the reference implementation. Every new component follows the same rules.
 
-`InputNumber` predates these rules and is being migrated; [AGENTS.md](../../AGENTS.md) lists where it
-still differs. Do not copy it.
-
 ## Layers
 
 1. **Hook** (`useX`): behavior, state and ARIA. Returns props to spread on an element. Public.
@@ -16,8 +13,10 @@ still differs. Do not copy it.
 1. Every part renders **one** element, spreads `...rest`, forwards `ref` and merges `className`.
    Exception: a form control with a label as `children` (`Checkbox`) wraps itself in a fixed `<label>`
    with its own `jarl-<name>-label` class. That label takes no props: `ref`, `className` and the rest
-   still go to the control. A root that only holds state for its parts (`Dialog`) renders no element
-   and takes no `ref` or `className`.
+   still go to the control. A form control whose visible value is not the submitted one
+   (`InputNumber`, which may show `1.234,50 €`) renders an `<input type="hidden">` beside it, with
+   the `name` and the plain value; it takes no other props. A root that only holds state for its
+   parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler runs.
 3. Do not reimplement what the browser already does. Keyboard logic only runs when the hook is told

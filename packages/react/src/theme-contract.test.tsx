@@ -6,6 +6,7 @@ import { Button, useButton } from './components/button';
 import { Checkbox, useCheckbox } from './components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
 import { Input, InputGroup, InputGroupAddon, useInput } from './components/input';
+import { InputNumber, InputNumberDecrement, InputNumberIncrement } from './components/input-number';
 import { stubPopoverApi } from './utilities/floating/hooks/popover.test-utils';
 
 stubPopoverApi();
@@ -412,6 +413,101 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input', inputContract())).toEqual([]);
+    });
+  });
+
+  describe('InputNumber', () => {
+    const inputNumberContract = () =>
+      renderStates({
+        default: <InputNumber aria-label="Quantity" />,
+        disabled: <InputNumber aria-label="Quantity" disabled />,
+        invalid: <InputNumber aria-label="Quantity" invalid />,
+        'with stepper buttons': (
+          <InputGroup>
+            <InputNumber aria-label="Quantity" defaultValue={1} min={1} />
+            <InputGroupAddon>
+              <InputNumberDecrement />
+              <InputNumberIncrement />
+            </InputGroupAddon>
+          </InputGroup>
+        ),
+      });
+
+    it('renders the classes and data attributes the theme styles', () => {
+      expect(inputNumberContract()).toMatchInlineSnapshot(`
+        {
+          "default": {
+            "className": "jarl-input jarl-input-number",
+            "data": {},
+          },
+          "disabled": {
+            "className": "jarl-input jarl-input-number",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "invalid": {
+            "className": "jarl-input jarl-input-number",
+            "data": {
+              "data-invalid": "true",
+            },
+          },
+          "with stepper buttons": {
+            "children": [
+              {
+                "className": "jarl-input jarl-input-number",
+                "data": {},
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "className": "",
+                            "data": {},
+                          },
+                        ],
+                        "className": "",
+                        "data": {},
+                      },
+                    ],
+                    "className": "jarl-input-number-decrement",
+                    "data": {
+                      "data-disabled": "true",
+                    },
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "className": "",
+                            "data": {},
+                          },
+                        ],
+                        "className": "",
+                        "data": {},
+                      },
+                    ],
+                    "className": "jarl-input-number-increment",
+                    "data": {},
+                  },
+                ],
+                "className": "jarl-input-group-addon",
+                "data": {},
+              },
+            ],
+            "className": "jarl-input-group",
+            "data": {},
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('input-number', inputNumberContract())).toEqual([]);
     });
   });
 });

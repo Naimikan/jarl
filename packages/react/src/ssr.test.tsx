@@ -13,7 +13,13 @@ import {
   DialogTitle,
   useDialog,
 } from './components/dialog';
-import { Input, InputGroup, InputGroupAddon, InputNumber, useInput } from './components/input';
+import { Input, InputGroup, InputGroupAddon, useInput } from './components/input';
+import {
+  InputNumber,
+  InputNumberDecrement,
+  InputNumberIncrement,
+  useInputNumber,
+} from './components/input-number';
 import { useAnchored, useFloating } from './utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
@@ -21,6 +27,10 @@ const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save<
 const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Accept</div>;
 
 const TextArea = () => <textarea aria-label="Comment" {...useInput<HTMLTextAreaElement>({})} />;
+
+const HookNumber = () => (
+  <input aria-label="Rating" {...useInputNumber({ defaultValue: 1 }).inputProps} />
+);
 
 const FloatingExample = ({ defaultOpen }: { defaultOpen: boolean }) => (
   <div {...useFloating({ defaultOpen }).getFloatingProps()}>Panel</div>
@@ -69,7 +79,31 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
   ],
   ['useCheckbox on a non-native element', <NonNativeCheckbox key="c" />, 'role="checkbox"'],
   ['Input', <Input key="i" name="name" />, 'jarl-input'],
-  ['InputNumber', <InputNumber key="i" name="amount" />, 'jarl-input'],
+  ['InputNumber', <InputNumber aria-label="Amount" key="i" name="amount" />, 'role="spinbutton"'],
+  [
+    'InputNumber formatted, with a hidden input',
+    <InputNumber
+      aria-label="Price"
+      defaultValue={2}
+      format={{ style: 'currency', currency: 'EUR' }}
+      key="i"
+      locale="en-US"
+      name="price"
+    />,
+    'value="2"',
+  ],
+  [
+    'InputNumber with stepper buttons',
+    <InputGroup key="i">
+      <InputNumber aria-label="Quantity" defaultValue={1} />
+      <InputGroupAddon>
+        <InputNumberDecrement />
+        <InputNumberIncrement />
+      </InputGroupAddon>
+    </InputGroup>,
+    'jarl-input-number-increment',
+  ],
+  ['useInputNumber', <HookNumber key="i" />, 'aria-valuenow="1"'],
   [
     'InputGroup with an addon',
     <InputGroup key="i">

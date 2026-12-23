@@ -38,8 +38,7 @@ pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch m
 
 1. **Read the conventions.** [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) has the rules
    for components, the structure of their documentation page and a checklist. `Button` is the reference
-   implementation: when in doubt, do what it does. `InputNumber` predates those rules and is being
-   migrated, so do not copy it.
+   implementation: when in doubt, do what it does.
 2. **Keep it accessible.** Interactive components follow the
    [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
    keyboard operable and have tests for it, including an axe-core check.

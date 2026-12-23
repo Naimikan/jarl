@@ -1,27 +1,31 @@
-import { InputNumber } from '@jarl/react/input';
+import { InputGroup, InputGroupAddon } from '@jarl/react/input';
+import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl/react/input-number';
 
-import { PreviewBox } from '@/components/ui/PreviewBox';
+import { ControlledExample } from './ControlledExample';
+import { HookExample } from './HookExample';
 
-import { DisplayFormatterExample } from './DisplayFormatterExample';
-import { CustomControlsExample } from './CustomControlsExample';
+import './InputNumberExamples.css';
 
 # InputNumber
 
-> [!NOTE]
-> **This page is incomplete.** It shows examples only: the anatomy, accessibility notes and API
-> reference are not written yet.
+A field for a number. `InputNumber` is headless: it renders a native text `<input>` with the `spinbutton` role and ships no styles.
 
-A number field with the `spinbutton` role. The arrow keys change its value by `step`, and Home and End jump to `min` and `max` when they are set.
+The arrow keys change the value by `step`, Page Up and Page Down by a larger step, and Home and End jump to `min` and `max`. The value can be shown formatted (a currency, a percentage) while the field does not have focus, and a hidden input submits the plain number. `InputNumberIncrement` and `InputNumberDecrement` are optional stepper buttons, placed in an `InputGroup` where you want them.
 
-It shows increase and decrease buttons, which `hideStepper` removes, and can format the value it displays.
+It is not `<input type="number">`. The native number input is the closest element, and Jarl starts from native elements, but it falls short here: it cannot show a formatted value, it changes the value when the page scrolls over it, browsers treat invalid text differently (some empty the value, some keep the text), and its spin buttons cannot be styled or labelled. `InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) on a text input instead, which keeps what the native field does well (typing, selection, autofill, the label) and adds the rest.
 
 ## Import
 
 ```tsx
-import { InputNumber } from '@jarl/react/input';
+import {
+  InputNumber,
+  InputNumberDecrement,
+  InputNumberIncrement,
+  useInputNumber,
+} from '@jarl/react/input-number';
 ```
 
-Its styles are in `@jarl/theme/index.css`. If you load the theme one file per component, it needs the Input styles and its own (see [Theme](/docs/theme#import)):
+`InputGroup` and `InputGroupAddon` come from `@jarl/react/input`. The styles are in `@jarl/theme/index.css`. If you load the theme one file per component, `InputNumber` needs the Input styles and its own (see [Theme](/docs/theme#import)):
 
 ```css
 @import '@jarl/theme/tokens.css';
@@ -29,141 +33,471 @@ Its styles are in `@jarl/theme/index.css`. If you load the theme one file per co
 @import '@jarl/theme/input-number.css';
 ```
 
+## Anatomy
+
+`InputNumber` renders a text `<input>` with the `jarl-input` and `jarl-input-number` classes and the `spinbutton` role. `ref`, `className`, `id` and the props of a native `<input>` go to it. With `name`, it also renders a hidden input, which holds the plain number the form submits.
+
+```tsx
+<label htmlFor="guests">Guests</label>
+<InputNumber defaultValue={2} id="guests" max={12} min={1} name="guests" />
+```
+
+```html
+<label for="guests">Guests</label>
+<input
+  class="jarl-input jarl-input-number"
+  id="guests"
+  type="text"
+  role="spinbutton"
+  inputmode="numeric"
+  autocomplete="off"
+  spellcheck="false"
+  aria-valuenow="2"
+  aria-valuemin="1"
+  aria-valuemax="12"
+  value="2"
+/>
+<input type="hidden" name="guests" value="2" />
+```
+
+Stepper buttons go in an `InputGroupAddon` of the same `InputGroup`, before the field, after it or both. They find the field through the group.
+
+```tsx
+<InputGroup>
+  <InputNumber aria-label="Quantity" />
+  <InputGroupAddon>
+    <InputNumberDecrement />
+    <InputNumberIncrement />
+  </InputGroupAddon>
+</InputGroup>
+```
+
+```html
+<div class="jarl-input-group">
+  <input class="jarl-input jarl-input-number" id="…" type="text" role="spinbutton" … />
+  <div class="jarl-input-group-addon">
+    <button class="jarl-input-number-decrement" type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">
+      <svg aria-hidden="true">…</svg>
+    </button>
+    <button class="jarl-input-number-increment" type="button" tabindex="-1" aria-label="Increase" aria-controls="…">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </div>
+</div>
+```
+
+The behavior also exists on its own as the `useInputNumber` hook, for an `<input>` and buttons you render yourself. See [Custom element](#custom-element).
+
 ## Examples
 
 ### Basic usage
 
-The arrow keys and the stepper buttons change the value by `step`, 1 by default.
-
-<PreviewBox>
-  <InputNumber aria-label="Quantity" name="quantity" />
-</PreviewBox>
+<Example preview={<div className="input-number-example"><label htmlFor="basic-guests">Guests</label><InputNumber defaultValue={2} id="basic-guests" max={12} min={1} name="guests" /></div>}>
 
 ```tsx
-<InputNumber aria-label="Quantity" name="quantity" />
+<label htmlFor="guests">Guests</label>
+<InputNumber defaultValue={2} id="guests" max={12} min={1} name="guests" />
 ```
 
-### Default value
+</Example>
 
-`defaultValue` sets the initial number and lets the field keep its own state. To control it, pass `value` and update it in `onChange`.
+### Stepper buttons
 
-<PreviewBox>
-  <InputNumber aria-label="Guests" defaultValue={10} name="guests" />
-</PreviewBox>
+Put `InputNumberDecrement` and `InputNumberIncrement` in an addon. They are disabled at `min` and `max`, holding one repeats the step, and they stay out of the tab order: the arrow keys do the same from the field. Give them a label that names what they change.
+
+<Example preview={<div className="input-number-example"><label htmlFor="stepper-quantity">Quantity</label><InputGroup><InputNumber defaultValue={1} id="stepper-quantity" max={99} min={1} name="quantity" /><InputGroupAddon><InputNumberDecrement aria-label="Decrease quantity" /><InputNumberIncrement aria-label="Increase quantity" /></InputGroupAddon></InputGroup></div>}>
 
 ```tsx
-<InputNumber aria-label="Guests" defaultValue={10} name="guests" />
+<label htmlFor="quantity">Quantity</label>
+<InputGroup>
+  <InputNumber defaultValue={1} id="quantity" max={99} min={1} name="quantity" />
+  <InputGroupAddon>
+    <InputNumberDecrement aria-label="Decrease quantity" />
+    <InputNumberIncrement aria-label="Increase quantity" />
+  </InputGroupAddon>
+</InputGroup>
 ```
 
-### Without stepper buttons
+</Example>
 
-`hideStepper` removes the buttons. The arrow keys still change the value.
+One button on each side works too, with your own content:
 
-<PreviewBox>
-  <InputNumber aria-label="Age" hideStepper name="age" />
-</PreviewBox>
+<Example preview={<div className="input-number-example"><label htmlFor="sides-tickets">Tickets</label><InputGroup><InputGroupAddon><InputNumberDecrement aria-label="One ticket less">−</InputNumberDecrement></InputGroupAddon><InputNumber className="input-number-example__centered" defaultValue={1} id="sides-tickets" max={10} min={0} name="tickets" /><InputGroupAddon><InputNumberIncrement aria-label="One ticket more">+</InputNumberIncrement></InputGroupAddon></InputGroup></div>}>
 
 ```tsx
-<InputNumber aria-label="Age" hideStepper name="age" />
+<label htmlFor="tickets">Tickets</label>
+<InputGroup>
+  <InputGroupAddon>
+    <InputNumberDecrement aria-label="One ticket less">−</InputNumberDecrement>
+  </InputGroupAddon>
+  <InputNumber defaultValue={1} id="tickets" max={10} min={0} name="tickets" />
+  <InputGroupAddon>
+    <InputNumberIncrement aria-label="One ticket more">+</InputNumberIncrement>
+  </InputGroupAddon>
+</InputGroup>
 ```
 
-### Minimum and maximum
+</Example>
 
-`min` and `max` limit the value. The arrow keys and the buttons stop at them, a typed value out of range is corrected when the field loses focus, and Home and End jump to them.
+### Step and decimals
 
-<PreviewBox>
-  <InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
-</PreviewBox>
+`step` sets how much the arrow keys and the buttons change the value, and its decimals set how many the field shows. `largeStep` is the change of Page Up and Page Down, ten steps by default. A step from an empty field starts at 0, or at the closest limit.
+
+<Example preview={<div className="input-number-example"><label htmlFor="step-weight">Weight (kg)</label><InputNumber defaultValue={2.5} id="step-weight" largeStep={1} min={0} name="weight" step={0.05} /></div>}>
 
 ```tsx
-<InputNumber aria-label="Percentage" min={0} max={100} name="percentage" />
+<label htmlFor="weight">Weight (kg)</label>
+<InputNumber defaultValue={2.5} id="weight" largeStep={1} min={0} name="weight" step={0.05} />
 ```
 
-### Step
+</Example>
 
-`step` sets how much the arrow keys and the buttons change the value.
+The field shows `2.50`. The value stays a number, `2.5`.
 
-<PreviewBox>
-  <InputNumber aria-label="Minutes" step={5} name="minutes" />
-</PreviewBox>
+### Format
 
-```tsx
-<InputNumber aria-label="Minutes" step={5} name="minutes" />
-```
+`format` takes the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat) and `locale` its locale. The field shows the formatted value while it does not have focus, and the plain number while you edit it. Screen readers get the formatted text through `aria-valuetext`.
 
-### Decimal steps
-
-With a decimal `step`, the arrow keys and the buttons show the value with at least as many decimals as the step.
-
-<PreviewBox>
-  <InputNumber aria-label="Price" step={0.01} name="price" />
-</PreviewBox>
+<Example preview={<div className="input-number-example"><label htmlFor="format-price">Price</label><InputNumber defaultValue={1234.5} format={{ style: 'currency', currency: 'EUR' }} id="format-price" locale="en-US" min={0} name="price" step={0.01} /><label htmlFor="format-discount">Discount</label><InputNumber defaultValue={0.15} format={{ style: 'percent' }} id="format-discount" locale="en-US" max={1} min={0} name="discount" step={0.01} /></div>}>
 
 ```tsx
-<InputNumber aria-label="Price" step={0.01} name="price" />
-```
-
-### Changing the value with the wheel
-
-With `enableWheelChange`, the mouse wheel changes the value by `step` while the field has focus, instead of scrolling the page.
-
-<PreviewBox>
-  <InputNumber aria-label="Volume" enableWheelChange name="volume" />
-</PreviewBox>
-
-```tsx
-<InputNumber aria-label="Volume" enableWheelChange name="volume" />
-```
-
-### Formatting the value
-
-`displayFormatter` takes an `Intl.NumberFormat` and formats the value while the field does not have focus. While the user edits it, the field shows the plain number.
-
-<PreviewBox>
-  <DisplayFormatterExample />
-</PreviewBox>
-
-```tsx
-<InputNumber aria-label="Amount" displayFormatter={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })} name="amount" />
-```
-
-### Custom controls
-
-`renderPrefix` and `renderSuffix` receive `increase`, `decrease`, `min`, `max` and the `inputId` of the field, to build your own controls.
-
-<PreviewBox>
-  <CustomControlsExample />
-</PreviewBox>
-
-```tsx
-import { IconMinus, IconPlus } from '@tabler/icons-react';
-
+<label htmlFor="price">Price</label>
 <InputNumber
-  aria-label="Items"
-  name="items"
-  renderPrefix={({ inputId, decrease }: RenderFixNumberPropParam) => (
-    <button
-      aria-controls={inputId}
-      aria-label="Decrease"
-      className="jarl-input-number__stepper-button"
-      onClick={() => decrease?.()}
-      tabIndex={-1}
-      type="button"
-    >
-      <IconMinus aria-hidden size={16} />
-    </button>
-  )}
-  renderSuffix={({ inputId, increase }: RenderFixNumberPropParam) => (
-    <button
-      aria-controls={inputId}
-      aria-label="Increase"
-      className="jarl-input-number__stepper-button"
-      onClick={() => increase?.()}
-      tabIndex={-1}
-      type="button"
-    >
-      <IconPlus aria-hidden size={16} />
-    </button>
-  )}
+  defaultValue={1234.5}
+  format={{ style: 'currency', currency: 'EUR' }}
+  id="price"
+  locale="en-US"
+  min={0}
+  name="price"
+  step={0.01}
+/>
+
+<label htmlFor="discount">Discount</label>
+<InputNumber
+  defaultValue={0.15}
+  format={{ style: 'percent' }}
+  id="discount"
+  locale="en-US"
+  max={1}
+  min={0}
+  name="discount"
+  step={0.01}
 />
 ```
+
+</Example>
+
+The values are the numbers, `1234.5` and `0.15`, and those are what the form submits. A unit that is not part of the number, such as kilograms, fits better in an addon.
+
+<Example preview={<div className="input-number-example"><label htmlFor="unit-height">Height</label><InputGroup><InputNumber aria-describedby="unit-height-unit" defaultValue={180} id="unit-height" max={250} min={50} name="height" /><InputGroupAddon id="unit-height-unit">cm</InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="height">Height</label>
+<InputGroup>
+  <InputNumber aria-describedby="height-unit" defaultValue={180} id="height" max={250} min={50} name="height" />
+  <InputGroupAddon id="height-unit">cm</InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+### Controlled
+
+`value` and `onValueChange` control the field. The value is a number, or `null` when the field is empty or its text is not a number yet (`-`, `.`). `onValueChange` also gets the reason of the change: `'input'`, `'keyboard'`, `'increment'`, `'decrement'`, `'wheel'`, `'blur'` or `'reset'`.
+
+<Example preview={<div className="input-number-example"><ControlledExample /></div>}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { InputNumber } from '@jarl/react/input-number';
+
+export const ControlledExample = () => {
+  const [guests, setGuests] = useState<number | null>(2);
+
+  return (
+    <div>
+      <label htmlFor="guests">Guests</label>
+      <InputNumber id="guests" max={12} min={1} onValueChange={setGuests} value={guests} />
+      <p>{guests === null ? 'How many guests?' : `A table for ${guests}.`}</p>
+    </div>
+  );
+};
+```
+
+</Example>
+
+### Typing and limits
+
+The field keeps only what a number can hold: digits, a sign at the start, and `.` and `,`. A single `.` or `,` is the decimal separator, so `1,5` is `1.5` with any keyboard. A pasted number with both is read with the last one as the decimal separator (`1,234.5` and `1.234,5` are both `1234.5`), and a separator repeated on its own groups thousands (`1,234,567`). Typing can go past `min` and `max` for a moment; when the field loses focus, the value is brought within them, and text that is not a number empties it.
+
+### Mouse wheel
+
+`enableWheelChange` lets the wheel change the value while the field has focus and the pointer is over it. It is off by default, so scrolling the page never changes a value.
+
+### Forms
+
+The visible field has no `name`: it may show `1.234,50 €`. With `name`, a hidden input submits the plain number (`1234.5`), or an empty string for an empty field. `form` goes to both inputs, so a field outside its form is submitted and reset with it. `form.reset()` brings back `defaultValue` and calls `onValueChange` with the reason `'reset'`, also on a disabled or read-only field, as the browser does with native fields. An `onReset` that calls `event.preventDefault()` keeps the value.
+
+`required` stays on the visible field, so the browser checks it and shows its message there. `disabled` leaves the number out of the submitted data; a `readOnly` field, or a disabled one with `focusable`, still sends it.
+
+### Form libraries
+
+Libraries that control the field and give you a value and an `onChange(value)` work as they do with any number component: pass them as `value` and `onValueChange`.
+
+```tsx
+<InputNumber id="guests" onValueChange={field.onChange} value={field.value} />
+```
+
+Libraries that register the field and read it from the DOM (`{...register('guests')}`) do not work with it: the visible field has no `name`, and its text may be formatted. Use the controlled form above, or the library's controlled wrapper (such as `Controller` in React Hook Form).
+
+### Disabled
+
+`disabled` sets the native attribute on the field and disables the stepper buttons. The value is not submitted.
+
+<Example preview={<div className="input-number-example"><label htmlFor="disabled-seats">Seats</label><InputGroup><InputNumber defaultValue={4} disabled id="disabled-seats" name="seats" /><InputGroupAddon><InputNumberDecrement aria-label="Fewer seats" /><InputNumberIncrement aria-label="More seats" /></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="seats">Seats</label>
+<InputGroup>
+  <InputNumber defaultValue={4} disabled id="seats" name="seats" />
+  <InputGroupAddon>
+    <InputNumberDecrement aria-label="Fewer seats" />
+    <InputNumberIncrement aria-label="More seats" />
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/components/input#disabled-but-focusable): keyboard and screen reader users can still find it and read its value.
+
+### Read-only
+
+`readOnly` lets the user focus the field and copy its value, but not change it, with the keys or the buttons. Its value is submitted.
+
+<Example preview={<div className="input-number-example"><label htmlFor="readonly-total">Total</label><InputNumber defaultValue={42.9} format={{ style: 'currency', currency: 'EUR' }} id="readonly-total" locale="en-US" name="total" readOnly /></div>}>
+
+```tsx
+<label htmlFor="total">Total</label>
+<InputNumber
+  defaultValue={42.9}
+  format={{ style: 'currency', currency: 'EUR' }}
+  id="total"
+  locale="en-US"
+  name="total"
+  readOnly
+/>
+```
+
+</Example>
+
+### Invalid
+
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`.
+
+<Example preview={<div className="input-number-example"><label htmlFor="invalid-age">Age</label><InputNumber aria-describedby="invalid-age-error" defaultValue={12} id="invalid-age" invalid name="age" /><p id="invalid-age-error">You must be 18 or older.</p></div>}>
+
+```tsx
+<label htmlFor="age">Age</label>
+<InputNumber aria-describedby="age-error" defaultValue={12} id="age" invalid name="age" />
+<p id="age-error">You must be 18 or older.</p>
+```
+
+</Example>
+
+### Custom element
+
+`useInputNumber` returns the props of the field and of the hidden input, the value, and `increment`, `decrement`, `canIncrement` and `canDecrement` for buttons of your own. Use it to build a different control on the same behavior.
+
+<Example preview={<div className="input-number-example"><HookExample /></div>}>
+
+```tsx
+'use client';
+
+import { IconStar, IconStarFilled } from '@tabler/icons-react';
+
+import { Button } from '@jarl/react/button';
+import { useInputNumber } from '@jarl/react/input-number';
+
+export const HookExample = () => {
+  const { inputProps, hiddenInputProps, value, increment, decrement, canIncrement, canDecrement } =
+    useInputNumber({ defaultValue: 3, max: 5, min: 0, name: 'rating' });
+
+  return (
+    <div className="rating">
+      <label htmlFor={inputProps.id}>Rating</label>
+      <div className="rating__row">
+        <Button aria-label="One star less" disabled={!canDecrement} onClick={decrement}>
+          −
+        </Button>
+        <input className="jarl-input rating__field" {...inputProps} />
+        {hiddenInputProps && <input {...hiddenInputProps} />}
+        <Button aria-label="One star more" disabled={!canIncrement} onClick={increment}>
+          +
+        </Button>
+        <span aria-hidden="true" className="rating__stars">
+          {[1, 2, 3, 4, 5].map((star) =>
+            value !== null && star <= value ? (
+              <IconStarFilled key={star} size={16} />
+            ) : (
+              <IconStar key={star} size={16} />
+            ),
+          )}
+        </span>
+      </div>
+    </div>
+  );
+};
+```
+
+</Example>
+
+These buttons are in the tab order, unlike `InputNumberIncrement` and `InputNumberDecrement`. That is a choice of this example: they are a second way to change the value, which the arrow keys already cover.
+
+## Theming
+
+`InputNumber` has no `size` or `variant` props. `@jarl/theme` styles the field like an [Input](/docs/components/input#theming), with the same classes and states, plus:
+
+| Part | Selector |
+| --- | --- |
+| Field | `.jarl-input-number`, with tabular figures |
+| Stepper buttons | `.jarl-input-number-increment`, `.jarl-input-number-decrement` |
+| Disabled button | `:disabled` or `[data-disabled]` (at a limit, or with the field) |
+| Addon of stepper buttons | `.jarl-input-group-addon:has(> .jarl-input-number-increment, > .jarl-input-number-decrement)` |
+
+An addon that holds stepper buttons loses its padding and gets a line towards the field and between the buttons, which fill its height.
+
+### Customizing the theme
+
+```css
+/* Wider stepper buttons */
+.jarl-input-number-increment,
+.jarl-input-number-decrement {
+  --jarl-input-number-stepper-size: 2.5rem;
+}
+```
+
+The variables of [Input](/docs/components/input#css-variables) apply to the field and the group. See [CSS variables](#css-variables) for those of the buttons.
+
+### Your own styles
+
+Nothing in `@jarl/react` depends on the theme. Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron. Style the classes and states in [Data attributes](#data-attributes).
+
+## Accessibility
+
+`InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to or away from the field. The stepper buttons are skipped. |
+| `ArrowUp` / `ArrowDown` | Adds or subtracts `step`, within `min` and `max`. |
+| `PageUp` / `PageDown` | Adds or subtracts `largeStep`, within `min` and `max`. |
+| `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
+
+Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. No key changes the value while the field is disabled or read-only.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role | `spinbutton` on the text `<input>`. |
+| Accessible name | Your `<label htmlFor>`, `aria-label` or `aria-labelledby`. The `id` goes to the visible `<input>`. |
+| Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
+| Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby`. |
+| Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them. They are disabled at the limits. |
+| Virtual keyboard | `inputmode="decimal"` when the value can have decimals, `numeric` otherwise. |
+
+### Visual accessibility
+
+The field has the contrast of [Input](/docs/components/input#visual-accessibility). Jarl's CI also checks the stepper buttons:
+
+| WCAG 2.2 criterion | What `@jarl/theme` does |
+| --- | --- |
+| 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. |
+| 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring. |
+| 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the field (2.5rem) at the default size, above the 24 by 24 CSS pixels minimum. |
+
+### Left to you
+
+- A label for every field, and labels for the stepper buttons that name what they change when there is more than one field nearby.
+- An error message for invalid fields, linked with `aria-describedby`.
+- `aria-describedby` on the field for a unit in an addon.
+
+## Known limitations
+
+- Libraries that read the field from the DOM get the visible text, which may be formatted. Use `value` and `onValueChange`, or the library's controlled wrapper (see [Form libraries](#form-libraries)).
+- The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
+- A single `.` or `,` is always the decimal separator: `1.234` is read as one point two three four, not as a thousand. Formatted values are shown in any locale, but edited in plain form.
+- The stepper buttons are disabled in the HTML rendered on the server: they find their field once the page hydrates.
+- An `InputGroup` holds one field, so the stepper buttons always belong to the `InputNumber` of their group.
+
+## API reference
+
+### InputNumber
+
+Renders a text `<input>` with the `jarl-input` and `jarl-input-number` classes, and with `name`, an `<input type="hidden">`.
+
+<ApiTable entry="input-number" type="InputNumberProps" />
+
+`className` is appended after `jarl-input jarl-input-number`, and `ref` and `id` go to the visible `<input>`. `name` goes to the hidden input, and `form` to both. Every other prop of a native `<input>` (`placeholder`, `required`, `aria-*`, `data-*`...) is forwarded to the visible `<input>`; `type`, `role`, `aria-valuenow`, `aria-valuemin` and `aria-valuemax` come from the component.
+
+### InputNumberIncrement and InputNumberDecrement
+
+Render a `<button type="button">` with the `jarl-input-number-increment` or `jarl-input-number-decrement` class, or the element in `render`. They must be inside an `InputGroup`; there, they control its `InputNumber`. Take the props of [`Button`](/docs/components/button#api-reference).
+
+<ApiTable entry="input-number" type="InputNumberStepperProps" />
+
+`className` is appended after the class and `ref` is forwarded. `tabIndex` is `-1` unless you pass one. Your `onClick`, `onPointerDown` and `onMouseDown` run first, and not at all while the button is disabled. A press with the mouse moves the focus to the field; a touch leaves it where it is, so the virtual keyboard does not open. Holding repeats the step until you release it or the pointer leaves the button.
+
+### useInputNumber
+
+```tsx
+const { inputProps, hiddenInputProps, value, increment, decrement, canIncrement, canDecrement } =
+  useInputNumber(options);
+```
+
+Takes the props of `InputNumber`. Spread `inputProps` on an `<input>` and, when it is not `null`, `hiddenInputProps` on another one. Inside an `InputGroup`, the field also drives the stepper buttons of the group.
+
+<ApiTable entry="input-number" label="Option" type="UseInputNumberProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `inputProps` | The props of the visible `<input>`: `type`, `role`, `value`, the ARIA attributes, the states of [`useInput`](/docs/components/input#useinput) and the handlers. No class. |
+| `hiddenInputProps` | The props of the hidden input, or `null` without `name`. |
+| `value` | The current number, or `null`. |
+| `increment`, `decrement` | Add or subtract one `step`, within the limits. They do nothing while disabled or read-only. |
+| `canIncrement`, `canDecrement` | Whether `increment` or `decrement` would change the value. |
+
+### Data attributes
+
+`@jarl/react/input-number` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+
+| Selector | When |
+| --- | --- |
+| `.jarl-input.jarl-input-number` | Always, on the visible `<input>`. Your `className` is appended after them. |
+| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). |
+| `.jarl-input-number-increment`, `.jarl-input-number-decrement` | On the stepper buttons. |
+| `[data-disabled]`, `:disabled` | On a stepper button, at its limit or while the field is disabled or read-only. |
+| `[data-active]` | On a stepper button while it is pressed with the keyboard (from `useButton`). |
+
+### CSS variables
+
+Read by `@jarl/theme` at the element, on top of those of [Input](/docs/components/input#css-variables).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-input-number-stepper-size` | `2rem` | Width of each button. |
+| `--jarl-input-number-stepper-color` | `--jarl-color-text` | Color of the icon. |
+| `--jarl-input-number-stepper-hover-bg` | `--jarl-color-surface-hover` | Background on hover. |
+| `--jarl-input-number-stepper-active-bg` | `--jarl-color-surface-active` | Background while pressed. |
+| `--jarl-input-number-stepper-disabled-color` | `--jarl-color-text-disabled` | Color of the icon of a disabled button. |
+| `--jarl-input-number-stepper-border-color` | `--jarl-color-border-control` | Line between the buttons and the field. |

@@ -43,11 +43,12 @@
       border-radius: 0;
     }
 
-    > :where(.jarl-input-group-addon) + .jarl-input {
+    /* `~`, not `+`: a hidden input (`InputNumber`) can sit between the field and an addon. */
+    > :where(.jarl-input-group-addon) ~ .jarl-input {
       padding-inline-start: 0;
     }
 
-    > .jarl-input:where(:has(+ .jarl-input-group-addon)) {
+    > .jarl-input:where(:has(~ .jarl-input-group-addon)) {
       padding-inline-end: 0;
     }
   }

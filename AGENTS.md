@@ -64,17 +64,6 @@ component.
 - Keep tree-shaking intact: one module per file in the output, no side effects at import time, no
   runtime dependencies.
 
-Pending migration: every component but `InputNumber` follows these rules. Do not copy the patterns
-below; `InputNumber` moves to the model of `Input` (a field, `InputGroup` and parts):
-
-- Its stepper is built in, and custom controls go through `renderPrefix` / `renderSuffix` functions
-  instead of parts inside an `InputGroup`.
-- Its `onChange` gets a `{ value, name }` object instead of the native event.
-- Its stepper classes use BEM (`jarl-input-number__stepper-button`) instead of `jarl-<name>-<part>`.
-- It calls the consumer's `onKeyDown` after its own, so `event.preventDefault()` cannot cancel a step.
-- It takes `containerClassName` and `inputClassName` instead of a `className` per part.
-- It has no axe-core or keyboard tests.
-
 ### @jarl/theme
 
 - Plain CSS, inside the `jarl` cascade layer, tokens included, so the consumer's unlayered CSS always wins.

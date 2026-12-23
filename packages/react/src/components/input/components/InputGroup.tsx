@@ -1,12 +1,16 @@
 'use client';
 
-import { type MouseEvent, useMemo, useRef } from 'react';
+import { type MouseEvent, useRef, useState } from 'react';
 
 import { withClassName } from '@/utils/css/withClassName';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 import type { JarlComponent } from '@/utils/types/types';
 
-import { InputGroupContext, type InputGroupContextValue } from '../contexts/InputGroup.context';
+import {
+  createControlStore,
+  InputGroupContext,
+  type InputGroupContextValue,
+} from '../contexts/InputGroup.context';
 import type { InputGroupProps } from '../types/Input.types';
 
 const INTERACTIVE_CONTENT =
@@ -35,7 +39,10 @@ export const InputGroup: JarlComponent<InputGroupProps> = ({
   ...props
 }) => {
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
-  const context = useMemo<InputGroupContextValue>(() => ({ fieldRef }), []);
+  const [context] = useState<InputGroupContextValue>(() => ({
+    control: createControlStore(),
+    fieldRef,
+  }));
 
   const handleMouseDown = composeEventHandlers<MouseEvent<HTMLDivElement>>(onMouseDown, (event) => {
     const field = fieldRef.current;

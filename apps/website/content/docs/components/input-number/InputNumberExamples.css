@@ -1,0 +1,32 @@
+.input-number-example,
+.input-number-example > div:not([class]) {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.rating {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.rating__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.rating__field {
+  inline-size: 4rem;
+  text-align: center;
+}
+
+.rating__stars {
+  display: inline-flex;
+  gap: 0.125rem;
+}
+
+.input-number-example__centered {
+  inline-size: 4rem;
+  text-align: center;
+}

@@ -1,0 +1,226 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { InputGroup } from '@/components/input/components/InputGroup';
+import { InputGroupAddon } from '@/components/input/components/InputGroupAddon';
+
+import { InputNumber } from './InputNumber';
+import { InputNumberDecrement } from './InputNumberDecrement';
+import { InputNumberIncrement } from './InputNumberIncrement';
+
+const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
+const getButton = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+
+const Stepper = (props: {
+  defaultValue?: number;
+  max?: number;
+  min?: number;
+  disabled?: boolean;
+}) => (
+  <InputGroup>
+    <InputNumber aria-label="Quantity" id="qty" {...props} />
+    <InputGroupAddon>
+      <InputNumberDecrement />
+      <InputNumberIncrement />
+    </InputGroupAddon>
+  </InputGroup>
+);
+
+describe('InputNumberIncrement and InputNumberDecrement', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('render buttons out of the tab order, with a label, a class and the field they control', () => {
+    render(<Stepper />);
+
+    const increment = getButton('Increase');
+    const decrement = getButton('Decrease');
+
+    expect(increment.type).toBe('button');
+    expect(increment.tabIndex).toBe(-1);
+    expect(increment.className).toBe('jarl-input-number-increment');
+    expect(decrement.className).toBe('jarl-input-number-decrement');
+    expect(increment.getAttribute('aria-controls')).toBe('qty');
+    expect(increment.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('take your label, class and content', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement aria-label="More" className="custom">
+          +
+        </InputNumberIncrement>
+      </InputGroup>,
+    );
+
+    const button = getButton('More');
+
+    expect(button.className).toBe('jarl-input-number-increment custom');
+    expect(button.textContent).toBe('+');
+  });
+
+  it('step once on a click without a press (keyboard, screen readers)', () => {
+    render(<Stepper defaultValue={1} />);
+
+    fireEvent.click(getButton('Increase'));
+    expect(getField().value).toBe('2');
+
+    fireEvent.click(getButton('Decrease'));
+    expect(getField().value).toBe('1');
+  });
+
+  it('step on a press, keep the focus in the field and repeat while held', () => {
+    render(<Stepper defaultValue={0} />);
+
+    const increment = getButton('Increase');
+
+    fireEvent.pointerDown(increment, { button: 0, pointerType: 'mouse' });
+    expect(getField().value).toBe('1');
+    expect(document.activeElement).toBe(getField());
+    expect(fireEvent.mouseDown(increment)).toBe(false);
+
+    // One act per tick: React renders between ticks, as it does in a browser.
+    for (const ms of [400, 60, 60, 60]) {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    }
+    expect(getField().value).toBe('4');
+
+    fireEvent.pointerUp(window);
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(getField().value).toBe('4');
+  });
+
+  it('do not step twice for a press and its click', () => {
+    render(<Stepper defaultValue={0} />);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    fireEvent.pointerUp(window);
+    fireEvent.click(getButton('Increase'), { detail: 1 });
+
+    expect(getField().value).toBe('1');
+  });
+
+  it('are disabled at the limits, and stop holding there', () => {
+    render(<Stepper defaultValue={8} max={10} min={8} />);
+
+    expect(getButton('Decrease').disabled).toBe(true);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    for (let tick = 0; tick < 20; tick++) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    }
+
+    expect(getField().value).toBe('10');
+    expect(getButton('Increase').disabled).toBe(true);
+  });
+
+  it('are disabled with the field', () => {
+    render(<Stepper defaultValue={1} disabled />);
+
+    expect(getButton('Increase').disabled).toBe(true);
+    expect(getButton('Decrease').disabled).toBe(true);
+  });
+
+  it('stop repeating when the pointer leaves the button', () => {
+    render(<Stepper defaultValue={0} />);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    fireEvent.pointerLeave(getButton('Increase'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(getField().value).toBe('1');
+  });
+
+  it('leave the focus where it is on touch, so the virtual keyboard stays closed', () => {
+    render(<Stepper defaultValue={0} />);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'touch' });
+
+    expect(getField().value).toBe('1');
+    expect(document.activeElement).not.toBe(getField());
+  });
+
+  it('run no handler and do not step while you disable them', () => {
+    const onPointerDown = vi.fn();
+
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        <InputNumberIncrement disabled onPointerDown={onPointerDown} />
+      </InputGroup>,
+    );
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    fireEvent.click(getButton('Increase'));
+
+    expect(onPointerDown).not.toHaveBeenCalled();
+    expect(getField().value).toBe('1');
+  });
+
+  it('are named by their content when they have one', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement>Add one</InputNumberIncrement>
+      </InputGroup>,
+    );
+
+    expect(getButton('Add one').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('ignore presses with other buttons', () => {
+    render(<Stepper defaultValue={1} />);
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 2 });
+
+    expect(getField().value).toBe('1');
+  });
+
+  it('render the element in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        <InputNumberIncrement render={<button className="themed" type="button" />} />
+      </InputGroup>,
+    );
+
+    const button = getButton('Increase');
+
+    expect(button.className).toBe('jarl-input-number-increment themed');
+
+    fireEvent.click(button);
+    expect(getField().value).toBe('2');
+  });
+
+  it('throw a clear error outside an InputGroup', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(() => render(<InputNumberIncrement />)).toThrow(
+      'Jarl: InputNumberIncrement must be used inside an InputGroup, next to an InputNumber.',
+    );
+  });
+
+  it('are disabled in a group without an InputNumber', () => {
+    render(
+      <InputGroup>
+        <InputNumberIncrement />
+      </InputGroup>,
+    );
+
+    expect(getButton('Increase').disabled).toBe(true);
+  });
+});
