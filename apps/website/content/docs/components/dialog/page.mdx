@@ -259,6 +259,25 @@ Either way, the part's `ref` points at the element rendered, so it is typed `Ref
 
 The trigger and the close button are buttons. To render them with an element that is not a `<button>`, pass `nativeButton={false}` too: the part then adds `role="button"`, `tabIndex` and keyboard activation, as [`useButton`](/docs/components/button#custom-element) does.
 
+### Using with other libraries
+
+A menu, select or popover of another library that renders through a portal at the end of `<body>` is hidden under an open modal dialog: the dialog is in the top layer, above any `z-index`. Render its portal inside `DialogContent` (in Radix, the `container` prop of `Portal`), as in [`useFloating`](/docs/utilities/floating#using-with-other-libraries). A non-modal dialog has the same problems as a floating element, which that section covers:
+
+```tsx
+const [content, setContent] = useState<HTMLElement | null>(null);
+
+return (
+  <DialogContent ref={setContent}>
+    <Popover.Root>
+      <Popover.Trigger>…</Popover.Trigger>
+      <Popover.Portal container={content}>
+        <Popover.Content>…</Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  </DialogContent>
+);
+```
+
 ### The hook
 
 `useDialog` has the same behavior with no components: spread its getters on your own elements. Use it when the parts do not fit, for example to keep the dialog's state in a component of your own.
@@ -378,7 +397,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 
 ## Known limitations
 
-- Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, or as a live region.
+- Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, as in [Using with other libraries](#using-with-other-libraries), or as a live region.
 - The click that follows a tap on the backdrop is dropped so it does not reach the page under it, but not when it lands in an `<iframe>`: the click goes to the iframe's document, which Jarl cannot reach. A tap that closes a modal dialog over an iframe can press what lies under it.
 - Nested dialogs work, but avoid them when you can: see [Nested dialogs](#nested-dialogs).
 - While a modal dialog is open, the page's scrollbar goes away and `<body>` takes its width as padding. An element of your page with `position: fixed` against the edge the scrollbar was on moves, unless it uses `--jarl-scrollbar-width`: see [Locking the page scroll](/docs/utilities/floating#locking-the-page-scroll).
