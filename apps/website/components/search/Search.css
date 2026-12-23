@@ -105,6 +105,11 @@
   overscroll-behavior: contain;
 }
 
+/* With results the height stays put, so the dialog does not jump as the results change. */
+.search__body:has(.search__option) {
+  height: min(60vh, 30rem);
+}
+
 .search__group + .search__group {
   margin-block-start: 0.5rem;
 }

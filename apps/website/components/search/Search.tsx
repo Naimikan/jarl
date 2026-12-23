@@ -21,7 +21,7 @@ import { loadPagefind, type SearchHit, searchDocs } from '@/lib/search';
 
 import './Search.css';
 
-type Status = 'idle' | 'loading' | 'done' | 'unavailable';
+type Status = 'idle' | 'done' | 'unavailable';
 
 const subscribeToNothing = () => () => {};
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -54,6 +54,8 @@ export const Search = () => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
+  // The query the results are for: the field may be ahead of it while the next search runs.
+  const [searched, setSearched] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [active, setActive] = useState(0);
   // Only the latest search may update the results: an earlier one can finish after it.
@@ -64,7 +66,7 @@ export const Search = () => {
   const grouped = groupHits(hits);
   const ordered = grouped.flatMap(([, groupHits]) => groupHits);
   const optionId = (index: number) => `${id}-result-${index}`;
-  const hasResults = (status === 'done' || status === 'loading') && ordered.length > 0;
+  const hasResults = status === 'done' && ordered.length > 0;
 
   const openSearch = (next: boolean) => {
     setOpen(next);
@@ -102,13 +104,12 @@ export const Search = () => {
       return;
     }
 
-    setStatus('loading');
-
     try {
       const results = await searchDocs(value);
 
       if (results && request === latestSearch.current) {
         setHits(results);
+        setSearched(value);
         setActive(0);
         setStatus('done');
       }
@@ -162,8 +163,7 @@ export const Search = () => {
 
   const message = {
     idle: 'Search the components, the theme and the guides.',
-    loading: '',
-    done: ordered.length === 0 ? `No results for “${query}”.` : '',
+    done: ordered.length === 0 ? `No results for “${searched}”.` : '',
     unavailable: 'The search index is built with the site: run a production build to use it.',
   }[status];
 
