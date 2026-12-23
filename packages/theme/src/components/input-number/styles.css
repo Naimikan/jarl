@@ -40,6 +40,13 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .jarl-input-number-increment,
+    .jarl-input-number-decrement {
+      inline-size: var(--jarl-input-number-stepper-size, max(2.75rem, 44px));
+    }
+  }
+
   /* An addon of stepper buttons fills the height of the group, with a line towards the field. */
   .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement)) {
     gap: 0;

@@ -92,10 +92,13 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
 
     fireEvent.change(field, { target: { value: '20' } });
     expect(field.getAttribute('aria-invalid')).toBe('true');
+    // The theme styles this one, so what is announced is also seen.
+    expect(field.getAttribute('data-invalid')).toBe('true');
 
     fireEvent.blur(field);
     expect(field.getAttribute('aria-valuenow')).toBe('10');
     expect(field.hasAttribute('aria-invalid')).toBe(false);
+    expect(field.hasAttribute('data-invalid')).toBe(false);
 
     fireEvent.change(field, { target: { value: '0' } });
     expect(field.getAttribute('aria-invalid')).toBe('true');

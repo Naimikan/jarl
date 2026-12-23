@@ -66,7 +66,7 @@ export default [
   {
     name: '@jarl/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
-    limit: '750 B',
+    limit: '800 B',
     rolldown: false,
   },
   {

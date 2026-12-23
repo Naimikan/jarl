@@ -87,7 +87,6 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onKeyDown,
     onFocus,
     onBlur,
-    'aria-invalid': ariaInvalid,
     'aria-valuetext': ariaValueText,
     ...rest
   } = props;
@@ -427,17 +426,17 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     return () => group.control.set(null);
   }, [group, control]);
 
+  const outOfRange = value !== null && (value < min || value > max);
+
   const fieldProps = useInput<HTMLInputElement>({
     ...rest,
     disabled,
     focusable,
-    invalid,
+    invalid: invalid || outOfRange,
     readOnly,
     ref: mergedRef,
     onChange: handleChange,
   });
-
-  const outOfRange = value !== null && (value < min || value > max);
 
   const formatDigits = formatter?.resolvedOptions().maximumFractionDigits ?? 0;
   const decimal = editPrecision > 0 || formatDigits > 0;
@@ -460,7 +459,6 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       type: 'text',
       role: 'spinbutton',
       value: displayText,
-      'aria-invalid': ariaInvalid ?? (invalid || outOfRange || undefined),
       'aria-valuenow': value ?? undefined,
       'aria-valuemin': Number.isFinite(min) ? min : undefined,
       'aria-valuemax': Number.isFinite(max) ? max : undefined,

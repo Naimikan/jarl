@@ -452,7 +452,7 @@ Your `onKeyDown` runs first: call `event.preventDefault()` to cancel a step. Wit
 | Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
 | Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
-| Invalid state | `aria-invalid="true"` with `invalid`, and while the value is out of `min` and `max`. The error message is yours, linked with `aria-describedby`. |
+| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, and while the value is out of `min` and `max`. The error message is yours, linked with `aria-describedby`. |
 | Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. |
 | Virtual keyboard | `inputmode="decimal"` when the value can have decimals, `numeric` otherwise. |
 
@@ -464,7 +464,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 | --- | --- |
 | 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. |
 | 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring. |
-| 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the inside of the field (2.375rem) at the default size, above the 24 by 24 CSS pixels minimum. |
+| 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the inside of the field (2.375rem) at the default size, and at least 44px wide on touch screens, above the 24 by 24 CSS pixels minimum. |
 
 ### Left to you
 
@@ -530,7 +530,7 @@ Returned values:
 | Selector | When |
 | --- | --- |
 | `.jarl-input.jarl-input-number` | Always, on the visible `<input>`. Your `className` is appended after them. |
-| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). |
+| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). `[data-invalid]` also while the value is out of `min` and `max`. |
 | `.jarl-input-number-increment`, `.jarl-input-number-decrement` | On the stepper buttons. |
 | `[data-disabled]`, `:disabled` | On a stepper button, at its limit or while the field is disabled or read-only. |
 | `[data-active]` | On a stepper button while it is pressed with the keyboard (from `useButton`). |
@@ -541,7 +541,7 @@ Read by `@jarl/theme` at the element, on top of those of [Input](/docs/component
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--jarl-input-number-stepper-size` | `2rem` | Width of each button. |
+| `--jarl-input-number-stepper-size` | `2rem` | Width of each button. On touch screens, `max(2.75rem, 44px)`. |
 | `--jarl-input-number-stepper-color` | `--jarl-color-text` | Color of the icon. |
 | `--jarl-input-number-stepper-hover-bg` | `--jarl-color-surface-hover` | Background on hover. |
 | `--jarl-input-number-stepper-active-bg` | `--jarl-color-surface-active` | Background while pressed. |
