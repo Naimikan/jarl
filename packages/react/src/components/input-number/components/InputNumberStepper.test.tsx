@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Button } from '@/components/button/components/Button';
 import { InputGroup } from '@/components/input/components/InputGroup';
 import { InputGroupAddon } from '@/components/input/components/InputGroupAddon';
 
@@ -124,6 +125,54 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
 
     expect(getField().value).toBe('10');
     expect(getButton('Increase').disabled).toBe(true);
+  });
+
+  it.each([false, true])(
+    'keep the disabled of the element in render (focusable: %s)',
+    (focusable) => {
+      render(
+        <InputGroup>
+          <InputNumber aria-label="Quantity" defaultValue={1} />
+          <InputNumberIncrement render={<Button disabled focusable={focusable} />} />
+        </InputGroup>,
+      );
+
+      const increment = getButton('Increase');
+
+      expect(increment.hasAttribute('data-disabled')).toBe(true);
+
+      fireEvent.pointerDown(increment, { button: 0, pointerType: 'mouse' });
+      fireEvent.click(increment);
+
+      expect(getField().value).toBe('1');
+    },
+  );
+
+  it('do not take the focus from the field at the limit, with focusable', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={10} max={10} />
+        <InputNumberIncrement focusable tabIndex={0} />
+      </InputGroup>,
+    );
+
+    // False: the browser does not move the focus.
+    expect(fireEvent.mouseDown(getButton('Increase'))).toBe(false);
+  });
+
+  it('step on a mouse press unless your onPointerDown prevents it', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        <InputNumberIncrement onPointerDown={(event) => event.preventDefault()} />
+      </InputGroup>,
+    );
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    fireEvent.pointerUp(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    fireEvent.click(getButton('Increase'), { detail: 1 });
+
+    expect(getField().value).toBe('1');
   });
 
   it('are disabled with the field', () => {

@@ -36,6 +36,11 @@ import type {
 
 const round = (value: number, precision: number) => Number(value.toFixed(Math.min(precision, 100)));
 
+// How far the wheel turns for a step, in device pixels, and how long it stops before the next turn steps
+// at once. A notch of a mouse is 100 pixels or so; a trackpad sends many small movements.
+const WHEEL_STEP = 50;
+const WHEEL_PAUSE = 200;
+
 const subscribeToNothing = () => () => {};
 
 // The locale of the server's HTML when `locale` is not set, so the first render in the browser
@@ -112,6 +117,9 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   // The text of an input method that is still composing, shown as it is, and the one it started from.
   const [composition, setComposition] = useState<string | null>(null);
   const beforeCompositionRef = useRef<string | null>(null);
+
+  const requestedRef = useRef<{ value: number | null } | null>(null);
+  const wheelRef = useRef({ distance: 0, time: Number.NEGATIVE_INFINITY });
 
   const elementRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMemo(() => composeRefs(ref, elementRef), [ref]);
@@ -192,10 +200,19 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const displayText =
     composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
+  /** The value, or the one a change asked for earlier in the same event, before React renders it. */
+  const getLatestValue = () => (requestedRef.current ? requestedRef.current.value : value);
+
   const commit = (next: number | null, reason: InputNumberChangeReason, event?: Event) => {
-    if (Object.is(next, value)) {
+    if (Object.is(next, getLatestValue())) {
       return;
     }
+
+    requestedRef.current = { value: next };
+    // Only for this event: a parent may reject it.
+    queueMicrotask(() => {
+      requestedRef.current = null;
+    });
 
     if (!isControlled) {
       setUncontrolledValue(next);
@@ -225,22 +242,24 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
    * as is.
    */
   const stepBy = (amount: number, reason: InputNumberChangeReason, event?: Event) => {
-    if (value === null) {
+    const current = getLatestValue();
+
+    if (current === null) {
       setTo(clamp(0, min, max), reason, event);
 
       return;
     }
 
-    const digits = Math.max(precision, getPrecision(value), getPrecision(amount));
-    let next = value + amount;
+    const digits = Math.max(precision, getPrecision(current), getPrecision(amount));
+    let next = current + amount;
 
     if (Math.abs(amount) === step) {
       const base = finite(min);
-      const steps = (value - base) / step;
+      const steps = (current - base) / step;
       const nearest = Math.round(steps);
       // The noise of the subtraction and the division grows with the numbers: from about 100,000 with
       // two decimals it is above any fixed tolerance.
-      const noise = ((Math.abs(value) + Math.abs(base)) / step) * Number.EPSILON * 2;
+      const noise = ((Math.abs(current) + Math.abs(base)) / step) * Number.EPSILON * 2;
       const aligned = Math.abs(steps - nearest) < Math.max(1e-9, noise);
       const target = aligned
         ? nearest + Math.sign(amount)
@@ -343,7 +362,9 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       return;
     }
 
-    const parsed = readText(typed);
+    // The focus may leave in the event that changed the value, from `onValueChange`: the text is then
+    // the one of before.
+    const parsed = requestedRef.current ? requestedRef.current.value : readText(typed);
 
     commit(parsed === null ? null : clamp(parsed, min, max), reason, event);
   };
@@ -355,7 +376,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   };
 
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
-    onKeyDown,
+    disabled ? undefined : onKeyDown,
     (event) => {
       // Enter submits the form right after, with the focus still in the field.
       // The one that confirms an input method does not: Safari only marks it with this `keyCode`.
@@ -427,7 +448,32 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       endComposition();
       commit(defaultValue, 'reset', event);
     },
-    wheel: (event: WheelEvent) => stepBy(event.deltaY < 0 ? step : -step, 'wheel', event),
+    wheel: (event: WheelEvent) => {
+      // Ctrl with the wheel, or a pinch on a trackpad, zooms the page.
+      if (locked || event.ctrlKey || event.deltaY === 0) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const wheel = wheelRef.current;
+      const { deltaMode, deltaY, timeStamp } = event;
+      const distance =
+        Math.sign(deltaY) === Math.sign(wheel.distance) ? wheel.distance + deltaY : deltaY;
+      const paused = timeStamp - wheel.time > WHEEL_PAUSE;
+      // With the page zoomed, the same turn is fewer CSS pixels.
+      const enough = WHEEL_STEP / (window.devicePixelRatio || 1);
+
+      wheel.time = timeStamp;
+
+      // In lines or pages (`deltaMode`), only a mouse sends it: once per notch.
+      if (paused || deltaMode !== 0 || Math.abs(distance) >= enough) {
+        wheel.distance = 0;
+        stepBy(deltaY < 0 ? step : -step, 'wheel', event);
+      } else {
+        wheel.distance = distance;
+      }
+    },
   });
 
   // The focus may have come before the page hydrated, with no event for React.
@@ -449,12 +495,9 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     }
 
     const handleWheel = (event: WheelEvent) => {
-      if (element !== document.activeElement || event.deltaY === 0) {
-        return;
+      if ((element.getRootNode() as Document | ShadowRoot).activeElement === element) {
+        actions.current.wheel(event);
       }
-
-      event.preventDefault();
-      actions.current.wheel(event);
     };
 
     element.addEventListener('wheel', handleWheel, { passive: false });

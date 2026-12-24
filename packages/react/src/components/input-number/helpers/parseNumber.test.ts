@@ -19,6 +19,7 @@ describe('parseNumber', () => {
     ['1,234,567', 1234567],
     ['1,5', 15],
     ['1.2.3', null],
+    ['-0', 0],
     ['1.234.567', 1234567],
     [' 7 ', 7],
   ])('reads %j in en-US as %j', (text, expected) => {
@@ -38,6 +39,10 @@ describe('parseNumber', () => {
     ['1234,567,890', null],
   ])('reads %j in es-ES as %j', (text, expected) => {
     expect(read('es-ES', text)).toBe(expected);
+  });
+
+  it('does not read a number too large to hold', () => {
+    expect(read('en-US', '9'.repeat(400))).toBe(null);
   });
 
   it('reads the separators of other locales', () => {

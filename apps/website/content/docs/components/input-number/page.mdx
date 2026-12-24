@@ -269,7 +269,7 @@ It reads the number in its [locale](#locale). A pasted number with both `.` and 
 
 ### Mouse wheel
 
-`enableWheelChange` lets the wheel change the value while the field has focus and the pointer is over it. It is off by default, so scrolling the page never changes a value.
+`enableWheelChange` lets the wheel change the value while the field has focus and the pointer is over it. It is off by default, so scrolling the page never changes a value. Each notch of a mouse wheel is a step, and on a trackpad small movements add up to one. `Ctrl` with the wheel and a pinch still zoom the page. The page does not scroll meanwhile, not even at `min` or `max`, unless the field is read-only or disabled.
 
 ### Forms
 
@@ -480,6 +480,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 
 ## Known limitations
 
+- Without `@jarl/theme`, a mouse press on a stepper button that is disabled at its limit takes the focus out of the field: browsers do that with a disabled button. The theme avoids it with `pointer-events: none`, which also hides the `title` of a disabled button. Explain the limit in visible text, linked with `aria-describedby`.
 - Libraries that read the field from the DOM get the visible text, which may be formatted. Use `value` and `onValueChange`, or the library's controlled wrapper (see [Form libraries](#form-libraries)).
 - The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
 - The field reads the separators of its locale: in `en-US`, `1,5` is fifteen, as the comma groups thousands there. Users who type with another convention need a field in their locale.
@@ -505,7 +506,7 @@ Render a `<button type="button">` with the `jarl-input-number-increment` or `jar
 
 <ApiTable entry="input-number" type="InputNumberStepperProps" />
 
-`className` is appended after the class and `ref` is forwarded. `tabIndex` is `-1` unless you pass one; with `tabIndex={0}`, pass `focusable` too, so the button keeps the focus at its limit. Your `onClick`, `onPointerDown` and `onMouseDown` run first, and not at all while the button is disabled. A press with the mouse moves the focus to the field; a touch leaves it where it is, so the virtual keyboard does not open. The mouse steps when the button goes down, and a finger or a pen when it is lifted, so scrolling the page from a button does not step unless you hold it first. Holding repeats the step until you release it or the pointer leaves the button.
+`className` is appended after the class and `ref` is forwarded. `tabIndex` is `-1` unless you pass one; with `tabIndex={0}`, pass `focusable` too, so the button keeps the focus at its limit. Your `onClick`, `onPointerDown` and `onMouseDown` run first, and not at all while the button is disabled. To cancel a step, call `event.preventDefault()` in `onPointerDown`, and in `onClick` too for the keyboard, screen readers and touch: a mouse has already stepped when the click comes. A press with the mouse moves the focus to the field; a touch leaves it where it is, so the virtual keyboard does not open. A touch on a button that is already disabled takes the focus out of the field, as on any disabled button. The mouse steps when the button goes down, and a finger or a pen when it is lifted, so scrolling the page from a button does not step unless you hold it first. Holding repeats the step until you release it or the pointer leaves the button.
 
 ### useInputNumber
 

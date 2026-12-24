@@ -40,6 +40,21 @@
     }
   }
 
+  /* A mouse press on a disabled button takes the focus out of the field, and no script can see it: let
+     it reach the addon, which keeps the focus in the field. Not on a phone or a tablet, where focusing
+     the field would open the virtual keyboard. */
+  @media (hover: hover) and (pointer: fine) {
+    :is(.jarl-input-number-increment, .jarl-input-number-decrement):disabled {
+      pointer-events: none;
+    }
+
+    .jarl-input-group-addon:has(
+      > :is(.jarl-input-number-increment, .jarl-input-number-decrement):disabled
+    ) {
+      cursor: not-allowed;
+    }
+  }
+
   @media (pointer: coarse) {
     .jarl-input-number-increment,
     .jarl-input-number-decrement {

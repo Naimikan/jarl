@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useInputNumber } from './useInputNumber';
 import type { UseInputNumberProps } from '../types/InputNumber.types';
@@ -23,7 +23,61 @@ const Rating = (props: UseInputNumberProps) => {
   );
 };
 
+const Steps = (props: UseInputNumberProps) => {
+  const { inputProps, increment, decrement } = useInputNumber({ defaultValue: 1, ...props });
+
+  return (
+    <>
+      <input aria-label="Quantity" {...inputProps} />
+      <button
+        onClick={() => {
+          increment();
+          increment();
+        }}
+        type="button"
+      >
+        Two up
+      </button>
+      <button
+        onClick={() => {
+          increment();
+          decrement();
+        }}
+        type="button"
+      >
+        Up and down
+      </button>
+    </>
+  );
+};
+
 describe('useInputNumber', () => {
+  it('adds up several steps in one event', () => {
+    const onValueChange = vi.fn();
+
+    render(<Steps onValueChange={onValueChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Two up' }));
+
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([2, 3]);
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('3');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Up and down' }));
+
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('3');
+  });
+
+  it('starts from the value of a parent that rejected the last step', async () => {
+    const onValueChange = vi.fn();
+
+    render(<Steps onValueChange={onValueChange} value={1} />);
+
+    for (let press = 0; press < 2; press++) {
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Two up' })));
+    }
+
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([2, 3, 2, 3]);
+  });
+
   it('drives buttons of your own, outside an InputGroup', () => {
     render(<Rating defaultValue={4} />);
 

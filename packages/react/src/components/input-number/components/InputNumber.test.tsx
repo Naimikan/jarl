@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { InputNumber } from './InputNumber';
+import type { InputNumberProps } from '../types/InputNumber.types';
 
 const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
 
@@ -47,6 +48,10 @@ const Controlled = ({ onValueChange }: { onValueChange?: (value: number | null) 
     </>
   );
 };
+
+const Wheel = (props: InputNumberProps) => (
+  <InputNumber aria-label="Quantity" defaultValue={5} enableWheelChange locale="en-US" {...props} />
+);
 
 describe('InputNumber', () => {
   it('renders a text input with the spinbutton role and the base classes', () => {
@@ -810,6 +815,136 @@ describe('InputNumber', () => {
     getField().blur();
     fireEvent.wheel(getField(), { deltaY: 100 });
     expect(getField().value).toBe('2');
+  });
+
+  it.each([
+    ['typing', () => fireEvent.input(getField(), { target: { value: '12' } }), '12'],
+    ['a step', () => fireEvent.keyDown(getField(), { key: 'ArrowUp' }), '2'],
+  ])('keeps the value of %s when onValueChange moves the focus', (_, change, expected) => {
+    const onValueChange = vi.fn((value: number | null) => {
+      if (value !== null && value > 1) {
+        getField().blur();
+      }
+    });
+
+    render(<InputNumber aria-label="Code" locale="en-US" onValueChange={onValueChange} />);
+
+    act(() => getField().focus());
+    type('1');
+    change();
+
+    expect(getField().value).toBe(expected);
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+  });
+
+  describe('wheel', () => {
+    // Returns whether the page is left to scroll.
+    const wheel = (init: WheelEventInit) => fireEvent.wheel(getField(), init);
+
+    it('leaves the zoom alone (Ctrl with the wheel, or a pinch on a trackpad)', () => {
+      render(<Wheel />);
+      getField().focus();
+
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -100 });
+
+      // happy-dom leaves the modifiers out of its wheel events.
+      Object.defineProperty(event, 'ctrlKey', { value: true });
+
+      expect(fireEvent(getField(), event)).toBe(true);
+      expect(getField().value).toBe('5');
+    });
+
+    it.each([{ readOnly: true }, { disabled: true, focusable: true }])(
+      'lets the page scroll when the value cannot change (%o)',
+      (props) => {
+        render(<Wheel {...props} />);
+        getField().focus();
+
+        expect(wheel({ deltaY: -100 })).toBe(true);
+        expect(getField().value).toBe('5');
+      },
+    );
+
+    it('steps once per notch of a mouse wheel, in pixels or in lines', () => {
+      render(<Wheel />);
+      getField().focus();
+
+      for (let notch = 0; notch < 3; notch++) {
+        expect(wheel({ deltaY: -100 })).toBe(false);
+      }
+
+      expect(getField().value).toBe('8');
+
+      wheel({ deltaMode: 1, deltaY: 1 });
+      wheel({ deltaMode: 1, deltaY: 1 });
+      expect(getField().value).toBe('6');
+    });
+
+    it('steps once per notch with the page zoomed, which makes them shorter', () => {
+      vi.stubGlobal('devicePixelRatio', 4);
+      render(<Wheel />);
+      getField().focus();
+
+      for (let notch = 0; notch < 4; notch++) {
+        wheel({ deltaY: -25 });
+      }
+
+      vi.unstubAllGlobals();
+      expect(getField().value).toBe('9');
+    });
+
+    it('adds up the small movements of a trackpad', () => {
+      render(<Wheel />);
+      getField().focus();
+
+      for (let event = 0; event < 20; event++) {
+        expect(wheel({ deltaY: -5 })).toBe(false);
+      }
+
+      // A step when it starts, and one more after each 50 pixels: 95 are left.
+      expect(getField().value).toBe('7');
+
+      // Not at once in the other direction: a finger is never quite still.
+      wheel({ deltaY: 5 });
+      expect(getField().value).toBe('7');
+      wheel({ deltaY: 45 });
+      expect(getField().value).toBe('6');
+    });
+
+    it('works in a shadow root and in an iframe', () => {
+      const frame = document.createElement('iframe');
+      const host = document.createElement('div');
+
+      document.body.append(frame, host);
+
+      const inFrame = frame.contentDocument?.createElement('div') as HTMLElement;
+      const inShadow = document.createElement('div');
+
+      frame.contentDocument?.body.append(inFrame);
+      host.attachShadow({ mode: 'open' }).append(inShadow);
+
+      for (const container of [inFrame, inShadow]) {
+        const { unmount } = render(<Wheel />, { container });
+        const field = container.querySelector('input') as HTMLInputElement;
+
+        field.focus();
+        fireEvent.wheel(field, { deltaY: -100 });
+        expect(field.value).toBe('6');
+        unmount();
+      }
+
+      frame.remove();
+      host.remove();
+    });
+  });
+
+  it('runs no key handler while it is disabled and focusable', () => {
+    const onKeyDown = vi.fn();
+
+    render(<InputNumber aria-label="Quantity" disabled focusable onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(getField(), { key: 'ArrowUp' });
+
+    expect(onKeyDown).not.toHaveBeenCalled();
   });
 
   it('sets the disabled, read-only and invalid states like Input', () => {
