@@ -28,7 +28,7 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
 - `packages/theme`: `@jarl/theme`, published. All the styling, in plain CSS.
 - `packages/configs/*`: private configs for Vite, TypeScript and Vitest.
 - `apps/website`: the documentation site (Next.js, MDX, static export to GitHub Pages).
-- `apps/playground`: Storybook.
+- `apps/playground`: Storybook. Its stories are tests too: Chromium, light and dark, with axe.
 
 ## Commands
 
@@ -36,7 +36,8 @@ pnpm workspace with Turborepo.
 
 - Build the packages: `pnpm devbuild` (`pnpm build` also builds the website)
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint` (`pnpm lint:fix` applies the fixes) and
-  `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`
+  `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`. The
+  playground's tests need Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
 - Published packages (publint and attw): `pnpm turbo run check:package`
 - Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
 - Theme palette: `pnpm --filter @jarl/theme generate:palette`
@@ -84,13 +85,15 @@ stacking), even though the docs advise against them.
 - When in doubt, take the option that is easiest to undo and note it in the pull request. Stop to ask only
   if it affects the public API.
 - Before the pull request, run `jarl-reviewer` once, and `jarl-a11y-reviewer` next to it when a component,
-  a hook, the theme or the website's UI changes: the axe-core tests run without CSS or layout, so they miss
-  focus indicators, contrast on the page and the top layer. Check each finding against the code, fix the
-  real ones, and list in the pull request the ones you discard and why.
+  a hook, the theme or the website's UI changes: the axe-core unit tests run without CSS or layout, and the
+  story tests only see the states a story shows, so focus indicators and states without a story go
+  unnoticed. Check each finding against the code, fix the real ones, and list in the pull request the ones
+  you discard and why.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
-  The happy-dom tests see no CSS, layout, top layer or real touch: when no test in the repo can see the bug,
-  the pull request says so and how the fix was checked. A reviewer's finding that a test can catch gets one
-  too.
+  The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
+  the first three, but `userEvent` simulates the keyboard and the pointer: check real Tab, hover and touch
+  by hand. When no test in the repo can see the bug, the pull request says so and how the fix
+  was checked. A reviewer's finding that a test can catch gets one too.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.

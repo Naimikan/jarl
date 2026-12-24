@@ -15,6 +15,9 @@ The automated checks miss most of what matters here:
 - The `*.a11y.test.tsx` unit tests run axe-core in happy-dom, with no CSS and no layout. `color-contrast`
   and `region` are disabled there. They cannot see focus indicators, hidden but focusable elements, the
   top layer, `inert`, overlap or reflow. They only see the states the test renders.
+- The story tests (`apps/playground`) run axe in Chromium with the theme, in light and dark mode, on the
+  state each story ends in. They do see `color-contrast` and the top layer, but not states without a
+  story, focus indicators or touch.
 - `pnpm --filter @jarl/theme check:contrast` checks token pairs, not what a component draws on a page.
 - axe-core as a whole finds roughly a third of WCAG failures. It does not know the APG keyboard model,
   where focus goes on open and close, or whether a name makes sense.

@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { fn } from 'storybook/test';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
 import { type AnchoredPlacement, type UseAnchoredProps, useAnchored } from '@jarl/react/floating';
+
+import { expectVisible, getPage } from './play';
 
 import './Anchored.stories.css';
 
@@ -11,17 +13,29 @@ interface DemoProps extends UseAnchoredProps {
   children?: React.ReactNode;
   className?: string;
   label: string;
+  tooltip?: boolean;
 }
 
-const Demo = ({ children, className = 'anchored-panel', label, ...options }: DemoProps) => {
+const Demo = ({
+  children,
+  className = 'anchored-panel',
+  label,
+  tooltip = false,
+  ...options
+}: DemoProps) => {
   const { getFloatingProps, getTriggerProps } = useAnchored(options);
   const floatingProps = getFloatingProps();
   const triggerProps = getTriggerProps();
+  const triggerAria = tooltip
+    ? { 'aria-describedby': floatingProps.id }
+    : { 'aria-expanded': floatingProps['data-state'] === 'open' };
 
   return (
     <>
-      <Button {...triggerProps}>{label}</Button>
-      <div className={className} {...floatingProps}>
+      <Button {...triggerProps} {...triggerAria}>
+        {label}
+      </Button>
+      <div className={className} role={tooltip ? 'tooltip' : undefined} {...floatingProps}>
         {children ?? `${floatingProps['data-side']} ${floatingProps['data-align']}`}
       </div>
     </>
@@ -47,7 +61,22 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Story tests ignore `layout`: without room around the trigger, the panel would flip or shift.
+const withRoom: Decorator = (Story) => (
+  <div style={{ padding: '5rem 10rem' }}>
+    <Story />
+  </div>
+);
+
+export const Default: Story = {
+  decorators: [withRoom],
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expectVisible(await page.findByText('bottom center'));
+  },
+};
 
 const PLACEMENTS: AnchoredPlacement[] = [
   'top-start',
@@ -73,7 +102,7 @@ export const Placements: Story = {
   ),
 };
 
-/** Opens on hover and focus, after 300 ms. Escape closes it while hovered. */
+/** Opens on hover and focus, after 300 ms. Escape closes it and leaves focus on the trigger. */
 export const Tooltip: Story = {
   args: {
     className: 'anchored-tooltip anchored-animated',
@@ -81,6 +110,25 @@ export const Tooltip: Story = {
     label: 'Hover or focus me',
     openOn: ['hover', 'focus'],
     placement: 'top',
+    tooltip: true,
+  },
+  decorators: [withRoom],
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Hover or focus me' });
+
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    const tooltip = await expectVisible(await page.findByRole('tooltip', {}, { timeout: 2000 }));
+    await expect(tooltip).toHaveTextContent('top center');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(tooltip).not.toBeVisible());
+    await expect(trigger).toHaveFocus();
+
+    // After Escape it stays closed until neither focus nor the pointer is on the trigger.
+    await userEvent.tab();
+    await userEvent.hover(trigger);
+    await expectVisible(tooltip);
   },
 };
 
@@ -97,6 +145,14 @@ export const InScrollContainer: Story = {
 
 export const MatchTriggerWidth: Story = {
   args: { label: 'A rather wide trigger button', matchTriggerWidth: true },
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'A rather wide trigger button' });
+
+    await userEvent.click(trigger);
+    const panel = await expectVisible(await page.findByText(/^bottom/));
+    await expect(panel.offsetWidth).toBe(trigger.offsetWidth);
+  },
 };
 
 /** A select-like list inside a popover: Escape closes them one at a time, a click outside both closes both. */
@@ -109,6 +165,13 @@ export const Nested: Story = {
       </Demo>
     </Demo>
   ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open the popover' }));
+    await userEvent.click(await page.findByRole('button', { name: 'Open the list' }));
+    await expectVisible(await page.findByText('One, two, three'));
+  },
 };
 
 const ControlledDemo = () => {
@@ -137,4 +200,11 @@ const ControlledDemo = () => {
 /** Controlled, showing the reason of the last change. */
 export const Controlled: Story = {
   render: () => <ControlledDemo />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await expectVisible(await page.findByText('Controlled'));
+  },
 };

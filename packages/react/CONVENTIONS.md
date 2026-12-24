@@ -143,7 +143,8 @@ Button: Only activate on Space key up when the key went down on the same element
 
 Many bugs were in a state nobody had looked at. List the ones that apply before writing the code. Value,
 Content, Place and the disabled states each have a story, or a control in one; the rest is checked on those
-stories, in a browser. What happy-dom can see also gets a test.
+stories, in a browser. What happy-dom can see also gets a test. A story with something to open opens it in
+its `play` function, so the story tests check it with axe.
 
 - **Interaction**: hover, keyboard focus (the whole ring shows), pressed, disabled, disabled and `focusable`
 - **Value**: empty, invalid, read-only, checked, indeterminate, at a limit

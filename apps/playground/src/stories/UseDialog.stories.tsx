@@ -1,9 +1,11 @@
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
 import { Button } from '@jarl/react/button';
 import { type UseDialogProps, useDialog } from '@jarl/react/dialog';
+
+import { expectVisible, getPage, openDialogWithKeyboard } from './play';
 
 import './UseDialog.stories.css';
 
@@ -50,11 +52,29 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Each story opens its dialog, so the axe check runs on it open.
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await openDialogWithKeyboard(canvasElement, 'Open Dialog', { name: 'Dialog' });
+  },
+};
 
-export const NonModal: Story = { args: { modal: false } };
+export const NonModal: Story = {
+  args: { modal: false },
+  play: async ({ canvasElement }) => {
+    await openDialogWithKeyboard(canvasElement, 'Open Dialog', { modal: false, name: 'Dialog' });
+  },
+};
 
-export const AlertDialog: Story = { args: { label: 'Delete the file?', role: 'alertdialog' } };
+export const AlertDialog: Story = {
+  args: { label: 'Delete the file?', role: 'alertdialog' },
+  play: async ({ canvasElement }) => {
+    await openDialogWithKeyboard(canvasElement, 'Open Delete the file?', {
+      name: 'Delete the file?',
+      role: 'alertdialog',
+    });
+  },
+};
 
 /** An anti-pattern, but common: Escape and presses outside close one dialog at a time. */
 export const Nested: Story = {
@@ -63,4 +83,18 @@ export const Nested: Story = {
       <StoryDialog label="Inner" />
     </StoryDialog>
   ),
+  play: async ({ canvasElement }) => {
+    const outer = await openDialogWithKeyboard(canvasElement, 'Open Outer', { name: 'Outer' });
+    const inner = await openDialogWithKeyboard(canvasElement, 'Open Inner', { name: 'Inner' });
+
+    // Escape closes the top dialog only; the outer one stays open and gets focus back.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(inner).not.toBeVisible());
+    await expect(outer).toBeVisible();
+    await waitFor(() =>
+      expect(getPage(outer).getByRole('button', { name: 'Open Inner' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Enter}');
+    await expectVisible(inner);
+  },
 };
