@@ -4,8 +4,8 @@
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
  * Dialog, Input and InputNumber. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
- * state of each component against the default page background (`surface`). Run it with
- * `pnpm check:contrast`.
+ * state of each component against the default page background (`surface`) and the background of what
+ * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.
  */
 import { readFileSync } from 'node:fs';
 
@@ -202,6 +202,12 @@ for (const [foreground, background, minimum] of semanticPairs) {
   }
 }
 
+const expectOnBackdrops = (label: string, color: string, scheme: Scheme, minimum: number) => {
+  for (const [place, colors] of Object.entries(backdrops)) {
+    expectContrast(`${label} on ${place}`, color, colors[scheme], minimum);
+  }
+};
+
 const check = (name: string, palette: Palette) => {
   for (const scheme of ['light', 'dark'] as const) {
     const get = (token: string) => (palette[token] ?? neutral[token])?.[scheme] as string;
@@ -215,6 +221,8 @@ const check = (name: string, palette: Palette) => {
         TEXT,
       );
     }
+
+    expectOnBackdrops(`${at} solid fill`, get('--jarl-button-accent'), scheme, BORDER);
 
     const ink = get('--jarl-button-ink');
 
@@ -266,22 +274,17 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-button-active-bg'),
     TEXT,
   );
-  expectContrast(
-    `default (${scheme}) border`,
-    t('--jarl-button-border-color'),
-    pages[scheme],
-    BORDER,
-  );
+  expectOnBackdrops(`default (${scheme}) border`, t('--jarl-button-border-color'), scheme, BORDER);
   expectContrast(
     `default (${scheme}) disabled text`,
     t('--jarl-button-disabled-color'),
     t('--jarl-button-disabled-bg'),
     TEXT,
   );
-  expectContrast(
+  expectOnBackdrops(
     `default (${scheme}) focus ring`,
     t('--jarl-button-focus-outline-color'),
-    pages[scheme],
+    scheme,
     BORDER,
   );
 }
@@ -296,7 +299,7 @@ for (const scheme of ['light', 'dark'] as const) {
     solid['--jarl-button-disabled-bg']?.[scheme] as string,
     TEXT,
   );
-  expectContrast(`disabled (${scheme}) outline text on page`, disabledColor, pages[scheme], TEXT);
+  expectOnBackdrops(`disabled (${scheme}) outline text`, disabledColor, scheme, TEXT);
 }
 
 // A disabled color button keeps its hue: its text on its own fill (solid) and on the page.
@@ -335,12 +338,7 @@ for (const name of colorNames) {
       get('--jarl-button-tint-disabled'),
       TEXT,
     );
-    expectContrast(
-      `${at} outline text on page`,
-      get('--jarl-button-ink-disabled'),
-      pages[scheme],
-      TEXT,
-    );
+    expectOnBackdrops(`${at} outline text`, get('--jarl-button-ink-disabled'), scheme, TEXT);
   }
 }
 
@@ -365,49 +363,24 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-checkbox-bg'),
     BORDER,
   );
-  expectContrast(`${at} border on page`, t('--jarl-checkbox-border-color'), pages[scheme], BORDER);
-  expectContrast(
-    `${at} hover border on page`,
-    t('--jarl-checkbox-hover-border-color'),
-    pages[scheme],
-    BORDER,
-  );
-  expectContrast(
-    `${at} checked fill on page`,
-    t('--jarl-checkbox-checked-bg'),
-    pages[scheme],
-    BORDER,
-  );
+  expectOnBackdrops(`${at} border`, t('--jarl-checkbox-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} hover border`, t('--jarl-checkbox-hover-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} checked fill`, t('--jarl-checkbox-checked-bg'), scheme, BORDER);
   expectContrast(
     `${at} mark on checked fill`,
     t('--jarl-checkbox-indicator-color'),
     t('--jarl-checkbox-checked-bg'),
     BORDER,
   );
-  expectContrast(
-    `${at} invalid border on page`,
-    t('--jarl-checkbox-invalid-color'),
-    pages[scheme],
-    BORDER,
-  );
+  expectOnBackdrops(`${at} invalid border`, t('--jarl-checkbox-invalid-color'), scheme, BORDER);
   expectContrast(
     `${at} mark on invalid fill`,
     t('--jarl-checkbox-indicator-color'),
     t('--jarl-checkbox-invalid-color'),
     BORDER,
   );
-  expectContrast(
-    `${at} focus ring`,
-    t('--jarl-checkbox-focus-outline-color'),
-    pages[scheme],
-    BORDER,
-  );
-  expectContrast(
-    `${at} disabled border on page`,
-    t('--jarl-checkbox-disabled-color'),
-    pages[scheme],
-    BORDER,
-  );
+  expectOnBackdrops(`${at} focus ring`, t('--jarl-checkbox-focus-outline-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} disabled border`, t('--jarl-checkbox-disabled-color'), scheme, BORDER);
   expectContrast(
     `${at} disabled border on box`,
     t('--jarl-checkbox-disabled-color'),
@@ -420,16 +393,16 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-checkbox-disabled-color'),
     BORDER,
   );
-  expectContrast(
-    `${at} disabled label text on page`,
+  expectOnBackdrops(
+    `${at} disabled label text`,
     t('--jarl-checkbox-label-disabled-color'),
-    pages[scheme],
+    scheme,
     TEXT,
   );
-  expectContrast(
-    `${at} invalid label text on page`,
+  expectOnBackdrops(
+    `${at} invalid label text`,
     t('--jarl-checkbox-label-invalid-color'),
-    pages[scheme],
+    scheme,
     TEXT,
   );
 }
@@ -474,25 +447,10 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-input-disabled-bg'),
     TEXT,
   );
-  expectContrast(`${at} border on page`, t('--jarl-input-border-color'), pages[scheme], BORDER);
-  expectContrast(
-    `${at} hover border on page`,
-    t('--jarl-input-hover-border-color'),
-    pages[scheme],
-    BORDER,
-  );
-  expectContrast(
-    `${at} invalid border on page`,
-    t('--jarl-input-invalid-border-color'),
-    pages[scheme],
-    BORDER,
-  );
-  expectContrast(
-    `${at} focus ring on page`,
-    t('--jarl-input-focus-outline-color'),
-    pages[scheme],
-    BORDER,
-  );
+  expectOnBackdrops(`${at} border`, t('--jarl-input-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} hover border`, t('--jarl-input-hover-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} invalid border`, t('--jarl-input-invalid-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} focus ring`, t('--jarl-input-focus-outline-color'), scheme, BORDER);
   expectContrast(
     `${at} stepper icon`,
     t('--jarl-input-number-stepper-color'),
@@ -505,10 +463,10 @@ for (const scheme of ['light', 'dark'] as const) {
     t('--jarl-input-number-stepper-hover-bg'),
     BORDER,
   );
-  expectContrast(
-    `${at} separator of the stepper on page`,
+  expectOnBackdrops(
+    `${at} separator of the stepper`,
     t('--jarl-input-number-stepper-border-color'),
-    pages[scheme],
+    scheme,
     BORDER,
   );
   expectContrast(

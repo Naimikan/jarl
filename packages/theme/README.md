@@ -8,10 +8,10 @@
 
 Design tokens and component styles in plain CSS, for light and dark mode. The colors come at two
 levels: a palette (`--jarl-palette-blue-500`) and semantic colors named by role
-(`--jarl-color-text`, `--jarl-color-surface`...), which the components read. The tokens and the
-component styles live in the `jarl` cascade layer, so your own CSS overrides them without extra
-specificity. The text colors and control borders of every component are checked against WCAG 2.2 AA contrast
-in both modes.
+(`--jarl-color-text`, `--jarl-color-surface`...), which the components read. What floats over
+the page has its own shadow, `--jarl-shadow-floating`. The tokens and the component styles live in the
+`jarl` cascade layer, so your own CSS overrides them without extra specificity. The text colors and control
+borders of every component are checked against WCAG 2.2 AA contrast in both modes.
 
 > Jarl is in early development. Until 1.0, minor versions can include breaking changes.
 

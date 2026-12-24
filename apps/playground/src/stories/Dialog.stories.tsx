@@ -4,6 +4,7 @@ import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/tes
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
+import { Checkbox } from '@jarl/react/checkbox';
 import {
   Dialog,
   DialogClose,
@@ -14,6 +15,8 @@ import {
   DialogTrigger,
 } from '@jarl/react/dialog';
 import { useAnchored } from '@jarl/react/floating';
+import { Input } from '@jarl/react/input';
+import { InputNumber } from '@jarl/react/input-number';
 import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
 
 import { expectVisible, getPage, openDialogWithKeyboard } from './play';
@@ -101,6 +104,43 @@ export const AlertDialog: Story = {
       name: 'Edit profile',
       role: 'alertdialog',
     });
+  },
+};
+
+/** In dark mode a dialog is lighter than the page: the controls have to stand out on it too. */
+export const Controls: Story = {
+  render: (args) => (
+    <Dialog {...args}>
+      <DialogTrigger render={<Button />}>Edit the project</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Project</DialogTitle>
+        <div style={{ display: 'grid', gap: 12 }}>
+          <Input aria-label="Name" placeholder="Name" />
+          <Input aria-label="Address" defaultValue="Not an address" invalid />
+          <Input aria-label="Owner" defaultValue="Ada" readOnly />
+          <Input aria-label="Plan" defaultValue="Free" disabled />
+          <InputNumber aria-label="Seats" defaultValue={3} />
+          <Checkbox defaultChecked>Public</Checkbox>
+          <Checkbox invalid>Accept the terms</Checkbox>
+          <Checkbox disabled>Archived</Checkbox>
+        </div>
+        <div className="jarl-dialog-footer">
+          <Button data-color="gray" data-variant="ghost">
+            Help
+          </Button>
+          <Button data-color="blue" data-variant="outline">
+            Preview
+          </Button>
+          <DialogClose render={<Button data-variant="outline" />}>Cancel</DialogClose>
+          <Button data-variant="solid" disabled>
+            Save
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    await openDialogWithKeyboard(canvasElement, 'Edit the project', { name: 'Project' });
   },
 };
 

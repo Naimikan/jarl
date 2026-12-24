@@ -188,6 +188,7 @@ export const semanticColors: Record<SemanticColorName, SemanticColor> = {
 
 /** Shadows by role, built as `--jarl-shadow-<name>`. */
 export const shadows = {
+  // In light mode, the palette's black.
   floating:
     '0 1px 2px light-dark(rgb(13 15 22 / 0.08), rgb(0 0 0 / 0.5)), 0 8px 24px light-dark(rgb(13 15 22 / 0.14), rgb(0 0 0 / 0.6))',
 } as const;
