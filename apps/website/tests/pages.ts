@@ -32,3 +32,14 @@ export const openPage = async (page: Page, path: string) => {
 
 /** The name of a page in the title of a test. */
 export const pageName = (path: string) => path || 'home';
+
+/** Opens the search from the header, looks for `query` and returns the results. */
+export const searchFor = async (page: Page, query: string) => {
+  await page.getByRole('banner').getByRole('button', { name: 'Search docs' }).click();
+  await page.getByRole('combobox', { name: 'Search docs' }).fill(query);
+
+  const options = page.getByRole('option');
+  await expect(options.first()).toBeVisible();
+
+  return options;
+};

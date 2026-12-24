@@ -270,3 +270,18 @@
     flex-basis: 100%;
   }
 }
+
+/* The samples are their color. They opt out of the forced colors, so what they draw around themselves,
+   the ring of the selected shade included, uses the system colors. */
+@media (forced-colors: active) {
+  .color-explorer__tab-dot,
+  .color-explorer__swatch,
+  .color-detail__sample,
+  .color-detail__dot {
+    --site-bg: Canvas;
+    --site-text-strong: CanvasText;
+    forced-color-adjust: none;
+
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+}

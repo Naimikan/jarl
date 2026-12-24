@@ -223,31 +223,28 @@ export const Search = () => {
                     const index = ordered.indexOf(hit);
 
                     return (
-                      // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the field (aria-activedescendant).
-                      <div
+                      // The link itself is the option: an option may not contain a link.
+                      <a
                         aria-selected={index === active}
                         className="search__option"
+                        href={hit.url}
                         id={optionId(index)}
                         key={hit.id}
+                        onClick={(event) => onResultClick(event, hit)}
                         onMouseMove={() => index !== active && setActive(index)}
                         role="option"
+                        tabIndex={-1}
                       >
-                        <a
-                          href={hit.url}
-                          onClick={(event) => onResultClick(event, hit)}
-                          tabIndex={-1}
-                        >
-                          <span className="search__title">
-                            {hit.title === hit.page ? hit.page : `${hit.page} › ${hit.title}`}
-                          </span>
-                          <span
-                            className="search__excerpt"
-                            // biome-ignore lint/security/noDangerouslySetInnerHtml: Pagefind's excerpt of our own pages, with the matches in <mark>.
-                            // biome-ignore lint/style/useNamingConvention: React's API name.
-                            dangerouslySetInnerHTML={{ __html: hit.excerpt }}
-                          />
-                        </a>
-                      </div>
+                        <span className="search__title">
+                          {hit.title === hit.page ? hit.page : `${hit.page} › ${hit.title}`}
+                        </span>
+                        <span
+                          className="search__excerpt"
+                          // biome-ignore lint/security/noDangerouslySetInnerHtml: Pagefind's excerpt of our own pages, with the matches in <mark>.
+                          // biome-ignore lint/style/useNamingConvention: React's API name.
+                          dangerouslySetInnerHTML={{ __html: hit.excerpt }}
+                        />
+                      </a>
                     );
                   })}
                 </div>
