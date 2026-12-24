@@ -389,6 +389,22 @@ const dropNextClick = (document: Document, modals: Element[]): void => {
 // Set on the root while the page is locked, for fixed elements of the page that must not move.
 const SCROLLBAR_WIDTH = '--jarl-scrollbar-width';
 
+// Each axis apart: with only one set inline, the shorthand reads as empty. A value that is no longer the
+// one set here belongs to another library that locks the page too.
+const setOverflow = ({ style }: HTMLElement, value: string): (() => void) => {
+  const { overflow, overflowX, overflowY } = style;
+
+  style.overflow = value;
+
+  return () => {
+    if (style.overflow === value) {
+      style.overflow = overflow;
+      style.overflowX = overflowX;
+      style.overflowY = overflowY;
+    }
+  };
+};
+
 /**
  * Keeps the page from scrolling until the returned function is called. Locks from several layers, in
  * any copy of Jarl, are counted: the page scrolls again when the last one is released. Only the
@@ -403,27 +419,40 @@ export const lockDocumentScroll = (document: Document): (() => void) => {
     const root = document.documentElement;
     const { body } = document;
     const view = document.defaultView;
-    const scrollbar = view === null ? 0 : view.innerWidth - root.clientWidth;
-    const { overflow } = root.style;
+    const rootStyle = view?.getComputedStyle(root);
+    const bodyStyle = view?.getComputedStyle(body);
+    // While the root is `visible`, the browser scrolls the page with the overflow of the body. Hiding the
+    // root makes that body a scroll container of its own: one as tall as the window would take the
+    // scroll, and the page would jump to the top. A body that has scrolled is already one.
+    const fromBody =
+      rootStyle?.overflow === 'visible' &&
+      bodyStyle?.overflow !== 'visible' &&
+      body.scrollTop === 0;
+    // With a stable gutter the page keeps the room of the scrollbar, though `clientWidth` grows.
+    const scrollbar =
+      view === null || rootStyle?.scrollbarGutter?.includes('stable')
+        ? 0
+        : view.innerWidth - root.clientWidth;
     const { paddingLeft, paddingRight } = body.style;
     const width = root.style.getPropertyValue(SCROLLBAR_WIDTH);
-    const padding = view?.getComputedStyle(body);
     const left = root.getBoundingClientRect().left;
 
-    root.style.overflow = 'hidden';
+    const restoreRoot = setOverflow(root, 'hidden');
+    const restoreBody = fromBody ? setOverflow(body, 'visible') : undefined;
 
     // Padding takes the room the scrollbar leaves, so the content does not move sideways.
     // `scrollbar-gutter` would keep it too, but outside the viewport, where the backdrop and
     // fixed elements do not reach. The root moves only when the scrollbar was on its left.
-    if (scrollbar > 0 && padding !== undefined) {
+    if (scrollbar > 0 && bodyStyle !== undefined) {
       const side = root.getBoundingClientRect().left === left ? 'paddingRight' : 'paddingLeft';
 
-      body.style[side] = `${(Number.parseFloat(padding[side]) || 0) + scrollbar}px`;
+      body.style[side] = `${(Number.parseFloat(bodyStyle[side]) || 0) + scrollbar}px`;
       root.style.setProperty(SCROLLBAR_WIDTH, `${scrollbar}px`);
     }
 
     registry.unlockScroll = () => {
-      root.style.overflow = overflow;
+      restoreRoot();
+      restoreBody?.();
       body.style.paddingLeft = paddingLeft;
       body.style.paddingRight = paddingRight;
       root.style.setProperty(SCROLLBAR_WIDTH, width);

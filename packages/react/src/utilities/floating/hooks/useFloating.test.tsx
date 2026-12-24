@@ -1267,9 +1267,12 @@ describe('useFloating', () => {
 
   describe('scroll lock', () => {
     const root = document.documentElement;
+    const { body } = document;
 
     afterEach(() => {
       root.style.overflow = '';
+      body.style.overflow = '';
+      root.style.removeProperty('scrollbar-gutter');
     });
 
     it('leaves the page scrolling by default', () => {
@@ -1334,6 +1337,54 @@ describe('useFloating', () => {
       unlockOther();
 
       expect(root.style.overflow).toBe('clip');
+    });
+
+    // The browser takes the overflow of the page from the body when the root has none: once the root is
+    // hidden, that body would be a scroll container of its own.
+    it('keeps the body from scrolling on its own when the overflow of the page is on it', () => {
+      root.style.overflow = 'visible';
+      body.style.overflow = 'scroll';
+
+      const unlock = lockDocumentScroll(document);
+
+      expect(root.style.overflow).toBe('hidden');
+      expect(body.style.overflow).toBe('visible');
+
+      unlock();
+
+      expect(root.style.overflow).toBe('visible');
+      expect(body.style.overflow).toBe('scroll');
+    });
+
+    it('gives back the overflow of one axis', () => {
+      root.style.overflowX = 'clip';
+      body.style.overflowX = 'hidden';
+
+      lockDocumentScroll(document)();
+
+      expect(root.style.overflowX).toBe('clip');
+      expect(root.style.overflowY).toBe('');
+
+      root.style.overflow = 'visible';
+
+      lockDocumentScroll(document)();
+
+      expect(body.style.overflowX).toBe('hidden');
+      expect(body.style.overflowY).toBe('');
+    });
+
+    it('leaves alone the overflow that another library gave back to the body meanwhile', () => {
+      root.style.overflow = 'visible';
+      // The other library locks first, and lets go while the page is locked here.
+      body.style.overflow = 'hidden';
+      const unlock = lockDocumentScroll(document);
+      body.style.overflow = '';
+
+      expect(root.style.overflow).toBe('hidden');
+
+      unlock();
+
+      expect(body.style.overflow).toBe('');
     });
 
     describe('with a scrollbar', () => {
@@ -1405,6 +1456,18 @@ describe('useFloating', () => {
         expect(document.body.style.paddingRight).toBe('');
         expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('1px');
         root.style.removeProperty('--jarl-scrollbar-width');
+      });
+
+      it('adds no padding when the page keeps the room of the scrollbar', () => {
+        setScrollbar(15);
+        root.style.setProperty('scrollbar-gutter', 'stable');
+
+        const unlock = lockDocumentScroll(document);
+
+        expect(document.body.style.paddingRight).toBe('');
+        expect(root.style.getPropertyValue('--jarl-scrollbar-width')).toBe('');
+
+        unlock();
       });
 
       it('adds no padding without a scrollbar', () => {
