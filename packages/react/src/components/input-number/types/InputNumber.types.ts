@@ -16,7 +16,10 @@ import type { RenderProp } from '@/utils/types/types';
 export type InputNumberChangeReason =
   /** The user typed in the field. */
   | 'input'
-  /** Arrow keys, Page Up, Page Down, Home or End. */
+  /**
+   * Arrow keys, Page Up, Page Down, Home or End, or Enter when it brought the value within `min` and
+   * `max`.
+   */
   | 'keyboard'
   /** `InputNumberIncrement`, or `increment()` from the hook. */
   | 'increment'
@@ -98,9 +101,9 @@ export interface UseInputNumberProps {
    * @default the browser's locale
    */
   locale?: Intl.LocalesArgument;
-  /** The highest value. The arrow keys, the buttons and leaving the field stop at it. */
+  /** The highest value. The arrow keys, the buttons, Enter and leaving the field stop at it. */
   max?: number;
-  /** The lowest value. The arrow keys, the buttons and leaving the field stop at it. */
+  /** The lowest value. The arrow keys, the buttons, Enter and leaving the field stop at it. */
   min?: number;
   /**
    * The name the number is submitted with. It goes to a hidden input that holds the plain number

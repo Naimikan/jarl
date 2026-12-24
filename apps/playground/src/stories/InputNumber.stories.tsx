@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { InputGroup, InputGroupAddon } from '@jarl/react/input';
@@ -178,6 +178,37 @@ const FormStory = () => {
 
 export const FormSubmit: Story = {
   render: () => <FormStory />,
+};
+
+const LimitsForm = () => {
+  const [submitted, setSubmitted] = useState('');
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(String(new FormData(event.currentTarget).get('guests')));
+      }}
+    >
+      <InputNumber aria-label="Guests" max={12} min={1} name="guests" required />
+      <button type="submit">Submit</button>
+      <output>{submitted}</output>
+    </form>
+  );
+};
+
+/** Enter submits with the focus in the field: the value is brought within the limits first. */
+export const SubmitWithEnter: Story = {
+  render: () => <LimitsForm />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('spinbutton');
+
+    await userEvent.type(field, '-{Enter}');
+    await expect(canvas.getByRole('status')).toHaveTextContent('');
+    await userEvent.type(field, '99{Enter}');
+    await expect(canvas.getByRole('status')).toHaveTextContent('12');
+  },
 };
 
 const HookStory = () => {

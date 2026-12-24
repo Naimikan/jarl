@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,26 @@ import { InputNumber } from './InputNumber';
 const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
 
 const type = (text: string) => fireEvent.change(getField(), { target: { value: text } });
+
+// The parent takes a number only when `accept` says so, and can set one of its own.
+const Picky = ({ accept }: { accept: (value: number | null) => boolean }) => {
+  const [value, setValue] = useState<number | null>(5);
+
+  return (
+    <>
+      <InputNumber
+        aria-label="Quantity"
+        locale="ja-JP"
+        max={12}
+        onValueChange={(next) => accept(next) && setValue(next)}
+        value={value}
+      />
+      <button onClick={() => setValue(10)} type="button">
+        Set 10
+      </button>
+    </>
+  );
+};
 
 const Controlled = ({ onValueChange }: { onValueChange?: (value: number | null) => void }) => {
   const [value, setValue] = useState<number | null>(5);
@@ -132,10 +152,141 @@ describe('InputNumber', () => {
 
       render(<InputNumber aria-label="Quantity" locale="en-US" onValueChange={onValueChange} />);
 
-      type('a1b2.5');
+      type('a12.5b');
 
       expect(getField().value).toBe('12.5');
       expect(onValueChange).toHaveBeenLastCalledWith(12.5, expect.anything());
+    });
+
+    it('leaves the value as it was when the text has more than one number', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={7}
+          locale="en-US"
+          onValueChange={onValueChange}
+        />,
+      );
+
+      fireEvent.focus(getField());
+
+      for (const text of ['1e5', '1.5e-3', '10-20']) {
+        type(text);
+
+        expect(getField().value).toBe('7');
+      }
+
+      fireEvent.blur(getField());
+
+      expect(getField().value).toBe('7');
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('leaves the text of an input method alone until it is confirmed', () => {
+      const onCompositionEnd = vi.fn();
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          locale="ja-JP"
+          onCompositionEnd={onCompositionEnd}
+          onValueChange={onValueChange}
+        />,
+      );
+
+      const field = getField();
+      const compose = (value: string) =>
+        fireEvent.input(field, { isComposing: true, target: { value } });
+
+      compose('１');
+      compose('１２');
+      expect(field.value).toBe('１２');
+
+      fireEvent.compositionEnd(field);
+      expect(field.value).toBe('12');
+      expect(onCompositionEnd).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenLastCalledWith(12, expect.anything());
+
+      compose('12か3');
+      expect(field.value).toBe('12か3');
+      expect(field.getAttribute('aria-valuenow')).toBe('12');
+      fireEvent.compositionEnd(field);
+      expect(field.value).toBe('12');
+      expect(onValueChange).not.toHaveBeenCalledWith(123, expect.anything());
+    });
+
+    it('leaves the text of an input method alone when the parent rejects the number', () => {
+      render(<Picky accept={() => false} />);
+
+      const field = getField();
+
+      fireEvent.input(field, { isComposing: true, target: { value: '１' } });
+      expect(field.value).toBe('１');
+
+      fireEvent.compositionEnd(field);
+      expect(field.value).toBe('5');
+    });
+
+    it('does not take the Enter that confirms an input method', () => {
+      render(<InputNumber aria-label="Quantity" locale="ja-JP" max={12} />);
+
+      type('99');
+      // Safari ends the composition before the key, and only `keyCode` tells it apart.
+      fireEvent.keyDown(getField(), { key: 'Enter', keyCode: 229 });
+
+      expect(getField().value).toBe('99');
+    });
+
+    it.each([
+      ['Enter', () => fireEvent.keyDown(getField(), { key: 'Enter' })],
+      ['blur', () => fireEvent.blur(getField())],
+    ])('does not bring back a text the field no longer shows, on %s', (_, finish) => {
+      render(<Picky accept={(next) => next !== null && next <= 50} />);
+
+      fireEvent.focus(getField());
+      type('99');
+      expect(getField().value).toBe('5');
+      finish();
+      expect(getField().value).toBe('5');
+
+      fireEvent.focus(getField());
+      type('7');
+      fireEvent.click(screen.getByText('Set 10'));
+      finish();
+      expect(getField().value).toBe('10');
+    });
+
+    it('brings the value within the limits on Enter, before the form is submitted', () => {
+      const onValueChange = vi.fn();
+
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          locale="en-US"
+          max={12}
+          onValueChange={onValueChange}
+          required
+        />,
+      );
+
+      fireEvent.focus(getField());
+      type('99');
+      expect(fireEvent.keyDown(getField(), { key: 'Enter' })).toBe(true);
+
+      expect(getField().value).toBe('12');
+      expect(onValueChange).toHaveBeenLastCalledWith(
+        12,
+        expect.objectContaining({ reason: 'keyboard' }),
+      );
+
+      type('-');
+      fireEvent.keyDown(getField(), { key: 'Enter' });
+
+      expect(getField().value).toBe('');
+      expect(getField().validity.valueMissing).toBe(true);
     });
 
     it('reads a pasted number with thousands separators', () => {
@@ -278,6 +429,30 @@ describe('InputNumber', () => {
       press('ArrowUp');
 
       expect(getField().value).toBe('0.3');
+    });
+
+    it.each([
+      [1234567.89, undefined, '1234567.90', '1234567.88'],
+      [9175007.45, undefined, '9175007.46', '9175007.44'],
+      [1234567.89, 1234560, '1234567.90', '1234567.88'],
+      [123456789012.34, undefined, '123456789012.35', '123456789012.33'],
+    ])('steps from a large number with decimals (%d)', (value, min, up, down) => {
+      render(
+        <InputNumber
+          aria-label="Price"
+          defaultValue={value}
+          locale="en-US"
+          min={min}
+          step={0.01}
+        />,
+      );
+
+      press('ArrowUp');
+      expect(getField().value).toBe(up);
+
+      press('ArrowDown');
+      press('ArrowDown');
+      expect(getField().value).toBe(down);
     });
 
     it('moves to the next value of the step grid, as type="number" does', () => {
@@ -522,6 +697,33 @@ describe('InputNumber', () => {
 
       expect(html).toContain('value="1.5"');
     });
+  });
+
+  it('is ready to edit when it had the focus before the page hydrated', async () => {
+    const element = (
+      <InputNumber
+        aria-label="Discount"
+        defaultValue={0.15}
+        format={{ style: 'percent' }}
+        locale="en-US"
+        step={0.01}
+      />
+    );
+    const container = document.createElement('div');
+
+    container.innerHTML = renderToString(element);
+    document.body.append(container);
+    getField().focus();
+    expect(getField().value).toBe('15%');
+
+    const { unmount } = await act(async () => render(element, { container, hydrate: true }));
+
+    expect(getField().value).toBe('15');
+    type('155');
+    expect(getField().value).toBe('155');
+
+    unmount();
+    container.remove();
   });
 
   it('shows a value changed from outside while the user types', () => {
