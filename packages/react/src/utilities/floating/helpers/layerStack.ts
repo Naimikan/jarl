@@ -403,27 +403,37 @@ export const lockDocumentScroll = (document: Document): (() => void) => {
     const root = document.documentElement;
     const { body } = document;
     const view = document.defaultView;
-    const scrollbar = view === null ? 0 : view.innerWidth - root.clientWidth;
-    const { overflow } = root.style;
+    // The browser scrolls the page with the overflow of the root or, when that is `visible`, of the
+    // body. Hiding the root then would make the body a scroll container of its own: a body as tall as
+    // the window would take the scroll, and the page would jump to the top.
+    const rootStyle = view?.getComputedStyle(root);
+    const bodyStyle = view?.getComputedStyle(body);
+    const scroller =
+      rootStyle?.overflow === 'visible' && bodyStyle?.overflow !== 'visible' ? body : root;
+    const { overflow } = scroller.style;
+    // With a stable gutter the page keeps the room of the scrollbar, though `clientWidth` grows.
+    const scrollbar =
+      view === null || rootStyle?.scrollbarGutter?.includes('stable')
+        ? 0
+        : view.innerWidth - root.clientWidth;
     const { paddingLeft, paddingRight } = body.style;
     const width = root.style.getPropertyValue(SCROLLBAR_WIDTH);
-    const padding = view?.getComputedStyle(body);
     const left = root.getBoundingClientRect().left;
 
-    root.style.overflow = 'hidden';
+    scroller.style.overflow = 'hidden';
 
     // Padding takes the room the scrollbar leaves, so the content does not move sideways.
     // `scrollbar-gutter` would keep it too, but outside the viewport, where the backdrop and
     // fixed elements do not reach. The root moves only when the scrollbar was on its left.
-    if (scrollbar > 0 && padding !== undefined) {
+    if (scrollbar > 0 && bodyStyle !== undefined) {
       const side = root.getBoundingClientRect().left === left ? 'paddingRight' : 'paddingLeft';
 
-      body.style[side] = `${(Number.parseFloat(padding[side]) || 0) + scrollbar}px`;
+      body.style[side] = `${(Number.parseFloat(bodyStyle[side]) || 0) + scrollbar}px`;
       root.style.setProperty(SCROLLBAR_WIDTH, `${scrollbar}px`);
     }
 
     registry.unlockScroll = () => {
-      root.style.overflow = overflow;
+      scroller.style.overflow = overflow;
       body.style.paddingLeft = paddingLeft;
       body.style.paddingRight = paddingRight;
       root.style.setProperty(SCROLLBAR_WIDTH, width);

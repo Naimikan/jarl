@@ -150,6 +150,41 @@ export const LockScroll: Story = {
   },
 };
 
+/** The page scrolls with the `overflow` of its `<body>`: it stays where it was while it is locked. */
+export const LockScrollOnBody: Story = {
+  args: { label: 'Panel', lockScroll: true },
+  render: (args) => (
+    <>
+      <style>{'html, body { block-size: 100%; } body { overflow-x: hidden; }'}</style>
+      <div style={{ blockSize: '300vh', paddingBlockStart: '150vh' }}>
+        <Panel {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Open Panel' });
+
+    trigger.scrollIntoView({ behavior: 'instant', block: 'center' });
+    const { scrollY } = window;
+    const { top } = trigger.getBoundingClientRect();
+    await expect(scrollY).toBeGreaterThan(0);
+
+    await openPanel(canvasElement, 'Panel');
+    await expect(window.scrollY).toBe(scrollY);
+    await expect(trigger.getBoundingClientRect().top).toBe(top);
+    // The body is not a scroll container of its own: it does not scroll instead of the page.
+    document.body.scrollTop = 10;
+    await expect(document.body.scrollTop).toBe(0);
+
+    await userEvent.click(page.getByRole('button', { name: 'Close Panel' }));
+    await waitFor(() => expect(document.body).not.toHaveStyle({ overflowY: 'hidden' }));
+    await expect(window.scrollY).toBe(scrollY);
+
+    await openPanel(canvasElement, 'Panel');
+  },
+};
+
 /** Focus moves to the first focusable element on opening, and back to the trigger on closing. */
 export const FocusFirst: Story = {
   args: { initialFocus: 'first', label: 'Focused panel' },

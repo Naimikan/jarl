@@ -170,7 +170,7 @@ const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ lockS
 
 </Example>
 
-When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, the `<body>` gets its width as padding while the scroll is locked, so the content does not move sideways and a backdrop still reaches the edge of the window.
+When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, and no `scrollbar-gutter: stable` that keeps its room, the `<body>` gets its width as padding while the scroll is locked, so the content does not move sideways and a backdrop still reaches the edge of the window.
 
 Elements of your page with `position: fixed` are placed against the window, which grows when the scrollbar goes away: one placed against the edge the scrollbar was on, or centered, moves. Jarl sets `--jarl-scrollbar-width` on `<html>` while the scroll is locked, so it can keep its place. With the scrollbar on the right, as in most browsers:
 
@@ -293,6 +293,7 @@ Focus that a `closeOnFocusOut` function lets move into another library's content
 ## Known limitations
 
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`. Use [`Dialog`](/docs/components/dialog) for that.
+- `lockScroll` locks the scroll of the window. When both `<html>` and `<body>` have an `overflow` and a fixed height, the `<body>` is a scroll container of its own, and it still scrolls.
 - The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/utilities/anchored).
 - With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element. A function in `closeOnFocusOut` can turn that move down.
 - A floating element rendered inside another library's popover or dialog can close with it on Escape: a library that closes its layer on Escape before Jarl sees the key (Radix listens in the capture phase) closes its own layer first, and the floating element goes with it.
