@@ -59,8 +59,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
 
   const spacePressed = useRef(false);
   const elementRef = useRef<E | null>(null);
-  // React fires a checkbox's `onChange` even when its click was cancelled.
-  const clickCancelled = useRef(false);
+  const checkedBeforeClick = useRef(false);
 
   const focusableProps = useFocusable(nativeInput ? 'input' : 'div', { disabled, focusable });
 
@@ -68,8 +67,8 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
   useLayoutEffect(() => {
     const element = elementRef.current;
 
-    if (nativeInput && element instanceof HTMLInputElement) {
-      element.indeterminate = indeterminate;
+    if (nativeInput && element) {
+      (element as unknown as HTMLInputElement).indeterminate = indeterminate;
     }
   });
 
@@ -109,16 +108,17 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
   };
 
   const handleClick = (event: MouseEvent<E>) => {
+    // The browser has already toggled a native input.
+    checkedBeforeClick.current = !(event.currentTarget as unknown as HTMLInputElement).checked;
+
     // `disabled` + `focusable` leaves out the `disabled` attribute, so the browser would still toggle it.
     if (disabled) {
       event.preventDefault();
-      clickCancelled.current = true;
 
       return;
     }
 
     onClick?.(event);
-    clickCancelled.current = event.defaultPrevented;
 
     if (!(nativeInput || event.defaultPrevented)) {
       toggle(event);
@@ -127,20 +127,24 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
 
   // Kept even while disabled, so React does not warn about a controlled input without `onChange`.
   const handleChange = (event: ChangeEvent<E>) => {
-    const cancelled = clickCancelled.current;
+    const input = event.currentTarget as unknown as HTMLInputElement;
 
-    clickCancelled.current = false;
+    // React fires a checkbox's `onChange` from its click, even when a handler or a container cancelled it.
+    if (event.nativeEvent.defaultPrevented) {
+      // The browser goes back to this state after the event, but React does not see it, and would take
+      // the next click for no change.
+      input.checked = checkedBeforeClick.current;
 
-    if (disabled || cancelled) {
+      return;
+    }
+
+    if (disabled) {
       return;
     }
 
     onChange?.(event);
-
-    if (event.currentTarget instanceof HTMLInputElement) {
-      onCheckedChange?.(event.currentTarget.checked, event);
-      event.currentTarget.indeterminate = indeterminate;
-    }
+    onCheckedChange?.(input.checked, event);
+    input.indeterminate = indeterminate;
   };
 
   const handleKeyDown = composeEventHandlers<KeyboardEvent<E>>(onKeyDown, (event) => {
@@ -204,6 +208,8 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
       checked,
       defaultChecked,
       onChange: handleChange,
+      // Nobody can check it, so it must not block the form. With the native attribute it never does.
+      ...(disabled && focusable && { required: undefined }),
     }),
     'data-disabled': disabled || undefined,
     'data-invalid': invalid || undefined,

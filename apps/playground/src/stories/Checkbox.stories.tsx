@@ -1,4 +1,6 @@
-import { fn } from 'storybook/test';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Checkbox, type CheckboxProps, useCheckbox } from '@jarl/react/checkbox';
@@ -73,6 +75,42 @@ export const Disabled: Story = {
 
 export const DisabledFocusable: Story = {
   args: { disabled: true, focusable: true },
+};
+
+const IframeStory = ({ onCheckedChange }: Pick<CheckboxProps, 'onCheckedChange'>) => {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+
+  return (
+    <iframe
+      onLoad={(event) => setBody(event.currentTarget.contentDocument?.body ?? null)}
+      srcDoc='<!doctype html><html lang="en"><title>Frame</title><body></body></html>'
+      style={{ boxSizing: 'border-box', maxInlineSize: '100%' }}
+      title="Frame"
+    >
+      {body &&
+        createPortal(
+          <Checkbox indeterminate onCheckedChange={onCheckedChange}>
+            All toppings
+          </Checkbox>,
+          body,
+        )}
+    </iframe>
+  );
+};
+
+/** An iframe has its own `HTMLInputElement`: the mixed state and `onCheckedChange` still work. */
+export const InIframe: Story = {
+  render: ({ onCheckedChange }) => <IframeStory onCheckedChange={onCheckedChange} />,
+  play: async ({ args, canvas }) => {
+    const frame = canvas.getByTitle<HTMLIFrameElement>('Frame');
+    const find = () => frame.contentDocument?.querySelector('input') as HTMLInputElement;
+
+    await waitFor(() => expect(find()).toBeTruthy());
+    await expect(find().indeterminate).toBe(true);
+    await fireEvent.click(find());
+    await expect(args.onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
+    await expect(find().indeterminate).toBe(true);
+  },
 };
 
 export const NonNative: Story = {

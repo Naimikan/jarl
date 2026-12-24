@@ -176,6 +176,28 @@ describe('Checkbox in forms', () => {
 
       expect(getForm().checkValidity()).toBe(true);
     });
+
+    it('does not block the form with a required checkbox nobody can check', () => {
+      const { rerender } = render(
+        <form data-testid="form">
+          <Checkbox disabled focusable name="terms" required>
+            Terms
+          </Checkbox>
+        </form>,
+      );
+
+      expect(getForm().checkValidity()).toBe(true);
+
+      rerender(
+        <form data-testid="form">
+          <Checkbox focusable name="terms" required>
+            Terms
+          </Checkbox>
+        </form>,
+      );
+
+      expect(getForm().checkValidity()).toBe(false);
+    });
   });
 
   describe('uncontrolled field (react-hook-form register)', () => {
