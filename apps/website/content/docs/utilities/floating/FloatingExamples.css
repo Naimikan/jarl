@@ -17,6 +17,12 @@
     display: flex;
   }
 
+  /* Inside: on a phone, a panel can touch the edge of the window. */
+  &:focus-visible {
+    outline: 2px solid var(--jarl-color-focus);
+    outline-offset: -2px;
+  }
+
   p {
     margin: 0;
   }

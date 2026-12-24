@@ -7,7 +7,10 @@ import { useFloating } from '@jarl/react/floating';
 
 export const AnimatedExample = () => {
   const id = useId();
-  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ id });
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+    id,
+    initialFocus: 'first',
+  });
 
   return (
     <>

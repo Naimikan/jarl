@@ -197,6 +197,22 @@ const WithRef = () => {
 };
 
 // A menu, and on top a tooltip opened on hover, which is transient. Its trigger is outside the menu.
+const WithOwnRef = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ initialFocus: ref });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps({ onClick: () => setOpen(!open) })}>
+        Toggle list
+      </button>
+      <div data-testid="list" {...getFloatingProps({ ref })}>
+        <button type="button">Close</button>
+      </div>
+    </>
+  );
+};
+
 const MenuAndTooltip = () => {
   const menu = useFloating({ defaultOpen: true });
   const tooltip = useFloatingInternal({ defaultOpen: true }, { isTransient: () => true });
@@ -1171,6 +1187,13 @@ describe('useFloating', () => {
       expect(document.activeElement).toBe(trigger);
 
       await finishClosing();
+    });
+
+    it('moves to the element itself with a ref to it, past the controls inside', async () => {
+      render(<WithOwnRef />);
+      await openWithKeyboard('list');
+
+      expect(document.activeElement).toBe(screen.getByTestId('list'));
     });
 
     it('goes back to where it was when it is inside the element at closing', async () => {
