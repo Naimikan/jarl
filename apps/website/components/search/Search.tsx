@@ -32,6 +32,10 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName));
 
+/** Whether the browser handles the click on a link: a new tab or window, a download, a menu. */
+const opensElsewhere = (event: MouseEvent) =>
+  event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
 /** The hits in the order they are shown: grouped by where the page sits in the sidebar. */
 const groupHits = (hits: SearchHit[]) => {
   const groups = new Map<string, SearchHit[]>();
@@ -73,10 +77,13 @@ export const Search = () => {
     setOpen(next);
 
     if (next) {
-      loadPagefind().then(
-        () => setStatus((current) => (current === 'unavailable' ? 'idle' : current)),
-        () => setStatus('unavailable'),
-      );
+      if (status === 'unavailable') {
+        // Cleared before the retry, so that a second failure is announced too.
+        setStatus('idle');
+        // The field keeps the query that could not run.
+        void runSearch(query);
+      }
+      loadPagefind().catch(() => setStatus('unavailable'));
     }
   };
 
@@ -152,21 +159,22 @@ export const Search = () => {
     }
   };
 
+  // The dialog stays open, so the focus stays in the field. A plain press does move it to the link:
+  // preventing that would also stop the drag.
+  const onResultMouseDown = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (opensElsewhere(event)) {
+      event.preventDefault();
+    }
+  };
+
   const onResultClick = (event: MouseEvent<HTMLAnchorElement>, hit: SearchHit) => {
-    // A new tab or window opens as for any link.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (opensElsewhere(event)) {
       return;
     }
 
     event.preventDefault();
     go(hit);
   };
-
-  const message = {
-    idle: 'Search the components, the theme and the guides.',
-    done: ordered.length === 0 ? `No results for “${searched}”.` : '',
-    unavailable: 'The search index is built with the site: run a production build to use it.',
-  }[status];
 
   return (
     <Dialog initialFocus={inputRef} onOpenChange={openSearch} open={open}>
@@ -231,6 +239,8 @@ export const Search = () => {
                         id={optionId(index)}
                         key={hit.id}
                         onClick={(event) => onResultClick(event, hit)}
+                        onDragEnd={() => inputRef.current?.focus()}
+                        onMouseDown={onResultMouseDown}
                         onMouseMove={() => index !== active && setActive(index)}
                         role="option"
                         tabIndex={-1}
@@ -251,10 +261,20 @@ export const Search = () => {
               ))}
           </div>
 
-          {message && <p className="search__message">{message}</p>}
-          <p className="visually-hidden" role="status">
-            {status === 'done' ? `${ordered.length} results` : ''}
-          </p>
+          {status === 'idle' && (
+            <p className="search__message">Search the components, the theme and the guides.</p>
+          )}
+          <div role="status">
+            {hasResults && <p className="visually-hidden">{ordered.length} results</p>}
+            {status === 'done' && !hasResults && (
+              <p className="search__message">No results for “{searched}”.</p>
+            )}
+            {status === 'unavailable' && (
+              <p className="search__message">
+                The search did not load. Reload the page to try again, or browse the docs.
+              </p>
+            )}
+          </div>
         </div>
 
         <p aria-hidden className="search__footer">

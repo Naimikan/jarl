@@ -284,4 +284,10 @@
 
     box-shadow: inset 0 0 0 1px CanvasText;
   }
+
+  /* Instead of the shadow, which is not painted. Thicker than the focus ring, which is drawn over it. */
+  .color-explorer__tab[aria-selected="true"] {
+    padding-block-end: calc(0.625rem - 3px);
+    border-block-end: 4px solid CanvasText;
+  }
 }

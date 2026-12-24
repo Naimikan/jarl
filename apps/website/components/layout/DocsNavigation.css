@@ -84,5 +84,11 @@ a.docs-nav__link {
     font-weight: 500;
     color: light-dark(var(--jarl-palette-blue-600), var(--jarl-palette-blue-200));
     background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
+
+    /* Instead of the background, which is not painted. Thicker than the focus ring, which is drawn over it. */
+    @media (forced-colors: active) {
+      padding-inline-start: calc(0.75rem - 4px);
+      border-inline-start: 4px solid CanvasText;
+    }
   }
 }

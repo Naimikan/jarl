@@ -1,12 +1,20 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { openPage } from './pages';
+import { openPage, searchFor } from './pages';
 
 const SAMPLES =
   '[class$="__swatch"], .color-explorer__tab-dot, .color-detail__sample, .color-detail__dot';
 
-/** The contrast between the page and the pixel of `element` that is `offset` pixels out of its left edge. */
-const contrastNear = async (element: Locator, offset: number) => {
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** The contrast between the page and the pixel at a point, given the box of `element`. */
+const contrastAt = async (
+  element: Locator,
+  toPoint: (box: Point & { height: number; width: number }) => Point,
+) => {
   await element.scrollIntoViewIfNeeded();
   const box = await element.boundingBox();
   if (!box) {
@@ -14,7 +22,8 @@ const contrastNear = async (element: Locator, offset: number) => {
   }
 
   const page = element.page();
-  const clip = { height: 1, width: 1, x: Math.round(box.x) - offset, y: box.y + box.height / 2 };
+  const { x, y } = toPoint(box);
+  const clip = { height: 1, width: 1, x: Math.floor(x), y: Math.floor(y) };
   const png = await page.screenshot({ clip, scale: 'css' });
 
   return page.evaluate(async (data) => {
@@ -41,6 +50,79 @@ const contrastNear = async (element: Locator, offset: number) => {
     return (lighter + 0.05) / (darker + 0.05);
   }, png.toString('base64'));
 };
+
+/** The same, for the pixel that is `offset` pixels out of the left edge of `element`. */
+const contrastNear = (element: Locator, offset: number) =>
+  contrastAt(element, ({ height, x, y }) => ({ x: Math.round(x) - offset, y: y + height / 2 }));
+
+const BUTTON_PAGE = 'docs/components/button/';
+
+/** Where the site marks one of several elements, and the edge its mark is on in forced colors. */
+const MARKS: {
+  edge: 'bottom' | 'start';
+  name: string;
+  open?: (page: Page) => Promise<unknown>;
+  path: string;
+  selected: string;
+  /** Left out when the site has no other element to compare with. */
+  unselected?: string;
+}[] = [
+  {
+    edge: 'start',
+    name: 'the active search result',
+    open: (page) => searchFor(page, 'button'),
+    path: '',
+    selected: '.search__option[aria-selected="true"]',
+    unselected: '.search__option[aria-selected="false"]',
+  },
+  {
+    edge: 'bottom',
+    name: 'the selected palette',
+    path: 'docs/theme/',
+    selected: '.color-explorer__tab[aria-selected="true"]',
+    unselected: '.color-explorer__tab[aria-selected="false"]',
+  },
+  {
+    edge: 'bottom',
+    name: 'the selected tab of an example',
+    path: BUTTON_PAGE,
+    selected: '.example__tab[aria-selected="true"]',
+    unselected: '.example__tab[aria-selected="false"]',
+  },
+  {
+    edge: 'bottom',
+    name: 'the pressed mode of the home demo',
+    path: '',
+    selected: '.demo__mode[aria-pressed="true"]',
+    unselected: '.demo__mode[aria-pressed="false"]',
+  },
+  {
+    edge: 'start',
+    name: 'the current page in the sidebar',
+    path: BUTTON_PAGE,
+    selected: '.docs-nav__link[aria-current]',
+    unselected: '.docs-nav__link:not([aria-current])',
+  },
+  {
+    edge: 'start',
+    name: 'the current section in the table of contents',
+    path: BUTTON_PAGE,
+    selected: '.toc .toc__link[aria-current]',
+    unselected: '.toc .toc__link:not([aria-current])',
+  },
+  {
+    edge: 'bottom',
+    name: 'the current section in the header',
+    path: BUTTON_PAGE,
+    selected: '.header__nav-link[aria-current]',
+  },
+];
+
+/** The third pixel from the edge: past the 1px border of a button and the 2px focus ring some draw inside. */
+const markContrast = (element: Locator, edge: 'bottom' | 'start') =>
+  contrastAt(element, ({ height, x, y }) =>
+    edge === 'start' ? { x: x + 2.5, y: y + height / 2 } : { x: x + 6, y: y + height - 2.5 },
+  );
 
 for (const colorScheme of ['light', 'dark'] as const) {
   // The site's own theme can be the opposite of the forced background.
@@ -89,6 +171,56 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.keyboard.press('Tab');
         await expect(shade).toBeFocused();
         expect(await contrastNear(shade.locator('.color-overview__swatch'), 3)).toBeGreaterThan(3);
+      });
+
+      test('the matches in a search result can be read', async ({ page }) => {
+        await searchFor(page, 'button');
+        const colorOf = (selector: string) =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((element) => getComputedStyle(element).color);
+
+        expect(await colorOf('.search__excerpt mark')).toBe(await colorOf('.search__group-label'));
+      });
+
+      // Wide enough for the table of contents.
+      test.describe('marks', () => {
+        test.use({ viewport: { height: 800, width: 1440 } });
+
+        test('the line of the table of contents goes on next to the other links', async ({
+          page,
+        }) => {
+          const link = page.locator('.toc .toc__link:not([aria-current])').first();
+          const line = await contrastAt(link, ({ height, x, y }) => ({
+            x: x + 0.5,
+            y: y + height / 2,
+          }));
+
+          expect(line).toBeGreaterThan(3);
+        });
+
+        for (const { edge, name, open, path, selected, unselected } of MARKS) {
+          test(`${name} has a mark`, async ({ page }) => {
+            await openPage(page, path);
+            await page.evaluate((value) => {
+              document.documentElement.dataset.theme = value;
+            }, theme);
+            await open?.(page);
+
+            const marked = page.locator(selected).filter({ visible: true }).first();
+            expect(await markContrast(marked, edge)).toBeGreaterThan(3);
+
+            // The focus ring does not hide it.
+            await marked.focus();
+            expect(await markContrast(marked, edge)).toBeGreaterThan(3);
+
+            if (unselected) {
+              const other = page.locator(unselected).filter({ visible: true }).first();
+              expect(await markContrast(other, edge)).toBeLessThan(1.5);
+            }
+          });
+        }
       });
     });
   }

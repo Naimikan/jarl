@@ -79,3 +79,72 @@ test('a click opens a result, and with Control it opens in a new tab', async ({
   await expect(page).toHaveURL(href);
   await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+test('the focus stays in the field after a result opens in a new tab', async ({
+  context,
+  page,
+}) => {
+  await openPage(page, '');
+  const options = await searchFor(page, 'button');
+  const field = page.getByRole('combobox', { name: 'Search docs' });
+
+  for (const click of [{ modifiers: ['ControlOrMeta' as const] }, { button: 'middle' as const }]) {
+    const newTab = context.waitForEvent('page');
+    await options.nth(1).click(click);
+    await (await newTab).close();
+
+    await expect(field).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(options.nth(2)).toHaveAttribute('aria-selected', 'true');
+  }
+});
+
+test('a result can be dragged as a link', async ({ page }) => {
+  await openPage(page, '');
+  const options = await searchFor(page, 'button');
+  await page.evaluate(() => {
+    document.addEventListener('dragstart', (event) => {
+      document.body.dataset.dragged = event.dataTransfer?.getData('text/uri-list');
+    });
+  });
+
+  await options.nth(1).dragTo(page.locator('.search__footer'));
+
+  const href = await options.nth(1).evaluate((link: HTMLAnchorElement) => link.href);
+  await expect(page.locator('body')).toHaveAttribute('data-dragged', href);
+  await expect(page.getByRole('combobox', { name: 'Search docs' })).toBeFocused();
+});
+
+test('says that the search did not load, and runs it once it does', async ({ page }) => {
+  const index = '**/_pagefind/pagefind.js';
+  await page.route(index, (route) => route.abort());
+  await openPage(page, '');
+
+  const trigger = page.getByRole('banner').getByRole('button', { name: 'Search docs' });
+  const dialog = page.getByRole('dialog');
+  const status = dialog.getByRole('status');
+  await trigger.click();
+  await expect(status).toContainText('Reload the page');
+  await expect(dialog).not.toContainText('production build');
+
+  await page.getByRole('combobox', { name: 'Search docs' }).fill('button');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  // A second failure is announced only if the message leaves the live region and comes back.
+  await page.evaluate(() => {
+    const region = document.querySelector('.search [role="status"]') as HTMLElement;
+    new MutationObserver(() => {
+      region.dataset.texts = `${region.dataset.texts ?? ''}|${region.textContent?.slice(0, 10)}`;
+    }).observe(region, { characterData: true, childList: true, subtree: true });
+  });
+  await trigger.click();
+  await expect(status).toHaveAttribute('data-texts', '||The search');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await page.unroute(index);
+  await trigger.click();
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await expect(status).toContainText('results');
+});

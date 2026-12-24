@@ -27,15 +27,18 @@
   border-inline-start: 0;
 
   .toc__link {
-    padding-inline-start: 1.5rem;
+    --toc-link-indent: 1.5rem;
+
     font-size: 0.8125rem;
   }
 }
 
 a.toc__link {
+  --toc-link-indent: 0.75rem;
+
   display: block;
   padding-block: 0.25rem;
-  padding-inline-start: 0.75rem;
+  padding-inline-start: var(--toc-link-indent);
   margin-inline-start: -1px;
   font-size: 0.875rem;
   line-height: 1.4;
@@ -55,6 +58,18 @@ a.toc__link {
   &[aria-current="true"] {
     color: var(--site-text-strong);
     border-inline-start-color: var(--site-accent);
+  }
+
+  /* A transparent border is painted here, so every link would look current. The mark is thicker than the
+     focus ring, which is drawn over it. */
+  @media (forced-colors: active) {
+    padding-inline-start: calc(var(--toc-link-indent) + 2px);
+    border-inline-start-width: 0;
+
+    &[aria-current="true"] {
+      padding-inline-start: calc(var(--toc-link-indent) - 2px);
+      border-inline-start: 4px solid CanvasText;
+    }
   }
 }
 
