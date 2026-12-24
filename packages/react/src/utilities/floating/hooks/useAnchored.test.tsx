@@ -342,7 +342,7 @@ describe('useAnchored', () => {
       expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
     });
 
-    it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', async () => {
+    it('closes when the trigger and the element leave the view with focus inside, and focuses the trigger without scrolling', async () => {
       const report = stubIntersectionObserver();
       const onOpenChange = vi.fn();
 
@@ -397,7 +397,7 @@ describe('useAnchored', () => {
     expect(screen.getByTestId('a').dataset.state).toBe('open');
   });
 
-  it('closes when the trigger leaves the view with focus inside, in a shadow root', () => {
+  it('closes when the trigger and the element leave the view with focus inside, in a shadow root', () => {
     const report = stubIntersectionObserver();
 
     const host = document.createElement('div');
