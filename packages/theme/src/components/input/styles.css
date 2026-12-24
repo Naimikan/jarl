@@ -73,6 +73,8 @@
         --jarl-button-px: var(--jarl-input-addon-button-px, 0.5rem);
         /* The group clips what goes past the inset. */
         --jarl-button-focus-outline-offset: 2px;
+        /* The group cuts off what does not fit: several buttons share the room and wrap. */
+        flex-shrink: 1;
       }
     }
   }

@@ -394,7 +394,7 @@ Jarl's CI checks these ratios on every change, so a palette below them cannot sh
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
 | 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
-| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps. A long button does not (see [Known limitations](#known-limitations)). |
+| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps, and so does the text of its buttons. |
 | Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
 
@@ -411,7 +411,7 @@ Contrast depends on what is behind the field: the numbers assume `--jarl-color-s
 
 - `Input` covers single-line text. Multi-line text is a `<textarea>` with `useInput` (see [Custom element](#custom-element)); numbers are [InputNumber](/docs/components/input-number).
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
-- The text of a `jarl-button` does not wrap, so in a narrow group a long button, or several, can be cut off. Keep them short, or put them outside the group.
+- The buttons of an addon wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them outside the group.
 - The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is 2px away instead of 4px, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself.
 - There is no field component yet that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
 

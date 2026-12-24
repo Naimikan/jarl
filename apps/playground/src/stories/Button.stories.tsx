@@ -38,6 +38,40 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const longText = 'Save the changes and send a copy to everyone in the team';
+
+/** A text with no room wraps, so nothing is cut off (WCAG 1.4.10). Short buttons in a row do not. */
+export const LongText: Story = {
+  render: (args) => (
+    <div data-testid="screen" style={{ inlineSize: 288 }}>
+      <Button {...args}>{longText}</Button>
+      <Button {...args}>
+        <svg aria-hidden="true" data-testid="icon" height="16" viewBox="0 0 16 16" width="16">
+          <circle cx="8" cy="8" fill="currentColor" r="8" />
+        </svg>
+        Archive the project and everything that is in it
+      </Button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button {...args}>Save changes</Button>
+        <Button {...args}>Discard them</Button>
+        <Button {...args}>Preview</Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const screen = canvas.getByTestId('screen').getBoundingClientRect();
+    const height = canvas.getByRole('button', { name: 'Preview' }).offsetHeight;
+
+    const button = canvas.getByRole('button', { name: longText });
+
+    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(screen.right);
+    await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+    await expect(button.offsetHeight).toBeGreaterThan(height);
+    await expect(canvas.getByRole('button', { name: 'Save changes' }).offsetHeight).toBe(height);
+    await expect(canvas.getByTestId('icon').getBoundingClientRect().width).toBe(16);
+  },
+};
+
 export const NonNative: Story = {
   render: (args) => <NonNativeButton {...args} />,
 };
