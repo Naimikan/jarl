@@ -27,6 +27,11 @@
     border-width: var(--jarl-button-border-width, 1px);
     border-radius: var(--jarl-button-radius, 0.25rem);
 
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+
     &:focus-visible {
       outline: var(--jarl-button-focus-outline-width, 2px)
         var(--jarl-button-focus-outline-style, solid) var(--jarl-button-focus-outline-color);

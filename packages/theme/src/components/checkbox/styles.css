@@ -23,6 +23,11 @@
       background-color 120ms ease,
       border-color 120ms ease;
 
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+
     /* The mark: an icon used as a mask, so it takes the indicator color. */
     &::before {
       inline-size: calc(var(--jarl-checkbox-size, 1rem) * 0.75);
@@ -155,6 +160,11 @@
       margin-block-start: calc((1lh - var(--jarl-checkbox-size, 1rem)) / 2);
       font: inherit;
       line-height: inherit;
+    }
+
+    /* `hidden` goes to the input: the text alone would toggle a checkbox nobody sees. */
+    &:has(> .jarl-checkbox[hidden]:where(:not([hidden="until-found"]))) {
+      display: none;
     }
 
     &:has(> .jarl-checkbox[data-invalid]) {

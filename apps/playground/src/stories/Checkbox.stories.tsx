@@ -126,3 +126,22 @@ export const NonNative: Story = {
     </NonNativeCheckbox>
   ),
 };
+
+/** The theme sets `display`, which must not undo the `hidden` attribute. */
+export const Hidden: Story = {
+  render: (args) => (
+    <>
+      <Checkbox {...args} aria-label="Alone" hidden>
+        {undefined}
+      </Checkbox>
+      <Checkbox {...args} hidden>
+        Labelled
+      </Checkbox>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText('Alone')).toHaveStyle({ display: 'none' });
+    // The text too: a press on it would toggle a checkbox nobody sees.
+    await expect(canvas.getByText('Labelled')).toHaveStyle({ display: 'none' });
+  },
+};

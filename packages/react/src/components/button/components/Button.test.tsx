@@ -106,6 +106,59 @@ describe('Button', () => {
 
       expect(event.defaultPrevented).toBe(true);
     });
+
+    it('with focusable its clicks do not reach a container, as with the native attribute', () => {
+      const onClick = vi.fn();
+
+      render(
+        // biome-ignore lint/a11y/noStaticElementInteractions: stands for a clickable card.
+        // biome-ignore lint/a11y/useKeyWithClickEvents: stands for a clickable card.
+        <div onClick={onClick}>
+          <Button disabled focusable>
+            Click
+          </Button>
+        </div>,
+      );
+
+      fireEvent.click(screen.getByRole('button'));
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('with focusable it runs no press handlers, but keeps hover, focus and the end of a press', () => {
+      const press = vi.fn();
+      const other = vi.fn();
+
+      render(
+        <Button
+          disabled
+          focusable
+          onBlur={other}
+          onDoubleClick={press}
+          onFocus={other}
+          onMouseDown={press}
+          onPointerDown={press}
+          onPointerEnter={other}
+          onPointerUp={other}
+          onTouchStart={press}
+        >
+          Click
+        </Button>,
+      );
+      const button = screen.getByRole('button');
+
+      fireEvent.pointerDown(button);
+      fireEvent.mouseDown(button);
+      fireEvent.touchStart(button);
+      fireEvent.doubleClick(button);
+      expect(press).not.toHaveBeenCalled();
+
+      fireEvent.pointerEnter(button);
+      fireEvent.focus(button);
+      fireEvent.blur(button);
+      fireEvent.pointerUp(button);
+      expect(other).toHaveBeenCalledTimes(4);
+    });
   });
 
   describe('headless contract', () => {

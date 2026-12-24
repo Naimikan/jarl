@@ -8,7 +8,8 @@ import type {
 
 interface ButtonBaseProps<E extends HTMLElement = HTMLElement> {
   /**
-   * Disables the button: clicks and keyboard activation are ignored and `data-disabled` is set.
+   * Disables the button: clicks and keyboard activation are ignored, `onPointerDown`, `onMouseDown`,
+   * `onTouchStart` and `onDoubleClick` are not called, and `data-disabled` is set.
    *
    * On a native `<button>` the `disabled` attribute is used, which also removes it from the tab order.
    * Combine it with `focusable` to keep it reachable with the keyboard.
@@ -65,7 +66,8 @@ export type ButtonProps = ButtonBaseProps<HTMLButtonElement> &
 
 /**
  * Options of `useButton`. Any other prop you pass is returned untouched, so you can spread the whole
- * result on your element.
+ * result on your element. The exception is a press handler (`onPointerDown`, `onMouseDown`,
+ * `onTouchStart`, `onDoubleClick`) while `disabled`: it is returned as `undefined`.
  */
 export interface UseButtonProps extends ButtonBaseProps {
   /**
@@ -84,6 +86,8 @@ export interface UseButtonProps extends ButtonBaseProps {
   nativeButton?: boolean;
 }
 
+type PressHandler = 'onDoubleClick' | 'onMouseDown' | 'onPointerDown' | 'onTouchStart';
+
 /**
  * What `useButton` returns: the props you passed, without the ones it handles, plus the behavior.
  * Spread it on your element.
@@ -98,7 +102,8 @@ export type UseButtonReturn<P extends UseButtonProps> = Omit<
   | 'focusable'
   | 'type'
   | 'nativeButton'
-> & {
+  | PressHandler
+> & { [K in Extract<keyof P, PressHandler>]?: P[K] | undefined } & {
   role?: 'button';
   'aria-disabled': boolean | undefined;
   disabled: boolean | undefined;

@@ -72,11 +72,12 @@ export const InputNumberStepper = ({
       className: withClassName(`jarl-input-number-${direction}`, className),
       // `false` would undo the `disabled` of the element in `render`.
       disabled: buttonProps.disabled || undefined,
-      // A disabled part runs no handler (CONVENTIONS rule 2), but a press at the limit still leaves the
-      // focus in the field.
       onMouseDown: stepper.enabled
         ? composeEventHandlers(onMouseDown, stepper.handleMouseDown)
-        : stepper.handleMouseDown,
+        : undefined,
+      // A disabled part runs no handler (CONVENTIONS rule 2), but a press at the limit still leaves the
+      // focus in the field. In the capture phase: a disabled `Button` in `render` drops `onMouseDown`.
+      onMouseDownCapture: stepper.enabled ? props.onMouseDownCapture : stepper.handleMouseDown,
       onPointerDown: stepper.enabled
         ? composeEventHandlers(onPointerDown, stepper.handlePointerDown)
         : undefined,

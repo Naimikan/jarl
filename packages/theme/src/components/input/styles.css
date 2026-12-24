@@ -46,11 +46,11 @@
     }
 
     /* `~`, not `+`: a hidden input (`InputNumber`) can sit between the field and an addon. */
-    > :where(.jarl-input-group-addon) ~ .jarl-input {
+    > :where(.jarl-input-group-addon:not([hidden])) ~ .jarl-input {
       padding-inline-start: 0;
     }
 
-    > .jarl-input:where(:has(~ .jarl-input-group-addon)) {
+    > .jarl-input:where(:has(~ .jarl-input-group-addon:not([hidden]))) {
       padding-inline-end: 0;
     }
   }
@@ -75,6 +75,11 @@
         --jarl-button-focus-outline-offset: 2px;
       }
     }
+  }
+
+  /* `display` above wins over the browser's `[hidden]`. */
+  :is(.jarl-input-group, .jarl-input-group-addon)[hidden]:not([hidden="until-found"]) {
+    display: none;
   }
 
   @media (hover: hover) {

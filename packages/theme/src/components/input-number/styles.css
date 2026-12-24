@@ -18,6 +18,11 @@
     background-color: transparent;
     border: none;
 
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+
     &:focus-visible {
       outline: var(--jarl-input-focus-outline-width, 2px)
         var(--jarl-input-focus-outline-style, solid) var(--jarl-input-focus-outline-color);
@@ -80,7 +85,7 @@
       border-inline-start-width: var(--jarl-input-border-width, 1px);
     }
 
-    > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+    > :is(.jarl-input-number-increment, .jarl-input-number-decrement):not([hidden])
       + :is(.jarl-input-number-increment, .jarl-input-number-decrement) {
       border-inline-start: var(--jarl-input-border-width, 1px) var(--jarl-input-border-style, solid)
         var(--jarl-input-number-stepper-border-color);

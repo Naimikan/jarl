@@ -18,7 +18,8 @@ Button is the reference implementation. Every new component follows the same rul
    the `name` and the plain value; it takes no other props. A root that only holds state for its
    parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
-   (`composeEventHandlers`). If the component is disabled, no handler runs.
+   (`composeEventHandlers`). If the component is disabled, no handler runs,
+   except hover, focus and the end of a press: a tooltip can say why, and a press that started before ends.
 3. Start from the closest native element that can meet the APG pattern, and add only what it lacks: do
    not reimplement what the browser already does. When the native control falls short (`InputNumber` is a
    text `<input role="spinbutton">`, since `type="number"` cannot show a formatted value), the docs say

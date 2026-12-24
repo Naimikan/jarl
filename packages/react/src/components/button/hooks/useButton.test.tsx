@@ -1,5 +1,5 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
-import { type ComponentProps, useState } from 'react';
+import { createEvent, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { type ComponentProps, type PointerEvent, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useButton } from './useButton';
@@ -182,6 +182,23 @@ describe('useButton', () => {
       expect(onClick).not.toHaveBeenCalled();
     });
 
+    it('ends the press when the consumer cancels it on key up', () => {
+      const onClick = vi.fn();
+      render(
+        <NonNativeButton onClick={onClick} onKeyUp={(event) => event.preventDefault()}>
+          Click
+        </NonNativeButton>,
+      );
+      const button = screen.getByRole('button');
+
+      fireEvent.keyDown(button, { key: ' ' });
+      expect(button.hasAttribute('data-active')).toBe(true);
+
+      fireEvent.keyUp(button, { key: ' ' });
+      expect(button.hasAttribute('data-active')).toBe(false);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
     it('when disabled it has aria-disabled and is not activated with the keyboard', () => {
       const onClick = vi.fn();
       render(
@@ -245,6 +262,13 @@ describe('useButton', () => {
       expect(button.hasAttribute('data-disabled')).toBe(false);
       expect(button.hasAttribute('data-active')).toBe(false);
     });
+  });
+
+  it('types the press handlers as missing, since they are while disabled', () => {
+    const { result } = renderHook(() => useButton({ disabled: true, onPointerDown: vi.fn() }));
+
+    // @ts-expect-error It may be undefined.
+    expect(() => result.current.onPointerDown({} as PointerEvent<HTMLElement>)).toThrow();
   });
 
   it('returns the rest of the props untouched', () => {
