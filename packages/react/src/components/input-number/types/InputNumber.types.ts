@@ -54,7 +54,8 @@ export interface UseInputNumberProps {
    */
   disabled?: boolean;
   /**
-   * Lets the mouse wheel change the value while the field has focus and the pointer is over it.
+   * Lets the mouse wheel change the value while the field has focus and the pointer is over it. With
+   * Ctrl held, or a pinch on a trackpad, it still zooms the page.
    *
    * @default false
    */
@@ -116,7 +117,10 @@ export interface UseInputNumberProps {
   onChange?: ChangeEventHandler<HTMLInputElement>;
   /** Called when the field gets focus. */
   onFocus?: FocusEventHandler<HTMLInputElement>;
-  /** Called on key down, before Jarl's keys: call `event.preventDefault()` to cancel a step. */
+  /**
+   * Called on key down, before Jarl's keys: call `event.preventDefault()` to cancel a step. Not called
+   * while `disabled`.
+   */
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   /**
    * Called with the new number, or `null` when the field is empty or its text is not a number yet

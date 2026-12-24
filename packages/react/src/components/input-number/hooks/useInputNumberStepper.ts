@@ -87,7 +87,13 @@ export const useInputNumberStepper = (
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || !enabled) {
+    // A `<fieldset>` or the element in `render` can disable the button too, and a press on its icon
+    // still sends this event.
+    if (
+      event.button !== 0 ||
+      !enabled ||
+      event.currentTarget.matches(':disabled, [aria-disabled="true"]')
+    ) {
       return;
     }
 

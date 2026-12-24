@@ -60,5 +60,8 @@ export const parseNumber = (text: string, symbols: NumberSymbols): number | null
 
   normalized = normalized.replaceAll(',', '.');
 
-  return NUMBER.test(normalized) ? Number(normalized) : null;
+  // `+ 0` turns `-0` into 0.
+  const number = NUMBER.test(normalized) ? Number(normalized) + 0 : null;
+
+  return Number.isFinite(number) ? number : null;
 };
