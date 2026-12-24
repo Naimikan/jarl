@@ -112,7 +112,7 @@
   letter-spacing: 0.04em;
 }
 
-.search__option a {
+.search__option {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -121,8 +121,14 @@
   border-radius: 0.375rem;
 }
 
+/* The dialog is inside the header, whose links have a negative margin that would leave the active result
+   out of the list when it scrolls up. */
+.search .search__option {
+  scroll-margin-top: 0;
+}
+
 /* The selected result looks like the current page in the sidebar. */
-.search__option[aria-selected="true"] a {
+.search__option[aria-selected="true"] {
   background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
 }
 

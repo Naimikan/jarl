@@ -122,3 +122,16 @@
     gap: 0.5rem;
   }
 }
+
+/* The swatch is its color. It opts out of the forced colors, so what it draws around itself, the focus
+   ring included, uses the system colors. */
+@media (forced-colors: active) {
+  .color-overview__swatch {
+    --site-bg: Canvas;
+    --site-text-muted: CanvasText;
+    --site-text-strong: CanvasText;
+    forced-color-adjust: none;
+
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+}
