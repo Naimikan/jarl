@@ -389,6 +389,8 @@ describe('useAnchored in a browser', () => {
         expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' }),
       );
       expect(trigger()).toHaveFocus();
+      // React renders after that call: until then, a click on the trigger would still ask to close.
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-ending-style'));
 
       scroll.scrollTop = 0;
       (trigger() as HTMLElement).click();
