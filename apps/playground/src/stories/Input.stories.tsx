@@ -82,10 +82,22 @@ export const Disabled: Story = {
 
 export const DisabledAndFocusable: Story = {
   args: { defaultValue: 'WELCOME10', disabled: true, focusable: true },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText('Name');
+
+    await userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(input).caretColor).toBe('rgba(0, 0, 0, 0)');
+  },
 };
 
 export const ReadOnly: Story = {
   args: { defaultValue: '4815162342', readOnly: true },
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByLabelText('Name')).caretColor).not.toBe(
+      'rgba(0, 0, 0, 0)',
+    );
+  },
 };
 
 export const Invalid: Story = {

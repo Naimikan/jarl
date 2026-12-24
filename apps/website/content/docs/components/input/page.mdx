@@ -258,6 +258,8 @@ Show the library's error message as text, link it with `aria-describedby`, and p
 
 Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute, and `onChange` and `onKeyDown` are not called.
 
+The text can still be selected and copied. The theme hides the caret, because the field cannot be edited; to show it, set `caret-color: auto` on the field.
+
 <Example preview={<div className="input-example"><label htmlFor="focusable-coupon">Coupon</label><Input defaultValue="WELCOME10" disabled focusable id="focusable-coupon" name="coupon" /></div>}>
 
 ```tsx
