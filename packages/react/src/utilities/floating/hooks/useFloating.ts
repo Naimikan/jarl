@@ -42,6 +42,8 @@ type Phase = 'starting' | 'open' | 'ending' | 'closed';
 export interface FloatingInternals {
   /** Whether the element is open only while the pointer or the focus is on something. */
   isTransient?: () => boolean;
+  /** Whether it closed because the focus left it, for a reason that `useFloating` does not know. */
+  leftByFocus?: () => boolean;
   /** What makes the element modal while open. Passed in, so `useFloating` alone does not bundle it. */
   modal?: ModalBehavior;
 }
@@ -66,7 +68,7 @@ const isOnBackdrop = (element: HTMLElement, path: EventTarget[], event: Event) =
   );
 };
 
-const notTransient = () => false;
+const no = () => false;
 
 /**
  * The behavior of any element that floats above the page, with no markup and no styles. Spread
@@ -99,7 +101,7 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn =>
 
 export const useFloatingInternal = (
   props: UseFloatingProps,
-  { isTransient: isTransientOption = notTransient, modal }: FloatingInternals = {},
+  { isTransient: isTransientOption = no, leftByFocus = no, modal }: FloatingInternals = {},
 ): UseFloatingReturn => {
   const {
     closeOnEscape = true,
@@ -143,11 +145,15 @@ export const useFloatingInternal = (
   // trigger first would make a screen reader announce the trigger for nothing. Behind a modal the
   // page is inert, so the press focuses nothing and focus goes back as after Escape.
   const closedByOutsidePressRef = useRef(false);
+  // The browser moves the focus in two steps, a blur and a focus, and React closes the element
+  // between them, with the focus on the body: it is on its way, not lost.
+  const closedByFocusOutRef = useRef(false);
   const focusLetOutRef = useRef(false);
   const announceOpenedRef = useRef(false);
 
   const requestOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
     closedByOutsidePressRef.current = !(next || modal) && details.reason === 'outside-press';
+    closedByFocusOutRef.current = !next && details.reason === 'focus-out';
 
     if (openProp === undefined) {
       setUncontrolledOpen(next);
@@ -251,12 +257,16 @@ export const useFloatingInternal = (
     const previous = focusBeforeOpenRef.current;
     const active = getActiveElement(document);
 
-    const closedByOutsidePress = closedByOutsidePressRef.current;
+    // When the window loses the focus, it is still inside: that one goes back.
+    const stays =
+      closedByOutsidePressRef.current ||
+      ((closedByFocusOutRef.current || leftByFocus()) && !floating.contains(active));
 
     focusBeforeOpenRef.current = null;
     closedByOutsidePressRef.current = false;
+    closedByFocusOutRef.current = false;
 
-    if (closedByOutsidePress) {
+    if (stays) {
       focusWentInsideRef.current = false;
 
       return;

@@ -178,6 +178,13 @@ export const SideWhileScrolling: Story = {
     observer.disconnect();
     await expect(seen).toEqual([]);
     await expect(panel).toHaveAttribute('data-side', 'bottom');
+
+    // No room below: the browser moves it above.
+    trigger.scrollIntoView({ behavior: 'instant', block: 'end' });
+    await waitFor(() => expect(panel).toHaveAttribute('data-side', 'top'));
+    await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      trigger.getBoundingClientRect().top + 1,
+    );
   },
 };
 

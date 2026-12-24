@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef, type Ref, useState } from 'react';
+import { createRef, type Ref, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
@@ -144,6 +144,20 @@ const AutoFocused = () => {
       </button>
       <div data-testid="a" {...getFloatingProps()} />
     </>
+  );
+};
+
+const FocusedByParent = () => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    ref.current?.querySelector('button')?.focus();
+  }, []);
+
+  return (
+    <div ref={ref}>
+      <Anchored openOn="focus" />
+    </div>
   );
 };
 
@@ -534,6 +548,64 @@ describe('useAnchored', () => {
       render(<AutoFocused />);
 
       expect(document.activeElement).toBe(trigger());
+      expect(state()).toBe('open');
+    });
+
+    // On a real Tab or press, the element closes after the blur and before the next focus, with the
+    // focus on the body: giving it back to the trigger then would undo the move.
+    it.each(['Trigger a', 'Inside a'])('lets the focus go when it leaves "%s"', (from) => {
+      render(<Anchored openOn="focus" />);
+
+      act(() => trigger().focus());
+      act(() => screen.getByText(from).focus());
+      act(() => screen.getByText(from).blur());
+
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('gives focus back when the window loses it, with the focus still inside', () => {
+      render(<Anchored openOn="focus" />);
+
+      act(() => trigger().focus());
+      act(() => screen.getByText('Inside a').focus());
+      fireEvent.blur(screen.getByText('Inside a'));
+
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(trigger());
+    });
+
+    it('opens on a click after Escape, while the focus is still on the trigger', () => {
+      render(<Anchored openOn={['click', 'focus']} />);
+
+      act(() => trigger().focus());
+      fireEvent.keyDown(trigger(), { key: 'Escape' });
+
+      expect(state()).toBe('closed');
+
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('opens when a parent focuses the trigger as it mounts', () => {
+      render(<FocusedByParent />);
+
+      expect(document.activeElement).toBe(trigger());
+      expect(state()).toBe('open');
+    });
+
+    it('stays pinned by a click when setOpen asks to open it again', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn={['click', 'hover']} />);
+
+      hover(trigger());
+      fireEvent.click(trigger());
+      fireEvent.click(screen.getByText('Open a'));
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(500));
+
       expect(state()).toBe('open');
     });
 

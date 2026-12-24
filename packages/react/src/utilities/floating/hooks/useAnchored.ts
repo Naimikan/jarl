@@ -175,6 +175,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const suppressedRef = useRef(false);
   // While `useFloating` gives focus back to the trigger, which must not open the element again.
   const returningFocusRef = useRef(false);
+  const wasOpenRef = useRef(false);
+  const leftByFocusRef = useRef(false);
   const lastEventRef = useRef<Event | undefined>(undefined);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -182,10 +184,11 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     clearTimeout(timerRef.current);
 
     lastEventRef.current = details.event;
+    leftByFocusRef.current = !next && details.reason === 'focus';
 
     if (next) {
       transientRef.current = details.reason === 'hover' || details.reason === 'focus';
-      openedByClickRef.current = details.reason === 'click';
+      openedByClickRef.current = details.reason === 'click' || (open && openedByClickRef.current);
     }
 
     if (openProp === undefined) {
@@ -206,7 +209,9 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // However it closed, from its props and `disabled` too.
   useLayoutEffect(() => {
     suppressedRef.current = !open && (hoveredRef.current || focusedRef.current);
-    returningFocusRef.current = !open;
+    // Not on mount, when nothing has closed.
+    returningFocusRef.current = !open && wasOpenRef.current;
+    wasOpenRef.current = open;
 
     if (!open) {
       openedByClickRef.current = false;
@@ -216,7 +221,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
   const floating = useFloatingInternal(
     { ...floatingOptions, onOpenChange: onFloatingOpenChange, open },
-    { isTransient: () => transientRef.current },
+    { isTransient: () => transientRef.current, leftByFocus: () => leftByFocusRef.current },
   );
 
   // Effects run in order: the one of `useFloating` that gives focus back has just run.

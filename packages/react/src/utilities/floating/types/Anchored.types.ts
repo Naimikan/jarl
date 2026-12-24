@@ -94,7 +94,7 @@ export interface AnchoredTriggerProps {
 }
 
 /** Props to spread on the anchored element. */
-export interface AnchoredElementProps extends FloatingElementProps {
+export interface AnchoredElementProps extends Omit<FloatingElementProps, 'onFocus'> {
   /** The edge of the trigger it lines up with, measured once placed. */
   'data-align': AnchoredAlign;
   /** Present while the trigger is scrolled out of view or clipped: the element is hidden then. */
@@ -102,6 +102,7 @@ export interface AnchoredElementProps extends FloatingElementProps {
   /** The side of the trigger it is on, measured once placed: it may differ from `placement`. */
   'data-side': AnchoredSide;
   onBlur: (event: FocusEvent<HTMLElement>) => void;
+  onFocus: (event: FocusEvent<HTMLElement>) => void;
   onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
   onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
   /** The CSS anchor positioning that places it next to the trigger. */

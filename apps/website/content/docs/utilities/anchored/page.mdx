@@ -281,8 +281,8 @@ The [menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [listb
 | Key | Action |
 | --- | --- |
 | `Enter`, `Space` | On a button trigger with `openOn: 'click'`, toggle the element. |
-| `Tab` | With `openOn: 'focus'`, focusing the trigger opens the element; moving focus out of both the trigger and the element closes it. With `closeOnFocusOut`, the same goes for an element opened any other way. |
-| `Escape` | Closes the last floating element opened. However it closed, an element that opens on hover or focus does not open again until the pointer leaves the trigger and focus moves away. |
+| `Tab` | With `openOn: 'focus'`, focusing the trigger opens the element; moving focus out of both the trigger and the element closes it, unless a click keeps it open. With `closeOnFocusOut`, the same goes for an element opened any other way. |
+| `Escape` | Closes the last floating element opened. After it, hover and focus do not open the element again until the pointer leaves the trigger and focus moves away; a click or `setOpen` still does. |
 
 ### Content on hover or focus
 
@@ -290,7 +290,9 @@ Content that appears on hover or focus follows [WCAG 1.4.13](https://www.w3.org/
 
 - Dismissible: Escape closes it without moving the pointer or the focus.
 - Hoverable: the pointer can move onto it without it closing.
-- Persistent: it stays until the pointer or the focus leaves, or the user closes it.
+- Persistent: it stays until the pointer and the focus leave, or the user closes it.
+
+An element closed another way, such as with a button inside that calls `setOpen(false)`, stays closed too when focus goes back to the trigger.
 
 ### Focus
 
