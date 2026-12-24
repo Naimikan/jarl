@@ -323,7 +323,7 @@ import { dialogTheme } from '@jarl/theme';
 
 </Example>
 
-The theme does not add a shadow: set `box-shadow` on `.jarl-dialog` if you want one.
+The dialog has a shadow and, in dark mode, a background lighter than the page. Both come from [tokens for what floats](/docs/theme/tokens#shadow). Set `--jarl-dialog-shadow` to `none` to remove the shadow.
 
 ### Customizing the theme
 
@@ -500,6 +500,7 @@ In every getter your handlers run first: call `event.preventDefault()` to stop J
 | `--jarl-dialog-border-width` | `1px` | Border width. |
 | `--jarl-dialog-duration` | `150ms` | Length of the enter and exit transitions. |
 | `--jarl-dialog-color` | `--jarl-color-text` | Text color. |
-| `--jarl-dialog-bg` | `--jarl-color-surface` | Background. |
+| `--jarl-dialog-bg` | `--jarl-color-surface-floating` | Background. |
 | `--jarl-dialog-border-color` | `--jarl-color-border` | Border color. |
 | `--jarl-dialog-backdrop-bg` | `--jarl-color-backdrop` | Backdrop of a modal dialog. |
+| `--jarl-dialog-shadow` | `--jarl-shadow-floating` | Shadow. |

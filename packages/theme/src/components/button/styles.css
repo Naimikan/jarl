@@ -91,8 +91,15 @@
     --jarl-button-accent-active: var(--jarl-color-inverse-active);
     --jarl-button-on-accent: var(--jarl-color-on-inverse);
     --jarl-button-ink: var(--jarl-color-inverse);
-    --jarl-button-tint-hover: var(--jarl-color-surface-hover);
-    --jarl-button-tint-active: var(--jarl-color-surface-active);
+    /* Translucent, so they show on a dialog too, which is not the color of the page in dark mode. */
+    --jarl-button-tint-hover: light-dark(
+      color-mix(in srgb, var(--jarl-color-inverse) 4%, transparent),
+      color-mix(in srgb, var(--jarl-color-inverse) 8%, transparent)
+    );
+    --jarl-button-tint-active: light-dark(
+      color-mix(in srgb, var(--jarl-color-inverse) 9%, transparent),
+      color-mix(in srgb, var(--jarl-color-inverse) 13%, transparent)
+    );
   }
 
   /* Every color takes the same steps: the palette gives each step the same contrast in every hue. */
@@ -108,11 +115,6 @@
     );
     --jarl-button-on-accent: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
     --jarl-button-ink: light-dark(var(--jarl-palette-gray-600), var(--jarl-palette-gray-300));
-    --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
-    --jarl-button-tint-active: light-dark(
-      var(--jarl-palette-gray-100),
-      var(--jarl-palette-gray-800)
-    );
     --jarl-button-ink-disabled: light-dark(
       var(--jarl-palette-gray-500),
       var(--jarl-palette-gray-400)

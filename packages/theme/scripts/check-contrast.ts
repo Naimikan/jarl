@@ -23,6 +23,8 @@ const inputNumberCss = readStyles('input-number');
 
 const TEXT = 4.5;
 const BORDER = 3;
+// Not a WCAG minimum: below it, a hover or pressed fill cannot be told from what is behind it.
+const VISIBLE = 1.05;
 
 const hexOfColor = (color: string): string => {
   const [name, shade] = color.split('-');
@@ -124,22 +126,67 @@ for (const [name, steps] of Object.entries(palette)) {
 
 const pages: Record<Scheme, string> = semantic('surface');
 
+// What a component can be on: the page, or a panel that floats over it.
+const backdrops: Record<string, Record<Scheme, string>> = {
+  page: pages,
+  'floating surface': semantic('surface-floating'),
+};
+
+const channels = (hex: string) =>
+  [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+
+/** The color that shows when `color` covers `background` at `opacity` (0 to 100). */
+const blend = (color: string, background: string, opacity: number) => {
+  const behind = channels(background);
+
+  return `#${channels(color)
+    .map((channel, index) =>
+      Math.round((channel * opacity + (behind[index] as number) * (100 - opacity)) / 100)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+};
+
+/** The translucent tint of a neutral `outline` or `ghost` button, over a background. */
+const neutralTint = (state: string, scheme: Scheme, background: string) => {
+  const mix = String.raw`color-mix\(\s*in srgb,\s*var\(--jarl-color-([a-z-]+)\) (\d+)%,\s*transparent\s*\)`;
+  const match = new RegExp(
+    String.raw`--jarl-button-tint-${state}:\s*light-dark\(\s*${mix},\s*${mix}\s*\)`,
+  ).exec(css.slice(css.indexOf(':root {')));
+
+  if (!match) {
+    throw new Error(`Cannot read --jarl-button-tint-${state}`);
+  }
+
+  const [name, opacity] = scheme === 'light' ? [match[1], match[2]] : [match[3], match[4]];
+
+  return blend(semantic(name as string)[scheme], background, Number(opacity));
+};
+
 // The semantic colors that meet in the components: text on a surface, a control on a surface, the
 // mark of a checked checkbox on its fill.
 const semanticPairs: [string, string, number][] = [
   ['text', 'surface', TEXT],
   ['text', 'surface-hover', TEXT],
   ['text', 'surface-active', TEXT],
+  ['text', 'surface-floating', TEXT],
   ['text-disabled', 'surface', TEXT],
   ['text-disabled', 'surface-disabled', TEXT],
+  ['text-disabled', 'surface-floating', TEXT],
   ['danger', 'surface', TEXT],
+  ['danger', 'surface-floating', TEXT],
   ['on-inverse', 'inverse', TEXT],
   ['on-inverse', 'inverse-hover', TEXT],
   ['on-inverse', 'inverse-active', TEXT],
   ['border-control', 'surface', BORDER],
+  ['border-control', 'surface-floating', BORDER],
   ['focus', 'surface', BORDER],
+  ['focus', 'surface-floating', BORDER],
   ['inverse', 'surface', BORDER],
+  ['inverse', 'surface-floating', BORDER],
   ['border-disabled', 'surface', BORDER],
+  ['border-disabled', 'surface-floating', BORDER],
   ['border-disabled', 'surface-disabled', BORDER],
   ['on-inverse', 'border-disabled', BORDER],
 ];
@@ -169,20 +216,26 @@ const check = (name: string, palette: Palette) => {
       );
     }
 
-    expectContrast(`${at} outline text on page`, get('--jarl-button-ink'), pages[scheme], TEXT);
-    expectContrast(`${at} outline border on page`, get('--jarl-button-ink'), pages[scheme], BORDER);
-    expectContrast(
-      `${at} outline text on hover tint`,
-      get('--jarl-button-ink'),
-      get('--jarl-button-tint-hover'),
-      TEXT,
-    );
-    expectContrast(
-      `${at} outline text on active tint`,
-      get('--jarl-button-ink'),
-      get('--jarl-button-tint-active'),
-      TEXT,
-    );
+    const ink = get('--jarl-button-ink');
+
+    for (const [place, colors] of Object.entries(backdrops)) {
+      const background = colors[scheme];
+
+      expectContrast(`${at} outline text on ${place}`, ink, background, TEXT);
+      expectContrast(`${at} outline border on ${place}`, ink, background, BORDER);
+
+      for (const state of ['hover', 'active']) {
+        const own = palette[`--jarl-button-tint-${state}`]?.[scheme];
+        const tint = own ?? neutralTint(state, scheme, background);
+
+        expectContrast(`${at} outline text on ${state} tint, on ${place}`, ink, tint, TEXT);
+
+        // The tint of a color also differs in hue, which this ratio does not see.
+        if (!own) {
+          expectContrast(`${at} ${state} tint on ${place}`, tint, background, VISIBLE);
+        }
+      }
+    }
   }
 };
 

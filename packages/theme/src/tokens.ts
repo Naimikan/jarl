@@ -133,6 +133,7 @@ export type SemanticColorName =
   | 'surface-hover'
   | 'surface-active'
   | 'surface-disabled'
+  | 'surface-floating'
   | 'text-disabled'
   | 'border-disabled'
   | 'border'
@@ -167,6 +168,8 @@ export const semanticColors: Record<SemanticColorName, SemanticColor> = {
   'surface-active': { light: 'gray-100', dark: 'gray-800' },
   // Disabled controls get their own colors instead of an opacity, so their text stays at 4.5:1.
   'surface-disabled': { light: 'gray-50', dark: 'gray-900' },
+  // A shadow barely shows on a dark page, so what floats is lighter than the page there.
+  'surface-floating': { light: 'white', dark: 'gray-900' },
   'text-disabled': { light: 'gray-500', dark: 'gray-400' },
   // Less contrast than border-control, so a disabled box does not look more present than an enabled
   // one.
@@ -182,3 +185,9 @@ export const semanticColors: Record<SemanticColorName, SemanticColor> = {
   // A dark page needs a denser backdrop for the dimming to show.
   backdrop: { light: 'black', dark: 'black', opacity: { light: 40, dark: 60 } },
 };
+
+/** Shadows by role, built as `--jarl-shadow-<name>`. */
+export const shadows = {
+  floating:
+    '0 1px 2px light-dark(rgb(13 15 22 / 0.08), rgb(0 0 0 / 0.5)), 0 8px 24px light-dark(rgb(13 15 22 / 0.14), rgb(0 0 0 / 0.6))',
+} as const;
