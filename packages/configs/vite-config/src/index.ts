@@ -3,7 +3,6 @@ import { dirname, join, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
-import { libInjectCss } from 'vite-plugin-lib-inject-css';
 
 interface ReactLibConfigOptions {
   entry?: string | string[];
@@ -142,12 +141,7 @@ export function createReactLibConfig({
   const root = process.cwd();
 
   return defineConfig({
-    plugins: [
-      react(),
-      libInjectCss(),
-      declarations(root),
-      checkOutputImports(readAllowedPackages(root)),
-    ],
+    plugins: [react(), declarations(root), checkOutputImports(readAllowedPackages(root))],
     resolve: { tsconfigPaths: true },
     build: {
       lib: { entry, formats: ['es'] },
