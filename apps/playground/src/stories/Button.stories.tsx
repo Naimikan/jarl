@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button, type ButtonProps, useButton } from '@jarl/react/button';
@@ -38,4 +38,20 @@ export const Default: Story = {};
 
 export const NonNative: Story = {
   render: (args) => <NonNativeButton {...args} />,
+};
+
+/** The theme sets `display`, which must not undo the `hidden` attribute. */
+export const Hidden: Story = {
+  render: (args) => (
+    <>
+      <Button {...args} hidden />
+      <a className="jarl-button" hidden href="#hidden">
+        Pricing
+      </a>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Button')).toHaveStyle({ display: 'none' });
+    await expect(canvas.getByText('Pricing')).toHaveStyle({ display: 'none' });
+  },
 };

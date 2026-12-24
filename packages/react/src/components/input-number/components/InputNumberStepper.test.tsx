@@ -148,6 +148,18 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     },
   );
 
+  it('do not take the focus from the field at the limit, with a focusable button in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={10} max={10} />
+        <InputNumberIncrement render={<Button focusable />} />
+      </InputGroup>,
+    );
+
+    expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
+    expect(fireEvent.mouseDown(getButton('Increase'))).toBe(false);
+  });
+
   it('do not take the focus from the field at the limit, with focusable', () => {
     render(
       <InputGroup>

@@ -232,3 +232,23 @@ const HookStory = () => {
 export const Hook: Story = {
   render: () => <HookStory />,
 };
+
+/** The theme sets `display`, which must not undo the `hidden` attribute. */
+export const HiddenStepper: Story = {
+  render: (args) => (
+    <InputGroup>
+      <InputNumber {...args} />
+      <InputGroupAddon>
+        <InputNumberDecrement hidden>Less</InputNumberDecrement>
+        <InputNumberIncrement />
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Less')).toHaveStyle({ display: 'none' });
+    // The line between the two buttons goes with it.
+    await expect(canvas.getByRole('button', { name: 'Increase' })).toHaveStyle({
+      borderInlineStartWidth: '0px',
+    });
+  },
+};

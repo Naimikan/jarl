@@ -50,6 +50,8 @@ export const useButton = <P extends UseButtonProps>(
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     if (disabled) {
       event.preventDefault();
+      // The browser sends no click from a native disabled button: a clickable card around it must not get one.
+      event.stopPropagation();
 
       return;
     }
@@ -73,23 +75,30 @@ export const useButton = <P extends UseButtonProps>(
     }
   });
 
-  const handleKeyUp = composeEventHandlers<KeyboardEvent<HTMLElement>>(onKeyUp, (event) => {
-    if (event.target !== event.currentTarget) {
+  const handleKeyUp = (event: KeyboardEvent<HTMLElement>) => {
+    onKeyUp?.(event);
+
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
       return;
     }
 
-    if (event.key === 'Enter') {
-      setActive(false);
-    } else if (event.key === ' ') {
-      event.preventDefault();
-      setActive(false);
+    const pressed = spacePressed.current;
 
-      if (spacePressed.current) {
-        spacePressed.current = false;
-        event.currentTarget.click();
+    // The press ends even when the consumer cancels the activation.
+    setActive(false);
+
+    if (event.key === ' ') {
+      spacePressed.current = false;
+
+      if (!event.defaultPrevented) {
+        event.preventDefault();
+
+        if (pressed) {
+          event.currentTarget.click();
+        }
       }
     }
-  });
+  };
 
   const handleBlur = composeEventHandlers<FocusEvent<HTMLElement>>(onBlur, () => {
     spacePressed.current = false;
@@ -122,11 +131,20 @@ export const useButton = <P extends UseButtonProps>(
     ...(!nativeButton && { role: 'button' as const }),
     ...focusableProps,
     ...rest,
+    // No press starts while disabled. Hover and focus stay, for a tooltip that says why, and so does the
+    // end of a press that started before.
+    ...(disabled && {
+      onDoubleClick: undefined,
+      onMouseDown: undefined,
+      onPointerDown: undefined,
+      onTouchStart: undefined,
+    }),
     ...(nativeButton && { type: type ?? ('button' as const) }),
     'data-disabled': disabled || undefined,
     'data-active': active || undefined,
     onClick: handleClick,
     ...keyboardHandlers,
     onBlur: nativeButton ? onBlur : handleBlur,
-  };
+    // TypeScript cannot follow the press handlers of a generic `P`.
+  } as UseButtonReturn<P>;
 };

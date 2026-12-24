@@ -163,3 +163,24 @@ export const HookOnTextarea: Story = {
     <TextArea aria-label="Comment" disabled={args.disabled} invalid={args.invalid} />
   ),
 };
+
+/** The theme sets `display`, which must not undo the `hidden` attribute. */
+export const GroupHidden: Story = {
+  render: (args) => (
+    <>
+      <InputGroup data-testid="group" hidden>
+        <Input aria-label="Hidden" />
+      </InputGroup>
+      <InputGroup>
+        <Input {...args} />
+        <InputGroupAddon hidden>€</InputGroupAddon>
+      </InputGroup>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('group')).toHaveStyle({ display: 'none' });
+    await expect(canvas.getByText('€')).toHaveStyle({ display: 'none' });
+    // The field keeps the padding it has without an addon.
+    await expect(canvas.getByLabelText('Name')).toHaveStyle({ paddingInlineEnd: '12px' });
+  },
+};

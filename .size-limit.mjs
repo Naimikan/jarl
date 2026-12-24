@@ -11,7 +11,7 @@ const react = (name, path, limit, extra = {}) => ({
 });
 
 export default [
-  react('@jarl/react/button', 'components/button/index.js', '750 B'),
+  react('@jarl/react/button', 'components/button/index.js', '800 B'),
   react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
   react('@jarl/react/dialog', 'components/dialog/index.js', '5.75 kB'),
   react('@jarl/react/floating', 'utilities/floating/index.js', '5.55 kB'),
@@ -30,7 +30,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '5.25 kB',
+    limit: '5.35 kB',
     rolldown: false,
   },
   {
@@ -60,13 +60,13 @@ export default [
   {
     name: '@jarl/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '1.15 kB',
+    limit: '1.2 kB',
     rolldown: false,
   },
   {
     name: '@jarl/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
-    limit: '950 B',
+    limit: '1 kB',
     rolldown: false,
   },
   {
