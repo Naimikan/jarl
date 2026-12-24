@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { fn } from 'storybook/test';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
 import { type AnchoredPlacement, type UseAnchoredProps, useAnchored } from '@jarl/react/floating';
+
+import { getPage } from './play';
 
 import './Anchored.stories.css';
 
@@ -47,7 +49,22 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Story tests ignore `layout`: without room around the trigger, the panel would flip or shift.
+const withRoom: Decorator = (Story) => (
+  <div style={{ padding: '5rem 10rem' }}>
+    <Story />
+  </div>
+);
+
+export const Default: Story = {
+  decorators: [withRoom],
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expect(await page.findByText('bottom center')).toBeVisible();
+  },
+};
 
 const PLACEMENTS: AnchoredPlacement[] = [
   'top-start',
@@ -82,6 +99,16 @@ export const Tooltip: Story = {
     openOn: ['hover', 'focus'],
     placement: 'top',
   },
+  decorators: [withRoom],
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.tab();
+    await expect(page.getByRole('button', { name: 'Hover or focus me' })).toHaveFocus();
+    const tooltip = await page.findByText('top center', {}, { timeout: 2000 });
+    // It fades in from opacity 0.
+    await waitFor(() => expect(tooltip).toBeVisible());
+  },
 };
 
 /** Scroll the container: the panel flips when there is no room, and hides when the trigger leaves. */
@@ -109,6 +136,13 @@ export const Nested: Story = {
       </Demo>
     </Demo>
   ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open the popover' }));
+    await userEvent.click(await page.findByRole('button', { name: 'Open the list' }));
+    await expect(await page.findByText('One, two, three')).toBeVisible();
+  },
 };
 
 const ControlledDemo = () => {

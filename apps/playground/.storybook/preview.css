@@ -1,0 +1,13 @@
+html {
+  color: var(--jarl-color-text);
+  color-scheme: light dark;
+  background-color: var(--jarl-color-surface);
+}
+
+html[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+html[data-color-scheme="dark"] {
+  color-scheme: dark;
+}

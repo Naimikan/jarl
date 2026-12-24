@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
 import { type UseFloatingProps, useFloating } from '@jarl/react/floating';
+
+import { getPage } from './play';
 
 import './Floating.stories.css';
 
@@ -64,7 +66,22 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/** Escape closes the panel and gives focus back to the trigger. The story leaves it open for axe. */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Open Panel' });
+
+    await userEvent.click(trigger);
+    const panel = await page.findByRole('region', { name: 'Panel' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(panel).not.toBeVisible());
+    await expect(trigger).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await expect(await page.findByRole('region', { name: 'Panel' })).toBeVisible();
+  },
+};
 
 /** Three levels. Escape closes them one at a time, the last opened first; a click closes every panel it is outside of. */
 export const Nested: Story = {
@@ -75,6 +92,14 @@ export const Nested: Story = {
       </Panel>
     </Panel>
   ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    for (const label of ['First panel', 'Second panel', 'Third panel']) {
+      await userEvent.click(page.getByRole('button', { name: `Open ${label}` }));
+      await page.findByRole('region', { name: label });
+    }
+  },
 };
 
 /** The second panel ignores Escape and clicks outside, so it also keeps the first one open. */

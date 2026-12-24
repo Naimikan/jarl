@@ -20,6 +20,10 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/theme/src/components/**/styles.css"],
       "outputs": []
     },
+    "@jarl/playground#test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
     "test:coverage": {
       "outputs": ["coverage/**"]
     },

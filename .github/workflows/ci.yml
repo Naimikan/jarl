@@ -53,6 +53,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The playground's story tests run in Chromium: every story, in light and dark mode, with axe.
+      - name: Install Chromium
+        run: pnpm --filter @jarl/playground exec playwright install --with-deps chromium
+
       # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
       - name: Build, typecheck and test
         run: pnpm turbo run build typecheck test

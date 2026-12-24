@@ -1,8 +1,27 @@
 import type { Preview } from '@storybook/react-vite';
 
 import '@jarl/theme/index.css';
+import './preview.css';
 
 const preview: Preview = {
+  globalTypes: {
+    colorScheme: {
+      description: 'Color scheme',
+      toolbar: {
+        icon: 'mirror',
+        items: [
+          { value: 'system', title: 'System' },
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { colorScheme: 'system' },
+  beforeEach: ({ globals }) => {
+    document.documentElement.dataset.colorScheme = globals.colorScheme;
+  },
   parameters: {
     // axe runs on every story with the theme's real CSS, so it also checks color contrast, which the
     // unit tests (happy-dom, no styles) cannot. 'error' makes violations fail story tests.
