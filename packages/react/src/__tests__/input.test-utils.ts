@@ -67,3 +67,6 @@ export const swipeUp = async ({ x, y }: Point, distance: number): Promise<void> 
 
   await sendTouch('touchEnd', []);
 };
+
+/** Time for the browser to do what a test expects not to happen, such as a scroll. */
+export const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 150));
