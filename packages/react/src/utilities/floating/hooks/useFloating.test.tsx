@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createRef, type Ref, useRef, useState } from 'react';
+import { createElement, createRef, type ReactNode, type Ref, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -207,6 +207,119 @@ const WithOwnProps = ({
         Trigger
       </button>
       <div {...getFloatingProps({ 'aria-label': 'Mine', id: 'ignored', ref: elementRef })} />
+    </>
+  );
+};
+
+const Layer = ({
+  children,
+  label,
+  ...props
+}: UseFloatingProps & { children?: ReactNode; label: string }) => (
+  <div data-testid={label} {...useFloating(props).getFloatingProps()}>
+    <button type="button">Inside {label}</button>
+    {children}
+  </div>
+);
+
+// React runs the effects of "child" before those of "parent", which contains it.
+const OpenedTogether = ({ childOpen = false }: { childOpen?: boolean }) => {
+  const [parentOpen, setParentOpen] = useState(false);
+  const [open, setOpen] = useState(childOpen);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setParentOpen(true);
+          setOpen(true);
+        }}
+        type="button"
+      >
+        Open both
+      </button>
+      <Layer initialFocus="first" label="parent" onOpenChange={setParentOpen} open={parentOpen}>
+        <Layer initialFocus="first" label="child" onOpenChange={setOpen} open={open} />
+      </Layer>
+    </>
+  );
+};
+
+// The first control of "outer" is inside "inner", rendered before its own.
+const InnerFirst = ({ children }: { children?: ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  const [inner, setInner] = useState(false);
+  const outer = useFloating({ initialFocus: 'first', onOpenChange: setOpen, open });
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setOpen(true);
+          setInner(true);
+        }}
+        type="button"
+      >
+        Open both
+      </button>
+      <div data-testid="outer" {...outer.getFloatingProps()}>
+        <Layer initialFocus="first" label="inner" onOpenChange={setInner} open={inner} />
+        {children}
+      </div>
+    </>
+  );
+};
+
+// "child" is open from the start, inside a parent that opens later, after "other".
+const OpensOverOther = () => {
+  const [open, setOpen] = useState(false);
+  const [other, setOther] = useState(false);
+
+  return (
+    <>
+      <button onClick={() => setOther(true)} type="button">
+        Open other
+      </button>
+      <button onClick={() => setOpen(true)} type="button">
+        Open parent
+      </button>
+      <Layer label="other" onOpenChange={setOther} open={other} />
+      <Layer label="parent" onOpenChange={setOpen} open={open}>
+        <Layer defaultOpen label="child" />
+      </Layer>
+    </>
+  );
+};
+
+const WithHook = ({ hook: useCopy, open }: { hook: typeof useFloating; open: boolean }) => (
+  <div data-testid="copy" {...useCopy({ open }).getFloatingProps()} />
+);
+
+// A control inside a web component: the document only sees its host as focused.
+const defineField = () => {
+  if (!customElements.get('test-field')) {
+    customElements.define(
+      'test-field',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: 'open' }).innerHTML = '<input />';
+        }
+      },
+    );
+  }
+};
+
+const WithField = () => {
+  const { setOpen, getFloatingProps } = useFloating();
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)} type="button">
+        Toggle a
+      </button>
+      <div data-testid="a" {...getFloatingProps()}>
+        {createElement('test-field')}
+      </div>
     </>
   );
 };
@@ -470,6 +583,112 @@ describe('useFloating', () => {
       fireEvent.click(screen.getByText('Close parent'));
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
+    });
+
+    it.each([
+      ['opened together', false],
+      ['when the one inside was open already', true],
+    ])('puts an element inside another above it, %s', async (_, childOpen) => {
+      const show = vi.spyOn(HTMLElement.prototype, 'showPopover');
+
+      render(<OpenedTogether childOpen={childOpen} />);
+
+      const button = screen.getByText('Open both');
+
+      act(() => button.focus());
+      await act(async () => fireEvent.click(button));
+
+      // The browser shows the last one on top.
+      expect(show.mock.contexts.at(-1)).toBe(screen.getByTestId('child'));
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(screen.getByTestId('child').dataset.state).toBe('closed');
+      expect(screen.getByTestId('parent').dataset.state).toBe('open');
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(screen.getByTestId('parent').dataset.state).toBe('closed');
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('moves focus into the element on top when two open together, and back one at a time', async () => {
+      render(<OpenedTogether />);
+
+      const button = screen.getByText('Open both');
+
+      act(() => button.focus());
+      await act(async () => fireEvent.click(button));
+
+      expect(document.activeElement).toBe(screen.getByText('Inside child'));
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(screen.getByText('Inside parent'));
+    });
+
+    it('gives the focus back to the outer element when the one inside comes before its controls', async () => {
+      render(
+        <InnerFirst>
+          <button type="button">Own control</button>
+        </InnerFirst>,
+      );
+      await act(async () => fireEvent.click(screen.getByText('Open both')));
+
+      expect(document.activeElement).toBe(screen.getByText('Inside inner'));
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(screen.getByText('Own control'));
+    });
+
+    it('gives the focus back to the outer element itself when it has nothing else to focus', async () => {
+      render(<InnerFirst />);
+      await act(async () => fireEvent.click(screen.getByText('Open both')));
+
+      expect(document.activeElement).toBe(screen.getByText('Inside inner'));
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(screen.getByTestId('outer'));
+    });
+
+    it('keeps an element that opens, and what is open inside it, above the others', async () => {
+      const show = vi.spyOn(HTMLElement.prototype, 'showPopover');
+
+      render(<OpensOverOther />);
+      await act(async () => fireEvent.click(screen.getByText('Open other')));
+      await act(async () => fireEvent.click(screen.getByText('Open parent')));
+
+      expect(show.mock.contexts.slice(-2)).toEqual([
+        screen.getByTestId('parent'),
+        screen.getByTestId('child'),
+      ]);
+
+      for (const label of ['child', 'parent', 'other']) {
+        expect(screen.getByTestId(label).dataset.state).toBe('open');
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+        expect(screen.getByTestId(label).dataset.state).toBe('closed');
+      }
+    });
+
+    it('puts an element of another copy of Jarl above the one it is inside', async () => {
+      vi.resetModules();
+      const copy = await import('./useFloating');
+      const show = vi.spyOn(HTMLElement.prototype, 'showPopover');
+
+      expect(copy.useFloating).not.toBe(useFloating);
+
+      const both = (open: boolean) => (
+        <Layer label="parent" open={open}>
+          <WithHook hook={copy.useFloating} open={open} />
+        </Layer>
+      );
+      const { rerender } = render(both(false));
+
+      await act(async () => rerender(both(true)));
+
+      expect(show.mock.contexts.at(-1)).toBe(screen.getByTestId('copy'));
     });
 
     it('does not ask the elements inside to close when they unmount together', () => {
@@ -879,6 +1098,27 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
 
       await waitFor(() => expect(document.activeElement).toBe(toggleButton));
+    });
+
+    it('goes back when it is inside a web component of the element', async () => {
+      defineField();
+
+      render(<WithField />);
+
+      const button = screen.getByText('Toggle a');
+
+      act(() => button.focus());
+      await act(async () => fireEvent.click(button));
+
+      const field = screen.getByTestId('a').querySelector('test-field');
+
+      act(() => field?.shadowRoot?.querySelector('input')?.focus());
+
+      expect(document.activeElement).toBe(field);
+
+      await act(async () => fireEvent.keyDown(document.body, { key: 'Escape' }));
+
+      expect(document.activeElement).toBe(button);
     });
 
     it('stays where the user moved it', async () => {

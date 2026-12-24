@@ -130,6 +130,8 @@ return (
 
 Closing an element also closes the ones rendered inside it, last opened first: they would stay open but out of sight, and the next Escape would close one with nothing visible happening. Elements opened elsewhere on the page are not affected.
 
+An element inside another in the DOM goes above it, even when both open at the same time, and Escape closes it first. If both open with `initialFocus`, the focus ends in the one inside.
+
 The order is shared by every floating element on the page, wherever it is rendered: in another part of the tree, or in another application that bundles its own copy of `@jarl/react`.
 
 ### Controlled
@@ -274,7 +276,7 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 | Key | Action |
 | --- | --- |
-| `Escape` | Closes the last floating element opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. Escape does nothing while an input method (IME) is composing text, so it only cancels the composition. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the floating element, Escape is left to it. A modal `<dialog>` is above unless the floating element is rendered inside it; inside a shadow root, it is only found while focus is inside it. A popover is above while focus is inside it, unless the floating element is rendered inside it, focus is on the floating element or its trigger, or the floating element opened on hover or focus. Dialogs that other libraries render outside the top layer are not detected. |
+| `Escape` | Closes the floating element on top, the last one opened, unless its `closeOnEscape` is `false`. A control inside that handles Escape itself can call `event.preventDefault()` to keep it open. Escape does nothing while an input method (IME) is composing text, so it only cancels the composition. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the floating element, Escape is left to it. A modal `<dialog>` is above unless the floating element is rendered inside it; inside a shadow root, it is only found while focus is inside it. A popover is above while focus is inside it, unless the floating element is rendered inside it, focus is on the floating element or its trigger, or the floating element opened on hover or focus. Dialogs that other libraries render outside the top layer are not detected. |
 
 ### Focus
 
@@ -294,6 +296,7 @@ Focus that a `closeOnFocusOut` function lets move into another library's content
 
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`. Use [`Dialog`](/docs/components/dialog) for that.
 - `lockScroll` locks the scroll of the window. When both `<html>` and `<body>` have an `overflow` and a fixed height, the `<body>` is a scroll container of its own, and it still scrolls.
+- Two elements that open at the same time are only put in order when one is inside the other in the DOM, not when a portal takes it out.
 - The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/utilities/anchored).
 - With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element. A function in `closeOnFocusOut` can turn that move down.
 - A floating element rendered inside another library's popover or dialog can close with it on Escape: a library that closes its layer on Escape before Jarl sees the key (Radix listens in the capture phase) closes its own layer first, and the floating element goes with it.

@@ -325,6 +325,40 @@ describe('useAnchored', () => {
     });
   });
 
+  it('closes when the trigger leaves the view with focus inside, in a shadow root', () => {
+    let report: IntersectionObserverCallback = () => {};
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          report = callback;
+        }
+
+        observe() {}
+
+        disconnect() {}
+      },
+    );
+
+    const host = document.createElement('div');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const onOpenChange = vi.fn();
+
+    document.body.append(host);
+    const { unmount } = render(
+      createPortal(<Anchored defaultOpen onOpenChange={onOpenChange} />, shadow),
+    );
+
+    act(() => shadow.querySelector<HTMLElement>('[data-testid="a"] button')?.focus());
+    act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
+
+    unmount();
+    host.remove();
+  });
+
   describe('opening from the trigger', () => {
     it('does nothing on the trigger without openOn', () => {
       render(<Anchored />);
