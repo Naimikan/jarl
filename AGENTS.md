@@ -27,7 +27,9 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
   folder of its domain (`assert`, `css`, `dom`, `react`, `types`).
 - `packages/theme`: `@jarl/theme`, published. All the styling, in plain CSS.
 - `packages/configs/*`: private configs for Vite, TypeScript and Vitest.
-- `apps/website`: the documentation site (Next.js, MDX, static export to GitHub Pages).
+- `apps/website`: the documentation site (Next.js, MDX, static export to GitHub Pages). Its tests open every
+  page of the build in Chromium: no sideways scroll at 320, 375 and 1280px, axe in light and dark, and the
+  focus on every Tab stop, in both directions.
 - `apps/playground`: Storybook. Its stories are tests too: Chromium, light and dark, with axe.
 
 ## Commands
@@ -38,6 +40,7 @@ pnpm workspace with Turborepo.
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint` (`pnpm lint:fix` applies the fixes) and
   `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`. The
   playground's tests need Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
+- The website's tests: `pnpm test:website`, which builds it first. `pnpm test` leaves them out
 - Published packages (publint and attw): `pnpm turbo run check:package`
 - Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
 - Theme palette: `pnpm --filter @jarl/theme generate:palette`
@@ -46,7 +49,8 @@ pnpm workspace with Turborepo.
 In Claude Code, hooks lint what changed and run the typecheck, the tests and the theme's contrast check,
 when you finish and before a pull request; the commit hook does the formatting. There is no need to run
 them all again before reporting. When a change touches `exports` or what a module imports, also run
-`check:package` and `pnpm size`: only CI does it for you.
+`check:package` and `pnpm size`, and when a published package or the website changes, `pnpm test:website`:
+only CI does it for you.
 
 ## Theme
 

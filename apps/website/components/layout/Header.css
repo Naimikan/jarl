@@ -108,3 +108,9 @@ a.header__nav-link {
     display: none;
   }
 }
+
+/* The header is inside the `scroll-padding-top` of the page, which would scroll it up when one of these
+   gets the focus. */
+.header :is(a, button) {
+  scroll-margin-top: calc(-1 * (var(--jarl-header-height) + 0.5rem));
+}

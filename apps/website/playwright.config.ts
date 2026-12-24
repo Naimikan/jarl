@@ -1,0 +1,22 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 4173;
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  use: {
+    ...devices['Desktop Chrome'],
+    // biome-ignore lint/style/useNamingConvention: the name of Playwright's option.
+    baseURL: `http://127.0.0.1:${PORT}/jarl/`,
+    // No smooth scroll or transitions to wait for.
+    contextOptions: { reducedMotion: 'reduce' },
+  },
+  webServer: {
+    command: 'node tests/server.mjs',
+    env: { PORT: String(PORT) },
+    url: `http://127.0.0.1:${PORT}/jarl/`,
+  },
+});

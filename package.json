@@ -9,6 +9,7 @@
     "dev": "turbo run dev",
     "lint": "biome check .",
     "test": "turbo run test",
+    "test:website": "turbo run test:browser",
     "typecheck": "tsc && turbo run typecheck",
     "clean": "turbo run clean && rm -rf .turbo node_modules",
     "storybook": "pnpm --filter @jarl/playground storybook",

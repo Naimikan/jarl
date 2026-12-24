@@ -90,9 +90,8 @@
     outline: none;
 
     .color-overview__swatch {
-      box-shadow:
-        0 0 0 2px var(--site-bg),
-        0 0 0 4px var(--site-text-strong);
+      outline: 2px solid var(--site-text-strong);
+      outline-offset: 2px;
     }
   }
 }

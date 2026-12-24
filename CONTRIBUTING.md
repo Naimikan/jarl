@@ -24,7 +24,7 @@ version the repository pins.
 corepack enable
 pnpm install
 pnpm devbuild                              # build the packages
-pnpm --filter @jarl/playground exec playwright install chromium   # the browser of the story tests
+pnpm --filter @jarl/playground exec playwright install chromium   # the browser of the tests
 ```
 
 To work on something:
@@ -33,6 +33,7 @@ To work on something:
 pnpm docs:dev                              # the website, with the docs pages
 pnpm --filter @jarl/playground storybook   # Storybook
 pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch mode
+pnpm test:website                          # builds the website and tests every page in Chromium
 ```
 
 ## Making a change
@@ -44,8 +45,8 @@ pnpm --filter @jarl/react exec vitest     # the tests of @jarl/react, in watch m
    [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) pattern for their widget, are
    keyboard operable and have tests for it, including an axe-core check.
 3. **Start a bug fix with a failing test.** The unit tests run without CSS or layout; the
-   story tests (`apps/playground`) run in Chromium with the theme. If no test in the repo can see the bug,
-   say in the pull request how you checked the fix.
+   story tests (`apps/playground`) run in Chromium with the theme, and the website's tests open every page
+   of its build. If no test in the repo can see the bug, say in the pull request how you checked the fix.
 4. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
 5. **Add a changeset** if you changed `@jarl/react` or `@jarl/theme` (not needed until the first
    release reaches npm):
