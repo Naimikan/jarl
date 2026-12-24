@@ -357,7 +357,7 @@ A closed dialog is a hidden popover. If your CSS sets `display` on it, set it on
 | `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the dialog, Escape is left to it, as in [`useFloating`](/docs/utilities/floating#keyboard-interactions). |
 | `Enter` / `Space` | On the trigger, opens the dialog, or closes a non-modal one (behind a modal dialog the trigger is inert). On a `DialogClose`, closes the dialog. |
 
-In a modal dialog, Tab also reaches the controls inside web components with an open shadow root, and scroll areas with no controls where the browser makes them a stop. It stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
+In a modal dialog, Tab also reaches the controls inside web components with an open shadow root, and scroll areas with no controls where the browser makes them a stop: Safari does not, so there Tab goes past them (see [Left to you](#left-to-you)). It stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
 
 ### Focus
 
@@ -395,6 +395,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 - A visible way to close it, and an `aria-label` on an icon-only close button. The theme does not style `DialogClose`: when you style it yourself, keep it at least 24 by 24 CSS pixels (WCAG 2.5.8) with a visible focus indicator (2.4.7).
 - A heading level that fits your page, through `render` on `DialogTitle`.
 - Content that fits: the dialog scrolls when it is taller than the viewport, so keep the actions reachable.
+- `tabIndex={0}`, a role such as `region` and a name on a scroll area inside the dialog with no controls in it. Safari does not make it a Tab stop on its own, so its text could not be scrolled from the keyboard (WCAG 2.1.1).
 
 ## Known limitations
 
@@ -403,8 +404,8 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 - Inside an `<iframe>`, a modal dialog makes inert the rest of the iframe's document, not the page around the iframe.
 - A `DialogContent` that you render only while the dialog is open (`{open && …}`) closes with no exit animation, since it leaves the document at once. Keep it rendered: a closed dialog is hidden.
 - A dialog with `modal={false}`, or a floating element, that opens from a modal dialog has to be inside it in the DOM. Rendered next to it, it shows on top but is inert, like the rest of the page. A modal dialog can be rendered anywhere.
-- When a date or time field, a video, an audio player or an `<iframe>` is the first or last control, Tab or Shift+Tab past it leaves the dialog for the browser's own controls, and comes back on the next press. They have stops of their own that Jarl cannot see.
-- In a modal dialog, Tab skips the controls of a web component with a closed shadow root, an image map's `<area>`, an `<object>` and a link with `xlink:href` when they are before or after every other control. Put another control, such as a close button, on that side of them.
+- When a date or time field, a video, an audio player or an `<iframe>` is the first or last control, Tab or Shift+Tab past it leaves the dialog for the browser's own controls, and comes back on the next press. They have stops of their own that Jarl cannot see. In Safari, the same happens when only a scroll area without `tabIndex={0}` comes after them.
+- In a modal dialog, Tab skips the controls of a web component with a closed shadow root, an image map's `<area>`, an `<object>` and a link with `xlink:href` when they are before or after every other control, not counting scroll areas. Put another control, such as a close button, on that side of them.
 - Nested dialogs work, but avoid them when you can: see [Nested dialogs](#nested-dialogs).
 - While a modal dialog is open, the page's scrollbar goes away and `<body>` takes its width as padding, unless `scrollbar-gutter: stable` keeps its room. An element of your page with `position: fixed` against the edge the scrollbar was on moves, unless it uses `--jarl-scrollbar-width`: see [Locking the page scroll](/docs/utilities/floating#locking-the-page-scroll). A `<body>` that is a scroll container of its own still scrolls: see the [limitations of `useFloating`](/docs/utilities/floating#known-limitations).
 - In browsers without the Popover API, the dialog is not hidden and has no top layer. See [Browser support](/docs/get-started/installation#browser-support).
