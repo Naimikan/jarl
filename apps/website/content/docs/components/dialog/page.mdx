@@ -361,7 +361,7 @@ In a modal dialog, Tab stops once in a radio group, on its checked radio, as the
 
 ### Focus
 
-- On open, focus moves to the first control in the dialog, or to the element in `initialFocus`. With no control inside, the dialog itself takes focus. A dialog rendered open with `defaultOpen` does not move focus.
+- On open, focus moves to the first control in the dialog, or to the element in `initialFocus`. With no control inside, the dialog itself takes focus. A dialog mounted already open, with `defaultOpen` or `open`, does not move focus.
 - On a touch device, focusing a text field opens the on-screen keyboard, which can cover half the dialog before the user has read it. When the first control is a text field and the dialog has more to read, pass `initialFocus` a ref to the title with `tabIndex={-1}`: screen readers start from the name, and the keyboard opens when the user taps the field.
 - On close, focus goes back to the element that had it before, usually the trigger, or to the element in `restoreFocus`.
 
@@ -399,6 +399,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 
 - Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, as in [Using with other libraries](#using-with-other-libraries), or as a live region.
 - The click that follows a tap on the backdrop is dropped so it does not reach the page under it, but not when it lands in an `<iframe>`: the click goes to the iframe's document, which Jarl cannot reach. A tap that closes a modal dialog over an iframe can press what lies under it.
+- Inside an `<iframe>`, a modal dialog makes inert the rest of the iframe's document, not the page around the iframe.
 - Nested dialogs work, but avoid them when you can: see [Nested dialogs](#nested-dialogs).
 - While a modal dialog is open, the page's scrollbar goes away and `<body>` takes its width as padding, unless `scrollbar-gutter: stable` keeps its room. An element of your page with `position: fixed` against the edge the scrollbar was on moves, unless it uses `--jarl-scrollbar-width`: see [Locking the page scroll](/docs/utilities/floating#locking-the-page-scroll). A `<body>` that is a scroll container of its own still scrolls: see the [limitations of `useFloating`](/docs/utilities/floating#known-limitations).
 - In browsers without the Popover API, the dialog is not hidden and has no top layer. See [Browser support](/docs/get-started/installation#browser-support).

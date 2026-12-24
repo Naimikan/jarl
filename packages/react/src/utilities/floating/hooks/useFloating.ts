@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import { containsComposed } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
@@ -22,6 +23,7 @@ import {
   pushLayer,
   type UserDismissReason,
 } from '../helpers/layerStack';
+import { addOpening, getShownAround, showInOrder, startOpenings } from '../helpers/opening';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
   FloatingOpenChangeDetails,
@@ -57,15 +59,15 @@ export interface ModalBehavior {
 
 // A press on the element's `::backdrop` has the element itself as its target.
 const isOnBackdrop = (element: HTMLElement, path: EventTarget[], event: Event) => {
-  if (path[0] !== element || !(event instanceof MouseEvent)) {
+  // Not `instanceof`: an iframe's events come from another realm.
+  if (path[0] !== element || !('clientX' in event)) {
     return false;
   }
 
+  const { clientX, clientY } = event as MouseEvent;
   const { bottom, left, right, top } = element.getBoundingClientRect();
 
-  return (
-    event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
-  );
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
 };
 
 const no = () => false;
@@ -77,7 +79,7 @@ const no = () => false;
  * The element is a `popover="manual"`: the browser shows it in the top layer, above everything and
  * outside any `overflow`, without moving it in the DOM. The hook keeps a stack of the open floating
  * elements, shared by every copy of Jarl on the page: Escape closes only the one on top, so nested ones
- * close one at a time, last opened first, and a press closes every one it is outside of.
+ * close one at a time, from the top down, and a press closes every one it is outside of.
  *
  * `data-state` is `open` or `closed`. Entry and exit animations are CSS of yours: `data-starting-style`
  * is present on the first frame after opening and `data-ending-style` while closing, and the hook waits
@@ -167,16 +169,16 @@ export const useFloatingInternal = (
   const isOwn = (node: Node) => element?.contains(node) || trigger?.contains(node);
 
   const onBlur = (event: FocusEvent<HTMLElement>) => {
-    const next = event.relatedTarget;
+    const next = event.relatedTarget as Element | null;
 
     // No next target: focus left the window, or went to the body after a press, which is handled as
     // a press outside. A blur that React brings up from a portal it rendered is not the element's:
     // with a `closeOnFocusOut` function, `onFocusMovedOn` follows that focus instead.
-    if (!(closeOnFocusOut && open && next instanceof Node && isOwn(event.target)) || isOwn(next)) {
+    if (!(closeOnFocusOut && open && next && isOwn(event.target)) || isOwn(next)) {
       return;
     }
 
-    if (typeof closeOnFocusOut === 'function' && !closeOnFocusOut(next as Element)) {
+    if (typeof closeOnFocusOut === 'function' && !closeOnFocusOut(next)) {
       focusLetOutRef.current = true;
 
       return;
@@ -236,10 +238,18 @@ export const useFloatingInternal = (
     }
 
     const requested = initialFocus === 'first' ? null : initialFocus.current;
+    const focusable = requested ? [requested] : Array.from(getFocusableElements(floating));
+    // Those of an element open inside this one go last: it moves its own focus, and gives it back here.
+    // It only takes this one when it is modal and was open before, so the rest is inert.
+    const isNested = (each: HTMLElement) =>
+      !requested && (getShownAround(each) ?? floating) !== floating;
 
     // The selector also matches elements that cannot take focus now (inside a closed popover, inert,
     // hidden by CSS): try them in order and keep the first that does.
-    for (const candidate of requested ? [requested] : getFocusableElements(floating)) {
+    for (const candidate of [
+      ...focusable.filter((each) => !isNested(each)),
+      ...focusable.filter(isNested),
+    ]) {
       candidate.focus();
 
       // Not `:focus`, which does not match while the window itself has no focus.
@@ -260,7 +270,7 @@ export const useFloatingInternal = (
     // When the window loses the focus, it is still inside: that one goes back.
     const stays =
       closedByOutsidePressRef.current ||
-      ((closedByFocusOutRef.current || leftByFocus()) && !floating.contains(active));
+      ((closedByFocusOutRef.current || leftByFocus()) && !containsComposed(floating, active));
 
     focusBeforeOpenRef.current = null;
     closedByOutsidePressRef.current = false;
@@ -272,23 +282,30 @@ export const useFloatingInternal = (
       return;
     }
 
+    const inside = containsComposed(floating, active);
+
     // Only when focus would be lost: inside the closing element, or already dropped to the body.
     // If the user moved it somewhere else, it stays there.
-    if (
-      !(restoreFocus && (active === null || active === document.body || floating.contains(active)))
-    ) {
+    if (!(restoreFocus && (active === null || active === document.body || inside))) {
       return;
     }
 
     // Focus may have been nowhere before opening: Safari does not focus a button on click, and a
     // tooltip opens on hover. The trigger takes it only from inside the element; on the body it stays.
-    const wentInside = focusWentInsideRef.current || floating.contains(active);
-    const hasPrevious = previous !== null && previous !== document.body && previous.isConnected;
+    const wentInside = focusWentInsideRef.current || inside;
+    // It is inside when the element around this one had nothing else to focus.
+    const hasPrevious =
+      previous !== null &&
+      previous !== document.body &&
+      previous.isConnected &&
+      !containsComposed(floating, previous);
     const requested =
       typeof restoreFocus === 'object' && restoreFocus.current?.isConnected
         ? restoreFocus.current
         : null;
-    const target = requested ?? (hasPrevious ? previous : wentInside ? trigger : null);
+    const target =
+      requested ??
+      (hasPrevious ? previous : wentInside ? (trigger ?? getShownAround(floating)) : null);
 
     focusWentInsideRef.current = false;
 
@@ -300,9 +317,26 @@ export const useFloatingInternal = (
     onClosed?.();
   });
 
+  const start = useEffectEvent((floating: HTMLElement) => {
+    focusBeforeOpenRef.current = getActiveElement(floating.ownerDocument) as HTMLElement | null;
+    focusWentInsideRef.current = false;
+    // A controlled element may have stayed open after a press outside, or opened again from props.
+    closedByOutsidePressRef.current = false;
+    announceOpenedRef.current = true;
+    moveFocusIn(floating);
+  });
+
   // The browser's top layer is outside React: show and hide the popover to match the phase.
   useLayoutEffect(() => {
-    if (!element || typeof element.showPopover !== 'function') {
+    if (!element) {
+      return;
+    }
+
+    if (phase === 'starting') {
+      addOpening({ element, start: () => start(element) });
+    }
+
+    if (typeof element.showPopover !== 'function') {
       return;
     }
 
@@ -311,7 +345,7 @@ export const useFloatingInternal = (
     if (phase === 'closed' && shown) {
       element.hidePopover();
     } else if (phase !== 'closed' && !shown) {
-      element.showPopover();
+      showInOrder(element);
     }
   }, [element, phase]);
 
@@ -321,14 +355,7 @@ export const useFloatingInternal = (
     }
 
     if (phase === 'starting') {
-      const active = getActiveElement(element.ownerDocument);
-
-      focusBeforeOpenRef.current = active instanceof HTMLElement ? active : null;
-      focusWentInsideRef.current = false;
-      // A controlled element may have stayed open after a press outside, or opened again from props.
-      closedByOutsidePressRef.current = false;
-      announceOpenedRef.current = true;
-      moveFocusIn(element);
+      startOpenings();
 
       // Transitions start from the styles the browser last computed. Compute them now, with
       // `data-starting-style`, and remove it on the next frame.

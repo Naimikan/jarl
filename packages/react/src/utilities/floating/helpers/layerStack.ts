@@ -5,6 +5,10 @@
  * versioned shape below, so a change to it needs a new key.
  */
 
+import { containsComposed } from '@/utils/dom/containsComposed';
+
+import { placeInOrder } from './placeInOrder';
+
 /** What a user does to close the top layer. */
 export type UserDismissReason = 'escape' | 'outside-press';
 
@@ -41,7 +45,7 @@ interface Registry {
    * whichever copy installed them.
    */
   listeners: Map<Document, () => void>;
-  /** Open modal elements, last opened last. Only the last one keeps the rest of the page inert. */
+  /** Open modal elements, the one on top last. Only the last one keeps the rest of the page inert. */
   modals: Element[];
   /** Takes `inert` off what the current modal made inert. Set while a modal is open. */
   releaseInert: (() => void) | null;
@@ -66,20 +70,6 @@ const getRegistry = (): Registry => {
   };
 
   return host[REGISTRY_KEY];
-};
-
-/**
- * `contains` along the flat tree, for a layer rendered inside a web component: up through shadow hosts,
- * and through the slot that shows a light DOM node.
- */
-const containsComposed = (parent: Node, child: Node | null): boolean => {
-  let node = child;
-
-  while (node && node !== parent) {
-    node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null;
-  }
-
-  return node !== null;
 };
 
 const top = (registry: Registry): Layer | undefined => registry.layers[registry.layers.length - 1];
@@ -244,16 +234,16 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
 };
 
 /**
- * Puts a layer on top of the stack. Escape only reaches the layer on top, so it closes layers one at a
- * time, last opened first; a press closes every layer it is outside of, from the top down. Returns the
- * function that removes it.
+ * Puts a layer on top of the stack, with the layers inside it above. Escape only reaches the layer on
+ * top, so it closes layers one at a time, from the top down; a press closes every layer it is outside
+ * of, from the top down. Returns the function that removes it.
  */
 export const pushLayer = (layer: Layer): (() => void) => {
   const registry = getRegistry();
 
   const document = layer.element.ownerDocument;
 
-  registry.layers.push(layer);
+  placeInOrder(registry.layers, layer, (each) => each.element);
 
   if (!registry.listeners.has(document)) {
     registry.listeners.set(document, installListeners(registry, document));
@@ -311,13 +301,14 @@ const makeOthersInert = (element: Element): (() => void) => {
     for (const sibling of Array.from(container.children)) {
       if (
         sibling !== node &&
-        sibling instanceof HTMLElement &&
+        // Not `instanceof`: the elements of an iframe come from another realm. SVG has no `inert`.
+        'inert' in sibling &&
         !sibling.inert &&
         !KEEP_ACTIVE.has(sibling.tagName) &&
         !isLiveRegion(sibling)
       ) {
         sibling.inert = true;
-        changed.push(sibling);
+        changed.push(sibling as HTMLElement);
       }
     }
 
@@ -341,13 +332,13 @@ const applyInert = (registry: Registry) => {
 
 /**
  * Makes everything on the page but the element inert, until the returned function is called. With
- * several modals open, in any copy of Jarl, the last one opened is the one that stays active, also
+ * several modals open, in any copy of Jarl, the one on top is the one that stays active, also
  * when it is not inside the previous one in the DOM.
  */
 export const pushModal = (element: Element): (() => void) => {
   const registry = getRegistry();
 
-  registry.modals.push(element);
+  placeInOrder(registry.modals, element, (each) => each);
   applyInert(registry);
 
   return () => {

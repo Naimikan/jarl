@@ -1,4 +1,6 @@
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
@@ -98,6 +100,119 @@ export const AlertDialog: Story = {
       name: 'Edit profile',
       role: 'alertdialog',
     });
+  },
+};
+
+const TogetherDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setOpen(true);
+          setConfirming(true);
+        }}
+      >
+        Open both
+      </Button>
+      <Dialog onOpenChange={setOpen} open={open}>
+        <DialogContent>
+          <DialogTitle>Settings</DialogTitle>
+          <DialogClose render={<Button />}>Close</DialogClose>
+          <Dialog onOpenChange={setConfirming} open={confirming} role="alertdialog">
+            <DialogContent>
+              <DialogTitle>Restore the last changes?</DialogTitle>
+              <DialogDescription>They were not saved.</DialogDescription>
+              <DialogClose render={<Button />}>Restore</DialogClose>
+            </DialogContent>
+          </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+/** Two dialogs that open at once: the one inside is on top, and has the focus. */
+export const OpenedTogether: Story = {
+  render: () => <TogetherDemo />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const button = page.getByRole('button', { name: 'Open both' });
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    const restore = await page.findByRole('button', { name: 'Restore' });
+    const alert = await expectVisible(page.getByRole('alertdialog'));
+    const { height, left, top, width } = restore.getBoundingClientRect();
+    await expect(document.elementFromPoint(left + width / 2, top + height / 2)).toBe(restore);
+    await expect(restore).toHaveFocus();
+    await expect(page.getByText('Close').closest('[inert]')).not.toBeNull();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(alert).not.toBeVisible());
+    await waitFor(() => expect(page.getByRole('button', { name: 'Close' })).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(button).toHaveFocus());
+
+    await userEvent.keyboard('{Enter}');
+    await expectVisible(alert);
+  },
+};
+
+const IframeDemo = () => {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+
+  return (
+    <>
+      <iframe
+        ref={(frame) => setBody(frame?.contentDocument?.body ?? null)}
+        style={{ blockSize: '20rem', inlineSize: 'min(30rem, 80vw)' }}
+        title="Preview"
+      />
+      {body &&
+        createPortal(
+          <main>
+            <button type="button">Page</button>
+            <Dialog>
+              <DialogTrigger>Open the dialog</DialogTrigger>
+              <DialogContent>
+                <DialogTitle>In an iframe</DialogTitle>
+                <DialogClose>Close</DialogClose>
+              </DialogContent>
+            </Dialog>
+          </main>,
+          body,
+        )}
+    </>
+  );
+};
+
+/** Rendered into the document of an iframe, whose elements come from another realm. */
+export const InsideIframe: Story = {
+  render: () => <IframeDemo />,
+  play: async ({ canvasElement }) => {
+    const frame = await getPage(canvasElement).findByTitle<HTMLIFrameElement>('Preview');
+    const page = within((frame.contentDocument as Document).body);
+    const other = await page.findByRole('button', { name: 'Page' });
+
+    await userEvent.click(page.getByRole('button', { name: 'Open the dialog' }));
+    const close = await page.findByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close.ownerDocument.activeElement).toBe(close));
+    await expect(other.inert).toBe(true);
+    await userEvent.click(close);
+    await waitFor(() => expect(other.inert).toBe(false));
+
+    // A press on the backdrop, whose target is the dialog itself.
+    await userEvent.click(page.getByRole('button', { name: 'Open the dialog' }));
+    await waitFor(() => expect(other.inert).toBe(true));
+    const backdrop = {
+      coords: { clientX: 1, clientY: 1 },
+      target: close.closest('[popover]') as Element,
+    };
+    await userEvent.pointer([{ ...backdrop, keys: '[MouseLeft]' }]);
+    await waitFor(() => expect(other.inert).toBe(false));
   },
 };
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { createPortal } from 'react-dom';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
@@ -266,5 +267,47 @@ export const Controlled: Story = {
 
     await userEvent.click(trigger);
     await expectVisible(panel);
+  },
+};
+
+const IframeDemo = (props: PanelProps) => {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+
+  return (
+    <>
+      <iframe
+        ref={(frame) => setBody(frame?.contentDocument?.body ?? null)}
+        style={{ blockSize: '20rem', inlineSize: 'min(30rem, 80vw)' }}
+        title="Preview"
+      />
+      {body &&
+        createPortal(
+          <main>
+            <Panel {...props} />
+            <button type="button">Elsewhere</button>
+          </main>,
+          body,
+        )}
+    </>
+  );
+};
+
+/** Rendered into the document of an iframe, whose elements come from another realm. */
+export const CloseOnFocusOutInIframe: Story = {
+  args: { closeOnFocusOut: true, initialFocus: 'first' },
+  render: (args) => <IframeDemo {...args} />,
+  play: async ({ canvasElement }) => {
+    const frame = await getPage(canvasElement).findByTitle<HTMLIFrameElement>('Preview');
+    const document = frame.contentDocument as Document;
+    const page = within(document.body);
+
+    (await page.findByRole('button', { name: 'Open Panel' })).click();
+    const close = await page.findByRole('button', { name: 'Close Panel' });
+    await waitFor(() => expect(document.activeElement).toBe(close));
+
+    const elsewhere = page.getByRole('button', { name: 'Elsewhere' });
+    elsewhere.focus();
+    await waitFor(() => expect(close).not.toBeVisible());
+    await expect(document.activeElement).toBe(elsewhere);
   },
 };

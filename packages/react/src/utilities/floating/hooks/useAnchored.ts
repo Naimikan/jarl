@@ -15,6 +15,8 @@ import {
 } from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
+import { containsComposed } from '@/utils/dom/containsComposed';
+import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
 import { useFloatingInternal } from './useFloating';
@@ -309,9 +311,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // Focus inside an element nobody can see: close it, and focus goes back to the trigger, without
   // scrolling the page back to it.
   const onAnchorHidden = useEffectEvent((floating: HTMLElement, anchor: HTMLElement) => {
-    const active = floating.ownerDocument.activeElement;
-
-    if (active && floating.contains(active)) {
+    if (containsComposed(floating, getActiveElement(floating.ownerDocument))) {
       anchor.focus({ preventScroll: true });
       requestOpenChange(false, { reason: 'anchor-hidden' });
     }
@@ -404,8 +404,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   };
 
   const isInside = (target: EventTarget | null) =>
-    target instanceof Node &&
-    ((element?.contains(target) ?? false) || (trigger?.contains(target) ?? false));
+    (element?.contains(target as Node | null) ?? false) ||
+    (trigger?.contains(target as Node | null) ?? false);
 
   const hoverHandlers = modes.includes('hover')
     ? {

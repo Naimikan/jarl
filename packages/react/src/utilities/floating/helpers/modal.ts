@@ -12,7 +12,7 @@ const canTakeFocus = (element: HTMLElement) =>
   (typeof element.checkVisibility !== 'function' || element.checkVisibility());
 
 const isRadio = (element: HTMLElement): element is HTMLInputElement =>
-  element instanceof HTMLInputElement && element.type === 'radio' && element.name !== '';
+  (element as HTMLInputElement).type === 'radio' && (element as HTMLInputElement).name !== '';
 
 // Tab stops once in a radio group: on the checked radio, or on the first one when none is.
 const isTabStop = (element: HTMLElement, controls: HTMLElement[]) => {
