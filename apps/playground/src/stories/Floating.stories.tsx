@@ -173,12 +173,13 @@ export const LockScrollOnBody: Story = {
     await openPanel(canvasElement, 'Panel');
     await expect(window.scrollY).toBe(scrollY);
     await expect(trigger.getBoundingClientRect().top).toBe(top);
+    await expect(document.documentElement).toHaveStyle({ overflow: 'hidden' });
     // The body is not a scroll container of its own: it does not scroll instead of the page.
     document.body.scrollTop = 10;
     await expect(document.body.scrollTop).toBe(0);
 
     await userEvent.click(page.getByRole('button', { name: 'Close Panel' }));
-    await waitFor(() => expect(document.body).not.toHaveStyle({ overflowY: 'hidden' }));
+    await waitFor(() => expect(document.documentElement).not.toHaveStyle({ overflow: 'hidden' }));
     await expect(window.scrollY).toBe(scrollY);
 
     await openPanel(canvasElement, 'Panel');
