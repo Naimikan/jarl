@@ -1,0 +1,10 @@
+/* Forced colors remove the fill of the solid variant. */
+@media (forced-colors: active) {
+  .toggle[aria-pressed="true"]:not(:disabled, [data-disabled]) {
+    color: HighlightText;
+    /* Or the browser paints a box behind the text. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+}

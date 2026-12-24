@@ -77,6 +77,17 @@
   }
 }
 
+/* Forced colors remove the fill of the solid variant. */
+@media (forced-colors: active) {
+  .anchored-placements__option[aria-pressed="true"]:not(:disabled, [data-disabled]) {
+    color: HighlightText;
+    /* Or the browser paints a box behind the text. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+}
+
 .anchored-row {
   display: flex;
   flex-wrap: wrap;

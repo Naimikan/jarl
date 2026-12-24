@@ -7,6 +7,8 @@ import { HookExample } from './HookExample';
 import { LoadingExample } from './LoadingExample';
 import { ToggleExample } from './ToggleExample';
 
+import './ToggleExample.css';
+
 # Button
 
 Triggers an action when the user clicks it or activates it with the keyboard. `Button` is headless: it renders a native `<button>` and ships no styles.
@@ -181,16 +183,36 @@ A toggle button switches something on and off, like **Bold** in a text editor. P
 <Example preview={<ToggleExample />}>
 
 ```tsx
+import { buttonTheme } from '@jarl/theme';
+
 const [bold, setBold] = useState(false);
 
-<Button aria-pressed={bold} onClick={() => setBold((value) => !value)}>
+<Button
+  aria-pressed={bold}
+  className="toggle"
+  onClick={() => setBold((value) => !value)}
+  {...buttonTheme({ color: 'blue', variant: bold ? 'solid' : 'outline' })}
+>
   Bold
 </Button>
 ```
 
+```css
+/* Forced colors remove the fill of the solid variant. */
+@media (forced-colors: active) {
+  .toggle[aria-pressed='true']:not(:disabled, [data-disabled]) {
+    color: HighlightText;
+    /* Or the browser paints a box behind the text. */
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+}
+```
+
 </Example>
 
-The theme does not style `aria-pressed`, so show the state visually yourself, with `[aria-pressed="true"]` in your CSS or by changing the variant as this example does.
+The theme does not style `aria-pressed`, so show the state visually yourself. This example changes the variant from outline to solid. That is not enough in forced colors, such as the contrast themes of Windows, where the browser removes the fill and both variants look the same: the CSS fills the pressed button with the system's selection color there. It leaves out disabled buttons, so if yours can be pressed and disabled, mark that state too.
 
 ### Link with button styles
 
