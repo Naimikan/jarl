@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 
-import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
+import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { Dialog } from './Dialog';
 import { DialogClose } from './DialogClose';
@@ -65,5 +65,7 @@ describe('Dialog accessibility (WAI-ARIA APG Dialog pattern)', () => {
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
 
     expect(document.activeElement).toBe(trigger);
+
+    await finishClosing();
   });
 });

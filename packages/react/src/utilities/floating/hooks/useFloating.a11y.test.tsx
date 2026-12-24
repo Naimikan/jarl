@@ -61,6 +61,7 @@ describe('useFloating accessibility', () => {
 
     fireEvent.click(screen.getByText('Settings'));
     fireEvent.click(screen.getByText('Advanced'));
+    await nextFrame();
 
     expect(await runAxe(container)).toEqual([]);
   });

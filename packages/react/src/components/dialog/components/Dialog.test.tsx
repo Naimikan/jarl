@@ -3,7 +3,7 @@ import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/components/button/components/Button';
-import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
+import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { Dialog } from './Dialog';
 import { DialogClose } from './DialogClose';
@@ -85,7 +85,7 @@ describe('Dialog', () => {
     expect(screen.getByText('Cancel').className).toBe('jarl-dialog-close');
   });
 
-  it('opens from the trigger and closes from DialogClose', () => {
+  it('opens from the trigger and closes from DialogClose', async () => {
     render(<Example />);
 
     fireEvent.click(screen.getByText('Delete'));
@@ -94,6 +94,8 @@ describe('Dialog', () => {
 
     fireEvent.click(screen.getByText('Cancel'));
     expect(content().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
   it('gives the page and the focus back when the content is only rendered while it is open', async () => {
@@ -191,7 +193,7 @@ describe('Dialog', () => {
     expect(closeRef.current).toBe(screen.getByText('Close'));
   });
 
-  it('renders the trigger and the close button with a Button through render', () => {
+  it('renders the trigger and the close button with a Button through render', async () => {
     render(
       <Dialog>
         <DialogTrigger render={<Button data-color="blue" />}>Open</DialogTrigger>
@@ -214,6 +216,8 @@ describe('Dialog', () => {
 
     fireEvent.click(screen.getByText('Close'));
     expect(content().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
   it('renders another heading level through render', () => {
