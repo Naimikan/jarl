@@ -1,0 +1,292 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { page, server, userEvent } from 'vitest/browser';
+import type { CSSProperties, ReactNode } from 'react';
+
+import { centerOf, HAS_TOUCH, tapAt } from '@/__tests__/input.test-utils';
+
+import { useAnchored } from './useAnchored';
+import type { AnchoredPlacement, UseAnchoredProps } from '../types/Anchored.types';
+
+interface PanelProps extends UseAnchoredProps {
+  children?: ReactNode;
+  style?: CSSProperties;
+  /** Where the trigger is in the window. */
+  triggerStyle?: CSSProperties;
+}
+
+const MIDDLE: CSSProperties = { left: 300, position: 'fixed', top: 250 };
+
+// Sizes with no scroll nor rounding: the trigger is 200x100 and the panel 80x40.
+const Panel = ({ children, style, triggerStyle = MIDDLE, ...options }: PanelProps) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored(options);
+  const box: CSSProperties = { border: 0, boxSizing: 'border-box', margin: 0, padding: 0 };
+
+  return (
+    <>
+      <button
+        type="button"
+        {...getTriggerProps({ style: { ...box, height: 100, width: 200, ...triggerStyle } })}
+      >
+        Trigger
+      </button>
+      <div
+        {...getFloatingProps({
+          style: { ...box, height: 40, overflow: 'visible', width: 80, ...style },
+        })}
+        data-testid="panel"
+      >
+        {children}
+      </div>
+    </>
+  );
+};
+
+const trigger = () => page.getByRole('button', { name: 'Trigger' }).element();
+const panel = () => page.getByTestId('panel').element() as HTMLElement;
+const isShown = () => panel().matches(':popover-open');
+const expectShown = () => vi.waitFor(() => expect(isShown()).toBe(true));
+const expectHidden = () => vi.waitFor(() => expect(isShown()).toBe(false));
+const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+const movePointer = (x: number, y: number) => userEvent.pointer({ coords: { x, y } });
+
+/** Its top left corner, and where the hook says it is. */
+const position = () => {
+  const { left, top } = panel().getBoundingClientRect();
+  const { align, side } = panel().dataset;
+
+  return { align, left: Math.round(left), side, top: Math.round(top) };
+};
+
+describe('useAnchored in a browser', () => {
+  describe('the placement', () => {
+    it.each<[AnchoredPlacement, left: number, top: number]>([
+      ['top', 360, 210],
+      ['top-start', 300, 210],
+      ['top-end', 420, 210],
+      ['right', 500, 280],
+      ['right-start', 500, 250],
+      ['right-end', 500, 310],
+      ['bottom', 360, 350],
+      ['bottom-start', 300, 350],
+      ['bottom-end', 420, 350],
+      ['left', 220, 280],
+      ['left-start', 220, 250],
+      ['left-end', 220, 310],
+    ])('puts it next to the trigger: %s', async (placement, left, top) => {
+      const [side, align = 'center'] = placement.split('-');
+
+      render(<Panel defaultOpen placement={placement} />);
+
+      await vi.waitFor(() => expect(position()).toEqual({ align, left, side, top }));
+    });
+
+    it('lines up with the start of the trigger in a right-to-left page', async () => {
+      document.documentElement.dir = 'rtl';
+      onTestFinished(() => document.documentElement.removeAttribute('dir'));
+      render(<Panel defaultOpen placement="bottom-start" />);
+
+      await vi.waitFor(() =>
+        expect(position()).toEqual({ align: 'start', left: 420, side: 'bottom', top: 350 }),
+      );
+    });
+
+    it.each<[string, AnchoredPlacement, CSSProperties, object]>([
+      ['bottom', 'bottom', { left: 300, top: 500 }, { align: 'center', side: 'top', top: 460 }],
+      ['top', 'top', { left: 300, top: 0 }, { align: 'center', side: 'bottom', top: 100 }],
+      ['right', 'right', { left: 600, top: 250 }, { align: 'center', left: 520, side: 'left' }],
+      ['left', 'left', { left: 0, top: 250 }, { align: 'center', left: 200, side: 'right' }],
+    ])(
+      'moves to the other side at the %s of the window',
+      async (_edge, placement, at, expected) => {
+        render(
+          <Panel defaultOpen placement={placement} triggerStyle={{ ...at, position: 'fixed' }} />,
+        );
+
+        await vi.waitFor(() => expect(position()).toMatchObject(expected));
+      },
+    );
+
+    it('lines up with the other edge when it does not fit', async () => {
+      render(
+        <Panel
+          defaultOpen
+          placement="bottom-start"
+          style={{ width: 250 }}
+          triggerStyle={{ left: 590, position: 'fixed', top: 250 }}
+        />,
+      );
+
+      await vi.waitFor(() =>
+        expect(position()).toEqual({ align: 'end', left: 540, side: 'bottom', top: 350 }),
+      );
+    });
+
+    it('stays on its side with flip={false}', async () => {
+      render(
+        <Panel
+          defaultOpen
+          flip={false}
+          triggerStyle={{ left: 300, position: 'fixed', top: 480 }}
+        />,
+      );
+
+      await wait(100);
+      expect(position().side).toBe('bottom');
+      expect(position().top).toBeGreaterThan(480);
+    });
+
+    it('is as wide as the trigger with matchTriggerWidth, padding and border included', async () => {
+      render(
+        <Panel
+          defaultOpen
+          matchTriggerWidth
+          style={{ border: '2px solid', boxSizing: undefined, padding: 10, width: undefined }}
+        />,
+      );
+
+      await vi.waitFor(() => expect(panel().offsetWidth).toBe(200));
+    });
+  });
+
+  describe('the pointer', () => {
+    it('can cross the gap to the element, which closes once the pointer leaves it', async () => {
+      const onOpenChange = vi.fn();
+
+      render(
+        <Panel onOpenChange={onOpenChange} openOn={['hover', 'focus']} style={{ margin: 20 }} />,
+      );
+      await movePointer(400, 300);
+      await expectShown();
+
+      // Through the gap in one call: the time between two of them would count.
+      await userEvent.pointer([{ coords: { x: 400, y: 360 } }, { coords: { x: 400, y: 390 } }]);
+      expect(document.elementFromPoint(400, 390)).toBe(panel());
+      await wait(250);
+      expect(onOpenChange).toHaveBeenCalledOnce();
+      expect(isShown()).toBe(true);
+
+      await movePointer(10, 10);
+      await expectHidden();
+      expect(onOpenChange).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({ reason: 'hover' }),
+      );
+    });
+
+    it('does not open it when it leaves before the delay', async () => {
+      const onOpenChange = vi.fn();
+
+      render(
+        <Panel delay={{ open: 400 }} onOpenChange={onOpenChange} openOn={['hover', 'focus']} />,
+      );
+      await userEvent.pointer([{ coords: { x: 400, y: 300 } }, { coords: { x: 10, y: 10 } }]);
+      await wait(600);
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      await movePointer(400, 300);
+      expect(isShown()).toBe(false);
+      await expectShown();
+    });
+
+    it('keeps it open with a click once it leaves', async () => {
+      render(<Panel openOn={['hover', 'click']} />);
+      await movePointer(400, 300);
+      await expectShown();
+      await userEvent.pointer('[MouseLeft]');
+
+      await movePointer(10, 10);
+      await wait(250);
+      expect(isShown()).toBe(true);
+
+      await userEvent.pointer('[MouseLeft]');
+      await expectHidden();
+    });
+
+    it.runIf(HAS_TOUCH)('opens and closes it with a tap', async () => {
+      const onOpenChange = vi.fn();
+
+      render(<Panel onOpenChange={onOpenChange} openOn={['hover', 'click']} />);
+      const point = centerOf(trigger());
+
+      await tapAt(point);
+      await expectShown();
+      await wait(250);
+      expect(isShown()).toBe(true);
+
+      await tapAt(point);
+      await expectHidden();
+      // Not `hover`, though a tap fires `pointerenter` too.
+      expect(onOpenChange.mock.calls.map(([, { reason }]) => reason)).toEqual(['click', 'click']);
+    });
+  });
+
+  describe('when the trigger scrolls out of view', () => {
+    // The panel would still fit in the window, above the box that scrolls.
+    const renderInScroll = (options: PanelProps) => {
+      render(
+        <div
+          data-testid="scroll"
+          style={{
+            height: 200,
+            left: 100,
+            overflow: 'auto',
+            position: 'fixed',
+            top: 200,
+            width: 400,
+          }}
+        >
+          <Panel {...options} openOn="click" placement="top" triggerStyle={{ marginTop: 20 }} />
+          <div style={{ height: 1000 }} />
+        </div>,
+      );
+
+      return page.getByTestId('scroll').element();
+    };
+
+    it('is hidden, and shown again when the trigger comes back', async () => {
+      const scroll = renderInScroll({ children: 'Text' });
+
+      await userEvent.click(trigger());
+      await expectShown();
+      const { x, y } = centerOf(panel());
+      expect(document.elementFromPoint(x, y)).toBe(panel());
+
+      scroll.scrollTop = 150;
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+      const hidden = centerOf(panel());
+      expect(hidden.y).toBeGreaterThan(0);
+
+      // Firefox 162 and Playwright's WebKit know `position-visibility`, but leave the popover in view.
+      if (server.browser === 'chromium') {
+        expect(document.elementFromPoint(hidden.x, hidden.y)).not.toBe(panel());
+      }
+
+      expect(isShown()).toBe(true);
+
+      scroll.scrollTop = 0;
+      await vi.waitFor(() => expect(panel()).not.toHaveAttribute('data-anchor-hidden'));
+      expect(document.elementFromPoint(x, y)).toBe(panel());
+    });
+
+    it('closes with the focus inside, which goes to the trigger without scrolling back', async () => {
+      const onOpenChange = vi.fn();
+      const scroll = renderInScroll({
+        children: <button type="button">Inside</button>,
+        initialFocus: 'first',
+        onOpenChange,
+      });
+
+      await userEvent.click(trigger());
+      await vi.waitFor(() =>
+        expect(page.getByRole('button', { name: 'Inside' }).element()).toHaveFocus(),
+      );
+
+      scroll.scrollTop = 150;
+      await expectHidden();
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
+      expect(trigger()).toHaveFocus();
+      expect(scroll.scrollTop).toBe(150);
+    });
+  });
+});

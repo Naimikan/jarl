@@ -24,6 +24,9 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "test:other-browsers": {
+      "outputs": []
+    },
     "test:coverage": {
       "outputs": ["coverage/**"]
     },
