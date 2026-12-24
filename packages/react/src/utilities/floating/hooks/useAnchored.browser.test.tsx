@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, server, userEvent } from 'vitest/browser';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, tapAt } from '@/__tests__/input.test-utils';
@@ -57,6 +57,21 @@ const Inner = () => {
   );
 };
 
+const Tall = () => {
+  const tall = useAnchored({ initialFocus: 'first', openOn: 'click' });
+
+  return (
+    <>
+      <button type="button" {...tall.getTriggerProps()}>
+        Open tall
+      </button>
+      <div {...tall.getFloatingProps({ style: { height: 400 } })} data-testid="tall">
+        <button type="button">Inside</button>
+      </div>
+    </>
+  );
+};
+
 const trigger = () => page.getByRole('button', { name: 'Trigger' }).element();
 const panel = () => page.getByTestId('panel').element() as HTMLElement;
 const isShown = () => panel().matches(':popover-open');
@@ -104,6 +119,42 @@ describe('useAnchored in a browser', () => {
       await vi.waitFor(() =>
         expect(position()).toEqual({ align: 'start', left: 420, side: 'bottom', top: 350 }),
       );
+    });
+
+    // Firefox misplaces every `position-area` there: https://bugzilla.mozilla.org/show_bug.cgi?id=2019601
+    it
+      .skipIf(server.browser === 'firefox')
+      .each<['ltr' | 'rtl', page: 'ltr' | 'rtl', AnchoredPlacement, left: number]>([
+        ['rtl', 'ltr', 'bottom-start', 420],
+        ['rtl', 'ltr', 'bottom-end', 300],
+        ['ltr', 'rtl', 'bottom-start', 300],
+        ['ltr', 'rtl', 'bottom-end', 420],
+      ])(
+      'follows the direction of its %s section in a %s page: %s',
+      async (dir, root, placement, left) => {
+        document.documentElement.dir = root;
+        onTestFinished(() => document.documentElement.removeAttribute('dir'));
+        render(
+          <div dir={dir}>
+            <Panel defaultOpen placement={placement} />
+          </div>,
+        );
+
+        const align = placement.split('-')[1];
+        await vi.waitFor(() =>
+          expect(position()).toEqual({ align, left, side: 'bottom', top: 350 }),
+        );
+      },
+    );
+
+    it('follows the writing mode of a vertical page', async () => {
+      document.documentElement.style.writingMode = 'vertical-rl';
+      onTestFinished(() => {
+        document.documentElement.style.writingMode = '';
+      });
+      render(<Panel defaultOpen placement="bottom-start" />);
+
+      await vi.waitFor(() => expect(position()).toMatchObject({ left: 420, top: 350 }));
     });
 
     it.each<[string, AnchoredPlacement, CSSProperties, object]>([
@@ -371,6 +422,64 @@ describe('useAnchored in a browser', () => {
       expect(trigger().getBoundingClientRect().bottom).toBeLessThan(0);
       await wait(100);
       expect(document.elementFromPoint(centerOf(panel()).x, 100)).toBe(panel());
+    });
+
+    it('stays open with the focus inside while the page scrolls past the trigger, until it leaves too', async () => {
+      const onOpenChange = vi.fn();
+
+      render(
+        <div style={{ height: 3000 }}>
+          <Panel
+            initialFocus="first"
+            onOpenChange={onOpenChange}
+            openOn="click"
+            style={{ height: 400 }}
+            triggerStyle={{ marginTop: 20 }}
+          >
+            <button type="button">Inside</button>
+          </Panel>
+        </div>,
+      );
+      const inside = page.getByRole('button', { name: 'Inside' });
+
+      await userEvent.click(trigger());
+      await vi.waitFor(() => expect(inside.element()).toHaveFocus());
+      onOpenChange.mockClear();
+
+      window.scrollTo(0, 200);
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+      await wait(100);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(inside.element()).toHaveFocus();
+
+      window.scrollTo(0, 900);
+      await expectHidden();
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
+      expect(trigger()).toHaveFocus();
+      expect(window.scrollY).toBe(900);
+    });
+
+    it('stays open while an element inside it has the focus and is in view', async () => {
+      render(
+        <div style={{ height: 3000 }}>
+          <Panel openOn="click" triggerStyle={{ marginTop: 20 }}>
+            <Tall />
+          </Panel>
+        </div>,
+      );
+      await userEvent.click(trigger());
+      await expectShown();
+      await userEvent.click(page.getByRole('button', { name: 'Open tall' }));
+      const inside = page.getByRole('button', { name: 'Inside' });
+      await vi.waitFor(() => expect(inside.element()).toHaveFocus());
+
+      window.scrollTo(0, 300);
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+      await wait(100);
+      expect(panel().getBoundingClientRect().bottom).toBeLessThan(0);
+      expect(page.getByTestId('tall').element().getBoundingClientRect().bottom).toBeGreaterThan(0);
+      expect(isShown()).toBe(true);
+      expect(inside.element()).toHaveFocus();
     });
 
     it('hides an element open inside it too', async () => {

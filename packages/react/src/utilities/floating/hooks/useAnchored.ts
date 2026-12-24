@@ -19,6 +19,7 @@ import { containsComposed, getComposedParent } from '@/utils/dom/containsCompose
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
+import { getShownAround } from '../helpers/opening';
 import { useFloatingInternal } from './useFloating';
 import type {
   AnchoredAlign,
@@ -41,8 +42,8 @@ interface Position {
   side: AnchoredSide;
 }
 
-// `x-start` and `y-start` follow the writing mode, so `-start` lines up with the trigger's start edge
-// in right-to-left text too.
+// `x-start` and `y-start` follow the writing mode of the page, not the element's: `getArea` replaces the
+// `x` ones once the element's direction is known.
 
 const AREAS: Record<AnchoredPlacement, string> = {
   top: 'top',
@@ -59,6 +60,26 @@ const AREAS: Record<AnchoredPlacement, string> = {
   'left-end': 'left span-y-start',
 };
 
+const parsePlacement = (placement: AnchoredPlacement): Position => {
+  const [side, align = 'center'] = placement.split('-') as [AnchoredSide, AnchoredAlign?];
+
+  return { align, side };
+};
+
+/**
+ * The area for the element's own direction, which a `dir` below `<html>` can change. The keywords that
+ * follow it (`span-self-x-end`) have another name in Chrome 129 to 142 and Safari 26.0 and 26.1.
+ */
+const getArea = (placement: AnchoredPlacement, direction: string | null): string => {
+  const { align, side } = parsePlacement(placement);
+
+  if (!direction || align === 'center' || side === 'left' || side === 'right') {
+    return AREAS[placement];
+  }
+
+  return `${side} span-${(align === 'start') === (direction === 'rtl') ? 'left' : 'right'}`;
+};
+
 // The opposite side first, then the other edge.
 const FALLBACKS: Record<AnchoredSide, string> = {
   top: 'flip-block, flip-inline, flip-block flip-inline',
@@ -69,12 +90,6 @@ const FALLBACKS: Record<AnchoredSide, string> = {
 
 /** At least this long between the pointer leaving and closing, to cross the gap to the element. */
 const HOVER_GRACE = 100;
-
-const parsePlacement = (placement: AnchoredPlacement): Position => {
-  const [side, align = 'center'] = placement.split('-') as [AnchoredSide, AnchoredAlign?];
-
-  return { align, side };
-};
 
 /**
  * Where the browser placed the element. The offsets of a fixed element ignore transforms, so an entry
@@ -144,9 +159,9 @@ const getClip = (trigger: HTMLElement): IntersectionObserverInit => {
   return { root: trigger.ownerDocument, rootMargin: '99999px' };
 };
 
-/** Tells whether the trigger is in view, now and when it changes. Returns the function that stops it. */
+/** Tells whether an element is in view, now and when it changes. Returns the function that stops it. */
 const observeInView = (
-  trigger: HTMLElement,
+  element: HTMLElement,
   options: IntersectionObserverInit,
   onChange: (inView: boolean, box: DOMRectReadOnly) => void,
 ): (() => void) | undefined => {
@@ -163,7 +178,7 @@ const observeInView = (
     }
   }, options);
 
-  observer.observe(trigger);
+  observer.observe(element);
 
   return () => observer.disconnect();
 };
@@ -308,12 +323,14 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const anchorName = `--jarl-anchor-${useId().replace(/[^\w-]/g, '')}`;
   const requested = parsePlacement(placement);
   const [measured, setMeasured] = useState<Position | null>(null);
+  const [direction, setDirection] = useState<string | null>(null);
   const [anchorHidden, setAnchorHidden] = useState(false);
+  const area = getArea(placement, direction);
 
   // Placement is the browser's, which does not tell which fallback it used: measure it, now so the
   // entry animation already has the right side, then whenever the layout may change. The last
   // measure stays after closing, for the exit animation.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: placement and flip change where it goes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: area and flip change where it goes.
   useLayoutEffect(() => {
     if (!(open && trigger && element)) {
       return;
@@ -360,6 +377,10 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       resizeObserver?.observe(element);
     };
 
+    const { direction: own, writingMode } = getComputedStyle(element);
+
+    // In vertical text, `direction` does not run along `x`.
+    setDirection(writingMode === 'horizontal-tb' ? own : null);
     update();
     view.addEventListener('scroll', onScroll, { capture: true, passive: true });
     view.addEventListener(scrollEvent, onScroll, { capture: true, passive: true });
@@ -373,7 +394,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       view.removeEventListener('resize', measureAfterLayout);
       resizeObserver?.disconnect();
     };
-  }, [open, trigger, element, placement, flip]);
+  }, [open, trigger, element, area, flip]);
 
   // Focus inside an element nobody can see: close it, and focus goes back to the trigger, without
   // scrolling the page back to it.
@@ -389,16 +410,38 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       return;
     }
 
-    const stop = observeInView(trigger, {}, (inView) => {
-      setAnchorHidden(!inView);
+    let triggerInView = true;
+    let elementInView = true;
 
-      if (!inView && element) {
+    // The page can scroll past the trigger while the user reads or tabs through a tall element.
+    const closeOutOfView = () => {
+      if (!element || triggerInView || elementInView) {
+        return;
+      }
+
+      const active = getActiveElement(element.ownerDocument);
+
+      // The focus may be in another element, open inside this one and still in view.
+      if (active && (active === element || getShownAround(active) === element)) {
         onAnchorHidden(element, trigger);
       }
+    };
+
+    const stopTrigger = observeInView(trigger, {}, (inView) => {
+      triggerInView = inView;
+      setAnchorHidden(!inView);
+      closeOutOfView();
     });
+    const stopElement =
+      element &&
+      observeInView(element, {}, (inView) => {
+        elementInView = inView;
+        closeOutOfView();
+      });
 
     return () => {
-      stop?.();
+      stopTrigger?.();
+      stopElement?.();
       setAnchorHidden(false);
     };
   }, [open, trigger, element]);
@@ -568,7 +611,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
   const floatingStyle: CSSProperties = {
     positionAnchor: anchorName,
-    positionArea: AREAS[placement],
+    positionArea: area,
     positionVisibility: 'anchors-visible',
     // Firefox 162 and WebKit 27 know `position-visibility`, but leave a popover in view when a scroll
     // container clips its trigger.

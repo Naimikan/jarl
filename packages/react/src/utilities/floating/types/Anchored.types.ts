@@ -21,7 +21,8 @@ export type AnchoredOpenOn = 'click' | 'focus' | 'hover';
 
 /**
  * Why the open state is changing: a reason of `useFloating`, what the user did to the trigger, or
- * `anchor-hidden`: the trigger left the view while focus was inside the element.
+ * `anchor-hidden`: focus was inside the element when a scroll container clipped the trigger, or when
+ * both the trigger and the element left the view.
  */
 export type AnchoredOpenChangeReason = FloatingOpenChangeReason | AnchoredOpenOn | 'anchor-hidden';
 
