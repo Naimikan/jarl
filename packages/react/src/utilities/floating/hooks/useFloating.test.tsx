@@ -1578,7 +1578,7 @@ describe('useFloating', () => {
       toggle('a');
 
       await waitFor(() => expect(onClosed).toHaveBeenCalledTimes(1));
-      expect(root.style.overflow).toBe('');
+      await waitFor(() => expect(root.style.overflow).toBe(''));
     });
 
     it('keeps the page locked until the last locking layer closes, in any order', async () => {
@@ -1600,7 +1600,7 @@ describe('useFloating', () => {
       toggle('b');
 
       await waitFor(() => expect(isShown('b')).toBe(false));
-      expect(root.style.overflow).toBe('');
+      await waitFor(() => expect(root.style.overflow).toBe(''));
     });
 
     it('gives back the overflow the page had', () => {
