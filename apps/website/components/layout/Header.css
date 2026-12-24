@@ -75,6 +75,14 @@ a.header__nav-link {
   &[aria-current] {
     color: var(--site-text-strong);
   }
+
+  /* The color that marks the current section is not painted. */
+  @media (forced-colors: active) {
+    &[aria-current] {
+      padding-block-end: calc(0.375rem - 3px);
+      border-block-end: 3px solid CanvasText;
+    }
+  }
 }
 
 .header__actions {

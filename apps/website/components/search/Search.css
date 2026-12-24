@@ -173,6 +173,19 @@
   border-block-start: 1px solid var(--site-border-subtle);
 }
 
+/* Forced colors remove the background and the color that mark the active result. */
+@media (forced-colors: active) {
+  .search__option[aria-selected="true"] {
+    padding-inline-start: calc(0.75rem - 4px);
+    border-inline-start: 4px solid CanvasText;
+  }
+
+  /* The browser's own text color for a <mark> goes with its background, removed above. */
+  .search__excerpt mark {
+    color: CanvasText;
+  }
+}
+
 @media (max-width: 64rem) {
   .search-trigger {
     flex: none;

@@ -82,3 +82,12 @@
     justify-content: center;
   }
 }
+
+/* Forced colors remove the shadow that underlines the selected one. Thicker than the focus ring, which is
+   drawn over it. */
+@media (forced-colors: active) {
+  .example__tab[aria-selected="true"] {
+    padding-block-end: calc(0.625rem - 3px);
+    border-block-end: 4px solid CanvasText;
+  }
+}
