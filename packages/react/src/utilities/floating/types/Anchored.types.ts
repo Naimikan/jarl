@@ -21,8 +21,7 @@ export type AnchoredOpenOn = 'click' | 'focus' | 'hover';
 
 /**
  * Why the open state is changing: a reason of `useFloating`, what the user did to the trigger, or
- * `anchor-hidden`: the trigger left the view while focus was inside the element, which the browser
- * hides then.
+ * `anchor-hidden`: the trigger left the view while focus was inside the element.
  */
 export type AnchoredOpenChangeReason = FloatingOpenChangeReason | AnchoredOpenOn | 'anchor-hidden';
 
@@ -97,7 +96,10 @@ export interface AnchoredTriggerProps {
 export interface AnchoredElementProps extends Omit<FloatingElementProps, 'onFocus'> {
   /** The edge of the trigger it lines up with, measured once placed. */
   'data-align': AnchoredAlign;
-  /** Present while the trigger is scrolled out of view or clipped: the element is hidden then. */
+  /**
+   * Present while open and the trigger is out of view. The element is hidden when a scroll container
+   * clips the trigger, not when the page scrolls past it.
+   */
   'data-anchor-hidden'?: '';
   /** The side of the trigger it is on, measured once placed: it may differ from `placement`. */
   'data-side': AnchoredSide;
@@ -105,7 +107,10 @@ export interface AnchoredElementProps extends Omit<FloatingElementProps, 'onFocu
   onFocus: (event: FocusEvent<HTMLElement>) => void;
   onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
   onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
-  /** The CSS anchor positioning that places it next to the trigger. */
+  /**
+   * The CSS anchor positioning that places it next to the trigger, and `visibility: hidden` while a
+   * scroll container clips the trigger.
+   */
   style: CSSProperties;
 }
 

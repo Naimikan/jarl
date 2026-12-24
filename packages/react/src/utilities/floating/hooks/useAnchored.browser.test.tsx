@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, server, userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, tapAt } from '@/__tests__/input.test-utils';
@@ -37,6 +37,21 @@ const Panel = ({ children, style, triggerStyle = MIDDLE, ...options }: PanelProp
         data-testid="panel"
       >
         {children}
+      </div>
+    </>
+  );
+};
+
+const Inner = () => {
+  const inner = useAnchored({ openOn: ['hover', 'focus'] });
+
+  return (
+    <>
+      <button type="button" {...inner.getTriggerProps()}>
+        Inner trigger
+      </button>
+      <div {...inner.getFloatingProps()} data-testid="inner">
+        Inner
       </div>
     </>
   );
@@ -223,7 +238,7 @@ describe('useAnchored in a browser', () => {
 
   describe('when the trigger scrolls out of view', () => {
     // The panel would still fit in the window, above the box that scrolls.
-    const renderInScroll = (options: PanelProps) => {
+    const renderInScroll = (options: PanelProps, position: 'absolute' | 'fixed' = 'fixed') => {
       render(
         <div
           data-testid="scroll"
@@ -231,7 +246,7 @@ describe('useAnchored in a browser', () => {
             height: 200,
             left: 100,
             overflow: 'auto',
-            position: 'fixed',
+            position,
             top: 200,
             width: 400,
           }}
@@ -244,29 +259,134 @@ describe('useAnchored in a browser', () => {
       return page.getByTestId('scroll').element();
     };
 
-    it('is hidden, and shown again when the trigger comes back', async () => {
-      const scroll = renderInScroll({ children: 'Text' });
+    it.each(['absolute', 'fixed'] as const)(
+      'is hidden until the trigger comes back, in a box with position: %s',
+      async (box) => {
+        const scroll = renderInScroll({ children: 'Text' }, box);
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const { x, y } = centerOf(panel());
+        expect(document.elementFromPoint(x, y)).toBe(panel());
+
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+        const hidden = centerOf(panel());
+        expect(hidden.y).toBeGreaterThan(0);
+        expect(document.elementFromPoint(hidden.x, hidden.y)).not.toBe(panel());
+        expect(isShown()).toBe(true);
+
+        scroll.scrollTop = 0;
+        await vi.waitFor(() => expect(panel()).not.toHaveAttribute('data-anchor-hidden'));
+        expect(document.elementFromPoint(x, y)).toBe(panel());
+      },
+    );
+
+    it('stays hidden while it closes, and is in view when it opens again', async () => {
+      const scroll = renderInScroll({
+        children: (
+          <>
+            <style>{'[data-ending-style] { opacity: 0; transition: opacity 5s; }'}</style>
+            <button type="button">Inside</button>
+          </>
+        ),
+        initialFocus: 'first',
+      });
+      const inside = () => page.getByRole('button', { name: 'Inside' }).element();
+
+      await userEvent.click(trigger());
+      await vi.waitFor(() => expect(inside()).toHaveFocus());
+      scroll.scrollTop = 150;
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-ending-style'));
+      expect(isShown()).toBe(true);
+      expect(getComputedStyle(panel()).visibility).toBe('hidden');
+
+      for (const animation of panel().getAnimations()) {
+        animation.finish();
+      }
+      await expectHidden();
+
+      scroll.scrollTop = 0;
+      await userEvent.click(trigger());
+      await vi.waitFor(() => expect(inside()).toHaveFocus());
+      expect(getComputedStyle(panel()).visibility).toBe('visible');
+    });
+
+    it('takes the focus when it opens again before it has closed', async () => {
+      const onOpenChange = vi.fn();
+      const scroll = renderInScroll({
+        children: (
+          <>
+            <style>{'[data-ending-style] { opacity: 0; transition: opacity 5s; }'}</style>
+            <button type="button">Inside</button>
+          </>
+        ),
+        initialFocus: 'first',
+        onOpenChange,
+      });
+      const inside = () => page.getByRole('button', { name: 'Inside' }).element();
+
+      await userEvent.click(trigger());
+      await vi.waitFor(() => expect(inside()).toHaveFocus());
+      scroll.scrollTop = 150;
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-ending-style'));
+
+      // Out of view, it closes again.
+      onOpenChange.mockClear();
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() =>
+        expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' }),
+      );
+      expect(trigger()).toHaveFocus();
+
+      scroll.scrollTop = 0;
+      (trigger() as HTMLElement).click();
+      await vi.waitFor(() => expect(inside()).toHaveFocus());
+      expect(getComputedStyle(panel()).visibility).toBe('visible');
+    });
+
+    it('stays in view when the trigger is not displayed', async () => {
+      render(<Panel openOn="click" />);
+      await userEvent.click(trigger());
+      await expectShown();
+
+      const hidden = trigger() as HTMLElement;
+      hidden.style.display = 'none';
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+      await wait(100);
+      expect(getComputedStyle(panel()).visibility).toBe('visible');
+    });
+
+    it('stays in view when the page scrolls past the trigger and it is taller', async () => {
+      render(
+        <div style={{ height: 3000 }}>
+          <Panel openOn="click" style={{ height: 400 }} triggerStyle={{ marginTop: 20 }} />
+        </div>,
+      );
+      await userEvent.click(trigger());
+      await expectShown();
+
+      window.scrollTo(0, 200);
+      await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+      expect(trigger().getBoundingClientRect().bottom).toBeLessThan(0);
+      await wait(100);
+      expect(document.elementFromPoint(centerOf(panel()).x, 100)).toBe(panel());
+    });
+
+    it('hides an element open inside it too', async () => {
+      const scroll = renderInScroll({ children: <Inner /> });
 
       await userEvent.click(trigger());
       await expectShown();
-      const { x, y } = centerOf(panel());
-      expect(document.elementFromPoint(x, y)).toBe(panel());
+      // With the pointer: with the focus inside, the panel would close.
+      await page.getByRole('button', { name: 'Inner trigger' }).hover();
+      const inner = page.getByTestId('inner').element();
+      await vi.waitFor(() => expect(inner.matches(':popover-open')).toBe(true));
 
       scroll.scrollTop = 150;
       await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
-      const hidden = centerOf(panel());
-      expect(hidden.y).toBeGreaterThan(0);
-
-      // Firefox 162 and Playwright's WebKit know `position-visibility`, but leave the popover in view.
-      if (server.browser === 'chromium') {
-        expect(document.elementFromPoint(hidden.x, hidden.y)).not.toBe(panel());
-      }
-
-      expect(isShown()).toBe(true);
-
-      scroll.scrollTop = 0;
-      await vi.waitFor(() => expect(panel()).not.toHaveAttribute('data-anchor-hidden'));
-      expect(document.elementFromPoint(x, y)).toBe(panel());
+      const { x, y } = centerOf(inner);
+      expect(document.elementFromPoint(x, y)).not.toBe(inner);
     });
 
     it('closes with the focus inside, which goes to the trigger without scrolling back', async () => {

@@ -285,7 +285,7 @@ const anchored = useAnchored({
 
 ## Theming
 
-Style the element with your own CSS, as for [`useFloating`](/docs/utilities/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS.
+Style the element with your own CSS, as for [`useFloating`](/docs/utilities/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS. It also sets `visibility: hidden` while a scroll container clips the trigger.
 
 Use `data-side` and `data-align` for styles that depend on where the element ended up, such as an [arrow](#arrow) or the direction of an [animation](#animations).
 
@@ -323,12 +323,13 @@ An element closed another way, such as with a button inside that calls `setOpen(
 
 Focus behaves as in [`useFloating`](/docs/utilities/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
 
-When the trigger is scrolled out of view, the browser hides the element. If focus is inside it then, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling the page to it, so it is not left on something nobody can see.
+When a scroll container clips the trigger, the element is hidden, with `visibility: hidden`, until the trigger comes back. When the page itself scrolls, the element moves with the trigger and stays in view as long as part of it fits, so a tall one can be read to the end. If focus is inside the element when the trigger leaves the view, either way, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling to it.
 
 ## Known limitations
 
 - The browser needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the element opens but is not placed next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
+- An element hidden because its trigger is clipped is still open: Escape closes it before what is below, such as the dialog that scrolls. In Firefox and Safari, a descendant with `visibility: visible` stays in view.
 - An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
 - The trigger must be in view when the element opens with focus inside, from `setOpen` or `initialFocus`: otherwise it closes at once with the reason `anchor-hidden`.
 - The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
@@ -362,4 +363,4 @@ The floating element has those of [`useFloating`](/docs/utilities/floating#data-
 | --- | --- | --- |
 | `data-side` | `top`, `right`, `bottom`, `left` | Always. The side it ended up on while open and while its exit animation runs; the side of `placement` otherwise. |
 | `data-align` | `start`, `center`, `end` | Always. The edge of the trigger it lines up with, in the writing direction. |
-| `data-anchor-hidden` | - | While open and the trigger is scrolled out of view or clipped. The browser hides the element then. |
+| `data-anchor-hidden` | - | While open and the trigger is scrolled out of view or clipped. The element is hidden when a scroll container clips the trigger, not when the page scrolls past it. |

@@ -216,6 +216,41 @@ const hover = (target: Element, pointerType = 'mouse') =>
 const unhover = (target: Element, pointerType = 'mouse') =>
   fireEvent.pointerLeave(target, { pointerType });
 
+/** Returns a function that tells every observer whether what it observes is in view, last value last. */
+const stubIntersectionObserver = () => {
+  const callbacks = new Set<IntersectionObserverCallback>();
+
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      callback: IntersectionObserverCallback;
+
+      constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+      }
+
+      observe() {
+        callbacks.add(this.callback);
+      }
+
+      disconnect() {
+        callbacks.delete(this.callback);
+      }
+    },
+  );
+
+  return (...inView: boolean[]) => {
+    const boundingClientRect = new DOMRect(0, 0, 100, 20);
+    const entries = inView.map(
+      (isIntersecting) => ({ boundingClientRect, isIntersecting }) as IntersectionObserverEntry,
+    );
+
+    for (const callback of [...callbacks]) {
+      callback(entries, {} as never);
+    }
+  };
+};
+
 describe('useAnchored', () => {
   describe('placement', () => {
     it.each([
@@ -282,54 +317,40 @@ describe('useAnchored', () => {
     });
 
     it('marks the element while the trigger is out of view', () => {
-      let report: IntersectionObserverCallback = () => {};
-
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          constructor(callback: IntersectionObserverCallback) {
-            report = callback;
-          }
-
-          observe() {}
-
-          disconnect() {}
-        },
-      );
+      const report = stubIntersectionObserver();
 
       render(<Anchored defaultOpen />);
 
-      act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+      act(() => report(false));
 
       expect(floating().hasAttribute('data-anchor-hidden')).toBe(true);
 
-      act(() => report([{ isIntersecting: true } as IntersectionObserverEntry], {} as never));
+      act(() => report(true));
 
       expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
     });
 
+    it('follows the last of the changes that come together', () => {
+      const report = stubIntersectionObserver();
+
+      render(<Anchored defaultOpen />);
+      act(() => report(false));
+      expect(floating().style.visibility).toBe('hidden');
+
+      act(() => report(false, true));
+      expect(floating().style.visibility).toBe('');
+      expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
+    });
+
     it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', async () => {
-      let report: IntersectionObserverCallback = () => {};
+      const report = stubIntersectionObserver();
       const onOpenChange = vi.fn();
-
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          constructor(callback: IntersectionObserverCallback) {
-            report = callback;
-          }
-
-          observe() {}
-
-          disconnect() {}
-        },
-      );
 
       render(<Anchored defaultOpen onOpenChange={onOpenChange} />);
 
       screen.getByText('Inside a').focus();
       const focusTrigger = vi.spyOn(trigger(), 'focus');
-      act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+      act(() => report(false));
 
       expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
       // The trigger is out of view: scrolling back to it would undo the user's scroll.
@@ -377,20 +398,7 @@ describe('useAnchored', () => {
   });
 
   it('closes when the trigger leaves the view with focus inside, in a shadow root', () => {
-    let report: IntersectionObserverCallback = () => {};
-
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(callback: IntersectionObserverCallback) {
-          report = callback;
-        }
-
-        observe() {}
-
-        disconnect() {}
-      },
-    );
+    const report = stubIntersectionObserver();
 
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'open' });
@@ -402,7 +410,7 @@ describe('useAnchored', () => {
     );
 
     act(() => shadow.querySelector<HTMLElement>('[data-testid="a"] button')?.focus());
-    act(() => report([{ isIntersecting: false } as IntersectionObserverEntry], {} as never));
+    act(() => report(false));
 
     expect(onOpenChange).toHaveBeenLastCalledWith(false, { reason: 'anchor-hidden' });
 

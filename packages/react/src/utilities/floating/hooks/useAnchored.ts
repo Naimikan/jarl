@@ -15,7 +15,7 @@ import {
 } from 'react';
 
 import { useLatest } from '@/hooks/useLatest';
-import { containsComposed } from '@/utils/dom/containsComposed';
+import { containsComposed, getComposedParent } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
@@ -117,6 +117,55 @@ const measure = (trigger: HTMLElement, floating: HTMLElement): Position | null =
   }
 
   return { align, side };
+};
+
+/**
+ * What can clip the trigger, for an observer: every scroll container around it, but not the window. A tall
+ * element is still in view when the page scrolls past its trigger.
+ */
+const getClip = (trigger: HTMLElement): IntersectionObserverInit => {
+  let node: Node | null = trigger;
+
+  while (node) {
+    const style = node.nodeType === Node.ELEMENT_NODE ? getComputedStyle(node as Element) : null;
+
+    if (style?.position === 'fixed') {
+      // Firefox does not count the clip of a fixed element, such as a dialog, unless it is the root.
+      if (node !== trigger && style.overflow !== 'visible') {
+        return { root: node as Element };
+      }
+
+      break;
+    }
+
+    node = getComposedParent(node);
+  }
+
+  return { root: trigger.ownerDocument, rootMargin: '99999px' };
+};
+
+/** Tells whether the trigger is in view, now and when it changes. Returns the function that stops it. */
+const observeInView = (
+  trigger: HTMLElement,
+  options: IntersectionObserverInit,
+  onChange: (inView: boolean, box: DOMRectReadOnly) => void,
+): (() => void) | undefined => {
+  if (typeof IntersectionObserver !== 'function') {
+    return undefined;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    // The last one: after a long task, several changes come together.
+    const entry = entries.at(-1);
+
+    if (entry) {
+      onChange(entry.isIntersecting, entry.boundingClientRect);
+    }
+  }, options);
+
+  observer.observe(trigger);
+
+  return () => observer.disconnect();
 };
 
 /**
@@ -335,28 +384,53 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
   });
 
-  // `position-visibility` hides the element when the trigger is out of view; this tells the styles.
   useEffect(() => {
-    if (!(open && trigger) || typeof IntersectionObserver !== 'function') {
+    if (!(open && trigger)) {
       return;
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) {
-        setAnchorHidden(!entry.isIntersecting);
+    const stop = observeInView(trigger, {}, (inView) => {
+      setAnchorHidden(!inView);
 
-        if (!entry.isIntersecting && element) {
-          onAnchorHidden(element, trigger);
-        }
+      if (!inView && element) {
+        onAnchorHidden(element, trigger);
       }
     });
 
-    observer.observe(trigger);
-
     return () => {
-      observer.disconnect();
+      stop?.();
       setAnchorHidden(false);
     };
+  }, [open, trigger, element]);
+
+  // Kept while it closes, or the element would come back into view for its exit animation. Each opening
+  // starts in view, so the element can take the focus.
+  const [clipped, setClipped] = useState(false);
+  const [previousOpen, setPreviousOpen] = useState(open);
+
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+
+    if (open) {
+      setClipped(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!(open && trigger)) {
+      return;
+    }
+
+    return observeInView(trigger, getClip(trigger), (inView, { height, width }) => {
+      // Without a box there is nothing to clip: a trigger that is not displayed.
+      const isClipped = !inView && height + width > 0;
+
+      setClipped(isClipped);
+
+      if (isClipped && element) {
+        onAnchorHidden(element, trigger);
+      }
+    });
   }, [open, trigger, element]);
 
   // A change waiting for its delay must not happen once the trigger is disabled, nor after unmount.
@@ -489,17 +563,21 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }
     : {};
 
+  // Shown while open and while its exit animations run.
+  const shown = open || 'data-ending-style' in floating.getFloatingProps();
+
   const floatingStyle: CSSProperties = {
     positionAnchor: anchorName,
     positionArea: AREAS[placement],
     positionVisibility: 'anchors-visible',
+    // Firefox 162 and WebKit 27 know `position-visibility`, but leave a popover in view when a scroll
+    // container clips its trigger.
+    ...(shown && clipped ? { visibility: 'hidden' } : {}),
     ...(flip ? { positionTryFallbacks: FALLBACKS[requested.side] } : {}),
     // `anchor-size()` is the trigger's border box, so the element's padding and border must fit in it.
     ...(matchTriggerWidth ? { boxSizing: 'border-box', width: 'anchor-size(width)' } : {}),
   };
 
-  // Shown while open and while its exit animations run.
-  const shown = open || 'data-ending-style' in floating.getFloatingProps();
   const position = (shown && measured) || requested;
 
   return {
@@ -515,7 +593,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
         style: floatingStyle,
         'data-align': position.align,
         'data-side': position.side,
-        ...(open && anchorHidden ? { 'data-anchor-hidden': '' as const } : {}),
+        ...(open && (anchorHidden || clipped) ? { 'data-anchor-hidden': '' as const } : {}),
       }),
     getTriggerProps: <P extends FloatingUserProps>(user?: P) => {
       const own = user?.style?.anchorName;
