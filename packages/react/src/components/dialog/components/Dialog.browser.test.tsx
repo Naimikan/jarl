@@ -55,6 +55,12 @@ const Menu = () => {
   );
 };
 
+const ScrollArea = ({ label = 'Text', tabIndex }: { label?: string; tabIndex?: 0 }) => (
+  <section aria-label={label} style={{ blockSize: 50, overflow: 'auto' }} tabIndex={tabIndex}>
+    <p style={{ blockSize: 500 }}>Long text</p>
+  </section>
+);
+
 /** The names of what takes the focus with each Tab, without the repeated ones. */
 const tabThrough = async (presses: number, shift = false) => {
   const names: (string | null)[] = [];
@@ -105,25 +111,100 @@ describe('Dialog in a browser', () => {
     expect(await tabThrough(3, true)).toEqual(['Close', 'First', 'Close']);
   });
 
-  // WebKit does not stop at a scroll area, and the focus leaves the dialog there: a bug to fix, which
-  // makes this test fail.
-  (server.browser === 'webkit' ? it.fails : it)(
-    'stops at a scroll area with nothing to focus inside',
-    async () => {
+  // Safari's engine does not stop at a scroll area: there Tab goes past it, but not out of the dialog.
+  describe('with a scroll area that has nothing to focus inside', () => {
+    const stopsAtScrollAreas = server.browser !== 'webkit';
+
+    it('keeps Tab inside when it comes first', async () => {
       render(
         <Settings>
-          <section aria-label="Text" style={{ blockSize: 50, overflow: 'auto' }}>
-            <p style={{ blockSize: 500 }}>Long text</p>
-          </section>
+          <ScrollArea />
         </Settings>,
       );
       await open('Settings');
       expect(button('Close').element()).toHaveFocus();
 
-      expect(await tabThrough(3, true)).toEqual(['Text', 'Close', 'Text']);
-      expect(await tabThrough(3)).toEqual(['Close', 'Text', 'Close']);
-    },
-  );
+      expect(await tabThrough(3, true)).toEqual(
+        stopsAtScrollAreas ? ['Text', 'Close', 'Text'] : ['Close'],
+      );
+      expect(await tabThrough(3)).toEqual(
+        stopsAtScrollAreas ? ['Close', 'Text', 'Close'] : ['Close'],
+      );
+    });
+
+    it('keeps Tab inside when it comes last', async () => {
+      render(
+        <Dialog>
+          <DialogTrigger>Open Terms</DialogTrigger>
+          <DialogContent>
+            <DialogTitle>Terms</DialogTitle>
+            <button type="button">First</button>
+            <DialogClose>Close</DialogClose>
+            <ScrollArea />
+          </DialogContent>
+        </Dialog>,
+      );
+      await open('Terms');
+      expect(button('First').element()).toHaveFocus();
+
+      expect(await tabThrough(4)).toEqual(
+        stopsAtScrollAreas
+          ? ['Close', 'Text', 'First', 'Close']
+          : ['Close', 'First', 'Close', 'First'],
+      );
+      (button('First').element() as HTMLElement).focus();
+      expect(await tabThrough(3, true)).toEqual(
+        stopsAtScrollAreas ? ['Text', 'Close', 'First'] : ['Close', 'First', 'Close'],
+      );
+    });
+
+    it('goes through two of them in order, in both directions', async () => {
+      render(
+        <Settings>
+          <ScrollArea label="One" />
+          <ScrollArea label="Two" />
+        </Settings>,
+      );
+      await open('Settings');
+
+      expect(await tabThrough(3, true)).toEqual(
+        stopsAtScrollAreas ? ['Two', 'One', 'Close'] : ['Close'],
+      );
+      expect(await tabThrough(3)).toEqual(stopsAtScrollAreas ? ['One', 'Two', 'Close'] : ['Close']);
+    });
+
+    it('stops at one with tabIndex={0} in every browser, and the arrow keys scroll it', async () => {
+      render(
+        <Settings>
+          <ScrollArea tabIndex={0} />
+        </Settings>,
+      );
+      await open('Settings');
+      const area = page.getByRole('region', { name: 'Text' }).element();
+
+      expect(area).toHaveFocus();
+      expect(await tabThrough(2)).toEqual(['Close', 'Text']);
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(area.scrollTop).toBeGreaterThan(0));
+    });
+
+    it('keeps the focus on the dialog when there is nothing else', async () => {
+      render(
+        <Dialog>
+          <DialogTrigger>Open Terms</DialogTrigger>
+          <DialogContent aria-label="Terms">
+            <ScrollArea />
+          </DialogContent>
+        </Dialog>,
+      );
+      const terms = await open('Terms');
+
+      for (const shift of [false, true]) {
+        await userEvent.tab({ shift });
+        expect(terms.contains(document.activeElement)).toBe(true);
+      }
+    });
+  });
 
   it('lets Tab go through the parts of a date field at the end', async () => {
     render(

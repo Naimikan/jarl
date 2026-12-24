@@ -25,7 +25,7 @@ const isReachable = (element: HTMLElement) =>
     element.checkVisibility({ visibilityProperty: true }));
 
 // Chromium and Firefox stop at a scroll container with nothing to focus inside, so the keyboard can
-// scroll it.
+// scroll it. Safari does not, and does not let a script focus it either.
 const isScrollArea = (element: HTMLElement) =>
   (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth) &&
   /auto|scroll/.test(getComputedStyle(element).overflow) &&
@@ -39,7 +39,7 @@ const HAS_INNER_STOPS =
   'audio, video, [type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]';
 
 // The rest of the page is inert, so Tab past the last control would leave for the browser's UI. The
-// browser moves the focus unless there is nothing left in that direction.
+// browser moves the focus unless there is nothing left in that direction, or only scroll areas.
 const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
   const active = getActiveElement(element.ownerDocument);
 
@@ -59,12 +59,22 @@ const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
     !isSameGroup(each, active) &&
     all.indexOf(each) > position !== event.shiftKey;
 
-  if (stops.some(isLeft) || (stops.length > 0 && active?.matches(HAS_INNER_STOPS))) {
+  const left = stops.filter(isLeft);
+
+  // With only scroll areas left, Safari would go past them and out of the dialog.
+  if (left.some(isFocusable) || (stops.length > 0 && active?.matches(HAS_INNER_STOPS))) {
     return;
   }
 
   event.preventDefault();
-  (event.shiftKey ? stops.reverse() : stops).some(tryFocus);
+
+  if (event.shiftKey) {
+    left.reverse();
+    stops.reverse();
+  }
+
+  // The rest of them, then around from the other end.
+  [...left, ...stops].some(tryFocus);
 };
 
 export const modalBehavior: ModalBehavior = { activate: pushModal, trapFocus };

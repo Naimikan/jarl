@@ -247,8 +247,11 @@ export const ScrollAreaAndDisabledFieldset: Story = {
     await waitFor(() => expect(close).toHaveFocus());
     const terms = page.getByTestId('terms');
 
-    // `userEvent.tab` does not know scroll areas: check what is left to the browser. False: it is not.
-    await expect(fireEvent.keyDown(close, { key: 'Tab' })).toBe(true);
+    // `userEvent.tab` does not know scroll areas: send the key alone. False: it is not left to the browser.
+    await expect(fireEvent.keyDown(close, { key: 'Tab' })).toBe(false);
+    await expect(terms).toHaveFocus();
+    await expect(fireEvent.keyDown(terms, { key: 'Tab' })).toBe(false);
+    await expect(close).toHaveFocus();
     await expect(fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })).toBe(false);
     await expect(terms).toHaveFocus();
     await expect(fireEvent.keyDown(terms, { key: 'Tab' })).toBe(false);
