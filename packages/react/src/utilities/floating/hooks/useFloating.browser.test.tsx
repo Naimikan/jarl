@@ -1,9 +1,16 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, server, userEvent } from 'vitest/browser';
 import type { ReactNode } from 'react';
 
-import { centerOf, dragMouse, pressAt, swipeUp, tapAt } from '@/__tests__/input.test-utils';
+import {
+  centerOf,
+  dragMouse,
+  HAS_TOUCH,
+  pressAt,
+  swipeUp,
+  tapAt,
+} from '@/__tests__/input.test-utils';
 
 import { useFloating } from './useFloating';
 import type { UseFloatingProps } from '../types/Floating.types';
@@ -123,24 +130,27 @@ describe('useFloating in a browser', () => {
       expect(isShown()).toBe(true);
     });
 
-    it('closes it with a tap, but not with a touch that scrolls the page', async () => {
-      const onOpenChange = vi.fn();
+    it.runIf(HAS_TOUCH)(
+      'closes it with a tap, but not with a touch that scrolls the page',
+      async () => {
+        const onOpenChange = vi.fn();
 
-      render(
-        <div style={{ blockSize: 3000 }}>
-          <Panel onOpenChange={onOpenChange} />
-        </div>,
-      );
-      await openPanel();
+        render(
+          <div style={{ blockSize: 3000 }}>
+            <Panel onOpenChange={onOpenChange} />
+          </div>,
+        );
+        await openPanel();
 
-      await swipeUp({ x: 100, y: 500 }, 300);
-      await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
-      expect(onOpenChange).toHaveBeenCalledOnce();
-      expect(isShown()).toBe(true);
+        await swipeUp({ x: 100, y: 500 }, 300);
+        await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+        expect(onOpenChange).toHaveBeenCalledOnce();
+        expect(isShown()).toBe(true);
 
-      await tapAt({ x: 100, y: 500 });
-      await expectHidden();
-    });
+        await tapAt({ x: 100, y: 500 });
+        await expectHidden();
+      },
+    );
   });
 
   describe('the keyboard', () => {
@@ -252,7 +262,10 @@ describe('useFloating in a browser', () => {
     const list = page.getByTestId('list').element();
     const { width } = content.getBoundingClientRect();
 
-    expect(window.innerWidth).toBeGreaterThan(document.documentElement.clientWidth);
+    // The scrollbars of the others take no room when they run headless.
+    if (server.browser === 'chromium') {
+      expect(window.innerWidth).toBeGreaterThan(document.documentElement.clientWidth);
+    }
 
     await openPanel();
     expect(content.getBoundingClientRect().width).toBe(width);

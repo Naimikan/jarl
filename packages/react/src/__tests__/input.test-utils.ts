@@ -1,4 +1,4 @@
-import { cdp, userEvent } from 'vitest/browser';
+import { cdp, server, userEvent } from 'vitest/browser';
 
 // Its type comes from the provider, which would bring the Node types into `src`.
 interface Session {
@@ -30,6 +30,9 @@ export const dragMouse = (from: Point, to: Point): Promise<void> =>
     { coords: to },
     { coords: to, keys: '[/MouseLeft]' },
   ]);
+
+/** `tapAt` and `swipeUp` need the DevTools protocol, which only Chromium has. */
+export const HAS_TOUCH: boolean = server.browser === 'chromium';
 
 const sendTouch = (type: 'touchEnd' | 'touchMove' | 'touchStart', touchPoints: Point[]) => {
   // The tests run in an iframe, and these are coordinates of the page around it.

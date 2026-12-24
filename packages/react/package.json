@@ -65,6 +65,7 @@
     "dev": "vite build --watch",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:other-browsers": "vitest run --mode other-browsers --project 'browser*'",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo",
     "check:package": "publint --strict && attw --pack . --profile esm-only"

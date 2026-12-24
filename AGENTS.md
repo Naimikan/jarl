@@ -44,6 +44,9 @@ pnpm workspace with Turborepo.
   `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`,
   and only its happy-dom tests with `--project unit`. The rest of its tests and the playground's need
   Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
+- The browser tests in Firefox and WebKit: `pnpm --filter @jarl/react test:other-browsers`, after the same
+  `playwright install` with `firefox webkit` (it lists the system packages that Linux lacks). Only CI runs
+  them for you
 - The website's tests: `pnpm test:website`, which builds it first. `pnpm test` leaves them out
 - Published packages (publint and attw): `pnpm turbo run check:package`
 - Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`

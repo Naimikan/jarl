@@ -18,7 +18,7 @@ const themeStyles = Object.fromEntries(
 
 const BROWSER_TESTS = 'src/**/*.browser.test.tsx';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   test: {
     coverage: reactConfig.test?.coverage,
     projects: [
@@ -52,10 +52,14 @@ export default defineConfig({
               // Headless Chromium hides the scrollbars, whose room `lockScroll` has to keep.
               launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
             }),
-            instances: [{ browser: 'chromium' }],
+            // Firefox and WebKit apart (`test:other-browsers`), so `pnpm test` only needs Chromium.
+            instances:
+              mode === 'other-browsers'
+                ? [{ browser: 'firefox' }, { browser: 'webkit' }]
+                : [{ browser: 'chromium' }],
           },
         },
       },
     ],
   },
-});
+}));
