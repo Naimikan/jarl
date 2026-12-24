@@ -62,6 +62,23 @@ describe('getFocusableElements', () => {
     expect(result.length).toBe(0);
   });
 
+  it('should follow the shadow roots, and what their slots show, in order', () => {
+    document.body.innerHTML =
+      '<a href="#1">1</a><section><a href="#3">3</a></section><a href="#5">5</a>';
+
+    const shadow = document.querySelector('section')?.attachShadow({ mode: 'open' }) as ShadowRoot;
+
+    shadow.innerHTML = '<a href="#2">2</a><slot></slot><a href="#4">4</a>';
+
+    expect(getFocusableElements().map((each) => each.textContent)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+    ]);
+  });
+
   it('should exclude elements with negative tabindexes', () => {
     document.body.innerHTML = `
       <div tabindex="-1">Not Focusable</div>
@@ -91,7 +108,7 @@ describe('getFocusableElements', () => {
     expect(result.length).toBe(0);
   });
 
-  it('should return an empty NodeList if no focusable elements are present', () => {
+  it('should return an empty list if no focusable elements are present', () => {
     document.body.innerHTML = `
       <div>Just a plain div</div>
       <p>Plain text paragraph</p>

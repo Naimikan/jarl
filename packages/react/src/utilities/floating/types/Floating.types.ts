@@ -84,7 +84,10 @@ export interface UseFloatingProps {
   onOpenChange?: (open: boolean, details: FloatingOpenChangeDetails) => void;
   /** Called when the element has opened: after its entry animations, or right away without them. */
   onOpened?: () => void;
-  /** Whether the element is open (controlled). Pair it with `onOpenChange` to update it. */
+  /**
+   * Whether the element is open (controlled). Pair it with `onOpenChange` to update it. An element
+   * mounted with `open` opens then: focus moves in with `initialFocus`, and goes back when it unmounts.
+   */
   open?: boolean;
   /**
    * Whether focus goes back to where it was before opening, when it is inside the element or lost

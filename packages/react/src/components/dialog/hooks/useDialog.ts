@@ -95,7 +95,7 @@ export const useDialog = (props: UseDialogProps = {}): UseDialogReturn => {
         requestOpenChange(next, details),
       open,
     },
-    { modal: modal ? modalBehavior : undefined },
+    { isControlled: openProp !== undefined, modal: modal ? modalBehavior : undefined },
   );
 
   useEffect(() => {
@@ -103,17 +103,24 @@ export const useDialog = (props: UseDialogProps = {}): UseDialogReturn => {
       return;
     }
 
-    if (!(title || element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby'))) {
-      console.warn(
-        'Jarl: a dialog needs an accessible name. Spread getTitleProps() on its heading (DialogTitle does it) or pass aria-label.',
-      );
-    }
+    // A title that mounts as the dialog opens is known in the next render.
+    const timer = setTimeout(() => {
+      if (
+        !(title || element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby'))
+      ) {
+        console.warn(
+          'Jarl: a dialog needs an accessible name. Spread getTitleProps() on its heading (DialogTitle does it) or pass aria-label.',
+        );
+      }
 
-    if (alert && !(description || element.hasAttribute('aria-describedby'))) {
-      console.warn(
-        'Jarl: an alert dialog needs a description of its message. Spread getDescriptionProps() on it (DialogDescription does it) or pass aria-describedby.',
-      );
-    }
+      if (alert && !(description || element.hasAttribute('aria-describedby'))) {
+        console.warn(
+          'Jarl: an alert dialog needs a description of its message. Spread getDescriptionProps() on it (DialogDescription does it) or pass aria-describedby.',
+        );
+      }
+    });
+
+    return () => clearTimeout(timer);
   }, [open, element, title, description, alert]);
 
   return {

@@ -239,7 +239,11 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
   const floating = useFloatingInternal(
     { ...floatingOptions, onOpenChange: onFloatingOpenChange, open },
-    { isTransient: () => transientRef.current, leftByFocus: () => leftByFocusRef.current },
+    {
+      isControlled: openProp !== undefined,
+      isTransient: () => transientRef.current,
+      leftByFocus: () => leftByFocusRef.current,
+    },
   );
 
   // Effects run in order: the one of `useFloating` that gives focus back has just run.

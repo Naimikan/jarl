@@ -30,6 +30,8 @@ export const DialogClose: JarlComponent<DialogCloseProps> = ({
     {
       ...buttonProps,
       className: withClassName('jarl-dialog-close', className),
+      // `false` would undo the `disabled` of the element in `render`.
+      disabled: buttonProps.disabled || undefined,
     } as DialogPartRenderProps,
     (rendered) => <button {...rendered} type={buttonProps.type} />,
   );

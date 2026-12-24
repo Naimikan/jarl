@@ -1,54 +1,70 @@
 import type { KeyboardEvent } from 'react';
 
+import { containsComposed, getComposedParent } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
-import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+import { getComposedDescendants, isFocusable } from '@/utils/dom/getFocusableElements';
+import { getGroupStop, isSameGroup } from '@/utils/dom/radioGroup';
+import { tryFocus } from '@/utils/dom/tryFocus';
 
 import { pushModal } from './layerStack';
 import type { ModalBehavior } from '../hooks/useFloating';
 
-const canTakeFocus = (element: HTMLElement) =>
-  element.tabIndex >= 0 &&
-  !element.closest('[inert]') &&
-  (typeof element.checkVisibility !== 'function' || element.checkVisibility());
+const isInert = (element: HTMLElement) => {
+  let node: Node | null = element;
 
-const isRadio = (element: HTMLElement): element is HTMLInputElement =>
-  (element as HTMLInputElement).type === 'radio' && (element as HTMLInputElement).name !== '';
-
-// Tab stops once in a radio group: on the checked radio, or on the first one when none is.
-const isTabStop = (element: HTMLElement, controls: HTMLElement[]) => {
-  if (!isRadio(element)) {
-    return true;
+  while (node && !(node as HTMLElement).inert) {
+    node = getComposedParent(node);
   }
 
-  const group = controls.filter(
-    (each) => isRadio(each) && each.name === element.name && each.form === element.form,
-  ) as HTMLInputElement[];
-
-  return element === (group.find((radio) => radio.checked) ?? group[0]);
+  return node !== null;
 };
 
-// The rest of the page is inert, so Tab past the last control would leave for the browser's UI.
+const isReachable = (element: HTMLElement) =>
+  !(element.getAttribute('tabindex')?.startsWith('-') || isInert(element)) &&
+  (typeof element.checkVisibility !== 'function' ||
+    element.checkVisibility({ visibilityProperty: true }));
+
+// Chromium and Firefox stop at a scroll container with nothing to focus inside, so the keyboard can
+// scroll it.
+const isScrollArea = (element: HTMLElement) =>
+  (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth) &&
+  /auto|scroll/.test(getComputedStyle(element).overflow) &&
+  !getComposedDescendants(element).some((each) => isFocusable(each) && isReachable(each));
+
+const canTakeFocus = (element: HTMLElement) =>
+  (isFocusable(element) || isScrollArea(element)) && isReachable(element);
+
+// Tab also moves between the parts of these, which a script cannot see.
+const HAS_INNER_STOPS =
+  'audio, video, [type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]';
+
+// The rest of the page is inert, so Tab past the last control would leave for the browser's UI. The
+// browser moves the focus unless there is nothing left in that direction.
 const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
-  // A dialog nested in the DOM inside another one has already handled this Tab.
-  if (event.key !== 'Tab' || event.defaultPrevented) {
+  const active = getActiveElement(element.ownerDocument);
+
+  // A dialog nested in the DOM inside another one has already handled this Tab. React also brings up
+  // the keys of one that is inside through a portal, which are not this dialog's.
+  if (event.key !== 'Tab' || event.defaultPrevented || !containsComposed(element, active)) {
     return;
   }
 
-  const candidates = Array.from(getFocusableElements(element)).filter(canTakeFocus);
-  const controls = candidates.filter((each) => isTabStop(each, candidates));
-  const first = controls[0];
-  const last = controls[controls.length - 1];
-  const active = getActiveElement(element.ownerDocument);
+  const all = getComposedDescendants(element);
+  const controls = all.filter(canTakeFocus);
+  const stops = controls.filter((each) => each === getGroupStop(each, controls));
+  // -1 on the dialog itself: before all of them.
+  const position = all.indexOf(active as HTMLElement);
+  const isLeft = (each: HTMLElement) =>
+    each !== active &&
+    !isSameGroup(each, active) &&
+    all.indexOf(each) > position !== event.shiftKey;
 
-  if (!(first && last)) {
-    event.preventDefault();
-  } else if (event.shiftKey && (active === first || active === element)) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
+  if (stops.some(isLeft) || (stops.length > 0 && active?.matches(HAS_INNER_STOPS))) {
+    return;
   }
+
+  event.preventDefault();
+  (event.shiftKey ? stops.reverse() : stops).some(tryFocus);
 };
 
 export const modalBehavior: ModalBehavior = { activate: pushModal, trapFocus };

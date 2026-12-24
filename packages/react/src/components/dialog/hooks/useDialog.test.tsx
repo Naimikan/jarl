@@ -70,6 +70,9 @@ const open = (label = 'Settings') => fireEvent.click(screen.getByText(`Open ${la
 
 const dialog = (label = 'Settings') => screen.getByTestId(label);
 
+// The warnings wait for the parts to mount.
+const nextTask = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 5)));
+
 const nextFrame = () =>
   act(async () => {
     await new Promise(requestAnimationFrame);
@@ -770,17 +773,19 @@ describe('useDialog', () => {
     expect(dialog().dataset.state).toBe('open');
   });
 
-  it('warns in development when the dialog has no accessible name', () => {
+  it('warns in development when the dialog has no accessible name', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     render(<Dialog noTitle />);
 
     open();
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('accessible name'));
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('accessible name')),
+    );
   });
 
-  it('warns in development when an alert dialog has no description', () => {
+  it('warns in development when an alert dialog has no description', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     render(
@@ -791,16 +796,17 @@ describe('useDialog', () => {
     );
 
     open('Described');
+    await nextTask();
 
     expect(warn).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText('Close Described'));
     open('Bare');
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('description'));
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('description')));
   });
 
-  it('does not warn when the dialog has a title or an aria-label', () => {
+  it('does not warn when the dialog has a title or an aria-label', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     render(
@@ -811,8 +817,10 @@ describe('useDialog', () => {
     );
 
     open('Titled');
+    await nextTask();
     fireEvent.click(screen.getByText('Close Titled'));
     open('Labelled');
+    await nextTask();
 
     expect(warn).not.toHaveBeenCalled();
   });

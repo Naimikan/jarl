@@ -299,6 +299,41 @@ describe('Dialog', () => {
     expect(content().dataset.state).toBe('closed');
   });
 
+  it('does not open from a trigger whose rendered element is disabled', () => {
+    render(
+      <Dialog>
+        <DialogTrigger render={<Button disabled />}>Open</DialogTrigger>
+        <DialogContent aria-label="Settings" data-testid="content" />
+      </Dialog>,
+    );
+
+    const trigger = screen.getByText('Open') as HTMLButtonElement;
+
+    expect(trigger.disabled).toBe(true);
+
+    fireEvent.click(trigger);
+
+    expect(content().dataset.state).toBe('closed');
+  });
+
+  it('does not close from a DialogClose whose rendered element is disabled', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Settings" data-testid="content">
+          <DialogClose render={<Button disabled />}>Close</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const close = screen.getByText('Close') as HTMLButtonElement;
+
+    expect(close.disabled).toBe(true);
+
+    fireEvent.click(close);
+
+    expect(content().dataset.state).toBe('open');
+  });
+
   it('does not open from a disabled trigger', () => {
     render(
       <Dialog>

@@ -29,6 +29,8 @@ export interface Layer {
   /** The floating element. A layer whose element is inside another one closes with it. */
   element: Element;
   isDismissable: (reason: UserDismissReason) => boolean;
+  /** Whether it is still open. When the layer is removed and it is, its component has unmounted. */
+  isOpen: () => boolean;
   /**
    * Whether the layer only shows while the pointer or the focus is on something, as a tooltip does. A
    * press outside the layers below closes them too, and a press on its trigger is not inside it.
@@ -259,9 +261,9 @@ export const pushLayer = (layer: Layer): (() => void) => {
     registry.layers.splice(index, 1);
 
     // A layer inside this one would stay open but unseen, hidden with its parent, and the next Escape
-    // would close it with nothing visible happening. Close those too, top first. On unmount the
-    // element is already out of the document, and the layers inside unmount with it.
-    if (layer.element.isConnected) {
+    // would close it with nothing visible happening. Close those too, top first. On unmount, the
+    // layers inside unmount with it.
+    if (!layer.isOpen()) {
       for (const above of registry.layers.slice(index).reverse()) {
         if (containsComposed(layer.element, above.element)) {
           above.dismiss('parent-close');
@@ -282,42 +284,47 @@ const LIVE_ROLES = new Set(['alert', 'log', 'status']);
 const isLiveRegion = (element: Element) =>
   element.hasAttribute('aria-live') || LIVE_ROLES.has(element.getAttribute('role') ?? '');
 
-// Every sibling of the element and of each of its ancestors, up to `<body>` and across shadow roots:
+// Every sibling of the element and of each of its ancestors, from `<body>` down and into shadow roots:
 // the whole page but the element. Live regions that are such a sibling stay active, so a toast
 // container next to the app is still announced.
 const makeOthersInert = (element: Element): (() => void) => {
   const changed: HTMLElement[] = [];
-  const { body } = element.ownerDocument;
-  let node = element;
 
-  while (node !== body) {
-    const root = node.getRootNode();
-    const container = node.parentElement ?? ('host' in root ? (root as ShadowRoot) : null);
+  const visit = (container: Element | ShadowRoot) => {
+    for (const child of Array.from(container.children)) {
+      if (child === element) {
+        continue;
+      }
 
-    if (!container) {
-      break;
-    }
+      if (containsComposed(child, element)) {
+        visit(child);
 
-    for (const sibling of Array.from(container.children)) {
-      if (
-        sibling !== node &&
+        if (child.shadowRoot) {
+          visit(child.shadowRoot);
+        }
+      } else if (
         // Not `instanceof`: the elements of an iframe come from another realm. SVG has no `inert`.
-        'inert' in sibling &&
-        !sibling.inert &&
-        !KEEP_ACTIVE.has(sibling.tagName) &&
-        !isLiveRegion(sibling)
+        'inert' in child &&
+        !child.inert &&
+        !KEEP_ACTIVE.has(child.tagName) &&
+        !isLiveRegion(child)
       ) {
-        sibling.inert = true;
-        changed.push(sibling as HTMLElement);
+        child.inert = true;
+        changed.push(child as HTMLElement);
       }
     }
+  };
 
-    node = node.parentElement ?? (root as ShadowRoot).host;
+  if (element.isConnected) {
+    visit(element.ownerDocument.body);
   }
 
   return () => {
     for (const each of changed) {
-      each.inert = false;
+      // One that is closing at the same time is inert on its own account until it is hidden.
+      if (!each.matches('[data-ending-style][data-state="closed"]')) {
+        each.inert = false;
+      }
     }
   };
 };
@@ -333,13 +340,15 @@ const applyInert = (registry: Registry) => {
 /**
  * Makes everything on the page but the element inert, until the returned function is called. With
  * several modals open, in any copy of Jarl, the one on top is the one that stays active, also
- * when it is not inside the previous one in the DOM.
+ * when it is not inside the previous one in the DOM. An element already there keeps its place.
  */
 export const pushModal = (element: Element): (() => void) => {
   const registry = getRegistry();
 
-  placeInOrder(registry.modals, element, (each) => each);
-  applyInert(registry);
+  if (!registry.modals.includes(element)) {
+    placeInOrder(registry.modals, element, (each) => each);
+    applyInert(registry);
+  }
 
   return () => {
     const index = registry.modals.indexOf(element);

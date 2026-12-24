@@ -959,3 +959,17 @@ describe('useAnchored', () => {
     expect(reasons).toEqual(['true click', 'false outside-press', 'true programmatic']);
   });
 });
+
+describe('useAnchored mounted open', () => {
+  it('moves the focus in with `open`', async () => {
+    await act(async () => render(<Anchored initialFocus="first" open />));
+
+    expect(document.activeElement).toBe(screen.getByText('Inside a'));
+  });
+
+  it('does not move the focus with `defaultOpen`', async () => {
+    await act(async () => render(<Anchored defaultOpen initialFocus="first" />));
+
+    expect(document.activeElement).toBe(document.body);
+  });
+});

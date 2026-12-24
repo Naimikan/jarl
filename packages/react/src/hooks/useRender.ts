@@ -19,8 +19,8 @@ const joinClassNames = (own: string | undefined, other: string | undefined) =>
  *
  * - An element (`render={<a href="/" />}`) is cloned with the part's props merged into its own: its
  *   handlers run first and can stop the part's with `event.preventDefault()`, the class names are
- *   joined, the refs composed, and for anything else the part's value wins. The part's `children`
- *   replace the element's, unless the part has none.
+ *   joined, the refs composed, and for anything else the part's value wins, unless it is undefined. The
+ *   part's `children` replace the element's, unless the part has none.
  * - A function (`render={(props) => <a {...props} />}`) gets the part's props, `ref` included.
  */
 export const useRender = <P extends RenderedProps>(
@@ -43,7 +43,9 @@ export const useRender = <P extends RenderedProps>(
     return fallback({ ...props, ref });
   }
 
-  const { ref: _ref, ...own } = props as ElementProps;
+  const { ref: _ref, ...rest } = props as ElementProps;
+  // What the part leaves undefined is the element's to say, such as `disabled`.
+  const own = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined));
   const merged = mergeProps(element.props, own);
 
   return cloneElement(element, {
