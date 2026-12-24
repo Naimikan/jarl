@@ -397,6 +397,8 @@ Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the 
 
 Native buttons get this from the browser. With `useButton({ nativeButton: false })` the hook reproduces it, and sets `data-active` while the key is held so you can show the pressed state. As on a native button, Space does not scroll the page while a focusable button is disabled.
 
+In Safari on macOS, `Tab` skips native buttons and links by default. It stops at text fields, pop-up menus and elements with an explicit `tabindex="0"`, such as the ones from `useButton({ nativeButton: false })`. This is a preference of the user, so `Button` does not override it. `Option`+`Tab` goes through every item, and "Press Tab to highlight each item on a webpage", in Safari's Advanced settings, swaps the two. When one of them skips a button, try the other before looking for a bug.
+
 ### Roles and attributes
 
 | Requirement | How Jarl meets it |
