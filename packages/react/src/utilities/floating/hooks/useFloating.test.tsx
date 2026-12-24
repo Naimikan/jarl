@@ -1122,6 +1122,25 @@ describe('useFloating', () => {
       );
     });
 
+    it('lets the focus go where it is moving', () => {
+      render(
+        <>
+          <Floating closeOnFocusOut defaultOpen label="a" />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+
+      const inside = screen.getByText('Inside a');
+
+      act(() => inside.focus());
+      // As the browser does: the blur comes with the focus on the body, before the next focus.
+      act(() => inside.blur());
+      fireEvent.blur(inside, { relatedTarget: screen.getByText('Elsewhere') });
+
+      expect(screen.getByTestId('a').dataset.state).toBe('closed');
+      expect(document.activeElement).toBe(document.body);
+    });
+
     it('stays open when focus leaves the window, and by default', () => {
       const { unmount } = renderWithElsewhere({ closeOnFocusOut: true });
 
