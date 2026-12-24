@@ -120,6 +120,11 @@
     }
   }
 
+  /* The browser shows a caret in a focused read-only field, as if this one could be edited. */
+  .jarl-input[data-disabled] {
+    caret-color: transparent;
+  }
+
   /* A disabled field that stays focusable is read-only too: it keeps the disabled look. */
   .jarl-input:read-only:not(:disabled, [data-disabled]),
   .jarl-input-group:has(> .jarl-input:read-only:not(:disabled, [data-disabled])) {
