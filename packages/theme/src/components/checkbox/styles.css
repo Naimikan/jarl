@@ -103,6 +103,7 @@
     }
 
     /* Last, so a disabled checkbox looks disabled even when it is also invalid. */
+    &:disabled,
     &[data-disabled] {
       cursor: not-allowed;
       background-color: var(--jarl-checkbox-disabled-bg);
@@ -129,7 +130,10 @@
   }
 
   @media (hover: hover) {
-    :is(.jarl-checkbox:hover, .jarl-checkbox-label:hover > .jarl-checkbox):not([data-disabled]) {
+    :is(.jarl-checkbox:hover, .jarl-checkbox-label:hover > .jarl-checkbox):not(
+      :disabled,
+      [data-disabled]
+    ) {
       &:not([data-invalid]) {
         border-color: var(--jarl-checkbox-hover-border-color);
       }
@@ -156,6 +160,7 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 
+    /* biome-ignore lint/style/noDescendingSpecificity: the disabled rules above set only colors. */
     > .jarl-checkbox {
       margin-block-start: calc((1lh - var(--jarl-checkbox-size, 1rem)) / 2);
       font: inherit;
@@ -181,7 +186,7 @@
       }
     }
 
-    &:has(> .jarl-checkbox[data-disabled]) {
+    &:has(> .jarl-checkbox:is(:disabled, [data-disabled])) {
       color: var(--jarl-checkbox-label-disabled-color);
       cursor: not-allowed;
     }
@@ -225,30 +230,32 @@
         border-color: ButtonText;
       }
 
-      &[data-disabled],
-      &[data-disabled]:is(
-        :checked,
-        :indeterminate,
-        [data-indeterminate],
-        [data-state="checked"],
-        [data-state="indeterminate"]
-      ) {
-        background-color: Canvas;
-        border-color: GrayText;
-      }
-
+      &:disabled,
       &[data-disabled] {
+        &,
+        &:is(
+          :checked,
+          :indeterminate,
+          [data-indeterminate],
+          [data-state="checked"],
+          [data-state="indeterminate"]
+        ) {
+          background-color: Canvas;
+          border-color: GrayText;
+        }
+
         &::before {
           background-color: GrayText;
         }
       }
 
+      /* biome-ignore lint/style/noDescendingSpecificity: the disabled rules above set no outline. */
       &:focus-visible {
         outline-color: Highlight;
       }
     }
 
-    .jarl-checkbox-label:has(> .jarl-checkbox[data-disabled]) {
+    .jarl-checkbox-label:has(> .jarl-checkbox:is(:disabled, [data-disabled])) {
       color: GrayText;
     }
 
