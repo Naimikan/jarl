@@ -129,6 +129,47 @@ export const ReadOnly: Story = {
   render: WithStepper.render,
 };
 
+const InvalidTextForm = () => {
+  const [error, setError] = useState(false);
+
+  return (
+    <form data-testid="form">
+      <InputGroup>
+        <InputNumber
+          aria-describedby={error ? 'invalid-text-error' : undefined}
+          aria-label="Quantity"
+          locale="en-US"
+          name="quantity"
+          onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
+          onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
+        />
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+      {error && <p id="invalid-text-error">Enter a number, such as 12.5.</p>}
+    </form>
+  );
+};
+
+/** A text that is not a number stays, marked as invalid, and the browser does not submit the form. */
+export const InvalidText: Story = {
+  render: () => <InvalidTextForm />,
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('spinbutton');
+
+    await userEvent.type(field, '1.2.3');
+    await expect(field).toHaveAttribute('aria-invalid', 'false');
+
+    await userEvent.tab();
+    await expect(field).toHaveValue('1.2.3');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription('Enter a number, such as 12.5.');
+    await expect((canvas.getByTestId('form') as HTMLFormElement).checkValidity()).toBe(false);
+  },
+};
+
 export const Invalid: Story = {
   args: { defaultValue: 0, invalid: true },
 };
@@ -197,7 +238,10 @@ const LimitsForm = () => {
   );
 };
 
-/** Enter submits with the focus in the field: the value is brought within the limits first. */
+/**
+ * Enter submits with the focus in the field: the value is brought within the limits first. A text that is
+ * not a number stops it.
+ */
 export const SubmitWithEnter: Story = {
   render: () => <LimitsForm />,
   play: async ({ canvasElement }) => {
@@ -206,6 +250,7 @@ export const SubmitWithEnter: Story = {
 
     await userEvent.type(field, '-{Enter}');
     await expect(canvas.getByRole('status')).toHaveTextContent('');
+    await userEvent.clear(field);
     await userEvent.type(field, '99{Enter}');
     await expect(canvas.getByRole('status')).toHaveTextContent('12');
   },

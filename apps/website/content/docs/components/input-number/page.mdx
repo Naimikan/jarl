@@ -265,7 +265,25 @@ export const ControlledExample = () => {
 
 The field keeps only what a number can hold: digits, a sign at the start and separators. Anything else is dropped: typing a letter does nothing, and pasting `€12.50` leaves `12.50`. A pasted text where that would join digits it keeps apart, such as `1e5`, `10-20` or `12/05/2024`, leaves the field as it was. Typed one key at a time, `1e5` is `15`, since the `e` never gets in. Full-width digits, such as those of a Japanese keyboard, become the usual ones.
 
-It reads the number in its [locale](#locale). A pasted number with both `.` and `,` is read with the last one as the decimal separator, whatever the locale (`1,234.5` and `1.234,5` are both `1234.5`), and `1,234,567` is over a million in every locale. Typing can go past `min` and `max` for a moment; when the field loses focus, or on Enter, before the form is submitted, the value is brought within them, and text that is not a number empties it.
+It reads the number in its [locale](#locale). A pasted number with both `.` and `,` is read with the last one as the decimal separator, whatever the locale (`1,234.5` and `1.234,5` are both `1234.5`), and `1,234,567` is over a million in every locale. Typing can go past `min` and `max` for a moment; when the field loses focus, or on Enter, before the form is submitted, the value is brought within them.
+
+A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the field for the user to correct. The value is `null` while it is there, and when the field loses focus, or on Enter, it is marked as [invalid](#invalid). The browser does not submit the form with it, and asks the user to match the requested format, in their language.
+
+`@jarl/theme` only turns the border red, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
+
+```tsx
+const [error, setError] = useState(false);
+
+<label htmlFor="quantity">Quantity</label>
+<InputNumber
+  aria-describedby={error ? 'quantity-error' : undefined}
+  id="quantity"
+  name="quantity"
+  onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
+  onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
+/>
+{error && <p id="quantity-error">Enter a number, such as 12.5.</p>}
+```
 
 ### Mouse wheel
 
@@ -441,7 +459,7 @@ Nothing in `@jarl/react` depends on the theme. Without any CSS, `InputNumber` is
 | `Tab` / `Shift+Tab` | Moves focus to or away from the field. The stepper buttons are skipped. |
 | `ArrowUp` / `ArrowDown` | Moves to the next or previous value of the `step` grid, within `min` and `max`. |
 | `PageUp` / `PageDown` | Adds or subtracts `largeStep`, within `min` and `max`. |
-| `Enter` | Brings a typed value within `min` and `max`, or empties a text that is not a number, and then submits the form, as in any text field. |
+| `Enter` | Brings a typed value within `min` and `max`, and then submits the form, as in any text field. A text that is not a number is marked as invalid instead, and stops the form. |
 | `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
 
 Your `onKeyDown` runs first, on Enter with the value still as typed: call `event.preventDefault()` to cancel a step, or what Enter does. With `Shift`, `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Shift+Home` selects, `Cmd+ArrowUp` moves the caret on macOS). No key changes the value while the field is disabled or read-only.
@@ -455,7 +473,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 | Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
 | Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
-| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, and while the value is out of `min` and `max`. The error message is yours, linked with `aria-describedby`. |
+| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number once the user leaves the field or presses Enter. The error message is yours, linked with `aria-describedby`. |
 | Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. |
 | Virtual keyboard | `inputmode="decimal"` when the value can have decimals, `numeric` otherwise. |
 
@@ -474,7 +492,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 - A label for every field, and labels for the stepper buttons: in the language of the page when it is not English, and naming what they change when there is more than one field nearby.
 - The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus or on Enter, with no message. To show one, check for the reason `'blur'`, or `'keyboard'` with an `event.key` of `'Enter'` in the details of `onValueChange`.
 - A review step where a wrong number matters, such as a payment: Enter submits the corrected value with the same key press.
-- A message for a text the field does not take. One that is not a number, such as `1.2.3`, gives `null` while it is typed, and is emptied when the field loses focus or on Enter; use `required` to stop the form there. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
+- A message for a text the field does not take. One that is not a number stays in the field and stops the form with the browser's own message, but until then only its look says so (see [Typing and limits](#typing-and-limits)). In a form with `noValidate`, the message and stopping the form are yours: the number is submitted empty. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
 - An error message for invalid fields, linked with `aria-describedby`.
 - `aria-describedby` on the field for a unit in an addon.
 
@@ -485,6 +503,8 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 - The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
 - The field reads the separators of its locale: in `en-US`, `1,5` is fifteen, as the comma groups thousands there. Users who type with another convention need a field in their locale.
 - Without `locale`, server-rendered fields show `en-US` until the page hydrates (see [Locale](#locale)).
+- A text that is not a number already has the value `null`, so setting `value` to `null` does not remove it. Set a number, reset the form, or change the `key` of the field.
+- A field that becomes `readOnly`, or disabled and `focusable`, with a text that is not a number in it does not stop the form: browsers do not validate read-only fields.
 - A formatted value is edited in plain form, without its currency sign or unit.
 - The stepper buttons are disabled in the HTML rendered on the server: they find their field once the page hydrates.
 - The stepper buttons do not announce the new value. A screen reader may say nothing when they are pressed with the focus outside the field.
@@ -536,7 +556,7 @@ Returned values:
 | Selector | When |
 | --- | --- |
 | `.jarl-input.jarl-input-number` | Always, on the visible `<input>`. Your `className` is appended after them. |
-| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). `[data-invalid]` also while the value is out of `min` and `max`. |
+| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). `[data-invalid]` also while the value is out of `min` and `max`, and for a text that is not a number, once the user is done typing. |
 | `.jarl-input-number-increment`, `.jarl-input-number-decrement` | On the stepper buttons. |
 | `[data-disabled]`, `:disabled` | On a stepper button, at its limit or while the field is disabled or read-only. |
 | `[data-active]` | On a stepper button while it is pressed with the keyboard (from `useButton`). |

@@ -41,6 +41,9 @@ const round = (value: number, precision: number) => Number(value.toFixed(Math.mi
 const WHEEL_STEP = 50;
 const WHEEL_PAUSE = 200;
 
+// A pattern that no text matches: the browser stops the form, with a message in the user's language.
+const NEVER_MATCHES = '(?!)';
+
 const subscribeToNothing = () => () => {};
 
 // The locale of the server's HTML when `locale` is not set, so the first render in the browser
@@ -113,6 +116,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const [focused, setFocused] = useState(false);
   // What the user typed, until a step or a blur replaces it; `null` shows the value.
   const [editText, setEditText] = useState<string | null>(null);
+  // Whether the user left the text, or pressed Enter, since they last changed it.
+  const [settled, setSettled] = useState(false);
 
   // The text of an input method that is still composing, shown as it is, and the one it started from.
   const [composition, setComposition] = useState<string | null>(null);
@@ -197,8 +202,14 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   // The typed text, while it still reads as the value: a parent that rejects it, or a value
   // changed from outside, shows the value instead.
   const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
+  const invalidText = typed !== null && typed.trim() !== '' && value === null;
   const displayText =
     composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
+
+  // A text that a value from outside replaced must not come back when the value is emptied.
+  if (settled && editText !== null && typed === null) {
+    setEditText(null);
+  }
 
   /** The value, or the one a change asked for earlier in the same event, before React renders it. */
   const getLatestValue = () => (requestedRef.current ? requestedRef.current.value : value);
@@ -282,6 +293,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     const caret = element.selectionStart ?? raw.length;
     const before = beforeCompositionRef.current ?? displayText;
 
+    setSettled(false);
+
     // Changing the text while an input method composes it would break the composition.
     if ((event as InputEvent).isComposing) {
       beforeCompositionRef.current = before;
@@ -329,7 +342,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   };
 
   const startEditing = (element: HTMLInputElement) => {
-    const text = plainText(value);
+    const text = invalidText ? typed : plainText(value);
 
     // Tab selects the text, and a change of the text loses the selection: what is typed next would
     // be added to the number instead of replacing it.
@@ -352,9 +365,21 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     startEditing(event.currentTarget);
   };
 
-  /** The user is done typing: the text gives way to the value, within the limits. */
+  /**
+   * The user is done typing: the text gives way to the value, within the limits. One that is not a
+   * number stays, for the user to correct.
+   */
   const settle = (reason: InputNumberChangeReason, event: Event) => {
-    setEditText(null);
+    const empty = getLatestValue() === null;
+
+    setSettled(true);
+    // The text of the last render may be the one before a change in this same event.
+    setEditText((text) => {
+      // Sanitized: the focus may leave while an input method still composes it.
+      const kept = sanitizeNumber(text ?? '', symbols);
+
+      return empty && kept.trim() !== '' && readText(kept) === null ? kept : null;
+    });
     endComposition();
 
     // Not `editText`, which the field no longer shows when the parent rejected it or set a value.
@@ -558,7 +583,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     ...rest,
     disabled,
     focusable,
-    invalid: invalid || outOfRange,
+    invalid: invalid || outOfRange || (invalidText && settled),
     readOnly,
     ref: mergedRef,
     onChange: handleChange,
@@ -573,6 +598,11 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       inputMode: decimal ? 'decimal' : 'numeric',
       spellCheck: false,
       ...fieldProps,
+      ...(invalidText && {
+        pattern: NEVER_MATCHES,
+        // Not while typing. Without the attribute, Chromium exposes the field as invalid, from `pattern`.
+        'aria-invalid': fieldProps['aria-invalid'] ?? false,
+      }),
       id,
       // The field has no `name`, so it is not submitted: `form` links it for `form.reset()`.
       form,

@@ -290,8 +290,7 @@ describe('InputNumber', () => {
       type('-');
       fireEvent.keyDown(getField(), { key: 'Enter' });
 
-      expect(getField().value).toBe('');
-      expect(getField().validity.valueMissing).toBe(true);
+      expect(getField().validity.patternMismatch).toBe(true);
     });
 
     it('reads a pasted number with thousands separators', () => {
@@ -345,7 +344,7 @@ describe('InputNumber', () => {
       expect(getField().value).toBe('10');
     });
 
-    it('empties the value when the text is not a number on blur', () => {
+    it('keeps a text that is not a number on blur, and marks it as invalid', () => {
       const onValueChange = vi.fn();
 
       render(
@@ -358,10 +357,119 @@ describe('InputNumber', () => {
       );
 
       fireEvent.focus(getField());
+      type('1.2.3');
+      expect(onValueChange).toHaveBeenLastCalledWith(null, expect.anything());
+      // Not while typing: `-` is on its way to `-5`. Without the attribute, Chromium would expose the
+      // field as invalid, from its `pattern`.
+      expect(getField().getAttribute('aria-invalid')).toBe('false');
+      expect(getField().hasAttribute('data-invalid')).toBe(false);
+
+      fireEvent.blur(getField());
+      expect(getField().value).toBe('1.2.3');
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+      expect(getField().hasAttribute('data-invalid')).toBe(true);
+
+      fireEvent.focus(getField());
+      expect(getField().value).toBe('1.2.3');
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+
+      type('1.2');
+      fireEvent.blur(getField());
+      expect(getField().value).toBe('1.2');
+      expect(getField().getAttribute('aria-invalid')).toBeNull();
+    });
+
+    it('keeps a text that is not a number on Enter', () => {
+      render(<InputNumber aria-label="Quantity" locale="en-US" />);
+
+      fireEvent.focus(getField());
       type('-');
+      fireEvent.keyDown(getField(), { key: 'Enter' });
+
+      expect(getField().value).toBe('-');
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('keeps your invalid while the text is not a number yet', () => {
+      render(<InputNumber aria-label="Quantity" invalid locale="en-US" />);
+
+      type('-');
+
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('empties a text with only a space, in a locale that groups with it', () => {
+      render(<InputNumber aria-label="Quantity" locale="fr-FR" />);
+
+      fireEvent.focus(getField());
+      type(' ');
+      expect(getField().validity.valid).toBe(true);
+
+      fireEvent.blur(getField());
+      expect(getField().value).toBe('');
+      expect(getField().getAttribute('aria-invalid')).toBeNull();
+    });
+
+    it('drops the text of an input method that a number cannot hold, when the field loses focus', () => {
+      render(<InputNumber aria-label="Quantity" locale="ja-JP" />);
+
+      fireEvent.focus(getField());
+      fireEvent.compositionStart(getField());
+      fireEvent.input(getField(), { target: { value: 'あ' }, isComposing: true });
       fireEvent.blur(getField());
 
-      expect(onValueChange).toHaveBeenLastCalledWith(null, expect.anything());
+      expect(getField().value).toBe('');
+    });
+
+    it('keeps a text that is not a number when onValueChange moves the focus', () => {
+      render(
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={2}
+          locale="en-US"
+          onValueChange={() => getField().blur()}
+        />,
+      );
+
+      act(() => getField().focus());
+      type('1.2.3');
+
+      expect(getField().value).toBe('1.2.3');
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('drops a text that is not a number for a step or a value from outside', () => {
+      const field = (value: number | null) => (
+        <InputNumber aria-label="Quantity" locale="en-US" value={value} />
+      );
+      const { rerender } = render(field(null));
+      const typeInvalid = () => {
+        fireEvent.focus(getField());
+        type('1.2.3');
+        fireEvent.blur(getField());
+        expect(getField().value).toBe('1.2.3');
+      };
+
+      typeInvalid();
+      rerender(field(7));
+      expect(getField().value).toBe('7');
+      expect(getField().getAttribute('aria-invalid')).toBeNull();
+
+      // It does not come back when the value is emptied later.
+      rerender(field(null));
+      expect(getField().value).toBe('');
+
+      // Nor after Enter, with the focus still in the field.
+      fireEvent.focus(getField());
+      type('-');
+      fireEvent.keyDown(getField(), { key: 'Enter' });
+      rerender(field(7));
+      rerender(field(null));
+      expect(getField().value).toBe('');
+      fireEvent.blur(getField());
+
+      typeInvalid();
+      fireEvent.keyDown(getField(), { key: 'ArrowUp' });
       expect(getField().value).toBe('');
     });
   });
