@@ -53,13 +53,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The playground's story tests run in Chromium: every story, in light and dark mode, with axe.
+      # For the playground's story tests (every story, in light and dark mode, with axe) and the website's
+      # tests (every page of the build: width, axe and focus). The catalog keeps both on one version.
       - name: Install Chromium
         run: pnpm --filter @jarl/playground exec playwright install --with-deps chromium
 
       # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
       - name: Build, typecheck and test
-        run: pnpm turbo run build typecheck test
+        run: pnpm turbo run build typecheck test test:browser
 
       # Every text and border color of the theme meets WCAG 2.2 AA in both modes.
       - name: Check theme contrast

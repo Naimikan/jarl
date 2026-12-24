@@ -38,6 +38,10 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.size-limit.mjs"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
+    },
+    "@jarl/website#test:browser": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

@@ -1,6 +1,6 @@
 .color-explorer {
   margin-block: 1.5rem 2.5rem;
-  scroll-margin-top: calc(var(--jarl-header-height) + 1.5rem);
+  scroll-margin-top: 1rem;
   border: 1px solid var(--site-border);
   border-radius: 0.25rem;
 }

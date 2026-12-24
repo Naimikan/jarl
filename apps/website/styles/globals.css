@@ -40,6 +40,8 @@ html {
   scrollbar-color: light-dark(var(--jarl-palette-gray-300), var(--jarl-palette-gray-700))
     var(--site-bg);
   scroll-behavior: smooth;
+  /* The sticky header would cover what gets the focus with Shift+Tab. */
+  scroll-padding-top: calc(var(--jarl-header-height) + 0.5rem);
   -webkit-text-size-adjust: 100%;
 
   &[data-theme="light"] {
@@ -90,7 +92,7 @@ h5,
 h6 {
   color: var(--site-text-strong);
   text-wrap: balance;
-  scroll-margin-top: calc(var(--jarl-header-height) + 1.5rem);
+  scroll-margin-top: 1rem;
 
   .anchor {
     display: inline;

@@ -234,6 +234,12 @@
 /* On a phone the last columns of a table end up off screen or a few words wide: each row becomes a block.
  * `bin/rehype-table-layout.mjs` sets the attributes this relies on. */
 @media (max-width: 36rem) {
+  /* Room for the focus ring of a link at the start of a row, which this box would cut. */
+  .prose .table-scroll {
+    padding-inline: 0.25rem;
+    margin-inline: -0.25rem;
+  }
+
   .prose table[data-compact] {
     min-width: 0;
   }
