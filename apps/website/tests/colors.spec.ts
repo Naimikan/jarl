@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openPage, searchFor } from './pages';
@@ -118,11 +119,57 @@ const MARKS: {
   },
 ];
 
+/** The docs examples with a pressed button: their previews, not the code samples next to them. */
+const PRESSED_EXAMPLES = [
+  { button: 'Bold', heading: 'Toggle button', path: BUTTON_PAGE },
+  { button: 'left', heading: 'Placement', path: 'docs/utilities/anchored/' },
+];
+
 /** The third pixel from the edge: past the 1px border of a button and the 2px focus ring some draw inside. */
 const markContrast = (element: Locator, edge: 'bottom' | 'start') =>
   contrastAt(element, ({ height, x, y }) =>
     edge === 'start' ? { x: x + 2.5, y: y + height / 2 } : { x: x + 6, y: y + height - 2.5 },
   );
+
+/** Presses the button of each example, whose fill has to tell the two states apart. */
+const testPressedExamples = (theme: 'dark' | 'light') => {
+  for (const { button, heading, path } of PRESSED_EXAMPLES) {
+    test(`the pressed button of the ${heading} example is filled`, async ({ page }) => {
+      await openPage(page, path);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+
+      const example = page.locator(`h3:has-text("${heading}") ~ .example`).first();
+      const toggle = example.getByRole('button', { exact: true, name: button });
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      expect(await markContrast(toggle, 'start')).toBeLessThan(1.5);
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(await markContrast(toggle, 'start')).toBeGreaterThan(3);
+
+      await page.mouse.move(0, 0);
+      expect(await markContrast(toggle, 'start')).toBeGreaterThan(3);
+
+      // The text goes with the fill.
+      const { passes, violations } = await new AxeBuilder({ page })
+        .include('.example [aria-pressed="true"]')
+        .withRules('color-contrast')
+        .analyze();
+      expect(violations).toEqual([]);
+      expect(passes).toHaveLength(1);
+    });
+  }
+};
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`${theme} theme`, () => {
+    test.use({ colorScheme: theme, contextOptions: { reducedMotion: 'reduce' } });
+
+    testPressedExamples(theme);
+  });
+}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   // The site's own theme can be the opposite of the forced background.
@@ -183,6 +230,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         expect(await colorOf('.search__excerpt mark')).toBe(await colorOf('.search__group-label'));
       });
+
+      testPressedExamples(theme);
 
       // Wide enough for the table of contents.
       test.describe('marks', () => {

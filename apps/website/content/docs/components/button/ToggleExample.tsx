@@ -10,6 +10,7 @@ export const ToggleExample = () => {
   return (
     <Button
       aria-pressed={bold}
+      className="toggle"
       color="blue"
       onClick={() => setBold((value) => !value)}
       variant={bold ? 'solid' : 'outline'}

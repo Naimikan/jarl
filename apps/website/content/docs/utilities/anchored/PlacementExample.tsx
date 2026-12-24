@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Button } from '@jarl/react/button';
 import { type AnchoredPlacement, useAnchored } from '@jarl/react/floating';
@@ -9,7 +9,12 @@ const placements: AnchoredPlacement[] = ['top', 'right-start', 'bottom-end', 'le
 
 export const PlacementExample = () => {
   const [placement, setPlacement] = useState<AnchoredPlacement>('top');
-  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click', placement });
+  const id = useId();
+  const { getFloatingProps, getTriggerProps, open } = useAnchored({
+    id,
+    openOn: 'click',
+    placement,
+  });
   const floatingProps = getFloatingProps({ className: 'anchored-panel' });
 
   return (
@@ -17,12 +22,20 @@ export const PlacementExample = () => {
       <fieldset className="anchored-placements__options">
         <legend>Placement</legend>
         {placements.map((each) => (
-          <Button aria-pressed={each === placement} key={each} onClick={() => setPlacement(each)}>
+          <Button
+            aria-pressed={each === placement}
+            className="anchored-placements__option"
+            data-variant={each === placement ? 'solid' : undefined}
+            key={each}
+            onClick={() => setPlacement(each)}
+          >
             {each}
           </Button>
         ))}
       </fieldset>
-      <Button {...getTriggerProps()}>Open</Button>
+      <Button {...getTriggerProps()} aria-controls={id} aria-expanded={open}>
+        Open
+      </Button>
       <div {...floatingProps}>
         <p>
           data-side: {floatingProps['data-side']}

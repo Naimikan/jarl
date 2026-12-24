@@ -124,10 +124,35 @@ For a tooltip and a popover on the same button, pass the trigger props of one ho
 <Example preview={<PlacementExample />}>
 
 ```tsx
-const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click', placement: 'right-start' });
+const placements: AnchoredPlacement[] = ['top', 'right-start', 'bottom-end', 'left'];
+
+const [placement, setPlacement] = useState<AnchoredPlacement>('top');
+const id = useId();
+const { getFloatingProps, getTriggerProps, open } = useAnchored({ id, openOn: 'click', placement });
+
+<fieldset>
+  <legend>Placement</legend>
+  {placements.map((each) => (
+    <Button
+      aria-pressed={each === placement}
+      className="toggle"
+      data-variant={each === placement ? 'solid' : undefined}
+      key={each}
+      onClick={() => setPlacement(each)}
+    >
+      {each}
+    </Button>
+  ))}
+</fieldset>
+<Button {...getTriggerProps()} aria-controls={id} aria-expanded={open}>
+  Open
+</Button>
+<div {...getFloatingProps()}>…</div>
 ```
 
 </Example>
+
+The `toggle` class keeps the chosen placement visible in forced colors: its CSS is in [Toggle button](/docs/components/button#toggle-button).
 
 When the element does not fit where `placement` puts it, the browser moves it to the opposite side, or lines it up with the other edge. `data-side` and `data-align` tell where it ended up, so your styles can follow, for an animation or an arrow. Turn this off with `flip: false`.
 
