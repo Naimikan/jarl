@@ -143,6 +143,86 @@ export const InScrollContainer: Story = {
   ),
 };
 
+/** `data-side` follows the panel while the page scrolls, in one jump or smoothly. */
+export const SideWhileScrolling: Story = {
+  args: { label: 'Scroll the page' },
+  decorators: [
+    (Story) => (
+      <div style={{ paddingBlock: '150vh' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Scroll the page' });
+
+    trigger.scrollIntoView({ block: 'center' });
+    await userEvent.click(trigger);
+    const panel = await expectVisible(await page.findByText('bottom center'));
+    const seen: (string | undefined)[] = [];
+    const observer = new MutationObserver(() => seen.push(panel.dataset.side));
+
+    observer.observe(panel, { attributeFilter: ['data-side'] });
+
+    // More than the trigger and the panel together, and still with room below.
+    for (const behavior of ['instant', 'smooth'] as const) {
+      const scrolled = trigger.getBoundingClientRect().top + 120;
+
+      window.scrollBy({ behavior, top: -120 });
+      await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeCloseTo(scrolled, 0));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      await expect(panel.getBoundingClientRect().top).toBeGreaterThan(scrolled);
+    }
+
+    observer.disconnect();
+    await expect(seen).toEqual([]);
+    await expect(panel).toHaveAttribute('data-side', 'bottom');
+  },
+};
+
+const SharedTriggerDemo = () => {
+  const popover = useAnchored({ openOn: 'click', placement: 'bottom' });
+  const tooltip = useAnchored({ openOn: ['hover', 'focus'], placement: 'top' });
+  const tooltipProps = tooltip.getFloatingProps();
+
+  return (
+    <>
+      <Button
+        {...tooltip.getTriggerProps(popover.getTriggerProps())}
+        aria-describedby={tooltipProps.id}
+        aria-expanded={popover.open}
+      >
+        Share
+      </Button>
+      <div className="anchored-tooltip" role="tooltip" {...tooltipProps}>
+        Share this page
+      </div>
+      <div className="anchored-panel" {...popover.getFloatingProps()}>
+        Anyone with the link can view it.
+      </div>
+    </>
+  );
+};
+
+/** A tooltip and a popover on one button: each one is placed against it. */
+export const TooltipAndPopover: Story = {
+  decorators: [withRoom],
+  render: () => <SharedTriggerDemo />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Share' });
+
+    await userEvent.click(trigger);
+    const panel = await expectVisible(await page.findByText('Anyone with the link can view it.'));
+    const tooltip = await expectVisible(await page.findByRole('tooltip'));
+    const anchor = trigger.getBoundingClientRect();
+
+    await expect(panel.getBoundingClientRect().top).toBeGreaterThanOrEqual(anchor.bottom - 1);
+    await expect(tooltip.getBoundingClientRect().bottom).toBeLessThanOrEqual(anchor.top + 1);
+  },
+};
+
 export const MatchTriggerWidth: Story = {
   args: { label: 'A rather wide trigger button', matchTriggerWidth: true },
   play: async ({ canvasElement }) => {
