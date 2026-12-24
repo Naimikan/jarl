@@ -11,7 +11,8 @@ Stories live in `src/stories`, one file per component.
 
 Every story is also a test. `pnpm --filter @jarl/playground test` opens each one in Chromium, in light and
 dark mode, runs its `play` function and then axe with the theme's CSS. A story with something to open opens
-it in `play`, so axe sees it. Install the browser once:
+it in `play`, so axe sees it. Only violations fail a test: what axe cannot decide (the contrast of a button
+under another panel) shows in Storybook's accessibility panel. Install the browser once:
 
 ```bash
 pnpm --filter @jarl/playground exec playwright install chromium

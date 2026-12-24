@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@jarl/react/button';
 import { type UseFloatingProps, useFloating } from '@jarl/react/floating';
 
-import { getPage } from './play';
+import { expectVisible, getPage } from './play';
 
 import './Floating.stories.css';
 
@@ -66,20 +66,26 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const openPanel = async (canvasElement: HTMLElement, label: string) => {
+  const page = getPage(canvasElement);
+
+  await userEvent.click(page.getByRole('button', { name: `Open ${label}` }));
+  return expectVisible(await page.findByRole('region', { name: label }));
+};
+
 /** Escape closes the panel and gives focus back to the trigger. The story leaves it open for axe. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const page = getPage(canvasElement);
     const trigger = page.getByRole('button', { name: 'Open Panel' });
+    const panel = await openPanel(canvasElement, 'Panel');
 
-    await userEvent.click(trigger);
-    const panel = await page.findByRole('region', { name: 'Panel' });
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(panel).not.toBeVisible());
     await expect(trigger).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
-    await expect(await page.findByRole('region', { name: 'Panel' })).toBeVisible();
+    await expectVisible(panel);
   },
 };
 
@@ -93,11 +99,8 @@ export const Nested: Story = {
     </Panel>
   ),
   play: async ({ canvasElement }) => {
-    const page = getPage(canvasElement);
-
     for (const label of ['First panel', 'Second panel', 'Third panel']) {
-      await userEvent.click(page.getByRole('button', { name: `Open ${label}` }));
-      await page.findByRole('region', { name: label });
+      await openPanel(canvasElement, label);
     }
   },
 };
@@ -109,6 +112,15 @@ export const ClosingOnlyOnRequest: Story = {
       <Panel closeOnEscape={false} closeOnOutsidePress={false} label="Second panel" offset={3} />
     </Panel>
   ),
+  play: async ({ canvasElement }) => {
+    const first = await openPanel(canvasElement, 'First panel');
+    const second = await openPanel(canvasElement, 'Second panel');
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(document.body);
+    await expect(second).toHaveAttribute('data-state', 'open');
+    await expect(first).toHaveAttribute('data-state', 'open');
+  },
 };
 
 /** The page behind stops scrolling until the last panel that locks it closes. */
@@ -121,15 +133,46 @@ export const LockScroll: Story = {
       </Panel>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await openPanel(canvasElement, 'First panel');
+    const second = await openPanel(canvasElement, 'Second panel');
+    await userEvent.click(page.getByRole('button', { name: 'Close Second panel' }));
+    await waitFor(() => expect(second).not.toBeVisible());
+    await expect(document.documentElement).toHaveStyle({ overflow: 'hidden' });
+
+    await userEvent.click(page.getByRole('button', { name: 'Close First panel' }));
+    await waitFor(() => expect(document.documentElement).not.toHaveStyle({ overflow: 'hidden' }));
+
+    await openPanel(canvasElement, 'First panel');
+    await openPanel(canvasElement, 'Second panel');
+  },
 };
 
 /** Focus moves to the first focusable element on opening, and back to the trigger on closing. */
 export const FocusFirst: Story = {
   args: { initialFocus: 'first', label: 'Focused panel' },
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const panel = await openPanel(canvasElement, 'Focused panel');
+    const close = page.getByRole('button', { name: 'Close Focused panel' });
+
+    await waitFor(() => expect(close).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(page.getByRole('button', { name: 'Open Focused panel' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Enter}');
+    await expectVisible(panel);
+  },
 };
 
 export const Animated: Story = {
   args: { className: 'story-panel--animated', label: 'Animated panel' },
+  play: async ({ canvasElement }) => {
+    await openPanel(canvasElement, 'Animated panel');
+  },
 };
 
 /** The panel is rendered inside a scroll container, but the top layer keeps it outside its overflow. */
@@ -141,6 +184,9 @@ export const InScrollContainer: Story = {
       <Panel {...args} label="Panel in a scroll container" />
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    await openPanel(canvasElement, 'Panel in a scroll container');
+  },
 };
 
 const ControlledPanel = () => {
@@ -170,4 +216,19 @@ const ControlledPanel = () => {
 /** Controlled with `open` and `onOpenChange`, showing the reason of the last change. */
 export const Controlled: Story = {
   render: () => <ControlledPanel />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const trigger = page.getByRole('button', { name: 'Toggle' });
+
+    await userEvent.click(trigger);
+    const panel = await expectVisible(
+      await page.findByRole('region', { name: 'Controlled panel' }),
+    );
+    await userEvent.keyboard('{Escape}');
+    await expect(await page.findByText('Last reason: escape')).toBeVisible();
+    await waitFor(() => expect(panel).not.toBeVisible());
+
+    await userEvent.click(trigger);
+    await expectVisible(panel);
+  },
 };

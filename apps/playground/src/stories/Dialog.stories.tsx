@@ -13,7 +13,7 @@ import {
 } from '@jarl/react/dialog';
 import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
 
-import { openDialogWithKeyboard } from './play';
+import { expectVisible, getPage, openDialogWithKeyboard } from './play';
 
 interface StoryProps extends DialogProps {
   animation: DialogAnimation;
@@ -84,7 +84,10 @@ export const Default: Story = {
 export const NonModal: Story = {
   args: { modal: false, placement: 'bottom-end' },
   play: async ({ canvasElement }) => {
-    await openDialogWithKeyboard(canvasElement, 'Open the dialog', { name: 'Edit profile' });
+    await openDialogWithKeyboard(canvasElement, 'Open the dialog', {
+      modal: false,
+      name: 'Edit profile',
+    });
   },
 };
 
@@ -138,6 +141,10 @@ export const Nested: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(reset).not.toBeVisible());
     await expect(settings).toBeVisible();
+    await waitFor(() =>
+      expect(getPage(settings).getByRole('button', { name: 'Reset' })).toHaveFocus(),
+    );
     await userEvent.keyboard('{Enter}');
+    await expectVisible(reset);
   },
 };

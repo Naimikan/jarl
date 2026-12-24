@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@jarl/react/button';
 import { type UseDialogProps, useDialog } from '@jarl/react/dialog';
 
-import { openDialogWithKeyboard } from './play';
+import { expectVisible, getPage, openDialogWithKeyboard } from './play';
 
 import './UseDialog.stories.css';
 
@@ -62,7 +62,7 @@ export const Default: Story = {
 export const NonModal: Story = {
   args: { modal: false },
   play: async ({ canvasElement }) => {
-    await openDialogWithKeyboard(canvasElement, 'Open Dialog', { name: 'Dialog' });
+    await openDialogWithKeyboard(canvasElement, 'Open Dialog', { modal: false, name: 'Dialog' });
   },
 };
 
@@ -91,6 +91,10 @@ export const Nested: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(inner).not.toBeVisible());
     await expect(outer).toBeVisible();
+    await waitFor(() =>
+      expect(getPage(outer).getByRole('button', { name: 'Open Inner' })).toHaveFocus(),
+    );
     await userEvent.keyboard('{Enter}');
+    await expectVisible(inner);
   },
 };
