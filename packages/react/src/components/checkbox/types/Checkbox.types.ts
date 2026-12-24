@@ -38,7 +38,8 @@ interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
    *
    * - `undefined` (default): focusable, unless it is `disabled`.
    * - `true`: stays focusable while `disabled`. It is exposed with `aria-disabled="true"` instead of the
-   *   `disabled` attribute, so assistive technologies can still reach it.
+   *   `disabled` attribute, so assistive technologies can still reach it. Its value is still submitted,
+   *   and `required` is left out: nobody could check it, and the form would never submit.
    * - `false`: removed from the tab order (`tabIndex={-1}`) but still clickable.
    */
   focusable?: boolean;

@@ -1,5 +1,5 @@
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { createRef, type MouseEvent, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -237,6 +237,87 @@ describe('Checkbox', () => {
     fireEvent.click(checkbox);
 
     expect(checkbox.checked).toBe(false);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it.each([{}, { checked: false }])('reports the click after a cancelled one (%o)', (props) => {
+    const onCheckedChange = vi.fn();
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+
+    render(
+      <Checkbox
+        aria-label="Accept"
+        onCheckedChange={onCheckedChange}
+        onClick={onClick}
+        {...props}
+      />,
+    );
+
+    fireEvent.click(getInput());
+    fireEvent.click(getInput());
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    expect(getInput().checked).toBe(false);
+
+    onClick.mockImplementation(() => {});
+    fireEvent.click(getInput());
+    expect(onCheckedChange.mock.calls.map(([checked]) => checked)).toEqual([true]);
+  });
+
+  it.each([false, true])('reports the click after one that writes checked back (%s)', (before) => {
+    const onCheckedChange = vi.fn();
+    const onClick = vi.fn((event: MouseEvent<HTMLInputElement>) => {
+      event.preventDefault();
+      event.currentTarget.checked = before;
+    });
+
+    render(
+      <Checkbox
+        aria-label="Accept"
+        defaultChecked={before}
+        onCheckedChange={onCheckedChange}
+        onClick={onClick}
+      />,
+    );
+
+    fireEvent.click(getInput());
+    expect(getInput().checked).toBe(before);
+
+    onClick.mockImplementation(() => {});
+    fireEvent.click(getInput());
+    expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(!before, expect.anything());
+  });
+
+  it('reports the first click after it was pressed while disabled and focusable', () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(
+      <Checkbox aria-label="Accept" disabled focusable onCheckedChange={onCheckedChange} />,
+    );
+
+    fireEvent.click(getInput());
+    rerender(<Checkbox aria-label="Accept" onCheckedChange={onCheckedChange} />);
+    expect(onCheckedChange).not.toHaveBeenCalled();
+
+    fireEvent.click(getInput());
+    expect(getInput().checked).toBe(true);
+    expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true, expect.anything());
+  });
+
+  it('does not report a click that a container cancels', () => {
+    const onChange = vi.fn();
+    const onCheckedChange = vi.fn();
+
+    render(
+      // biome-ignore lint/a11y/noStaticElementInteractions: only cancels the click.
+      // biome-ignore lint/a11y/useKeyWithClickEvents: only cancels the click.
+      <div onClick={(event) => event.preventDefault()}>
+        <Checkbox aria-label="Accept" onChange={onChange} onCheckedChange={onCheckedChange} />
+      </div>,
+    );
+
+    fireEvent.click(getInput());
+
+    expect(getInput().checked).toBe(false);
     expect(onChange).not.toHaveBeenCalled();
     expect(onCheckedChange).not.toHaveBeenCalled();
   });

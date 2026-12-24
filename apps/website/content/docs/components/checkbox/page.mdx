@@ -122,7 +122,7 @@ export const ControlledExample = () => {
 
 It also works with the rest of the browser's form features:
 
-- `required` takes part in constraint validation: the form does not submit until the checkbox is checked.
+- `required` takes part in constraint validation: the form does not submit until the checkbox is checked, unless it is disabled.
 - `disabled` leaves the checkbox out of the submitted data. With `focusable`, the checkbox is only `aria-disabled`, so its value is still sent when it is checked.
 - An indeterminate checkbox sends what `checked` says: the mixed state is visual.
 - Form actions (`<form action={fn}>`) get the same `FormData`.
@@ -255,7 +255,7 @@ Add `focusable` to keep a disabled checkbox in the tab order. It is exposed with
 
 </Example>
 
-Prefer it when users need to discover the option, for example next to a hint that explains why it is not available. Unlike `disabled`, the checkbox still sends its value with the form when it is checked.
+Prefer it when users need to discover the option, for example next to a hint that explains why it is not available. Unlike `disabled`, the checkbox still sends its value with the form when it is checked. `required` has no effect meanwhile, so a checkbox that nobody can check does not block the form.
 
 ### Invalid
 
@@ -578,7 +578,19 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
 - A non-native checkbox (`nativeInput: false`) does not take part in forms: no value is submitted and `form.reset()` does not affect it.
 - `useCheckbox` returns props, not a `checked` boolean. On a non-native element, read the state from the returned `aria-checked` or `data-state`, or use the hook controlled.
 - The `<label>` that `Checkbox` renders with children takes no props of its own: style it through `jarl-checkbox-label`, or render the checkbox without children inside your own `<label>`.
-- Before hydration, the mixed state is only visual: `data-indeterminate` draws it, but assistive technologies read the native state, unchecked, until React sets the property. The checkbox does not respond to clicks before hydration either.
+- Before hydration, the mixed state is only visual: `data-indeterminate` draws it, but assistive technologies read the native state, unchecked, until React sets the property.
+- A click before hydration changes the box, as on any native checkbox, but `onChange` and `onCheckedChange` are not called for it. An uncontrolled checkbox still submits the right value; a controlled one may show a state that is not yours until it renders again.
+- When `onClick` cancels the click, the browser puts the box back as it was after your handler. A `checked` you change in that same handler is lost: change it without cancelling the click, or later.
+- A dialog or a popover rendered inside the children is inside the `<label>`, so a press on its text toggles the checkbox. Keep the label to text, and render the dialog and its trigger outside:
+
+  ```tsx
+  <Dialog>
+    <Checkbox name="terms">I accept the terms</Checkbox>
+    <DialogTrigger>Read the terms</DialogTrigger>
+    <DialogContent>…</DialogContent>
+  </Dialog>
+  ```
+
 - There is no checkbox group component yet: group checkboxes with a `<fieldset>` and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
 
 ## API reference
@@ -589,7 +601,7 @@ Renders an `<input type="checkbox">` with the `jarl-checkbox` class, wrapped in 
 
 <ApiTable entry="checkbox" type="CheckboxProps" />
 
-`className` is appended after `jarl-checkbox` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onCheckedChange`; it is not called while disabled or when `onClick` cancelled the click. Every other prop of a native `<input>` (`name`, `value`, `required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `checkbox`.
+`className` is appended after `jarl-checkbox` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onCheckedChange`; it is not called while disabled or when the click was cancelled, in `onClick` or in a container. Every other prop of a native `<input>` (`name`, `value`, `required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `checkbox`.
 
 ### useCheckbox
 
@@ -612,6 +624,7 @@ Returned props:
 | `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when disabled and not focusable. |
 | `aria-disabled` | Disabled and focusable, or disabled on a non-native element | `true` while disabled. |
 | `disabled` | Native input | `true` when disabled and not `focusable`. |
+| `required` | Native input, disabled and `focusable` | `undefined`: it replaces yours, so the form is not blocked. |
 | `aria-invalid` | `invalid` | `true`. Yours wins if you pass it. |
 | `data-disabled`, `data-invalid`, `data-state` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref. |
