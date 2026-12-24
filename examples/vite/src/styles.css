@@ -1,0 +1,20 @@
+@import "@jarl/theme/index.css";
+
+:root {
+  font-family: system-ui, sans-serif;
+  color: var(--jarl-color-text);
+  color-scheme: light dark;
+  background-color: var(--jarl-color-surface);
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 2rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}

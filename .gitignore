@@ -21,6 +21,7 @@ _pagefind/
 # Written by Next.js (`next dev`, `next build`, `next typegen`), which rewrites them on every run
 next-env.d.ts
 apps/website/AGENTS.md
+examples/next/AGENTS.md
 
 # Written by the Storybook CLI on every run
 apps/playground/.storybook/storybook.lock

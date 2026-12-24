@@ -31,12 +31,15 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
   page of the build in Chromium: no sideways scroll at 320, 375 and 1280px, axe in light and dark, and the
   focus on every Tab stop, in both directions.
 - `apps/playground`: Storybook. Its stories are tests too: Chromium, light and dark, with axe.
+- `examples/*`: a Vite and a Next.js app that use the packages as a consumer would. They use nothing else
+  from the repository, configs included: each pull request's preview opens them in StackBlitz, with their
+  `workspace:` and `catalog:` versions replaced.
 
 ## Commands
 
 pnpm workspace with Turborepo.
 
-- Build the packages: `pnpm devbuild` (`pnpm build` also builds the website)
+- Build the packages: `pnpm devbuild` (`pnpm build` also builds the website and the examples)
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint` (`pnpm lint:fix` applies the fixes) and
   `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`. The
   playground's tests need Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`

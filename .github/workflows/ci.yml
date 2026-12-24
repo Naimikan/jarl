@@ -92,6 +92,7 @@ jobs:
           version: 1.33.1
 
   # Installable builds of this PR, without publishing to npm: https://pkg.pr.new
+  # The examples become StackBlitz projects that use those builds.
   # Needs the pkg.pr.new GitHub App installed on the repository. See RELEASING.md.
   preview:
     name: Preview packages
@@ -118,4 +119,4 @@ jobs:
 
       # Uploads to pkg.pr.new, not npm: trusted publishing does not apply.
       - name: Publish previews
-        run: pnpm dlx pkg-pr-new@0.0.96 publish --pnpm ./packages/react ./packages/theme # zizmor: ignore[use-trusted-publishing]
+        run: pnpm dlx pkg-pr-new@0.0.96 publish --pnpm ./packages/react ./packages/theme --template './examples/*' # zizmor: ignore[use-trusted-publishing]
