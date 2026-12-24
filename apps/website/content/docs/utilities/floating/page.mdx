@@ -192,6 +192,8 @@ The hook marks the element while it opens and closes, and your CSS animates it:
 
 The hook waits for the animations and transitions of the element before hiding it and calling `onClosed`, and before calling `onOpened`. Without them, it does not wait.
 
+Keep the element rendered while it is closed: the hook hides it. One that you render only while it is open (`{open && …}`) works too, but it leaves the document as soon as it closes, with no exit animation. An element open inside it is not told to close, so close that one too.
+
 <Example preview={<AnimatedExample />}>
 
 ```css

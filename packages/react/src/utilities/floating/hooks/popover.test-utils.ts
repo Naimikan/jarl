@@ -3,8 +3,8 @@ import { afterEach, beforeEach } from 'vitest';
 /**
  * happy-dom has no Popover API, and its dialogs never match `:modal`. While a test runs, `showPopover`
  * and `hidePopover` keep the shown state on the element and `:popover-open` matches it, and a dialog
- * opened with `showModal` matches `:modal` until it closes, as in the browser. Call it at the top of a
- * test file.
+ * opened with `showModal` matches `:modal` until it closes, as in the browser. Out of the document, a
+ * popover is not shown, and showing it throws. Call it at the top of a test file.
  */
 export const stubPopoverApi = (): void => {
   const shown = new WeakSet<Element>();
@@ -26,6 +26,10 @@ export const stubPopoverApi = (): void => {
 
   beforeEach(() => {
     HTMLElement.prototype.showPopover = function showPopover() {
+      if (!this.isConnected) {
+        throw new DOMException('Invalid on disconnected popover elements.', 'InvalidStateError');
+      }
+
       shown.add(this);
     };
     HTMLElement.prototype.hidePopover = function hidePopover() {
@@ -41,7 +45,7 @@ export const stubPopoverApi = (): void => {
     };
     const matchesOne = (element: Element, selector: string) => {
       if (selector === ':popover-open') {
-        return shown.has(element);
+        return element.isConnected && shown.has(element);
       }
 
       if (selector === ':modal') {
