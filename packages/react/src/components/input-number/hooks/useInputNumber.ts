@@ -2,6 +2,7 @@
 
 import {
   type ChangeEvent,
+  type CompositionEvent,
   type FocusEvent,
   type KeyboardEvent,
   useContext,
@@ -17,6 +18,7 @@ import {
 import { InputGroupContext } from '@/components/input/contexts/InputGroup.context';
 import { useInput } from '@/components/input/hooks/useInput';
 import { useLatest } from '@/hooks/useLatest';
+import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 import { composeRefs } from '@/utils/react/composeRefs';
 
@@ -24,7 +26,7 @@ import { clamp } from '../helpers/clamp';
 import { getNumberSymbols } from '../helpers/getNumberSymbols';
 import { getPrecision } from '../helpers/getPrecision';
 import { parseNumber } from '../helpers/parseNumber';
-import { sanitizeNumber } from '../helpers/sanitizeNumber';
+import { joinsNumbers, sanitizeNumber } from '../helpers/sanitizeNumber';
 import type {
   InputNumberChangeReason,
   InputNumberControl,
@@ -87,6 +89,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onKeyDown,
     onFocus,
     onBlur,
+    onCompositionEnd,
     'aria-valuetext': ariaValueText,
     ...rest
   } = props;
@@ -105,6 +108,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const [focused, setFocused] = useState(false);
   // What the user typed, until a step or a blur replaces it; `null` shows the value.
   const [editText, setEditText] = useState<string | null>(null);
+
+  // The text of an input method that is still composing, shown as it is, and the one it started from.
+  const [composition, setComposition] = useState<string | null>(null);
+  const beforeCompositionRef = useRef<string | null>(null);
 
   const elementRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMemo(() => composeRefs(ref, elementRef), [ref]);
@@ -173,10 +180,17 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   };
 
   const readText = (text: string) => {
-    const parsed = parseNumber(text, symbols);
+    const parsed = parseNumber(sanitizeNumber(text, symbols), symbols);
 
     return parsed === null ? null : fromEdited(parsed);
   };
+
+  const formatted = formatter && value !== null ? formatter.format(value) : undefined;
+  // The typed text, while it still reads as the value: a parent that rejects it, or a value
+  // changed from outside, shows the value instead.
+  const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
+  const displayText =
+    composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
   const commit = (next: number | null, reason: InputNumberChangeReason, event?: Event) => {
     if (Object.is(next, value)) {
@@ -190,12 +204,18 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onValueChange?.(next, { reason, event });
   };
 
+  const endComposition = () => {
+    beforeCompositionRef.current = null;
+    setComposition(null);
+  };
+
   const setTo = (next: number | null, reason: InputNumberChangeReason, event?: Event) => {
     if (locked) {
       return;
     }
 
     setEditText(null);
+    endComposition();
     commit(next, reason, event);
   };
 
@@ -218,7 +238,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       const base = finite(min);
       const steps = (value - base) / step;
       const nearest = Math.round(steps);
-      const aligned = Math.abs(steps - nearest) < 1e-9;
+      // The noise of the subtraction and the division grows with the numbers: from about 100,000 with
+      // two decimals it is above any fixed tolerance.
+      const noise = ((Math.abs(value) + Math.abs(base)) / step) * Number.EPSILON * 2;
+      const aligned = Math.abs(steps - nearest) < Math.max(1e-9, noise);
       const target = aligned
         ? nearest + Math.sign(amount)
         : amount > 0
@@ -234,31 +257,59 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const canIncrement = !locked && (value === null || value < max);
   const canDecrement = !locked && (value === null || value > min);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const element = event.currentTarget;
+  /** Reads what the user typed in the field, and drops there what a number cannot hold. */
+  const readField = (element: HTMLInputElement, event: Event) => {
     const raw = element.value;
-    const text = sanitizeNumber(raw, symbols);
-    const caret = sanitizeNumber(
-      raw.slice(0, element.selectionStart ?? raw.length),
-      symbols,
-    ).length;
+    const caret = element.selectionStart ?? raw.length;
+    const before = beforeCompositionRef.current ?? displayText;
 
-    setEditText(text);
-    onChange?.(event);
+    // Changing the text while an input method composes it would break the composition.
+    if ((event as InputEvent).isComposing) {
+      beforeCompositionRef.current = before;
+      setComposition(raw);
 
-    // Drops the rejected characters here: when React does it, the caret jumps to the end.
-    if (text !== raw && element.value === raw) {
-      element.value = text;
-      element.setSelectionRange(caret, caret);
+      if (!joinsNumbers(raw, symbols)) {
+        setEditText(raw);
+        commit(readText(raw), 'input', event);
+      }
+
+      return;
     }
 
-    commit(readText(text), 'input', event.nativeEvent);
+    endComposition();
+
+    const rejected = joinsNumbers(raw, symbols);
+    const text = rejected ? before : sanitizeNumber(raw, symbols);
+
+    setEditText(text);
+
+    // Here: when React does it, the caret jumps to the end.
+    if (text !== raw) {
+      const position = rejected
+        ? Math.max(0, caret - (raw.length - text.length))
+        : sanitizeNumber(raw.slice(0, caret), symbols).length;
+
+      element.value = text;
+      element.setSelectionRange(position, position);
+    }
+
+    commit(readText(text), 'input', event);
   };
 
-  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
-    onFocus?.(event);
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange?.(event);
+    readField(event.currentTarget, event.nativeEvent);
+  };
 
-    const element = event.currentTarget;
+  const handleCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    onCompositionEnd?.(event);
+
+    if (beforeCompositionRef.current !== null) {
+      readField(event.currentTarget, event.nativeEvent);
+    }
+  };
+
+  const startEditing = (element: HTMLInputElement) => {
     const text = plainText(value);
 
     // Tab selects the text, and a change of the text loses the selection: what is typed next would
@@ -277,26 +328,47 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     setFocused(true);
   };
 
-  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    onBlur?.(event);
+  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
+    onFocus?.(event);
+    startEditing(event.currentTarget);
+  };
 
-    const text = editText;
-
-    setFocused(false);
+  /** The user is done typing: the text gives way to the value, within the limits. */
+  const settle = (reason: InputNumberChangeReason, event: Event) => {
     setEditText(null);
+    endComposition();
 
-    if (locked || text === null) {
+    // Not `editText`, which the field no longer shows when the parent rejected it or set a value.
+    if (locked || typed === null) {
       return;
     }
 
-    const parsed = readText(text);
+    const parsed = readText(typed);
 
-    commit(parsed === null ? null : clamp(parsed, min, max), 'blur', event.nativeEvent);
+    commit(parsed === null ? null : clamp(parsed, min, max), reason, event);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    onBlur?.(event);
+    setFocused(false);
+    settle('blur', event.nativeEvent);
   };
 
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
     onKeyDown,
     (event) => {
+      // Enter submits the form right after, with the focus still in the field.
+      // The one that confirms an input method does not: Safari only marks it with this `keyCode`.
+      if (
+        event.key === 'Enter' &&
+        !event.nativeEvent.isComposing &&
+        event.nativeEvent.keyCode !== 229
+      ) {
+        settle('keyboard', event.nativeEvent);
+
+        return;
+      }
+
       // With a modifier, the keys keep their text meaning (Cmd+ArrowUp moves the caret on macOS,
       // Shift+Home selects).
       if (
@@ -352,10 +424,21 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     increment: () => stepBy(step, 'increment'),
     reset: (event: Event) => {
       setEditText(null);
+      endComposition();
       commit(defaultValue, 'reset', event);
     },
     wheel: (event: WheelEvent) => stepBy(event.deltaY < 0 ? step : -step, 'wheel', event),
   });
+
+  // The focus may have come before the page hydrated, with no event for React.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, on mount.
+  useEffect(() => {
+    const element = elementRef.current;
+
+    if (element && getActiveElement(element.ownerDocument) === element) {
+      startEditing(element);
+    }
+  }, []);
 
   // The wheel listener must not be passive to keep the page from scrolling, and React's is.
   useEffect(() => {
@@ -441,12 +524,6 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const formatDigits = formatter?.resolvedOptions().maximumFractionDigits ?? 0;
   const decimal = editPrecision > 0 || formatDigits > 0;
 
-  const formatted = formatter && value !== null ? formatter.format(value) : undefined;
-  // The typed text, while it still reads as the value: a parent that rejects it, or a value
-  // changed from outside, shows the value instead.
-  const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
-  const displayText = typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
-
   return {
     inputProps: {
       autoComplete: 'off',
@@ -463,6 +540,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       'aria-valuemin': Number.isFinite(min) ? min : undefined,
       'aria-valuemax': Number.isFinite(max) ? max : undefined,
       'aria-valuetext': ariaValueText ?? formatted,
+      onCompositionEnd: handleCompositionEnd,
       onKeyDown: handleKeyDown,
       onFocus: handleFocus,
       onBlur: handleBlur,

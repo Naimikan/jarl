@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getNumberSymbols } from './getNumberSymbols';
 import { parseNumber } from './parseNumber';
-import { sanitizeNumber } from './sanitizeNumber';
+import { joinsNumbers, sanitizeNumber } from './sanitizeNumber';
 
 const read = (locale: string, text: string) => parseNumber(text, getNumberSymbols(locale));
 
@@ -19,6 +19,7 @@ describe('parseNumber', () => {
     ['1,234,567', 1234567],
     ['1,5', 15],
     ['1.2.3', null],
+    ['1.234.567', 1234567],
     [' 7 ', 7],
   ])('reads %j in en-US as %j', (text, expected) => {
     expect(read('en-US', text)).toBe(expected);
@@ -32,6 +33,9 @@ describe('parseNumber', () => {
     ['1,234.5', 1234.5],
     ['-0,25', -0.25],
     ['1,2,3', null],
+    ['1,234,567', 1234567],
+    ['1,234', 1.234],
+    ['1234,567,890', null],
   ])('reads %j in es-ES as %j', (text, expected) => {
     expect(read('es-ES', text)).toBe(expected);
   });
@@ -51,7 +55,7 @@ describe('sanitizeNumber', () => {
   it('keeps digits, separators and a leading sign', () => {
     const symbols = getNumberSymbols('en-US');
 
-    expect(sanitizeNumber('€1a2,3.4-', symbols)).toBe('12,3.4');
+    expect(sanitizeNumber('€12,3.4-', symbols)).toBe('12,3.4');
     expect(sanitizeNumber('-12', symbols)).toBe('-12');
   });
 
@@ -63,10 +67,40 @@ describe('sanitizeNumber', () => {
     }
   });
 
+  it('writes full-width characters as the usual ones', () => {
+    expect(sanitizeNumber('－１，２３４．５', getNumberSymbols('ja-JP'))).toBe('-1,234.5');
+    // What a Japanese keyboard types for the period and the minus.
+    expect(sanitizeNumber('ー１２。５', getNumberSymbols('ja-JP'))).toBe('-12.5');
+  });
+
   it('keeps the characters of the locale', () => {
     expect(sanitizeNumber('1 234,5', getNumberSymbols('fr-FR'))).toBe('1 234,5');
     expect(sanitizeNumber('\u0661\u066b\u0665', getNumberSymbols('ar-EG'))).toBe(
       '\u0661\u066b\u0665',
     );
+  });
+});
+
+describe('joinsNumbers', () => {
+  const joins = (text: string, locale = 'en-US') => joinsNumbers(text, getNumberSymbols(locale));
+
+  it.each(['1e5', '1.5e-3', '10-20', '12/05/2024', '10 20', '5 €, 6 €', '１ｅ５'])(
+    'finds more than one number in %j',
+    (text) => {
+      expect(joins(text)).toBe(true);
+    },
+  );
+
+  it.each(['', '12', '-1,234.5', '€1,234.50', '12 %', '(5)', '1 234 567.5', 'about 7 kg', '１２'])(
+    'finds one number at most in %j',
+    (text) => {
+      expect(joins(text)).toBe(false);
+    },
+  );
+
+  it('takes the separators and digits of the locale', () => {
+    expect(joins('1 234,5 €', 'fr-FR')).toBe(false);
+    expect(joins('\u0661\u066c\u0662\u0663\u0664', 'ar-EG')).toBe(false);
+    expect(joins('\u0661x\u0662', 'ar-EG')).toBe(true);
   });
 });
