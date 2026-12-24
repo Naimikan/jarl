@@ -127,6 +127,19 @@ describe('Input', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('calls onKeyDown unless it is disabled', () => {
+    const onKeyDown = vi.fn();
+    const { rerender } = render(<Input aria-label="Name" onKeyDown={onKeyDown} readOnly />);
+
+    fireEvent.keyDown(getInput(), { key: 'a' });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+
+    rerender(<Input aria-label="Name" disabled focusable onKeyDown={onKeyDown} />);
+
+    fireEvent.keyDown(getInput(), { key: 'a' });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+  });
+
   it('sets readOnly only when asked', () => {
     const { rerender } = render(<Input aria-label="Name" />);
 

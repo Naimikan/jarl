@@ -13,6 +13,10 @@ const TextArea = (props: UseInputProps<HTMLTextAreaElement> & { 'aria-label': st
   return <textarea {...inputProps} />;
 };
 
+const OwnKeyDown = ({ onKeyDown }: Pick<UseInputProps<HTMLTextAreaElement>, 'onKeyDown'>) => (
+  <textarea onKeyDown={onKeyDown} {...useInput<HTMLTextAreaElement>({})} />
+);
+
 const getTextArea = () => screen.getByRole('textbox') as HTMLTextAreaElement;
 
 describe('useInput', () => {
@@ -20,6 +24,15 @@ describe('useInput', () => {
     render(<TextArea aria-label="Comment" />);
 
     expect(getTextArea().getAttribute('aria-label')).toBe('Comment');
+  });
+
+  it('leaves an onKeyDown it did not get alone', () => {
+    const onKeyDown = vi.fn();
+
+    render(<OwnKeyDown onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(getTextArea(), { key: 'a' });
+
+    expect(onKeyDown).toHaveBeenCalledOnce();
   });
 
   it('works on a textarea: value, disabled and invalid', () => {

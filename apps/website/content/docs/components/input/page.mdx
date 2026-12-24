@@ -137,7 +137,7 @@ A placeholder is an example of the expected value, not a label: it disappears as
 
 ### Addons
 
-`InputGroupAddon` holds text, an icon or a control next to the field. A press on the group outside a control (on the unit, an icon or the padding) moves the focus to the field.
+`InputGroupAddon` holds text, an icon or a control next to the field. A press on the group outside a control (on the unit, an icon or the padding) moves the focus to the field. Presses inside a popover or a dialog opened from an addon are left alone, so their text can be selected.
 
 An addon has no role. If its text matters to understand the field, such as a unit or a currency, link it with `aria-describedby`, so screen readers announce it with the field.
 
@@ -256,7 +256,7 @@ Show the library's error message as text, link it with `aria-describedby`, and p
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute, and `onChange` is not called.
+Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute, and `onChange` and `onKeyDown` are not called.
 
 <Example preview={<div className="input-example"><label htmlFor="focusable-coupon">Coupon</label><Input defaultValue="WELCOME10" disabled focusable id="focusable-coupon" name="coupon" /></div>}>
 
@@ -370,7 +370,7 @@ Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the 
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Moves focus to or away from the field, then to the controls in its addons, in document order. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+| `Tab` / `Shift+Tab` | Moves focus through the field and the controls in its addons, in document order. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
 
 Typing, selecting and moving the caret are the browser's own. The group and the addons add no tab stops.
 
@@ -394,7 +394,7 @@ Jarl's CI checks these ratios on every change, so a palette below them cannot sh
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
 | 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
-| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps. |
+| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps. A long button does not (see [Known limitations](#known-limitations)). |
 | Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
 
@@ -411,6 +411,8 @@ Contrast depends on what is behind the field: the numbers assume `--jarl-color-s
 
 - `Input` covers single-line text. Multi-line text is a `<textarea>` with `useInput` (see [Custom element](#custom-element)); numbers are [InputNumber](/docs/components/input-number).
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
+- The text of a `jarl-button` does not wrap, so in a narrow group a long button, or several, can be cut off. Keep them short, or put them outside the group.
+- The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is 2px away instead of 4px, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself.
 - There is no field component yet that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
 
 ## API reference
@@ -421,7 +423,7 @@ Renders an `<input>` with the `jarl-input` class.
 
 <ApiTable entry="input" type="InputProps" />
 
-`className` is appended after `jarl-input` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled. Every other prop of a native `<input>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to the `<input>`.
+`className` is appended after `jarl-input` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is `onKeyDown`. Every other prop of a native `<input>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to the `<input>`.
 
 ### InputGroup
 
@@ -453,6 +455,7 @@ Returned props:
 | `data-disabled`, `data-invalid` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref: yours, and the one `InputGroup` uses to focus the field. |
 | `onChange` | Always | Calls your `onChange`, then `onValueChange`, unless disabled. |
+| `onKeyDown` | You pass it, and not disabled | Yours. |
 
 ### Data attributes
 
@@ -486,7 +489,7 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-input-placeholder-color` | `--jarl-color-text-disabled` | Placeholder text. |
 | `--jarl-input-addon-color` | `--jarl-color-text` | Text color of the addons. |
 | `--jarl-input-addon-gap` | `0.25rem` | Space between the items of an addon. |
-| `--jarl-input-addon-button-inset` | `0.25rem` | Space around a `jarl-button` in an addon. |
+| `--jarl-input-addon-button-inset` | `0.25rem` | Space around a `jarl-button` in an addon. Below `4px`, the group cuts off its focus ring. |
 | `--jarl-input-addon-button-px`, `--jarl-input-addon-button-py` | `0.5rem`, `0.125rem` | Padding of a `jarl-button` in an addon, smaller than the default so it fits the field's height. |
 | `--jarl-input-invalid-border-color` | `--jarl-color-danger` | Border of an invalid field, unless disabled. |
 | `--jarl-input-readonly-bg` | `--jarl-color-surface-disabled` | Background of a read-only field. |

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
+import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Input } from './Input';
@@ -73,6 +74,84 @@ describe('InputGroup', () => {
 
     expect(event).toBe(true);
     expect(document.activeElement).not.toBe(getInput());
+  });
+
+  it('moves the focus to the field inside a container that takes focus, such as a dialog', () => {
+    render(
+      <div tabIndex={-1}>
+        <InputGroup>
+          <InputGroupAddon>€</InputGroupAddon>
+          <Input aria-label="Price" />
+        </InputGroup>
+      </div>,
+    );
+
+    expect(fireEvent.mouseDown(screen.getByText('€'))).toBe(false);
+    expect(document.activeElement).toBe(getInput());
+  });
+
+  it('keeps the focus in the field when the group is inside its label', () => {
+    const onBlur = vi.fn();
+
+    render(
+      <label>
+        Price
+        <InputGroup>
+          <InputGroupAddon>€</InputGroupAddon>
+          <Input onBlur={onBlur} />
+        </InputGroup>
+      </label>,
+    );
+
+    getInput().focus();
+
+    expect(fireEvent.mouseDown(screen.getByText('€'))).toBe(false);
+    expect(document.activeElement).toBe(getInput());
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'a popover',
+      <div key="popover" popover="manual">
+        <p>Help</p>
+      </div>,
+    ],
+    [
+      'a native dialog',
+      <dialog key="dialog" open>
+        <p>Help</p>
+      </dialog>,
+    ],
+    ['a portal', createPortal(<p>Help</p>, document.body)],
+    [
+      'editable content',
+      <span contentEditable="plaintext-only" key="editable" suppressContentEditableWarning>
+        <b>Help</b>
+      </span>,
+    ],
+  ])('leaves presses in %s rendered in an addon alone', (_, content) => {
+    render(
+      <InputGroup>
+        <Input aria-label="Coupon" />
+        <InputGroupAddon>{content}</InputGroupAddon>
+      </InputGroup>,
+    );
+
+    expect(fireEvent.mouseDown(screen.getByText('Help'))).toBe(true);
+    expect(document.activeElement).not.toBe(getInput());
+  });
+
+  it('moves the focus on content that says it is not editable', () => {
+    render(
+      <InputGroup>
+        <InputGroupAddon contentEditable={false}>€</InputGroupAddon>
+        <Input aria-label="Price" />
+      </InputGroup>,
+    );
+
+    fireEvent.mouseDown(screen.getByText('€'));
+    expect(document.activeElement).toBe(getInput());
   });
 
   it('ignores presses with other buttons and presses on a disabled field', () => {

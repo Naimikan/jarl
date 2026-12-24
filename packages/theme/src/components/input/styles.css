@@ -71,6 +71,8 @@
       > .jarl-button {
         --jarl-button-py: var(--jarl-input-addon-button-py, 0.125rem);
         --jarl-button-px: var(--jarl-input-addon-button-px, 0.5rem);
+        /* The group clips what goes past the inset. */
+        --jarl-button-focus-outline-offset: 2px;
       }
     }
   }
