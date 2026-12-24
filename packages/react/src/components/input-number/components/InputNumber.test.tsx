@@ -128,7 +128,7 @@ describe('InputNumber', () => {
 
       const field = getField();
 
-      field.focus();
+      act(() => field.focus());
       fireEvent.input(field, { target: { value: '3x4', selectionStart: 2, selectionEnd: 2 } });
 
       expect(field.value).toBe('34');
@@ -1037,7 +1037,7 @@ describe('InputNumber', () => {
       <InputNumber aria-label="Quantity" defaultValue={1} locale="en-US" />,
     );
 
-    getField().focus();
+    act(() => getField().focus());
     fireEvent.wheel(getField(), { deltaY: -100 });
     expect(getField().value).toBe('1');
 
@@ -1048,7 +1048,7 @@ describe('InputNumber', () => {
     fireEvent.wheel(getField(), { deltaY: -100 });
     expect(getField().value).toBe('2');
 
-    getField().blur();
+    act(() => getField().blur());
     fireEvent.wheel(getField(), { deltaY: 100 });
     expect(getField().value).toBe('2');
   });
@@ -1079,7 +1079,7 @@ describe('InputNumber', () => {
 
     it('leaves the zoom alone (Ctrl with the wheel, or a pinch on a trackpad)', () => {
       render(<Wheel />);
-      getField().focus();
+      act(() => getField().focus());
 
       const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -100 });
 
@@ -1094,7 +1094,7 @@ describe('InputNumber', () => {
       'lets the page scroll when the value cannot change (%o)',
       (props) => {
         render(<Wheel {...props} />);
-        getField().focus();
+        act(() => getField().focus());
 
         expect(wheel({ deltaY: -100 })).toBe(true);
         expect(getField().value).toBe('5');
@@ -1103,7 +1103,7 @@ describe('InputNumber', () => {
 
     it('steps once per notch of a mouse wheel, in pixels or in lines', () => {
       render(<Wheel />);
-      getField().focus();
+      act(() => getField().focus());
 
       for (let notch = 0; notch < 3; notch++) {
         expect(wheel({ deltaY: -100 })).toBe(false);
@@ -1119,7 +1119,7 @@ describe('InputNumber', () => {
     it('steps once per notch with the page zoomed, which makes them shorter', () => {
       vi.stubGlobal('devicePixelRatio', 4);
       render(<Wheel />);
-      getField().focus();
+      act(() => getField().focus());
 
       for (let notch = 0; notch < 4; notch++) {
         wheel({ deltaY: -25 });
@@ -1131,7 +1131,7 @@ describe('InputNumber', () => {
 
     it('adds up the small movements of a trackpad', () => {
       render(<Wheel />);
-      getField().focus();
+      act(() => getField().focus());
 
       for (let event = 0; event < 20; event++) {
         expect(wheel({ deltaY: -5 })).toBe(false);
@@ -1163,7 +1163,7 @@ describe('InputNumber', () => {
         const { unmount } = render(<Wheel />, { container });
         const field = container.querySelector('input') as HTMLInputElement;
 
-        field.focus();
+        act(() => field.focus());
         fireEvent.wheel(field, { deltaY: -100 });
         expect(field.value).toBe('6');
         unmount();

@@ -1,4 +1,11 @@
+import { act } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
+
+/**
+ * Lets the elements that are closing with no exit animation finish. They do it on a microtask: a test
+ * that ends before it leaves React updating outside `act()`.
+ */
+export const finishClosing = (): Promise<void> => act(async () => {});
 
 /**
  * happy-dom has no Popover API, and its dialogs never match `:modal`. While a test runs, `showPopover`

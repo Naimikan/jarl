@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { lockDocumentScroll } from '../helpers/layerStack';
-import { stubPopoverApi } from './popover.test-utils';
+import { finishClosing, stubPopoverApi } from './popover.test-utils';
 import { useFloating, useFloatingInternal } from './useFloating';
 import type { UseFloatingProps } from '../types/Floating.types';
 
@@ -504,7 +504,7 @@ describe('useFloating', () => {
       toggle('b');
     };
 
-    it('closes only the last opened on Escape, one per key press', () => {
+    it('closes only the last opened on Escape, one per key press', async () => {
       openBoth();
 
       fireEvent.keyDown(document.body, { key: 'Escape' });
@@ -515,9 +515,11 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
-    it('closes every element a press is outside of, with one press', () => {
+    it('closes every element a press is outside of, with one press', async () => {
       const onOpenChange = vi.fn();
 
       render(
@@ -537,6 +539,8 @@ describe('useFloating', () => {
         event: expect.any(Event),
         reason: 'outside-press',
       });
+
+      await finishClosing();
     });
 
     it('keeps the elements below open when the one on top does not close on a press outside', () => {
@@ -555,7 +559,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('still closes the elements below one that declines the press in onOpenChange', () => {
+    it('still closes the elements below one that declines the press in onOpenChange', async () => {
       render(
         <>
           <Floating label="b" />
@@ -569,18 +573,22 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('a').dataset.state).toBe('open');
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
-    it('treats a press inside an element below as outside the one on top', () => {
+    it('treats a press inside an element below as outside the one on top', async () => {
       openBoth();
 
       pressOutside(screen.getByText('Inside a'));
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      await finishClosing();
     });
 
-    it('closes on a press of its trigger without opening again', () => {
+    it('closes on a press of its trigger without opening again', async () => {
       render(<Floating defaultOpen label="a" />);
 
       const trigger = screen.getByText('Toggle a');
@@ -589,6 +597,8 @@ describe('useFloating', () => {
       fireEvent.click(trigger);
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
     it('ignores Escape while an IME is composing text', () => {
@@ -599,7 +609,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('closes the elements inside one that closes', () => {
+    it('closes the elements inside one that closes', async () => {
       const onChildOpenChange = vi.fn();
 
       render(<ParentAndChild onChildOpenChange={onChildOpenChange} />);
@@ -611,9 +621,11 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('child').dataset.state).toBe('closed');
       expect(onChildOpenChange).toHaveBeenLastCalledWith(false, { reason: 'parent-close' });
+
+      await finishClosing();
     });
 
-    it('leaves open the elements on top that are not inside the one that closes', () => {
+    it('leaves open the elements on top that are not inside the one that closes', async () => {
       render(
         <>
           <ParentAndChild />
@@ -626,6 +638,8 @@ describe('useFloating', () => {
       fireEvent.click(screen.getByText('Close parent'));
 
       expect(screen.getByTestId('b').dataset.state).toBe('open');
+
+      await finishClosing();
     });
 
     it.each([
@@ -653,6 +667,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('parent').dataset.state).toBe('closed');
       expect(document.activeElement).toBe(button);
+
+      await finishClosing();
     });
 
     it('moves focus into the element on top when two open together, and back one at a time', async () => {
@@ -668,6 +684,8 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
       expect(document.activeElement).toBe(screen.getByText('Inside parent'));
+
+      await finishClosing();
     });
 
     it('gives the focus back to the outer element when the one inside comes before its controls', async () => {
@@ -683,6 +701,8 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
       expect(document.activeElement).toBe(screen.getByText('Own control'));
+
+      await finishClosing();
     });
 
     it('gives the focus back to the outer element itself when it has nothing else to focus', async () => {
@@ -694,6 +714,8 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.body, { key: 'Escape' });
 
       expect(document.activeElement).toBe(screen.getByTestId('outer'));
+
+      await finishClosing();
     });
 
     it('keeps an element that opens, and what is open inside it, above the others', async () => {
@@ -713,6 +735,8 @@ describe('useFloating', () => {
         fireEvent.keyDown(document.body, { key: 'Escape' });
         expect(screen.getByTestId(label).dataset.state).toBe('closed');
       }
+
+      await finishClosing();
     });
 
     it('puts an element of another copy of Jarl above the one it is inside', async () => {
@@ -746,7 +770,7 @@ describe('useFloating', () => {
       expect(onChildOpenChange).not.toHaveBeenCalled();
     });
 
-    it('closes a transient element and the one below on a press outside both', () => {
+    it('closes a transient element and the one below on a press outside both', async () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
@@ -754,9 +778,11 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('closed');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
-    it('closes the element below a transient one on a press of the transient trigger', () => {
+    it('closes the element below a transient one on a press of the transient trigger', async () => {
       render(<MenuAndTooltip />);
 
       fireEvent.pointerDown(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
@@ -764,6 +790,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('tooltip').dataset.state).toBe('open');
       expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
     it('keeps the element open on a press inside it', () => {
@@ -774,7 +802,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
-    it('closes when the press ends, not when it starts', () => {
+    it('closes when the press ends, not when it starts', async () => {
       openBoth();
 
       fireEvent.pointerDown(document.body, { pointerType: 'touch' });
@@ -785,6 +813,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
     it('stays open when the press started inside, as a text selection dragged out', () => {
@@ -797,7 +827,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('closes only the elements a press both started and ended outside of', () => {
+    it('closes only the elements a press both started and ended outside of', async () => {
       openBoth();
 
       fireEvent.pointerDown(screen.getByText('Inside a'), { pointerType: 'mouse' });
@@ -805,9 +835,11 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
       expect(screen.getByTestId('a').dataset.state).toBe('open');
+
+      await finishClosing();
     });
 
-    it('asks an element inside another to close once when a press closes both', () => {
+    it('asks an element inside another to close once when a press closes both', async () => {
       const onChildOpenChange = vi.fn();
 
       render(<ParentAndChild onChildOpenChange={onChildOpenChange} />);
@@ -824,6 +856,8 @@ describe('useFloating', () => {
         event: expect.any(Event),
         reason: 'outside-press',
       });
+
+      await finishClosing();
     });
 
     it('stays open when the press moves back in before it ends', () => {
@@ -853,7 +887,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('b').dataset.state).toBe('open');
     });
 
-    it('passes the reason and the event to onOpenChange', () => {
+    it('passes the reason and the event to onOpenChange', async () => {
       const onOpenChange = vi.fn();
 
       render(<Floating defaultOpen label="a" onOpenChange={onOpenChange} />);
@@ -863,6 +897,8 @@ describe('useFloating', () => {
         reason: 'escape',
         event: expect.any(KeyboardEvent),
       });
+
+      await finishClosing();
     });
 
     it('blocks the elements below when the one on top does not close', () => {
@@ -925,7 +961,7 @@ describe('useFloating', () => {
         expect(prevented).toBe(false);
       });
 
-      it('closes an element opened from inside a dialog, with the focus in the dialog', () => {
+      it('closes an element opened from inside a dialog, with the focus in the dialog', async () => {
         render(<InsideDialog />);
         showDialog();
 
@@ -933,15 +969,19 @@ describe('useFloating', () => {
 
         expect(screen.getByTestId('a').dataset.state).toBe('closed');
         expect(prevented).toBe(true);
+
+        await finishClosing();
       });
 
-      it('closes an element opened from inside a dialog, with the focus in the element', () => {
+      it('closes an element opened from inside a dialog, with the focus in the element', async () => {
         render(<InsideDialog />);
         showDialog();
 
         pressEscape(screen.getByText('Inside a'));
 
         expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+        await finishClosing();
       });
 
       it('leaves Escape to another popover that has the focus', () => {
@@ -988,7 +1028,7 @@ describe('useFloating', () => {
         expect(prevented).toBe(false);
       });
 
-      it('closes an element whose trigger is inside another popover', () => {
+      it('closes an element whose trigger is inside another popover', async () => {
         render(<TriggerInPopover />);
         (document.querySelector('[popover="auto"]') as HTMLElement).showPopover();
 
@@ -996,15 +1036,19 @@ describe('useFloating', () => {
 
         expect(screen.getByTestId('a').dataset.state).toBe('closed');
         expect(prevented).toBe(true);
+
+        await finishClosing();
       });
 
-      it('closes as before once the dialog closes', () => {
+      it('closes as before once the dialog closes', async () => {
         render(<WithDialogInside />);
         showDialog().close();
 
         pressEscape(screen.getByText('In dialog'));
 
         expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+        await finishClosing();
       });
     });
 
@@ -1125,6 +1169,8 @@ describe('useFloating', () => {
       fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
 
       expect(document.activeElement).toBe(trigger);
+
+      await finishClosing();
     });
 
     it('goes back to where it was when it is inside the element at closing', async () => {
@@ -1318,7 +1364,7 @@ describe('useFloating', () => {
       }
     });
 
-    it('counts a press it turns down as inside: neither the element nor the ones below close', () => {
+    it('counts a press it turns down as inside: neither the element nor the ones below close', async () => {
       render(
         <>
           <Floating defaultOpen label="a" />
@@ -1335,6 +1381,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
       expect(screen.getByTestId('b').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
     it('keeps pointer cancellation: a press that starts or ends in the content closes nothing', () => {
@@ -1353,7 +1401,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('gets the pointer event of the press', () => {
+    it('gets the pointer event of the press', async () => {
       const closeOnOutsidePress = vi.fn(() => true);
 
       render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
@@ -1363,9 +1411,11 @@ describe('useFloating', () => {
         expect.objectContaining({ type: 'pointerup' }),
       );
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
 
-    it('is not asked about Escape', () => {
+    it('is not asked about Escape', async () => {
       const closeOnOutsidePress = vi.fn(() => false);
 
       render(<Floating closeOnOutsidePress={closeOnOutsidePress} defaultOpen label="a" />);
@@ -1373,6 +1423,8 @@ describe('useFloating', () => {
 
       expect(closeOnOutsidePress).not.toHaveBeenCalled();
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
   });
 
@@ -1385,7 +1437,7 @@ describe('useFloating', () => {
         </>,
       );
 
-    it('closes when focus moves out of the element and the trigger', () => {
+    it('closes when focus moves out of the element and the trigger', async () => {
       const onOpenChange = vi.fn();
 
       renderWithElsewhere({ closeOnFocusOut: true, onOpenChange });
@@ -1403,9 +1455,11 @@ describe('useFloating', () => {
         false,
         expect.objectContaining({ reason: 'focus-out' }),
       );
+
+      await finishClosing();
     });
 
-    it('lets the focus go where it is moving', () => {
+    it('lets the focus go where it is moving', async () => {
       render(
         <>
           <Floating closeOnFocusOut defaultOpen label="a" />
@@ -1422,6 +1476,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
       expect(document.activeElement).toBe(document.body);
+
+      await finishClosing();
     });
 
     it('stays open when focus leaves the window, and by default', () => {
@@ -1440,7 +1496,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('follows focus that a function let into other content, and closes once it reaches the page', () => {
+    it('follows focus that a function let into other content, and closes once it reaches the page', async () => {
       const onOpenChange = vi.fn();
 
       renderWithElsewhere({
@@ -1481,9 +1537,11 @@ describe('useFloating', () => {
       } finally {
         portal.remove();
       }
+
+      await finishClosing();
     });
 
-    it('closes once, when React brings the blur of a portal it rendered up to the element', () => {
+    it('closes once, when React brings the blur of a portal it rendered up to the element', async () => {
       const onOpenChange = vi.fn();
 
       render(<PortalInside onOpenChange={onOpenChange} />);
@@ -1500,6 +1558,8 @@ describe('useFloating', () => {
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
       expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+      await finishClosing();
     });
 
     it('does not close for focus that reaches the other content from the page, not from the element', () => {
@@ -1530,7 +1590,7 @@ describe('useFloating', () => {
       expect(screen.getByTestId('a').dataset.state).toBe('open');
     });
 
-    it('asks a function where focus went', () => {
+    it('asks a function where focus went', async () => {
       const closeOnFocusOut = vi.fn((target: Element) => target.textContent !== 'Elsewhere');
 
       renderWithElsewhere({ closeOnFocusOut });
@@ -1545,6 +1605,8 @@ describe('useFloating', () => {
       fireEvent.blur(screen.getByText('Inside a'), { relatedTarget: document.body });
 
       expect(screen.getByTestId('a').dataset.state).toBe('closed');
+
+      await finishClosing();
     });
   });
 

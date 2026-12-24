@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { type MouseEvent, type ReactNode, type RefObject, useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
+import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 import { useFloating } from '@/utilities/floating/hooks/useFloating';
 
 import { useDialog } from './useDialog';
@@ -226,13 +226,15 @@ describe('useDialog', () => {
     expect(document.documentElement.style.overflow).toBe('');
   });
 
-  it('toggles from the trigger when it is not modal', () => {
+  it('toggles from the trigger when it is not modal', async () => {
     render(<Dialog modal={false} />);
 
     open();
     open();
 
     expect(dialog().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
   it('makes the page inert when it starts open, in StrictMode too', () => {
@@ -287,7 +289,7 @@ describe('useDialog', () => {
     host.remove();
   });
 
-  it('keeps a page element the consumer made inert as it was', () => {
+  it('keeps a page element the consumer made inert as it was', async () => {
     render(
       <>
         <main inert>Page</main>
@@ -299,9 +301,11 @@ describe('useDialog', () => {
     fireEvent.click(screen.getByText('Close Settings'));
 
     expect(screen.getByText('Page').inert).toBe(true);
+
+    await finishClosing();
   });
 
-  it('closes with its close button, with the reason', () => {
+  it('closes with its close button, with the reason', async () => {
     const onOpenChange = vi.fn();
 
     render(<Dialog onOpenChange={onOpenChange} />);
@@ -320,6 +324,8 @@ describe('useDialog', () => {
       false,
       expect.objectContaining({ reason: 'close-press' }),
     );
+
+    await finishClosing();
   });
 
   it('runs the consumer handlers first and lets them cancel', () => {
@@ -330,7 +336,7 @@ describe('useDialog', () => {
     expect(screen.getByTestId('dialog').dataset.state).toBe('closed');
   });
 
-  it('counts a press that closeOnOutsidePress turns down as inside', () => {
+  it('counts a press that closeOnOutsidePress turns down as inside', async () => {
     render(
       <>
         <main>Page</main>
@@ -359,6 +365,8 @@ describe('useDialog', () => {
     expect(dialog().dataset.state).toBe('closed');
 
     portal.remove();
+
+    await finishClosing();
   });
 
   it('stays open when the controlled open state does not change', () => {
@@ -382,7 +390,7 @@ describe('useDialog', () => {
     expect(screen.getByText('Page').inert).toBe(true);
   });
 
-  it('closes on Escape and on a press outside', () => {
+  it('closes on Escape and on a press outside', async () => {
     render(
       <>
         <main>Page</main>
@@ -400,9 +408,11 @@ describe('useDialog', () => {
     fireEvent.pointerUp(screen.getByText('Page'), { pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
-  it('keeps the click that follows a tap closing it from reaching the page', () => {
+  it('keeps the click that follows a tap closing it from reaching the page', async () => {
     const onPageClick = vi.fn();
 
     render(
@@ -429,6 +439,8 @@ describe('useDialog', () => {
     fireEvent.click(page, { detail: 1 });
 
     expect(onPageClick).toHaveBeenCalledTimes(1);
+
+    await finishClosing();
   });
 
   it('keeps the click when the press closes nothing modal, or the dialog stays open', () => {
@@ -484,7 +496,7 @@ describe('useDialog', () => {
     expect(dialog().dataset.state).toBe('open');
   });
 
-  it('keeps the click of a tap closing a nested dialog from reaching the dialog below', () => {
+  it('keeps the click of a tap closing a nested dialog from reaching the dialog below', async () => {
     const onOuterClick = vi.fn();
 
     render(
@@ -506,9 +518,11 @@ describe('useDialog', () => {
     expect(dialog('Inner').dataset.state).toBe('closed');
     expect(dialog('Outer').dataset.state).toBe('open');
     expect(onOuterClick).not.toHaveBeenCalled();
+
+    await finishClosing();
   });
 
-  it('lets a keyboard click through after a press closes it', () => {
+  it('lets a keyboard click through after a press closes it', async () => {
     const onPageClick = vi.fn();
 
     render(
@@ -528,9 +542,11 @@ describe('useDialog', () => {
     fireEvent.click(page, { detail: 0 });
 
     expect(onPageClick).toHaveBeenCalledTimes(1);
+
+    await finishClosing();
   });
 
-  it('closes on a press on its backdrop, but not on a press inside its box', () => {
+  it('closes on a press on its backdrop, but not on a press inside its box', async () => {
     render(<Dialog />);
 
     open();
@@ -548,9 +564,11 @@ describe('useDialog', () => {
     fireEvent.pointerUp(dialog(), { clientX: 20, clientY: 20, pointerType: 'mouse' });
 
     expect(dialog().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
-  it('as an alert dialog, is modal and does not close on a press outside', () => {
+  it('as an alert dialog, is modal and does not close on a press outside', async () => {
     render(
       <>
         <main>Page</main>
@@ -571,9 +589,11 @@ describe('useDialog', () => {
     fireEvent.keyDown(screen.getByText('First in Settings'), { key: 'Escape' });
 
     expect(dialog().dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
-  it('closes nested dialogs one at a time, keeping only the top one active', () => {
+  it('closes nested dialogs one at a time, keeping only the top one active', async () => {
     render(
       <>
         <main>Page</main>
@@ -595,9 +615,11 @@ describe('useDialog', () => {
     expect(dialog('Outer').dataset.state).toBe('open');
     expect(screen.getByText('First in Outer').inert).toBe(false);
     expect(screen.getByText('Page').inert).toBe(true);
+
+    await finishClosing();
   });
 
-  it('closes nested dialogs one press outside at a time', () => {
+  it('closes nested dialogs one press outside at a time', async () => {
     render(
       <Dialog label="Outer">
         <Dialog label="Inner" />
@@ -611,9 +633,11 @@ describe('useDialog', () => {
 
     expect(dialog('Inner').dataset.state).toBe('closed');
     expect(dialog('Outer').dataset.state).toBe('open');
+
+    await finishClosing();
   });
 
-  it('closes nested dialogs that are not modal with one press outside both', () => {
+  it('closes nested dialogs that are not modal with one press outside both', async () => {
     render(
       <Dialog label="Outer" modal={false}>
         <Dialog label="Inner" modal={false} />
@@ -627,6 +651,8 @@ describe('useDialog', () => {
 
     expect(dialog('Inner').dataset.state).toBe('closed');
     expect(dialog('Outer').dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
   it('keeps a dialog opened from another one active when it is not inside it in the DOM', () => {
@@ -650,6 +676,8 @@ describe('useDialog', () => {
     fireEvent.click(screen.getByText('Close Settings'));
 
     expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+
+    await finishClosing();
   });
 
   it('moves focus to the given element on opening and on closing', async () => {
@@ -663,6 +691,8 @@ describe('useDialog', () => {
     fireEvent.click(screen.getByText('Close Settings'));
 
     expect(document.activeElement).toBe(screen.getByText('After'));
+
+    await finishClosing();
   });
 
   it('cancels a press outside a modal dialog and gives focus back to the trigger', async () => {
@@ -678,6 +708,8 @@ describe('useDialog', () => {
 
     expect(press).toBe(false);
     expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+
+    await finishClosing();
   });
 
   it('gives focus back to the trigger when the restoreFocus element is gone', async () => {
@@ -691,6 +723,8 @@ describe('useDialog', () => {
     fireEvent.click(screen.getByText('Close Settings'));
 
     expect(document.activeElement).toBe(screen.getByText('Open Settings'));
+
+    await finishClosing();
   });
 
   it('keeps Tab inside a modal dialog', async () => {
@@ -742,7 +776,7 @@ describe('useDialog', () => {
     expect(event).toBe(true);
   });
 
-  it('is on the stack useFloating shares: a floating element inside closes first', () => {
+  it('is on the stack useFloating shares: a floating element inside closes first', async () => {
     render(
       <Dialog>
         <Menu />
@@ -755,9 +789,11 @@ describe('useDialog', () => {
 
     expect(screen.getByTestId('menu').dataset.state).toBe('closed');
     expect(dialog().dataset.state).toBe('open');
+
+    await finishClosing();
   });
 
-  it('closes a floating element inside before the dialog on a press outside both', () => {
+  it('closes a floating element inside before the dialog on a press outside both', async () => {
     render(
       <Dialog>
         <Menu />
@@ -771,6 +807,8 @@ describe('useDialog', () => {
 
     expect(screen.getByTestId('menu').dataset.state).toBe('closed');
     expect(dialog().dataset.state).toBe('open');
+
+    await finishClosing();
   });
 
   it('warns in development when the dialog has no accessible name', async () => {

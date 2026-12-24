@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { type ReactNode, useRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
+import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { useDialog } from './useDialog';
 import type { UseDialogProps } from '../types/Dialog.types';
@@ -135,6 +135,8 @@ describe('useDialog accessibility', () => {
     fireEvent.keyDown(screen.getByText('Cancel'), { key: 'Escape' });
 
     expect(document.activeElement).toBe(screen.getByText('Delete'));
+
+    await finishClosing();
   });
 
   it('is operable with the keyboard: Tab cycles, Escape closes and focus returns', async () => {
@@ -157,5 +159,7 @@ describe('useDialog accessibility', () => {
     fireEvent.keyDown(close, { key: 'Escape' });
 
     expect(document.activeElement).toBe(trigger);
+
+    await finishClosing();
   });
 });

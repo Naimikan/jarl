@@ -3,7 +3,7 @@ import { createRef, type Ref, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import { stubPopoverApi } from './popover.test-utils';
+import { finishClosing, stubPopoverApi } from './popover.test-utils';
 import { useAnchored } from './useAnchored';
 import type { UseAnchoredProps } from '../types/Anchored.types';
 
@@ -308,7 +308,7 @@ describe('useAnchored', () => {
       expect(floating().hasAttribute('data-anchor-hidden')).toBe(false);
     });
 
-    it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', () => {
+    it('closes when the trigger leaves the view with focus inside, and focuses the trigger without scrolling', async () => {
       let report: IntersectionObserverCallback = () => {};
       const onOpenChange = vi.fn();
 
@@ -336,6 +336,8 @@ describe('useAnchored', () => {
       expect(focusTrigger).toHaveBeenCalledWith({ preventScroll: true });
       expect(state()).toBe('closed');
       expect(document.activeElement).toBe(trigger());
+
+      await finishClosing();
     });
   });
 
@@ -419,7 +421,7 @@ describe('useAnchored', () => {
       expect(state()).toBe('closed');
     });
 
-    it('toggles on click, with the reason', () => {
+    it('toggles on click, with the reason', async () => {
       const onOpenChange = vi.fn();
 
       render(<Anchored onOpenChange={onOpenChange} openOn="click" />);
@@ -435,9 +437,11 @@ describe('useAnchored', () => {
       fireEvent.click(trigger());
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
 
-    it('opens on hover after the delay and closes after the pointer leaves', () => {
+    it('opens on hover after the delay and closes after the pointer leaves', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
       render(<Anchored delay={{ open: 300 }} openOn="hover" />);
@@ -459,6 +463,8 @@ describe('useAnchored', () => {
       act(() => vi.advanceTimersByTime(1));
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
 
     it('stays open while the pointer crosses from the trigger to the element', () => {
@@ -502,7 +508,7 @@ describe('useAnchored', () => {
       expect(state()).toBe('closed');
     });
 
-    it('opens on focus and closes when focus leaves the trigger and the element', () => {
+    it('opens on focus and closes when focus leaves the trigger and the element', async () => {
       render(
         <>
           <Anchored openOn="focus" />
@@ -524,6 +530,8 @@ describe('useAnchored', () => {
       });
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
 
     it('stays closed after Escape until the pointer leaves', () => {
@@ -548,7 +556,7 @@ describe('useAnchored', () => {
       expect(state()).toBe('open');
     });
 
-    it('keeps an element open on hover open when it is clicked', () => {
+    it('keeps an element open on hover open when it is clicked', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
       render(<Anchored openOn={['click', 'hover']} />);
@@ -563,6 +571,8 @@ describe('useAnchored', () => {
       fireEvent.click(trigger());
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
 
     it('stays open when a press focuses the trigger and then clicks it', () => {
@@ -610,7 +620,7 @@ describe('useAnchored', () => {
       },
     );
 
-    it('stays open while the focus is inside, after the pointer leaves', () => {
+    it('stays open while the focus is inside, after the pointer leaves', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
       render(<Anchored openOn={['hover', 'focus']} />);
@@ -625,6 +635,8 @@ describe('useAnchored', () => {
       act(() => screen.getByText('Inside a').blur());
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
 
     it('opens when the trigger takes focus as it mounts', () => {
@@ -636,7 +648,7 @@ describe('useAnchored', () => {
 
     // On a real Tab or press, the element closes after the blur and before the next focus, with the
     // focus on the body: giving it back to the trigger then would undo the move.
-    it.each(['Trigger a', 'Inside a'])('lets the focus go when it leaves "%s"', (from) => {
+    it.each(['Trigger a', 'Inside a'])('lets the focus go when it leaves "%s"', async (from) => {
       render(<Anchored openOn="focus" />);
 
       act(() => trigger().focus());
@@ -645,9 +657,11 @@ describe('useAnchored', () => {
 
       expect(state()).toBe('closed');
       expect(document.activeElement).toBe(document.body);
+
+      await finishClosing();
     });
 
-    it('gives focus back when the window loses it, with the focus still inside', () => {
+    it('gives focus back when the window loses it, with the focus still inside', async () => {
       render(<Anchored openOn="focus" />);
 
       act(() => trigger().focus());
@@ -656,6 +670,8 @@ describe('useAnchored', () => {
 
       expect(state()).toBe('closed');
       expect(document.activeElement).toBe(trigger());
+
+      await finishClosing();
     });
 
     it('opens on a click after Escape, while the focus is still on the trigger', () => {
@@ -766,7 +782,7 @@ describe('useAnchored', () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
-    it('asks to close once when focus leaves, with closeOnFocusOut too', () => {
+    it('asks to close once when focus leaves, with closeOnFocusOut too', async () => {
       const onOpenChange = vi.fn();
 
       render(<Anchored closeOnFocusOut onOpenChange={onOpenChange} openOn="focus" />);
@@ -777,6 +793,8 @@ describe('useAnchored', () => {
 
       expect(onOpenChange).toHaveBeenCalledTimes(1);
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
   });
 
@@ -807,7 +825,7 @@ describe('useAnchored', () => {
     expect(floating().dataset.state).toBe('closed');
   });
 
-  it('lets a press outside go past a tooltip open on hover', () => {
+  it('lets a press outside go past a tooltip open on hover', async () => {
     render(<MenuAndTooltip />);
 
     hover(screen.getByText('Tooltip trigger'));
@@ -818,6 +836,8 @@ describe('useAnchored', () => {
     fireEvent.pointerUp(screen.getByText('Tooltip trigger'), { pointerType: 'mouse' });
 
     expect(screen.getByTestId('menu').dataset.state).toBe('closed');
+
+    await finishClosing();
   });
 
   it('keeps the measured side while the exit animation runs', async () => {
@@ -862,7 +882,7 @@ describe('useAnchored', () => {
     }
   });
 
-  it('closes a tooltip on Escape while another popover has the focus', () => {
+  it('closes a tooltip on Escape while another popover has the focus', async () => {
     render(<Anchored openOn="hover" />);
     hover(trigger());
 
@@ -881,6 +901,8 @@ describe('useAnchored', () => {
     } finally {
       popover.remove();
     }
+
+    await finishClosing();
   });
 
   it('passes a closeOnOutsidePress function on to the stack', () => {
@@ -931,7 +953,7 @@ describe('useAnchored', () => {
       expect(state()).toBe('closed');
     });
 
-    it('closes an open element', () => {
+    it('closes an open element', async () => {
       const { rerender } = render(<Anchored defaultOpen openOn="click" />);
 
       expect(state()).toBe('open');
@@ -943,6 +965,8 @@ describe('useAnchored', () => {
       rerender(<Anchored defaultOpen openOn="click" />);
 
       expect(state()).toBe('closed');
+
+      await finishClosing();
     });
   });
 

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 
-import { stubPopoverApi } from './popover.test-utils';
+import { finishClosing, stubPopoverApi } from './popover.test-utils';
 import { useAnchored } from './useAnchored';
 
 stubPopoverApi();
@@ -87,6 +87,7 @@ describe('useAnchored accessibility', () => {
 
     fireEvent.focus(screen.getByText('Save'));
     fireEvent.click(screen.getByText('Filters'));
+    await nextFrame();
 
     expect(await runAxe(container)).toEqual([]);
   });
@@ -96,7 +97,7 @@ describe('useAnchored accessibility', () => {
 
     const button = screen.getByText('Save');
 
-    button.focus();
+    act(() => button.focus());
     fireEvent.focus(button);
     await nextFrame();
 
@@ -110,6 +111,8 @@ describe('useAnchored accessibility', () => {
 
     expect(tooltip.dataset.state).toBe('closed');
     expect(document.activeElement).toBe(button);
+
+    await finishClosing();
   });
 
   it('moves focus into a popover and back to its trigger on Escape', async () => {
@@ -127,6 +130,8 @@ describe('useAnchored accessibility', () => {
 
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(button);
+
+    await finishClosing();
   });
 
   it('closes a popover when Tab moves focus past its last control', async () => {
@@ -141,5 +146,7 @@ describe('useAnchored accessibility', () => {
     fireEvent.blur(screen.getByText('Apply'), { relatedTarget: screen.getByText('After') });
 
     expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    await finishClosing();
   });
 });
