@@ -2,6 +2,7 @@ import type {
   ChangeEvent,
   ChangeEventHandler,
   ComponentPropsWithRef,
+  KeyboardEventHandler,
   Ref,
   RefCallback,
 } from 'react';
@@ -38,6 +39,8 @@ interface InputBaseProps<E extends HTMLInputElement | HTMLTextAreaElement> {
   invalid?: boolean;
   /** The native `change` event, before `onValueChange`. Not called while `disabled`. */
   onChange?: ChangeEventHandler<E>;
+  /** The native `keydown` event. Not called while `disabled`. */
+  onKeyDown?: KeyboardEventHandler<E>;
   /**
    * Called with the new value when the user edits the field. Not called while `disabled`. Pair it with
    * `value` to control the field.
@@ -79,7 +82,14 @@ export type UseInputReturn<
   P extends UseInputProps<E>,
 > = Omit<
   P & UseInputProps<E>,
-  'ref' | 'disabled' | 'focusable' | 'invalid' | 'readOnly' | 'onChange' | 'onValueChange'
+  | 'ref'
+  | 'disabled'
+  | 'focusable'
+  | 'invalid'
+  | 'readOnly'
+  | 'onChange'
+  | 'onKeyDown'
+  | 'onValueChange'
 > & {
   'aria-disabled': boolean | undefined;
   'aria-invalid': true | undefined;
@@ -89,6 +99,7 @@ export type UseInputReturn<
   'data-disabled': true | undefined;
   'data-invalid': true | undefined;
   onChange: (event: ChangeEvent<E>) => void;
+  onKeyDown?: KeyboardEventHandler<E>;
   ref: RefCallback<E>;
 };
 

@@ -14,14 +14,27 @@ import {
 import type { InputGroupProps } from '../types/Input.types';
 
 const INTERACTIVE_CONTENT =
-  'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable="true"]';
+  'a[href], button, input, select, textarea, label, summary, dialog, [popover], [tabindex], [contenteditable]:not([contenteditable="false"])';
+
+/** Whether a press on `target` is the group's to handle. */
+const isOwnPress = (group: Element, target: Element): boolean => {
+  // From a portal: React sends its events here too.
+  if (!group.contains(target)) {
+    return false;
+  }
+
+  const interactive = target.closest(INTERACTIVE_CONTENT);
+
+  // The group itself, or what is around it (a dialog, a label), does not count.
+  return !interactive || interactive.contains(group);
+};
 
 /**
  * The frame around an `Input` and its addons (`InputGroupAddon`): an icon, a unit, a button... It has
  * no role and no state of its own; the theme reads the field's state (`:has(.jarl-input:disabled)`).
  *
  * A press on the group that does not land on interactive content (a unit, an icon, the padding) moves
- * the focus to the field.
+ * the focus to the field. A popover or a dialog opened from an addon keeps its own presses.
  *
  * @example
  * <label htmlFor="price">Price</label>
@@ -51,8 +64,7 @@ export const InputGroup: JarlComponent<InputGroupProps> = ({
       event.button !== 0 ||
       !field ||
       field.disabled ||
-      !(event.target instanceof Element) ||
-      event.target.closest(INTERACTIVE_CONTENT)
+      !isOwnPress(event.currentTarget, event.target as Element)
     ) {
       return;
     }

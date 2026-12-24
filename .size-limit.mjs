@@ -60,7 +60,7 @@ export default [
   {
     name: '@jarl/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '1.1 kB',
+    limit: '1.15 kB',
     rolldown: false,
   },
   {

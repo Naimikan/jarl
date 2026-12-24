@@ -36,6 +36,7 @@ export const useInput = <
     readOnly = false,
     ref,
     onChange,
+    onKeyDown,
     onValueChange,
     ...rest
   } = props;
@@ -70,5 +71,7 @@ export const useInput = <
     'data-invalid': invalid || undefined,
     ref: mergedRef,
     onChange: handleChange,
+    // Only when there is one: an `undefined` would undo the handler you put before the spread.
+    ...(onKeyDown && !disabled ? { onKeyDown } : {}),
   };
 };

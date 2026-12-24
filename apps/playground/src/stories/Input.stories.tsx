@@ -1,4 +1,6 @@
-import { fn } from 'storybook/test';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
@@ -83,6 +85,61 @@ export const GroupWithButton: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Apply' });
+    const group = button.closest('.jarl-input-group') as HTMLElement;
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+
+    // The group clips what goes past its padding box: the whole focus ring has to fit inside.
+    const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(button);
+    const ring = Number.parseFloat(outlineWidth) + Number.parseFloat(outlineOffset);
+    const inner = button.getBoundingClientRect();
+    const outer = group.getBoundingClientRect();
+    const border = group.clientLeft;
+
+    await expect(outlineStyle).toBe('solid');
+    await expect(outer.right - border - inner.right).toBeGreaterThanOrEqual(ring);
+    await expect(inner.top - outer.top - border).toBeGreaterThanOrEqual(ring);
+    await expect(outer.bottom - border - inner.bottom).toBeGreaterThanOrEqual(ring);
+  },
+};
+
+const IframeStory = () => {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+
+  return (
+    <iframe
+      onLoad={(event) => setBody(event.currentTarget.contentDocument?.body ?? null)}
+      srcDoc='<!doctype html><html lang="en"><title>Frame</title><body></body></html>'
+      style={{ boxSizing: 'border-box', maxInlineSize: '100%' }}
+      title="Frame"
+    >
+      {body &&
+        createPortal(
+          <InputGroup>
+            <InputGroupAddon>€</InputGroupAddon>
+            <Input aria-label="Price" />
+          </InputGroup>,
+          body,
+        )}
+    </iframe>
+  );
+};
+
+/** An iframe has its own `Element`: a press on the unit still focuses the field. */
+export const GroupInIframe: Story = {
+  render: () => <IframeStory />,
+  play: async ({ canvas }) => {
+    const frame = canvas.getByTitle<HTMLIFrameElement>('Frame');
+    const find = (selector: string) => frame.contentDocument?.querySelector(selector);
+
+    await waitFor(() => expect(find('.jarl-input-group-addon')).toBeTruthy());
+    await fireEvent.mouseDown(find('.jarl-input-group-addon') as Element);
+    await expect(frame.contentDocument?.activeElement).toBe(find('input'));
+  },
 };
 
 export const GroupDisabled: Story = {
