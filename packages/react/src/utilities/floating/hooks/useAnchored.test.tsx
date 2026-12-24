@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef, type Ref, useState } from 'react';
+import { createRef, type Ref, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { stubPopoverApi } from './popover.test-utils';
@@ -35,6 +36,9 @@ const Anchored = ({ label = 'a', ...props }: UseAnchoredProps & { label?: string
       </div>
       <button onClick={() => setOpen(true)} type="button">
         Open {label}
+      </button>
+      <button onClick={() => setOpen(false)} type="button">
+        Close {label}
       </button>
     </>
   );
@@ -112,6 +116,80 @@ const Controlled = ({ onChange }: { onChange: (change: string) => void }) => {
       open={open}
       openOn="click"
     />
+  );
+};
+
+// Closed from its props, as a consumer's own close button does.
+const ClosedFromProps = (props: UseAnchoredProps) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Anchored {...props} onOpenChange={setOpen} open={open} />
+      <button onClick={() => setOpen(false)} type="button">
+        Close from props
+      </button>
+    </>
+  );
+};
+
+const AutoFocused = () => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'focus' });
+
+  return (
+    <>
+      {/* biome-ignore lint/a11y/noAutofocus: it takes focus before the hook knows its elements. */}
+      <button autoFocus type="button" {...getTriggerProps()}>
+        Trigger a
+      </button>
+      <div data-testid="a" {...getFloatingProps()} />
+    </>
+  );
+};
+
+const FocusedByParent = () => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    ref.current?.querySelector('button')?.focus();
+  }, []);
+
+  return (
+    <div ref={ref}>
+      <Anchored openOn="focus" />
+    </div>
+  );
+};
+
+const WithPortal = () => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'focus' });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Trigger a
+      </button>
+      <div data-testid="a" {...getFloatingProps()}>
+        {createPortal(<button type="button">In a portal</button>, document.body)}
+      </div>
+    </>
+  );
+};
+
+// A tooltip and a popover on one button.
+const SharedTrigger = () => {
+  const popover = useAnchored({ openOn: 'click' });
+  const tooltip = useAnchored({ openOn: ['hover', 'focus'] });
+  const { anchorName } = tooltip.getTriggerProps(popover.getTriggerProps()).style;
+
+  return (
+    <output>
+      {JSON.stringify({
+        anchors: anchorName?.split(', '),
+        popover: popover.getFloatingProps().style.positionAnchor,
+        tooltip: tooltip.getFloatingProps().style.positionAnchor,
+      })}
+    </output>
   );
 };
 
@@ -425,6 +503,207 @@ describe('useAnchored', () => {
 
       expect(state()).toBe('open');
     });
+
+    it.each(['Close a', 'Close from props'])(
+      'stays closed when focus goes back to the trigger, with "%s"',
+      async (close) => {
+        render(<ClosedFromProps initialFocus="first" openOn={['click', 'focus']} />);
+
+        act(() => trigger().focus());
+
+        expect(state()).toBe('open');
+        expect(document.activeElement).toBe(screen.getByText('Inside a'));
+
+        await act(async () => fireEvent.click(screen.getByText(close)));
+
+        expect(document.activeElement).toBe(trigger());
+        expect(state()).toBe('closed');
+
+        // Once focus has left the trigger, it opens again.
+        act(() => trigger().blur());
+        act(() => trigger().focus());
+
+        expect(state()).toBe('open');
+      },
+    );
+
+    it('stays open while the focus is inside, after the pointer leaves', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn={['hover', 'focus']} />);
+
+      hover(trigger());
+      act(() => screen.getByText('Inside a').focus());
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('open');
+
+      act(() => screen.getByText('Inside a').blur());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('opens when the trigger takes focus as it mounts', () => {
+      render(<AutoFocused />);
+
+      expect(document.activeElement).toBe(trigger());
+      expect(state()).toBe('open');
+    });
+
+    // On a real Tab or press, the element closes after the blur and before the next focus, with the
+    // focus on the body: giving it back to the trigger then would undo the move.
+    it.each(['Trigger a', 'Inside a'])('lets the focus go when it leaves "%s"', (from) => {
+      render(<Anchored openOn="focus" />);
+
+      act(() => trigger().focus());
+      act(() => screen.getByText(from).focus());
+      act(() => screen.getByText(from).blur());
+
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('gives focus back when the window loses it, with the focus still inside', () => {
+      render(<Anchored openOn="focus" />);
+
+      act(() => trigger().focus());
+      act(() => screen.getByText('Inside a').focus());
+      fireEvent.blur(screen.getByText('Inside a'));
+
+      expect(state()).toBe('closed');
+      expect(document.activeElement).toBe(trigger());
+    });
+
+    it('opens on a click after Escape, while the focus is still on the trigger', () => {
+      render(<Anchored openOn={['click', 'focus']} />);
+
+      act(() => trigger().focus());
+      fireEvent.keyDown(trigger(), { key: 'Escape' });
+
+      expect(state()).toBe('closed');
+
+      fireEvent.click(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('opens when a parent focuses the trigger as it mounts', () => {
+      render(<FocusedByParent />);
+
+      expect(document.activeElement).toBe(trigger());
+      expect(state()).toBe('open');
+    });
+
+    it('stays pinned by a click when setOpen asks to open it again', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      render(<Anchored openOn={['click', 'hover']} />);
+
+      hover(trigger());
+      fireEvent.click(trigger());
+      fireEvent.click(screen.getByText('Open a'));
+      unhover(trigger());
+      act(() => vi.advanceTimersByTime(500));
+
+      expect(state()).toBe('open');
+    });
+
+    it('does not count focus in a portal rendered inside the element', () => {
+      render(<WithPortal />);
+
+      act(() => screen.getByText('In a portal').focus());
+
+      expect(state()).toBe('closed');
+    });
+
+    it('opens on hover again after a click opened it and disabled closed it', () => {
+      const { rerender } = render(<Anchored openOn={['click', 'hover']} />);
+
+      fireEvent.click(trigger());
+      rerender(<Anchored disabled openOn={['click', 'hover']} />);
+
+      expect(state()).toBe('closed');
+
+      rerender(<Anchored openOn={['click', 'hover']} />);
+      hover(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('opens on hover again after a click opened it and its props closed it', () => {
+      render(<ClosedFromProps openOn={['click', 'hover']} />);
+
+      fireEvent.click(trigger());
+      fireEvent.click(screen.getByText('Close from props'));
+
+      expect(state()).toBe('closed');
+
+      hover(trigger());
+
+      expect(state()).toBe('open');
+    });
+
+    it('still asks to open on hover after a controlled element declined a click', () => {
+      const onOpenChange = vi.fn();
+
+      render(<Anchored onOpenChange={onOpenChange} open={false} openOn={['click', 'hover']} />);
+
+      fireEvent.click(trigger());
+      onOpenChange.mockClear();
+      hover(trigger());
+
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'hover' }));
+    });
+
+    it('calls the latest onOpenChange after the delay', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const first = vi.fn();
+      const latest = vi.fn();
+      const { rerender } = render(<Anchored delay={300} onOpenChange={first} openOn="hover" />);
+
+      hover(trigger());
+      rerender(<Anchored delay={300} onOpenChange={latest} openOn="hover" />);
+      act(() => vi.advanceTimersByTime(300));
+
+      expect(first).not.toHaveBeenCalled();
+      expect(latest).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not ask to open after the delay when its props already opened it', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const onOpenChange = vi.fn();
+      const props = { delay: 300, onOpenChange, openOn: 'hover' } as const;
+      const { rerender } = render(<Anchored {...props} open={false} />);
+
+      hover(trigger());
+      rerender(<Anchored {...props} open />);
+      act(() => vi.advanceTimersByTime(300));
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('asks to close once when focus leaves, with closeOnFocusOut too', () => {
+      const onOpenChange = vi.fn();
+
+      render(<Anchored closeOnFocusOut onOpenChange={onOpenChange} openOn="focus" />);
+
+      act(() => trigger().focus());
+      onOpenChange.mockClear();
+      act(() => screen.getByText('Open a').focus());
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(state()).toBe('closed');
+    });
+  });
+
+  it('keeps the anchor name of another hook on the same trigger', () => {
+    render(<SharedTrigger />);
+
+    const { anchors, popover, tooltip } = JSON.parse(screen.getByRole('status').textContent);
+
+    expect(popover).not.toBe(tooltip);
+    expect(anchors).toEqual([popover, tooltip]);
   });
 
   it('runs your handlers first, merges your style and sets your ref', () => {

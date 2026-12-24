@@ -16,7 +16,7 @@ export default [
   react('@jarl/react/dialog', 'components/dialog/index.js', '4.9 kB'),
   react('@jarl/react/floating', 'utilities/floating/index.js', '4.8 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
-  react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '3.1 kB', {
+  react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '3.15 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl/react/input', 'components/input/index.js', '1 kB'),

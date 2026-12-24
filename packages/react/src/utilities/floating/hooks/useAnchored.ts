@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 
+import { useLatest } from '@/hooks/useLatest';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
 import { useFloatingInternal } from './useFloating';
@@ -165,21 +166,29 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // While the pointer or the focus is on the trigger or the element.
   const hoveredRef = useRef(false);
   const focusedRef = useRef(false);
-  // Opened or kept open with a click: only a click, Escape or a press outside closes it.
+  // Opened or kept open with a click: only a click, Escape or a press outside closes it. It says
+  // nothing while closed: with `open`, the consumer may have turned the click down.
   const openedByClickRef = useRef(false);
   // Open from hover or focus: a press outside goes on to the layers below.
   const transientRef = useRef(false);
-  // Closed by the user while hovered or focused: it does not open again until both end.
+  // Closed while hovered or focused: it does not open again until both end.
   const suppressedRef = useRef(false);
+  // While `useFloating` gives focus back to the trigger, which must not open the element again.
+  const returningFocusRef = useRef(false);
+  const wasOpenRef = useRef(false);
+  const leftByFocusRef = useRef(false);
+  const lastEventRef = useRef<Event | undefined>(undefined);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const requestOpenChange = (next: boolean, details: AnchoredOpenChangeDetails) => {
     clearTimeout(timerRef.current);
 
+    lastEventRef.current = details.event;
+    leftByFocusRef.current = !next && details.reason === 'focus';
+
     if (next) {
       transientRef.current = details.reason === 'hover' || details.reason === 'focus';
-    } else {
-      openedByClickRef.current = false;
+      openedByClickRef.current = details.reason === 'click' || (open && openedByClickRef.current);
     }
 
     if (openProp === undefined) {
@@ -191,14 +200,35 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
   // Escape, outside presses and a closing parent come from `useFloating`.
   const onFloatingOpenChange = (next: boolean, details: FloatingOpenChangeDetails) => {
-    suppressedRef.current = !next && (hoveredRef.current || focusedRef.current);
-    requestOpenChange(next, details);
+    // With `closeOnFocusOut`, the blur that closes it here for `openOn: 'focus'` reaches both hooks.
+    if (!details.event || details.event !== lastEventRef.current) {
+      requestOpenChange(next, details);
+    }
   };
+
+  // However it closed, from its props and `disabled` too.
+  useLayoutEffect(() => {
+    suppressedRef.current = !open && (hoveredRef.current || focusedRef.current);
+    // Not on mount, when nothing has closed.
+    returningFocusRef.current = !open && wasOpenRef.current;
+    wasOpenRef.current = open;
+
+    if (!open) {
+      openedByClickRef.current = false;
+      transientRef.current = false;
+    }
+  }, [open]);
 
   const floating = useFloatingInternal(
     { ...floatingOptions, onOpenChange: onFloatingOpenChange, open },
-    { isTransient: () => transientRef.current },
+    { isTransient: () => transientRef.current, leftByFocus: () => leftByFocusRef.current },
   );
+
+  // Effects run in order: the one of `useFloating` that gives focus back has just run.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it goes with each change of `open`.
+  useEffect(() => {
+    returningFocusRef.current = false;
+  }, [open]);
 
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [element, setElement] = useState<HTMLElement | null>(null);
@@ -221,9 +251,13 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
 
     const view = element.ownerDocument.defaultView ?? window;
-    let frame = 0;
+    let scrolling = false;
 
     const update = () => {
+      if (scrolling) {
+        return;
+      }
+
       const position = measure(trigger, element);
 
       if (position) {
@@ -235,25 +269,39 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }
     };
 
-    const scheduleUpdate = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+    // Until a scroll ends the browser moves the element with the trigger without a layout, so its offsets
+    // are old, and it does not choose another side either. Safari 26.0 and 26.1 have anchor positioning
+    // but not `scrollend`.
+    const scrollEvent = 'onscrollend' in view ? 'scrollend' : 'scroll';
+    const onScroll = (event: Event) => {
+      scrolling = event.type !== scrollEvent;
+
+      if (!scrolling) {
+        measureAfterLayout();
+      }
+    };
+
+    // Its callback runs right after a layout, before any script can scroll the page again: a timer or an
+    // animation frame could measure the trigger in its new place and the element in the old one.
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+
+    const measureAfterLayout = () => {
+      // Observing it again calls the callback at the next layout, also when the size is the same.
+      resizeObserver?.unobserve(element);
+      resizeObserver?.observe(element);
     };
 
     update();
-    view.addEventListener('scroll', scheduleUpdate, { capture: true, passive: true });
-    view.addEventListener('resize', scheduleUpdate);
-
-    const resizeObserver =
-      typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleUpdate) : null;
-
+    view.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    view.addEventListener(scrollEvent, onScroll, { capture: true, passive: true });
+    view.addEventListener('resize', measureAfterLayout);
     resizeObserver?.observe(trigger);
     resizeObserver?.observe(element);
 
     return () => {
-      cancelAnimationFrame(frame);
-      view.removeEventListener('scroll', scheduleUpdate, { capture: true });
-      view.removeEventListener('resize', scheduleUpdate);
+      view.removeEventListener('scroll', onScroll, { capture: true });
+      view.removeEventListener(scrollEvent, onScroll, { capture: true });
+      view.removeEventListener('resize', measureAfterLayout);
       resizeObserver?.disconnect();
     };
   }, [open, trigger, element, placement, flip]);
@@ -315,6 +363,14 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const { close: closeDelay = 0, open: openDelay = 0 } =
     typeof delay === 'number' ? { close: delay, open: delay } : (delay ?? {});
 
+  // The props may change during the delay: call the last `onOpenChange`, and not at all when the element
+  // is already as asked.
+  const changeAfterDelay = useLatest((next: boolean, details: AnchoredOpenChangeDetails) => {
+    if (next !== open) {
+      requestOpenChange(next, details);
+    }
+  });
+
   // Opens or closes to match where the pointer and the focus are.
   const sync = (reason: AnchoredOpenChangeReason, event: SyntheticEvent) => {
     const active =
@@ -325,7 +381,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       suppressedRef.current = false;
     }
 
-    if (disabled || openedByClickRef.current) {
+    if (disabled || (open && openedByClickRef.current)) {
       return;
     }
 
@@ -338,12 +394,12 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
 
     const wait = reason !== 'hover' ? 0 : next ? openDelay : Math.max(closeDelay, HOVER_GRACE);
-    const change = () => requestOpenChange(next, { event: event.nativeEvent, reason });
+    const details = { event: event.nativeEvent, reason };
 
     if (wait > 0) {
-      timerRef.current = setTimeout(change, wait);
+      timerRef.current = setTimeout(() => changeAfterDelay.current(next, details), wait);
     } else {
-      change();
+      requestOpenChange(next, details);
     }
   };
 
@@ -384,8 +440,12 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const onFocus = modes.includes('focus')
     ? {
         onFocus: (event: FocusEvent<HTMLElement>) => {
-          focusedRef.current = true;
-          sync('focus', event);
+          // React also brings up focus from a portal rendered inside, which is not in the element.
+          if (event.currentTarget.contains(event.target)) {
+            focusedRef.current = true;
+            suppressedRef.current ||= returningFocusRef.current;
+            sync('focus', event);
+          }
         },
       }
     : {};
@@ -406,8 +466,6 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
             return;
           }
 
-          suppressedRef.current = open && (hoveredRef.current || focusedRef.current);
-          openedByClickRef.current = !open;
           requestOpenChange(!open, { event: event.nativeEvent, reason: 'click' });
         },
       }
@@ -433,6 +491,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
         ...floating.getFloatingProps({
           ...hoverHandlers,
           ...onBlur,
+          ...onFocus,
           ref: composeElementRef(user?.ref),
         }),
         style: floatingStyle,
@@ -440,8 +499,10 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
         'data-side': position.side,
         ...(open && anchorHidden ? { 'data-anchor-hidden': '' as const } : {}),
       }),
-    getTriggerProps: <P extends FloatingUserProps>(user?: P) =>
-      mergeProps(user, {
+    getTriggerProps: <P extends FloatingUserProps>(user?: P) => {
+      const own = user?.style?.anchorName;
+
+      return mergeProps(user, {
         ...floating.getTriggerProps({
           ...hoverHandlers,
           ...onBlur,
@@ -449,12 +510,11 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
           ...onClick,
           ref: composeTriggerRef(user?.ref),
         }),
-        style: { anchorName },
-      }),
-    open,
-    setOpen: (next: boolean) => {
-      suppressedRef.current = false;
-      requestOpenChange(next, { reason: 'programmatic' });
+        // An element can have several names: keep the one of another hook on the same trigger.
+        style: { anchorName: own && own !== 'none' ? `${own}, ${anchorName}` : anchorName },
+      });
     },
+    open,
+    setOpen: (next: boolean) => requestOpenChange(next, { reason: 'programmatic' }),
   };
 };
