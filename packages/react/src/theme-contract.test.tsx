@@ -243,6 +243,10 @@ describe('theme contract', () => {
                 "className": "jarl-checkbox",
                 "data": {},
               },
+              {
+                "className": "",
+                "data": {},
+              },
             ],
             "className": "jarl-checkbox-label",
             "data": {},

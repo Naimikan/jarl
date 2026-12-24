@@ -8,7 +8,8 @@ import type { CheckboxProps } from '../types/Checkbox.types';
 
 /**
  * A headless, accessible `<input type="checkbox">`. With `children`, it is wrapped in a
- * `<label class="jarl-checkbox-label">`; every other prop goes to the `<input>`.
+ * `<label class="jarl-checkbox-label">`, next to a `<span>` with them; every other prop goes to the
+ * `<input>`.
  *
  * @example
  * <Checkbox name="terms">I accept the terms</Checkbox>
@@ -33,7 +34,8 @@ export const Checkbox: JarlComponent<CheckboxProps> = ({ children, className, re
   return (
     <label className="jarl-checkbox-label">
       <input className={inputClassName} {...checkboxProps} />
-      {children}
+      {/* One element: in a flex label, a text with links would be laid out as columns. */}
+      <span>{children}</span>
     </label>
   );
 };

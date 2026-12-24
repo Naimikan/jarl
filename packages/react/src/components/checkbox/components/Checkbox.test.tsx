@@ -65,6 +65,22 @@ describe('Checkbox', () => {
       expect(label.firstElementChild).toBe(checkbox);
     });
 
+    it('keeps the children together, so a text with links is laid out as one', () => {
+      render(
+        <Checkbox>
+          I accept the <a href="#terms">terms</a> and the <a href="#privacy">privacy policy</a>
+        </Checkbox>,
+      );
+      const checkbox = screen.getByRole('checkbox', {
+        name: 'I accept the terms and the privacy policy',
+      });
+      const text = checkbox.nextElementSibling as HTMLElement;
+
+      expect(text.tagName).toBe('SPAN');
+      expect(text.querySelectorAll('a')).toHaveLength(2);
+      expect(text.nextSibling).toBeNull();
+    });
+
     it('toggles when the label text is clicked', () => {
       render(<Checkbox>I accept the terms</Checkbox>);
 

@@ -45,6 +45,28 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** The text flows around its links, next to the box, and each one works on its own. */
+export const LabelWithLinks: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: 288 }}>
+      <Checkbox {...args}>
+        I accept the <a href="#terms">terms of use</a> and the <a href="#privacy">privacy policy</a>{' '}
+        of the store
+      </Checkbox>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const checkbox = canvas.getByRole('checkbox');
+    const link = canvas.getByRole('link', { name: 'privacy policy' });
+
+    // The label lays out its children as columns: a link of its own would be a block.
+    await expect(link).toHaveStyle({ display: 'inline' });
+    await expect(link.getBoundingClientRect().left).toBeGreaterThan(
+      checkbox.getBoundingClientRect().right,
+    );
+  },
+};
+
 export const Checked: Story = {
   args: { defaultChecked: true },
 };
@@ -142,6 +164,6 @@ export const Hidden: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText('Alone')).toHaveStyle({ display: 'none' });
     // The text too: a press on it would toggle a checkbox nobody sees.
-    await expect(canvas.getByText('Labelled')).toHaveStyle({ display: 'none' });
+    await expect(canvas.getByText('Labelled').closest('label')).toHaveStyle({ display: 'none' });
   },
 };

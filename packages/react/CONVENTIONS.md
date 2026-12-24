@@ -12,11 +12,11 @@ Button is the reference implementation. Every new component follows the same rul
 
 1. Every part renders **one** element, spreads `...rest`, forwards `ref` and merges `className`.
    Exception: a form control with a label as `children` (`Checkbox`) wraps itself in a fixed `<label>`
-   with its own `jarl-<name>-label` class. That label takes no props: `ref`, `className` and the rest
-   still go to the control. A form control whose visible value is not the submitted one
-   (`InputNumber`, which may show `1.234,50 €`) renders an `<input type="hidden">` beside it, with
-   the `name` and the plain value; it takes no other props. A root that only holds state for its
-   parts (`Dialog`) renders no element and takes no `ref` or `className`.
+   with its own `jarl-<name>-label` class, with the children in a `<span>`. That label takes no props:
+   `ref`, `className` and the rest still go to the control. A form control whose visible value is not
+   the submitted one (`InputNumber`, which may show `1.234,50 €`) renders an `<input type="hidden">`
+   beside it, with the `name` and the plain value; it takes no other props. A root that only holds state
+   for its parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler runs,
    except hover, focus and the end of a press: a tooltip can say why, and a press that started before ends.
