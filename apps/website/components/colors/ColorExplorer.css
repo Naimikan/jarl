@@ -154,7 +154,8 @@
 
 .color-detail__contrast-row {
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
   justify-content: space-between;
 
   dt {
@@ -185,7 +186,7 @@
 
 .color-detail__level {
   display: inline-block;
-  min-width: 4.5rem;
+  min-width: 3.25rem;
   margin-inline-start: 0.5rem;
   font-weight: 600;
   color: var(--site-text-strong);
@@ -260,5 +261,12 @@
 
   .color-detail__tokens {
     grid-column: 1 / -1;
+  }
+}
+
+/* Below this width some rows fit in one line and others do not: all of them take two. */
+@media (max-width: 23.25rem) {
+  .color-detail__contrast-row dd {
+    flex-basis: 100%;
   }
 }

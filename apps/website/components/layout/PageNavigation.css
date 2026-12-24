@@ -1,6 +1,6 @@
 .page-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   padding-block-start: 2rem;
   margin-block-start: 4rem;
@@ -19,6 +19,7 @@
   font-size: 1.0625rem;
   font-weight: 600;
   color: var(--site-accent);
+  overflow-wrap: anywhere;
 
   &[data-code] {
     font-family: var(--site-font-mono);
@@ -49,4 +50,11 @@ a.page-nav__link {
   grid-column: 2;
   align-items: flex-end;
   text-align: end;
+}
+
+/* The longest component names fit in one line at 320px. */
+@media (max-width: 22.5rem) {
+  a.page-nav__link {
+    padding-inline: 0.75rem;
+  }
 }
