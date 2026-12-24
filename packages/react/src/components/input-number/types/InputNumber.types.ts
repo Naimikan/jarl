@@ -80,7 +80,7 @@ export interface UseInputNumberProps {
   id?: string;
   /**
    * Marks the value as invalid: sets `aria-invalid="true"` and `data-invalid`. A value out of `min`
-   * and `max` sets them too.
+   * and `max` sets them too, and so does a text that is not a number, once the user is done typing.
    *
    * @default false
    */

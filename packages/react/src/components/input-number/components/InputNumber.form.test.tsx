@@ -156,6 +156,33 @@ describe('InputNumber in forms', () => {
     expect(getForm().checkValidity()).toBe(true);
   });
 
+  it('stops the form while its text is not a number, until it is fixed or reset', async () => {
+    render(
+      <form data-testid="form">
+        <InputNumber aria-label="Guests" locale="en-US" name="guests" />
+      </form>,
+    );
+    const enter = (text: string) => {
+      fireEvent.focus(getField());
+      fireEvent.change(getField(), { target: { value: text } });
+      fireEvent.blur(getField());
+    };
+
+    enter('1.2.3');
+    expect(getForm().checkValidity()).toBe(false);
+    expect(new FormData(getForm()).get('guests')).toBe('');
+
+    enter('12');
+    expect(getForm().checkValidity()).toBe(true);
+
+    enter('-');
+    expect(getForm().checkValidity()).toBe(false);
+
+    await resetForm();
+    expect(getField().value).toBe('');
+    expect(getForm().checkValidity()).toBe(true);
+  });
+
   it('works with a Controller-style field (value and onChange(value))', () => {
     render(<ControllerLike />);
 
