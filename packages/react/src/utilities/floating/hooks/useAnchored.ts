@@ -251,10 +251,12 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
 
     const view = element.ownerDocument.defaultView ?? window;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let scrolling = false;
 
     const update = () => {
-      timer = undefined;
+      if (scrolling) {
+        return;
+      }
 
       const position = measure(trigger, element);
 
@@ -267,28 +269,39 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }
     };
 
-    // Once the scroll ends, and after that frame: until then the browser moves the element with the
-    // trigger without a layout, so its offsets are old, and it does not choose another side either.
-    // Safari 26.0 and 26.1 have anchor positioning but not `scrollend`.
+    // Until a scroll ends the browser moves the element with the trigger without a layout, so its offsets
+    // are old, and it does not choose another side either. Safari 26.0 and 26.1 have anchor positioning
+    // but not `scrollend`.
     const scrollEvent = 'onscrollend' in view ? 'scrollend' : 'scroll';
-    const scheduleUpdate = () => {
-      timer ??= setTimeout(update);
+    const onScroll = (event: Event) => {
+      scrolling = event.type !== scrollEvent;
+
+      if (!scrolling) {
+        measureAfterLayout();
+      }
+    };
+
+    // Its callback runs right after a layout, before any script can scroll the page again: a timer or an
+    // animation frame could measure the trigger in its new place and the element in the old one.
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+
+    const measureAfterLayout = () => {
+      // Observing it again calls the callback at the next layout, also when the size is the same.
+      resizeObserver?.unobserve(element);
+      resizeObserver?.observe(element);
     };
 
     update();
-    view.addEventListener(scrollEvent, scheduleUpdate, { capture: true, passive: true });
-    view.addEventListener('resize', scheduleUpdate);
-
-    const resizeObserver =
-      typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleUpdate) : null;
-
+    view.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    view.addEventListener(scrollEvent, onScroll, { capture: true, passive: true });
+    view.addEventListener('resize', measureAfterLayout);
     resizeObserver?.observe(trigger);
     resizeObserver?.observe(element);
 
     return () => {
-      clearTimeout(timer);
-      view.removeEventListener(scrollEvent, scheduleUpdate, { capture: true });
-      view.removeEventListener('resize', scheduleUpdate);
+      view.removeEventListener('scroll', onScroll, { capture: true });
+      view.removeEventListener(scrollEvent, onScroll, { capture: true });
+      view.removeEventListener('resize', measureAfterLayout);
       resizeObserver?.disconnect();
     };
   }, [open, trigger, element, placement, flip]);

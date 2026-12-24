@@ -175,6 +175,16 @@ export const SideWhileScrolling: Story = {
       await expect(panel.getBoundingClientRect().top).toBeGreaterThan(scrolled);
     }
 
+    // The trigger changes size late in a smooth scroll, when the offsets of the panel are at their oldest.
+    window.scrollBy({ behavior: 'instant', top: 240 });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const start = trigger.getBoundingClientRect().top;
+    window.scrollBy({ behavior: 'smooth', top: -120 });
+    await waitFor(() => expect(trigger.getBoundingClientRect().top).toBeGreaterThan(start + 100), {
+      interval: 5,
+    });
+    trigger.style.inlineSize = '15rem';
+    await new Promise((resolve) => setTimeout(resolve, 300));
     observer.disconnect();
     await expect(seen).toEqual([]);
     await expect(panel).toHaveAttribute('data-side', 'bottom');
