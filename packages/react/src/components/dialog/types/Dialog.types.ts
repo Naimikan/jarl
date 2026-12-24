@@ -86,7 +86,10 @@ export interface UseDialogProps {
   onOpenChange?: (open: boolean, details: DialogOpenChangeDetails) => void;
   /** Called when the dialog has opened: after its entry animations, or right away without them. */
   onOpened?: () => void;
-  /** Whether the dialog is open (controlled). Pair it with `onOpenChange` to update it. */
+  /**
+   * Whether the dialog is open (controlled). Pair it with `onOpenChange` to update it. A dialog mounted
+   * with `open` opens then: it takes the focus, and gives it back when it closes or unmounts.
+   */
   open?: boolean;
   /**
    * Whether focus goes back to where it was before opening when the dialog closes. A ref: focus goes

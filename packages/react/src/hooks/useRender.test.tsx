@@ -174,6 +174,16 @@ describe('useRender', () => {
     expect(partRef.mock.calls.length).toBe(calls);
   });
 
+  it('keeps a prop of the element that the part leaves undefined', () => {
+    render(
+      <Part render={<a href="/docs" style={{ color: 'red' }} title="Docs" />} style={undefined}>
+        Docs
+      </Part>,
+    );
+
+    expect(screen.getByText('Docs').style.color).toBe('red');
+  });
+
   it('passes the part props, ref included, to a render function', () => {
     const ref = createRef<HTMLButtonElement>();
 

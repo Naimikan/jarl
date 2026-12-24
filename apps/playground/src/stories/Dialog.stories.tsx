@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@jarl/react/button';
@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@jarl/react/dialog';
+import { useAnchored } from '@jarl/react/floating';
 import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
 
 import { expectVisible, getPage, openDialogWithKeyboard } from './play';
@@ -158,6 +159,216 @@ export const OpenedTogether: Story = {
 
     await userEvent.keyboard('{Enter}');
     await expectVisible(alert);
+  },
+};
+
+const SiblingDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog onOpenChange={setSettingsOpen} open={settingsOpen}>
+        <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Settings</DialogTitle>
+          <Button onClick={() => setOpen(true)}>Show the help</Button>
+        </DialogContent>
+      </Dialog>
+      <Dialog onOpenChange={setOpen} open={open}>
+        <DialogContent>
+          <DialogTitle>Help</DialogTitle>
+          <DialogClose render={<Button />}>Close the help</DialogClose>
+          <DialogClose onClick={() => setSettingsOpen(false)} render={<Button />}>
+            Close both
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+/** A dialog opened from another one, but rendered next to it. */
+export const OpenedFromAnother: Story = {
+  render: () => <SiblingDemo />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    const settings = page.getByRole('button', { name: 'Open settings' });
+
+    await userEvent.click(settings);
+    const show = await page.findByRole('button', { name: 'Show the help' });
+    await waitFor(() => expect(show).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    const close = await page.findByRole('button', { name: 'Close the help' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(show).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await userEvent.click(page.getByRole('button', { name: 'Close both' }));
+    await waitFor(() => expect(show).not.toBeVisible());
+    await expect(settings).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(show).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(close).toHaveFocus());
+    await expectVisible(page.getByRole('dialog', { name: 'Help' }));
+  },
+};
+
+/** The last stop is a scroll area, which the keyboard scrolls. The disabled fieldset after it is none. */
+export const ScrollAreaAndDisabledFieldset: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Open the terms</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Terms</DialogTitle>
+        <DialogClose render={<Button />}>Close</DialogClose>
+        <div data-testid="terms" style={{ blockSize: '6rem', overflow: 'auto' }}>
+          <p style={{ blockSize: '20rem' }}>The terms of the service.</p>
+          <button hidden type="button">
+            Print
+          </button>
+        </div>
+        <fieldset disabled>
+          <Button>Accept</Button>
+        </fieldset>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.click(page.getByRole('button', { name: 'Open the terms' }));
+    const close = await page.findByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    const terms = page.getByTestId('terms');
+
+    // `userEvent.tab` does not know scroll areas: check what is left to the browser. False: it is not.
+    await expect(fireEvent.keyDown(close, { key: 'Tab' })).toBe(true);
+    await expect(fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })).toBe(false);
+    await expect(terms).toHaveFocus();
+    await expect(fireEvent.keyDown(terms, { key: 'Tab' })).toBe(false);
+    await expect(close).toHaveFocus();
+    await expectVisible(page.getByRole('dialog'));
+  },
+};
+
+const addLayout = (host: HTMLElement | null) => {
+  if (host && !host.shadowRoot) {
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      '<nav aria-label="Layout">Navigation</nav><main><slot></slot></main>';
+  }
+};
+
+/** In the slot of a web component: what it shows around the slot is inert too. */
+export const InsideWebComponent: Story = {
+  render: () => (
+    <div data-testid="layout" ref={addLayout}>
+      <Dialog>
+        <DialogTrigger render={<Button />}>Open the dialog</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>In a slot</DialogTitle>
+          <DialogClose render={<Button />}>Close</DialogClose>
+        </DialogContent>
+      </Dialog>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const shadow = page.getByTestId('layout').shadowRoot as ShadowRoot;
+    const nav = shadow.querySelector('nav') as HTMLElement;
+
+    await userEvent.click(page.getByRole('button', { name: 'Open the dialog' }));
+    const close = await page.findByRole('button', { name: 'Close' });
+    await waitFor(() => expect(close).toHaveFocus());
+    await expect(nav.inert).toBe(true);
+    await expect(close.closest('[inert]')).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(nav.inert).toBe(false));
+  },
+};
+
+const MenuDemo = ({ onlyWhileOpen = false }: { onlyWhileOpen?: boolean }) => {
+  const [open, setOpen] = useState(false);
+  const menu = useAnchored({ initialFocus: 'first', openOn: 'click' });
+
+  return (
+    <>
+      <Button {...menu.getTriggerProps()} aria-expanded={menu.open}>
+        Actions
+      </Button>
+      {menu.open || !onlyWhileOpen ? (
+        <div {...menu.getFloatingProps()}>
+          <Button
+            onClick={() => {
+              menu.setOpen(false);
+              setOpen(true);
+            }}
+          >
+            Rename
+          </Button>
+        </div>
+      ) : null}
+      <Dialog onOpenChange={setOpen} open={open}>
+        <DialogContent>
+          <DialogTitle>Rename the file</DialogTitle>
+          <DialogClose render={<Button />}>Cancel</DialogClose>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+/** Opened from a panel that closes: the focus goes back to the button of the panel. */
+export const OpenedFromMenu: Story = {
+  render: () => <MenuDemo />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const actions = page.getByRole('button', { name: 'Actions' });
+
+    actions.focus();
+    await userEvent.keyboard('{Enter}');
+    const rename = await page.findByRole('button', { name: 'Rename' });
+    await waitFor(() => expect(rename).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    const cancel = await page.findByRole('button', { name: 'Cancel' });
+    await waitFor(() => expect(cancel).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(actions).toHaveFocus());
+  },
+};
+
+const openRename = async (canvasElement: HTMLElement) => {
+  const page = getPage(canvasElement);
+
+  await userEvent.click(page.getByRole('button', { name: 'Actions' }));
+  const rename = await page.findByRole('button', { name: 'Rename' });
+  await waitFor(() => expect(rename).toHaveFocus());
+  await userEvent.click(rename);
+  await waitFor(() => expect(page.getByRole('button', { name: 'Cancel' })).toHaveFocus());
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(page.getByRole('button', { name: 'Actions' })).toHaveFocus());
+};
+
+/** The same, when the panel is rendered only while it is open. */
+export const OpenedFromMenuThatUnmounts: Story = {
+  render: () => <MenuDemo onlyWhileOpen />,
+  play: ({ canvasElement }) => openRename(canvasElement),
+};
+
+/** The same, when a click does not focus the button of the panel, as in Safari. */
+export const OpenedFromMenuWithoutFocus: Story = {
+  render: () => <MenuDemo />,
+  play: async ({ canvasElement }) => {
+    const keepFocus = (event: Event) => event.preventDefault();
+
+    canvasElement.addEventListener('mousedown', keepFocus);
+    await openRename(canvasElement);
+    canvasElement.removeEventListener('mousedown', keepFocus);
   },
 };
 

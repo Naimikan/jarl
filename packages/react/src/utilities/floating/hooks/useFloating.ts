@@ -14,6 +14,8 @@ import {
 import { containsComposed } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+import { getGroupStop } from '@/utils/dom/radioGroup';
+import { tryFocus } from '@/utils/dom/tryFocus';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
 import {
@@ -23,7 +25,15 @@ import {
   pushLayer,
   type UserDismissReason,
 } from '../helpers/layerStack';
-import { addOpening, getShownAround, showInOrder, startOpenings } from '../helpers/opening';
+import {
+  addOpening,
+  getOpeners,
+  getShownAround,
+  passOpener,
+  setOpener,
+  showInOrder,
+  startOpenings,
+} from '../helpers/opening';
 import { waitForAnimations } from '../helpers/waitForAnimations';
 import type {
   FloatingOpenChangeDetails,
@@ -42,6 +52,8 @@ type Phase = 'starting' | 'open' | 'ending' | 'closed';
 
 /** For hooks built on this one; not part of the public API. */
 export interface FloatingInternals {
+  /** Whether the consumer passed `open`, when the hook on top always passes its own. */
+  isControlled?: boolean;
   /** Whether the element is open only while the pointer or the focus is on something. */
   isTransient?: () => boolean;
   /** Whether it closed because the focus left it, for a reason that `useFloating` does not know. */
@@ -103,7 +115,12 @@ export const useFloating = (props: UseFloatingProps = {}): UseFloatingReturn =>
 
 export const useFloatingInternal = (
   props: UseFloatingProps,
-  { isTransient: isTransientOption = no, leftByFocus = no, modal }: FloatingInternals = {},
+  {
+    isControlled = props.open !== undefined,
+    isTransient: isTransientOption = no,
+    leftByFocus = no,
+    modal,
+  }: FloatingInternals = {},
 ): UseFloatingReturn => {
   const {
     closeOnEscape = true,
@@ -131,7 +148,9 @@ export const useFloatingInternal = (
   const [composeElementRef] = useState(() => createRefComposer(setElement));
   const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
 
-  const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
+  // Mounted with `open`, it opens now, as `{open && <Dialog open />}` does. With `defaultOpen` it was
+  // open from the start, so it does not take the focus of a page that loads.
+  const [phase, setPhase] = useState<Phase>(open ? (isControlled ? 'starting' : 'open') : 'closed');
   const [previousOpen, setPreviousOpen] = useState(open);
 
   if (open !== previousOpen) {
@@ -140,6 +159,8 @@ export const useFloatingInternal = (
   }
 
   const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+  // Whether it has opened and its focus has not gone back yet.
+  const startedRef = useRef(false);
   // The popover around this one, which cannot be found once the element has left the document.
   const aroundRef = useRef<HTMLElement | undefined>(undefined);
   // Whether focus went inside since it opened: the browser may move it out once the element is inert,
@@ -232,6 +253,8 @@ export const useFloatingInternal = (
 
   const isTransient = useEffectEvent(() => isTransientOption());
 
+  const isOpen = useEffectEvent(() => open);
+
   const finishOpening = useEffectEvent(() => onOpened?.());
 
   const moveFocusIn = useEffectEvent((floating: HTMLElement) => {
@@ -240,7 +263,7 @@ export const useFloatingInternal = (
     }
 
     const requested = initialFocus === 'first' ? null : initialFocus.current;
-    const focusable = requested ? [requested] : Array.from(getFocusableElements(floating));
+    const focusable = requested ? [requested] : getFocusableElements(floating);
     // Those of an element open inside this one go last: it moves its own focus, and gives it back here.
     // It only takes this one when it is modal and was open before, so the rest is inert.
     const isNested = (each: HTMLElement) =>
@@ -252,10 +275,7 @@ export const useFloatingInternal = (
       ...focusable.filter((each) => !isNested(each)),
       ...focusable.filter(isNested),
     ]) {
-      candidate.focus();
-
-      // Not `:focus`, which does not match while the window itself has no focus.
-      if ((candidate.getRootNode() as Document | ShadowRoot).activeElement === candidate) {
+      if (tryFocus(getGroupStop(candidate, focusable)) || tryFocus(candidate)) {
         return;
       }
     }
@@ -275,6 +295,7 @@ export const useFloatingInternal = (
       ((closedByFocusOutRef.current || leftByFocus()) && !containsComposed(floating, active));
 
     focusBeforeOpenRef.current = null;
+    startedRef.current = false;
     closedByOutsidePressRef.current = false;
     closedByFocusOutRef.current = false;
 
@@ -285,37 +306,43 @@ export const useFloatingInternal = (
     }
 
     const inside = containsComposed(floating, active);
+    const wentInside = focusWentInsideRef.current || inside;
+    const isLost = () => {
+      const now = getActiveElement(document);
+
+      return now === null || now === document.body || containsComposed(floating, now);
+    };
+
+    focusWentInsideRef.current = false;
 
     // Only when focus would be lost: inside the closing element, or already dropped to the body.
     // If the user moved it somewhere else, it stays there.
-    if (!(restoreFocus && (active === null || active === document.body || inside))) {
+    if (!isLost()) {
+      if (wentInside && active) {
+        passOpener(floating, active);
+      }
+
+      return;
+    }
+
+    // An element that unmounts without having had the focus took nothing with it.
+    if (!(restoreFocus && (floating.isConnected || wentInside))) {
       return;
     }
 
     // Focus may have been nowhere before opening: Safari does not focus a button on click, and a
     // tooltip opens on hover. The trigger takes it only from inside the element; on the body it stays.
-    const wentInside = focusWentInsideRef.current || inside;
-    // It is inside when the element around this one had nothing else to focus.
-    const hasPrevious =
-      previous !== null &&
-      previous !== document.body &&
-      previous.isConnected &&
-      !containsComposed(floating, previous);
-    const requested =
-      typeof restoreFocus === 'object' && restoreFocus.current?.isConnected
-        ? restoreFocus.current
-        : null;
-    const target =
-      requested ??
-      (hasPrevious
-        ? previous
-        : wentInside
-          ? (trigger ?? getShownAround(floating) ?? aroundRef.current)
-          : null);
+    const candidates = [
+      typeof restoreFocus === 'object' ? restoreFocus.current : null,
+      ...getOpeners(wentInside ? floating : previous),
+      ...(wentInside ? [trigger, getShownAround(floating), aroundRef.current] : []),
+    ];
 
-    focusWentInsideRef.current = false;
-
-    target?.focus();
+    // The first one that takes it, or sends it on: what had it before may be hidden, disabled or gone.
+    candidates.some(
+      (each) =>
+        each && each !== document.body && each !== floating && (tryFocus(each) || !isLost()),
+    );
   });
 
   const finishClosing = useEffectEvent(() => {
@@ -323,13 +350,37 @@ export const useFloatingInternal = (
     onClosed?.();
   });
 
+  const getFocusBefore = (floating: HTMLElement) =>
+    getActiveElement(floating.ownerDocument) as HTMLElement | null;
+
+  // Before the effects of its content, which may move the focus inside.
+  const prepare = useEffectEvent((floating: HTMLElement) => {
+    focusBeforeOpenRef.current = getFocusBefore(floating);
+  });
+
   const start = useEffectEvent((floating: HTMLElement) => {
-    focusBeforeOpenRef.current = getActiveElement(floating.ownerDocument) as HTMLElement | null;
-    focusWentInsideRef.current = false;
-    aroundRef.current = getShownAround(floating);
+    const active = getFocusBefore(floating);
+    const around = getShownAround(floating);
+
+    if (!containsComposed(floating, active)) {
+      focusBeforeOpenRef.current = active;
+    } else if (around && !containsComposed(around, focusBeforeOpenRef.current)) {
+      // The element around this one opened with it, and had nothing else to focus.
+      focusBeforeOpenRef.current = null;
+    }
+
+    const before = focusBeforeOpenRef.current;
+
+    // Not the body, where the focus is when the browser does not focus a button on click.
+    setOpener(floating, before && before !== floating.ownerDocument.body ? before : trigger);
+    startedRef.current = true;
+    focusWentInsideRef.current = containsComposed(floating, active);
+    aroundRef.current = around;
     // A controlled element may have stayed open after a press outside, or opened again from props.
     closedByOutsidePressRef.current = false;
     announceOpenedRef.current = true;
+    // Under another modal it is inert until then, and cannot take the focus.
+    modal?.activate(floating);
     moveFocusIn(floating);
   });
 
@@ -340,6 +391,7 @@ export const useFloatingInternal = (
     }
 
     if (phase === 'starting') {
+      prepare(element);
       addOpening({ element, start: () => start(element) });
     }
 
@@ -444,12 +496,28 @@ export const useFloatingInternal = (
       dismiss,
       element,
       isDismissable,
+      isOpen,
       isTransient,
       modal: modal !== undefined,
     };
 
     return pushLayer(layer);
   }, [element, open, modal]);
+
+  // Unmounted while open, as `{open && <Dialog open />}` does to close. After the effect that takes
+  // `inert` off the page.
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+
+    return () => {
+      // Not in the extra cleanup of StrictMode, which leaves the element in the document.
+      if (!element.isConnected && startedRef.current) {
+        returnFocus(element);
+      }
+    };
+  }, [element]);
 
   return {
     getFloatingProps: <P extends FloatingUserProps>(user?: P) =>

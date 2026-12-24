@@ -24,7 +24,8 @@ export const DialogTrigger: JarlComponent<DialogTriggerProps> = ({
 
   return useRender<DialogPartRenderProps>(
     render,
-    buttonProps as DialogPartRenderProps,
+    // `false` would undo the `disabled` of the element in `render`.
+    { ...buttonProps, disabled: buttonProps.disabled || undefined } as DialogPartRenderProps,
     (rendered) => <button {...rendered} type={buttonProps.type} />,
   );
 };

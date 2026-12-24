@@ -17,6 +17,7 @@
     margin: auto;
     overflow: auto;
     color: var(--jarl-dialog-color);
+    overflow-wrap: break-word;
     background-color: var(--jarl-dialog-bg);
     border: var(--jarl-dialog-border-width, 1px) solid var(--jarl-dialog-border-color);
     border-radius: var(--jarl-dialog-radius, 0.5rem);
