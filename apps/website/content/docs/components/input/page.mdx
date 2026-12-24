@@ -243,7 +243,7 @@ Show the library's error message as text, link it with `aria-describedby`, and p
 
 ### Disabled
 
-`disabled` sets the native attribute: the field cannot be focused or edited, and its value is not submitted.
+`disabled` sets the native attribute: the field cannot be focused or edited, and its value is not submitted. A field in a `<fieldset disabled>` behaves and looks the same, but it has no `data-disabled`: the browser disables it and React does not see it.
 
 <Example preview={<div className="input-example"><label htmlFor="disabled-company">Company</label><Input defaultValue="Jarl" disabled id="disabled-company" name="company" /></div>}>
 
@@ -335,7 +335,7 @@ The `jarl-input` class gives the textarea the theme's look.
 | State | Selector |
 | --- | --- |
 | Focused | `:focus-visible` on the field; `:has(> .jarl-input:focus-visible)` on the group |
-| Disabled | `[data-disabled]`, also when it is `focusable` |
+| Disabled | `[data-disabled]`, also when it is `focusable`, or `:disabled` in a `<fieldset disabled>` |
 | Read-only | `:read-only`, except when disabled |
 | Invalid | `[data-invalid]` |
 
@@ -466,7 +466,7 @@ Returned props:
 | `.jarl-input` | Always, on the `<input>`. Your `className` is appended after it. |
 | `.jarl-input-group` | On the `<div>` of `InputGroup`. |
 | `.jarl-input-group-addon` | On the `<div>` of `InputGroupAddon`. |
-| `[data-disabled]` | On the field, while disabled, also when it is `focusable`. |
+| `[data-disabled]` | On the field, while disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-invalid]` | On the field, while `invalid` is set. |
 | `:read-only` | On the field, while `readOnly` is set, or disabled and `focusable`. |
 

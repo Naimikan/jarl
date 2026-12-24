@@ -6,6 +6,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@jarl/react/button';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl/react/input';
 
+import { expectSameLook } from './play';
+
 const meta = {
   title: 'Components/Forms/Input',
   component: Input,
@@ -182,5 +184,36 @@ export const GroupHidden: Story = {
     await expect(canvas.getByText('€')).toHaveStyle({ display: 'none' });
     // The field keeps the padding it has without an addon.
     await expect(canvas.getByLabelText('Name')).toHaveStyle({ paddingInlineEnd: '12px' });
+  },
+};
+
+/** The browser disables the controls of a disabled fieldset, and React does not see it. */
+export const InDisabledFieldset: Story = {
+  render: () => (
+    <>
+      <fieldset disabled>
+        <Input aria-label="Alone" defaultValue="Jarl" />
+        <InputGroup data-testid="group">
+          <Input aria-label="Grouped" defaultValue="12" />
+          <InputGroupAddon>€</InputGroupAddon>
+        </InputGroup>
+      </fieldset>
+      <Input aria-label="Alone disabled" defaultValue="Jarl" disabled />
+      <InputGroup data-testid="group-disabled">
+        <Input aria-label="Grouped disabled" defaultValue="12" disabled />
+        <InputGroupAddon>€</InputGroupAddon>
+      </InputGroup>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const [addon, disabledAddon] = canvas.getAllByText('€');
+
+    await expectSameLook(canvas.getByLabelText('Alone'), canvas.getByLabelText('Alone disabled'));
+    await expectSameLook(
+      canvas.getByLabelText('Grouped'),
+      canvas.getByLabelText('Grouped disabled'),
+    );
+    await expectSameLook(canvas.getByTestId('group'), canvas.getByTestId('group-disabled'));
+    await expectSameLook(addon as HTMLElement, disabledAddon as HTMLElement);
   },
 };

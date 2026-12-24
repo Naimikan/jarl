@@ -5,6 +5,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Checkbox, type CheckboxProps, useCheckbox } from '@jarl/react/checkbox';
 
+import { expectSameLook } from './play';
+
 // Only the props this demo needs. The full `CheckboxProps` carries <input>-specific props whose handlers
 // are typed for HTMLInputElement and do not fit a <div>.
 type NonNativeCheckboxProps = Pick<
@@ -143,5 +145,31 @@ export const Hidden: Story = {
     await expect(canvas.getByLabelText('Alone')).toHaveStyle({ display: 'none' });
     // The text too: a press on it would toggle a checkbox nobody sees.
     await expect(canvas.getByText('Labelled')).toHaveStyle({ display: 'none' });
+  },
+};
+
+/** The browser disables the controls of a disabled fieldset, and React does not see it. */
+export const InDisabledFieldset: Story = {
+  render: (args) => (
+    <>
+      <fieldset disabled>
+        <Checkbox {...args} defaultChecked>
+          Gift wrap
+        </Checkbox>
+      </fieldset>
+      <Checkbox defaultChecked disabled>
+        Disabled
+      </Checkbox>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: 'Gift wrap' });
+    const disabled = canvas.getByRole('checkbox', { name: 'Disabled' });
+
+    await expectSameLook(checkbox, disabled);
+    await expectSameLook(
+      checkbox.closest('label') as HTMLElement,
+      disabled.closest('label') as HTMLElement,
+    );
   },
 };

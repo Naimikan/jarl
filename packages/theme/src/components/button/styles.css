@@ -38,14 +38,14 @@
       outline-offset: var(--jarl-button-focus-outline-offset, 4px);
     }
 
-    &[data-disabled] {
+    &:is(:disabled, [data-disabled]) {
       color: var(--jarl-button-disabled-color);
       cursor: not-allowed;
       background-color: var(--jarl-button-disabled-bg);
       border-color: var(--jarl-button-disabled-border-color);
     }
 
-    &:not([data-disabled]) {
+    &:not(:disabled, [data-disabled]) {
       color: var(--jarl-button-color);
       cursor: pointer;
 
@@ -426,7 +426,7 @@
     .jarl-button {
       border-color: ButtonBorder;
 
-      &[data-disabled] {
+      &:is(:disabled, [data-disabled]) {
         color: GrayText;
         border-color: GrayText;
       }

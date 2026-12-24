@@ -239,7 +239,7 @@ The tri-state checkbox in the WAI-ARIA Authoring Practices can also go back to t
 
 </Example>
 
-The input gets `data-disabled`, and the theme grays out the box and the label text.
+The input gets `data-disabled`, and the theme grays out the box and the label text. A checkbox in a `<fieldset disabled>` looks the same through `:disabled`: the browser disables it and React does not see it, so it has no `data-disabled`.
 
 ### Disabled but focusable
 
@@ -462,7 +462,7 @@ A non-native checkbox does not take part in forms: it sends no value and ignores
 | --- | --- | --- |
 | Checked | `:checked` | `[data-state="checked"]` |
 | Indeterminate | `:indeterminate`, or `[data-indeterminate]` | `[data-state="indeterminate"]` |
-| Disabled | `[data-disabled]` | `[data-disabled]` |
+| Disabled | `[data-disabled]`, or `:disabled` in a `<fieldset disabled>` | `[data-disabled]` |
 | Invalid | `[data-invalid]` | `[data-invalid]` |
 
 A native input has no `data-state`: the browser already knows its state, including after `form.reset()`, which a copy in a `data-*` attribute would miss. Style `:checked` and `:indeterminate`, or `:has(.jarl-checkbox:checked)` on a container.
@@ -642,7 +642,7 @@ Returned props:
 | `:checked`, `:indeterminate` | Native input, checked or mixed. |
 | `[data-indeterminate]` | Native input, while the `indeterminate` prop is `true`. Present in the server-rendered HTML, before `:indeterminate` can match. |
 | `[data-state]` | Only with `useCheckbox({ nativeInput: false })`: `checked`, `unchecked` or `indeterminate`. |
-| `[data-disabled]` | Disabled, also when it is `focusable`. |
+| `[data-disabled]` | Disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-invalid]` | `invalid` is set. |
 
 Any other `data-*` attribute you pass is forwarded to the `<input>` untouched.

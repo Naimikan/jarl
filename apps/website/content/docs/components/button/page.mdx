@@ -97,7 +97,9 @@ Unlike a plain `<button>`, `type` defaults to `"button"`, so a `Button` inside a
 
 </Example>
 
-The button also gets `data-disabled`, which the theme uses to give it text with less contrast on a muted fill: gray, or the same shades of its own color with `data-color`. Style that attribute rather than `:disabled`, because it is also present on focusable disabled buttons.
+The button also gets `data-disabled`, which the theme uses to give it text with less contrast on a muted fill: gray, or the same shades of its own color with `data-color`. Style it as well as `:disabled`: a focusable disabled button only has the attribute.
+
+In a `<fieldset disabled>`, the browser disables the button and React does not see it, so there is no `data-disabled`. The theme styles `:disabled` too, and the button looks disabled. A non-native button is not a form control: a fieldset does not disable it.
 
 A disabled `ghost` button has no fill or border to lose, so only its text, with less contrast, tells it apart. When that matters, use `outline` or `solid`, or keep it [focusable](#disabled-but-focusable) next to a hint that says why it is unavailable.
 
@@ -351,7 +353,7 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
+Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]` and `:disabled`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
 
 ## Accessibility
 
@@ -447,7 +449,7 @@ Returned props:
 | Selector | When |
 | --- | --- |
 | `.jarl-button` | Always, on the root element. Your `className` is appended after it. |
-| `[data-disabled]` | The button is disabled, also when it is `focusable`. |
+| `[data-disabled]` | The button is disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-active]` | Pressed with the keyboard. Only on non-native elements using `useButton`; native buttons use `:active`. |
 | `[data-color]`, `[data-variant]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
 

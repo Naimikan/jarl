@@ -84,9 +84,10 @@
 
   @media (hover: hover) {
     :is(.jarl-input:hover, .jarl-input-group:hover):not(
+      :disabled,
       [data-disabled],
       [data-invalid],
-      :has(.jarl-input[data-disabled], .jarl-input[data-invalid])
+      :has(.jarl-input:is(:disabled, [data-disabled]), .jarl-input[data-invalid])
     ) {
       border-color: var(--jarl-input-hover-border-color);
     }
@@ -105,8 +106,8 @@
   }
 
   /* After invalid, so a disabled field looks disabled even when it is also invalid. */
-  .jarl-input[data-disabled],
-  .jarl-input-group:has(> .jarl-input[data-disabled]) {
+  .jarl-input:is(:disabled, [data-disabled]),
+  .jarl-input-group:has(> .jarl-input:is(:disabled, [data-disabled])) {
     color: var(--jarl-input-disabled-color);
     cursor: not-allowed;
     background-color: var(--jarl-input-disabled-bg);
@@ -118,8 +119,8 @@
   }
 
   /* A disabled field that stays focusable is read-only too: it keeps the disabled look. */
-  .jarl-input:read-only:not([data-disabled]),
-  .jarl-input-group:has(> .jarl-input:read-only:not([data-disabled])) {
+  .jarl-input:read-only:not(:disabled, [data-disabled]),
+  .jarl-input-group:has(> .jarl-input:read-only:not(:disabled, [data-disabled])) {
     background-color: var(--jarl-input-readonly-bg);
   }
 

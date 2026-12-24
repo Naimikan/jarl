@@ -13,6 +13,15 @@ export const expectVisible = async (element: HTMLElement) => {
   return element;
 };
 
+/** Checks that an element looks like another one: its colors, its border and its cursor. */
+export const expectSameLook = async (element: Element, reference: Element) => {
+  const { backgroundColor, borderTopColor, color, cursor } = getComputedStyle(reference);
+
+  await waitFor(() =>
+    expect(element).toHaveStyle({ backgroundColor, borderTopColor, color, cursor }),
+  );
+};
+
 /**
  * Opens a dialog from its trigger with the keyboard, checks that focus moves into it, that Escape closes
  * it and gives focus back to the trigger, and opens it again so the story's axe check sees it open.

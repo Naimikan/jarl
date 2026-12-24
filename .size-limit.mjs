@@ -30,7 +30,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '5.35 kB',
+    limit: '5.6 kB',
     rolldown: false,
   },
   {
