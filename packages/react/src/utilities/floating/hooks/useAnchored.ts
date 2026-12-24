@@ -208,8 +208,24 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
   };
 
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
+  // An element that is only rendered while it is open leaves the document without a `pointerleave` or a
+  // `blur`: what is left is the pointer or the focus on the trigger.
+  const forgetRemovedElement = useEffectEvent(() => {
+    if (trigger && element && !element.isConnected) {
+      hoveredRef.current &&= trigger.matches(':hover');
+      focusedRef.current &&= containsComposed(trigger, getActiveElement(trigger.ownerDocument));
+    }
+  });
+
   // However it closed, from its props and `disabled` too.
   useLayoutEffect(() => {
+    if (!open) {
+      forgetRemovedElement();
+    }
+
     suppressedRef.current = !open && (hoveredRef.current || focusedRef.current);
     // Not on mount, when nothing has closed.
     returningFocusRef.current = !open && wasOpenRef.current;
@@ -232,8 +248,6 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     returningFocusRef.current = false;
   }, [open]);
 
-  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
-  const [element, setElement] = useState<HTMLElement | null>(null);
   const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
   const [composeElementRef] = useState(() => createRefComposer(setElement));
 

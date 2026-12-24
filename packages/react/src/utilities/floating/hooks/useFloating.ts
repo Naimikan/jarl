@@ -140,6 +140,8 @@ export const useFloatingInternal = (
   }
 
   const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+  // The popover around this one, which cannot be found once the element has left the document.
+  const aroundRef = useRef<HTMLElement | undefined>(undefined);
   // Whether focus went inside since it opened: the browser may move it out once the element is inert,
   // before the hook gets to return it.
   const focusWentInsideRef = useRef(false);
@@ -305,7 +307,11 @@ export const useFloatingInternal = (
         : null;
     const target =
       requested ??
-      (hasPrevious ? previous : wentInside ? (trigger ?? getShownAround(floating)) : null);
+      (hasPrevious
+        ? previous
+        : wentInside
+          ? (trigger ?? getShownAround(floating) ?? aroundRef.current)
+          : null);
 
     focusWentInsideRef.current = false;
 
@@ -320,6 +326,7 @@ export const useFloatingInternal = (
   const start = useEffectEvent((floating: HTMLElement) => {
     focusBeforeOpenRef.current = getActiveElement(floating.ownerDocument) as HTMLElement | null;
     focusWentInsideRef.current = false;
+    aroundRef.current = getShownAround(floating);
     // A controlled element may have stayed open after a press outside, or opened again from props.
     closedByOutsidePressRef.current = false;
     announceOpenedRef.current = true;
@@ -336,7 +343,8 @@ export const useFloatingInternal = (
       addOpening({ element, start: () => start(element) });
     }
 
-    if (typeof element.showPopover !== 'function') {
+    // An element that is only rendered while it is open has left the document when it closes.
+    if (typeof element.showPopover !== 'function' || !element.isConnected) {
       return;
     }
 
@@ -351,6 +359,11 @@ export const useFloatingInternal = (
 
   useEffect(() => {
     if (!element) {
+      // Gone before it finished closing, so it has no animations to wait for.
+      if (phase === 'ending') {
+        finishClosing();
+      }
+
       return;
     }
 

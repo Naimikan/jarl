@@ -26,7 +26,7 @@ export default [
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '10.65 kB'),
+  react('@jarl/react: everything', 'index.js', '10.75 kB'),
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',

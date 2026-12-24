@@ -137,6 +137,26 @@ const ParentAndChild = ({
   );
 };
 
+// Rendered only while it is open, so it leaves the document as soon as it closes.
+const OnlyWhileOpen = (props: UseFloatingProps) => {
+  const { open, setOpen, getFloatingProps } = useFloating({ initialFocus: 'first', ...props });
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)} type="button">
+        Toggle a
+      </button>
+      {open ? (
+        <div data-testid="a" {...getFloatingProps()}>
+          <button onClick={() => setOpen(false)} type="button">
+            Close a
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
 // Opens with initialFocus, but has nothing inside to focus.
 const Empty = () => {
   const { setOpen, getFloatingProps } = useFloating({ initialFocus: 'first' });
@@ -394,6 +414,29 @@ describe('useFloating', () => {
     render(<Floating id="menu" label="a" />);
 
     expect(screen.getByTestId('a').id).toBe('menu');
+  });
+
+  it('closes an element that is only rendered while it is open, and opens it again', async () => {
+    const onClosed = vi.fn();
+
+    render(<OnlyWhileOpen lockScroll onClosed={onClosed} />);
+
+    const button = screen.getByText('Toggle a');
+
+    for (const times of [1, 2]) {
+      act(() => button.focus());
+      await act(async () => fireEvent.click(button));
+
+      expect(isShown('a')).toBe(true);
+      expect(document.activeElement).toBe(screen.getByText('Close a'));
+
+      await act(async () => fireEvent.click(screen.getByText('Close a')));
+
+      expect(screen.queryByTestId('a')).toBeNull();
+      expect(document.activeElement).toBe(button);
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(onClosed).toHaveBeenCalledTimes(times);
+    }
   });
 
   it('shows the popover when it opens and hides it once closed', async () => {

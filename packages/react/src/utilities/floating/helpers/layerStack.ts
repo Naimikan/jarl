@@ -365,8 +365,12 @@ const dropNextClick = (document: Document, modals: Element[]): void => {
   const onClick = (event: MouseEvent) => {
     stop();
 
+    // One that is only rendered while it is open leaves the document with the attribute as it was.
+    const isClosed = (modal: Element) =>
+      !modal.isConnected || modal.getAttribute('data-state') !== 'open';
+
     // A click from the keyboard (`detail` 0) is not the one the press makes.
-    if (event.detail > 0 && modals.some((modal) => modal.getAttribute('data-state') !== 'open')) {
+    if (event.detail > 0 && modals.some(isClosed)) {
       event.preventDefault();
       event.stopPropagation();
     }

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/components/button/components/Button';
@@ -24,6 +24,49 @@ const Example = ({ defaultOpen = false }: { defaultOpen?: boolean }) => (
     </DialogContent>
   </Dialog>
 );
+
+const OnlyWhileOpen = ({ onClosed }: { onClosed: () => void }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog onClosed={onClosed} onOpenChange={setOpen} open={open}>
+        <DialogTrigger>Delete</DialogTrigger>
+        {open ? (
+          <DialogContent aria-label="Delete" data-testid="content">
+            <DialogClose>Cancel</DialogClose>
+          </DialogContent>
+        ) : null}
+      </Dialog>
+      <p>The page</p>
+    </>
+  );
+};
+
+// The button that opens the inner dialog goes away with it, and that dialog has no trigger.
+const OpenerGoesAway = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog>
+      <DialogTrigger>Settings</DialogTrigger>
+      <DialogContent aria-label="Settings" data-testid="content">
+        {open ? null : (
+          <button onClick={() => setOpen(true)} type="button">
+            Reset
+          </button>
+        )}
+        <Dialog onOpenChange={setOpen} open={open}>
+          {open ? (
+            <DialogContent aria-label="Reset">
+              <DialogClose>Cancel</DialogClose>
+            </DialogContent>
+          ) : null}
+        </Dialog>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 const content = () => screen.getByTestId('content');
 
@@ -51,6 +94,67 @@ describe('Dialog', () => {
 
     fireEvent.click(screen.getByText('Cancel'));
     expect(content().dataset.state).toBe('closed');
+  });
+
+  it('gives the page and the focus back when the content is only rendered while it is open', async () => {
+    const onClosed = vi.fn();
+
+    render(<OnlyWhileOpen onClosed={onClosed} />);
+
+    const trigger = screen.getByText('Delete');
+
+    act(() => trigger.focus());
+    await act(async () => fireEvent.click(trigger));
+
+    expect(screen.getByText('The page').inert).toBe(true);
+
+    await act(async () => fireEvent.click(screen.getByText('Cancel')));
+
+    expect(screen.queryByTestId('content')).toBeNull();
+    expect(screen.getByText('The page').inert).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the focus to the dialog around it when what opened it is gone', async () => {
+    render(<OpenerGoesAway />);
+
+    await act(async () => fireEvent.click(screen.getByText('Settings')));
+
+    const reset = screen.getByText('Reset');
+
+    act(() => reset.focus());
+    await act(async () => fireEvent.click(reset));
+
+    expect(document.activeElement).toBe(screen.getByText('Cancel'));
+
+    await act(async () => fireEvent.click(screen.getByText('Cancel')));
+
+    expect(document.activeElement).toBe(content());
+  });
+
+  it('keeps the tap that closes it from the page when it is only rendered while it is open', async () => {
+    const onPageClick = vi.fn();
+
+    render(
+      <>
+        <button onClick={onPageClick} type="button">
+          Page
+        </button>
+        <OnlyWhileOpen onClosed={() => {}} />
+      </>,
+    );
+
+    const page = screen.getByText('Page');
+
+    await act(async () => fireEvent.click(screen.getByText('Delete')));
+    // On touch, `click` comes after `pointerup`, once the page is no longer inert.
+    fireEvent.pointerDown(page, { pointerType: 'touch' });
+    fireEvent.pointerUp(page, { pointerType: 'touch' });
+    fireEvent.click(page, { detail: 1 });
+
+    expect(screen.queryByTestId('content')).toBeNull();
+    expect(onPageClick).not.toHaveBeenCalled();
   });
 
   it('names and describes the dialog with its title and description', () => {

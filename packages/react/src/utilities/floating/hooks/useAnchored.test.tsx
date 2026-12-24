@@ -44,6 +44,20 @@ const Anchored = ({ label = 'a', ...props }: UseAnchoredProps & { label?: string
   );
 };
 
+// Rendered only while it is open, so it leaves the document as soon as it closes.
+const OnlyWhileOpen = (props: UseAnchoredProps) => {
+  const { open, getFloatingProps, getTriggerProps } = useAnchored(props);
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Trigger a
+      </button>
+      {open ? <div data-testid="a" {...getFloatingProps()} /> : null}
+    </>
+  );
+};
+
 // Shows the props the hook returns: happy-dom drops the CSS properties it does not know.
 const Probe = (props: UseAnchoredProps) => {
   const { getFloatingProps, getTriggerProps } = useAnchored(props);
@@ -323,6 +337,41 @@ describe('useAnchored', () => {
       expect(state()).toBe('closed');
       expect(document.activeElement).toBe(trigger());
     });
+  });
+
+  it('closes an element that is only rendered while it is open', async () => {
+    const onClosed = vi.fn();
+
+    render(<OnlyWhileOpen onClosed={onClosed} openOn="click" />);
+
+    const trigger = screen.getByText('Trigger a');
+
+    await act(async () => fireEvent.click(trigger));
+
+    expect(screen.getByTestId('a').matches(':popover-open')).toBe(true);
+
+    await act(async () => fireEvent.click(trigger));
+
+    expect(screen.queryByTestId('a')).toBeNull();
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  // The browser sends no `pointerleave` from an element that leaves the document.
+  it('opens again after an element that is only rendered while open closes under the pointer', async () => {
+    render(<OnlyWhileOpen openOn={['hover', 'focus']} />);
+
+    const trigger = screen.getByText('Trigger a');
+
+    await act(async () => fireEvent.pointerEnter(trigger, { pointerType: 'mouse' }));
+    fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
+    fireEvent.pointerEnter(screen.getByTestId('a'), { pointerType: 'mouse' });
+    await act(async () => fireEvent.keyDown(document.body, { key: 'Escape' }));
+
+    expect(screen.queryByTestId('a')).toBeNull();
+
+    await act(async () => trigger.focus());
+
+    expect(screen.getByTestId('a').dataset.state).toBe('open');
   });
 
   it('closes when the trigger leaves the view with focus inside, in a shadow root', () => {
