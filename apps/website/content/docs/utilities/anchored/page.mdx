@@ -223,7 +223,9 @@ The arrow points near the edge of the trigger, not at a spot measured on it: giv
 
 ### Matching the trigger width
 
-`matchTriggerWidth` makes the element as wide as the trigger, as a list of options under a field usually is.
+`matchTriggerWidth` makes the element as wide as the trigger, as a list of options under a field usually is. Its padding and border are part of that width: the hook sets `box-sizing: border-box` inline, so they also count in a `height` or `max-height` you set.
+
+When the trigger can be narrower than the content, give the element a `min-width` in your CSS, such as `min-width: min(12rem, 100vw)`.
 
 ```tsx
 const { getFloatingProps, getTriggerProps } = useAnchored({ matchTriggerWidth: true, openOn: 'click' });
