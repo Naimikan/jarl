@@ -71,6 +71,8 @@
 
 .demo__modes {
   display: flex;
+  /* The demo cuts off what does not fit: at 320px, or with larger text. */
+  flex-wrap: wrap;
   gap: 0.25rem;
   min-inline-size: 0;
   padding: 0;
@@ -85,6 +87,10 @@
   padding-block: 0.625rem;
   font-size: 0.875rem;
   box-shadow: inset 0 -2px 0 transparent;
+
+  @media (max-width: 22.5rem) {
+    --jarl-button-px: 0.5rem;
+  }
 
   &[aria-pressed="true"] {
     --jarl-button-ink: var(--site-text-strong);

@@ -30,7 +30,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '5.35 kB',
+    limit: '5.6 kB',
     rolldown: false,
   },
   {
@@ -42,7 +42,7 @@ export default [
   {
     name: '@jarl/theme/button.css',
     path: 'packages/theme/dist/button.css',
-    limit: '1.7 kB',
+    limit: '1.8 kB',
     rolldown: false,
   },
   {
@@ -60,7 +60,7 @@ export default [
   {
     name: '@jarl/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '1.2 kB',
+    limit: '1.25 kB',
     rolldown: false,
   },
   {

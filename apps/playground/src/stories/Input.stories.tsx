@@ -29,6 +29,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+/** The buttons wrap inside the group, which would cut off what does not fit. */
+export const AddonWithLongButtons: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: 288 }}>
+      <InputGroup>
+        <Input {...args} />
+        <InputGroupAddon>
+          <Button>Apply the coupon to the whole order</Button>
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup>
+        <Input {...args} />
+        <InputGroupAddon>
+          <Button>Apply coupon</Button>
+          <Button>Remove coupon</Button>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const button of canvas.getAllByRole('button')) {
+      const group = button.closest('.jarl-input-group') as HTMLElement;
+
+      await expect(button.getBoundingClientRect().right).toBeLessThan(
+        group.getBoundingClientRect().right,
+      );
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+    }
+  },
+};
+
 export const WithLabel: Story = {
   args: { 'aria-label': undefined, id: 'story-email', type: 'email', autoComplete: 'email' },
   render: (args) => (

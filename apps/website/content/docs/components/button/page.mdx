@@ -243,6 +243,12 @@ const ClickableCard = ({ children, disabled, onClick }) => {
 | `data-variant` | `solid`, `outline`, `ghost` | Neutral button, or `solid` when there is a `data-color` |
 | `data-color` | `gray`, `blue`, `cyan`, `red`, `orange`, `green`, `purple`, `pink`, `yellow` | Neutral palette |
 
+A text with no room for one line wraps, and the button grows in height. Three things to know:
+
+- A button in a flex row keeps its size, so let the row wrap (`flex-wrap: wrap`) when it can run out of room.
+- In a table cell, or in an element that shrinks around it, a short button can wrap too, to leave room for the text next to it. Set `white-space: nowrap` on it to keep it in one line.
+- The button lays out its children in a row. Put a text with markup inside, such as a `<strong>`, in a `<span>`, so it wraps as one text.
+
 ### Variants
 
 The variant sets how much emphasis the button has. Use `solid` for the main action of a view (one per view is a good rule), `outline` for secondary actions and `ghost` for low-emphasis actions such as toolbar buttons.
@@ -387,6 +393,7 @@ Jarl's CI checks these ratios on every change, so a palette below them cannot sh
 | 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. WCAG exempts disabled controls, but the theme keeps their text legible: a disabled button takes its own colors, with less contrast, instead of being faded with opacity: `--jarl-color-text-disabled` without a color, and the same shades of its own color with `data-color`. |
 | 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, at least 3:1 against the page. |
+| 1.4.10 Reflow | A long text wraps instead of running out of a 320px screen. A single word wider than the screen does not, and a flex row of buttons has to wrap (see [Theming](#theming)). |
 | 2.5.8 Target Size (Minimum), 2.5.5 Target Size (Enhanced) | At least `1.5rem` (24 CSS pixels at the default font size). When the primary pointer is touch (`pointer: coarse`), at least `2.75rem` (44 pixels, level AAA). Both grow with the browser's font size and never drop below 24 and 44 pixels. |
 | Touch | A double tap on a button does not zoom the page (`touch-action: manipulation`). The browser's tap highlight is hidden, because the pressed state (`:active`) already shows the tap. |
 | Forced colors (Windows High Contrast) | Borders stay visible, disabled buttons use `GrayText` and the focus ring uses `Highlight`. |
@@ -404,6 +411,7 @@ Contrast depends on what is behind the button: the numbers assume `--jarl-color-
 
 - `nativeButton` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders a button that cannot be focused, and `false` on a `<button>` adds a redundant `role` and handlers. There is no development-only warning yet.
 - Variants and colors need a stylesheet: `data-variant` and `data-color` do nothing without `@jarl/theme` or CSS of your own.
+- With `@jarl/theme`, a single word wider than the screen does not break. Set `overflow-wrap: anywhere` on a button that may get one.
 - There is no loading prop. Compose it with `disabled`, `focusable` and `aria-labelledby` as shown in [Loading state](#loading-state).
 
 ## API reference
