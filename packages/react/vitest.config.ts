@@ -1,7 +1,8 @@
 import { globSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, mergeConfig } from 'vitest/config';
+import { playwright } from '@vitest/browser-playwright';
+import { configDefaults, defineConfig, defineProject, mergeConfig } from 'vitest/config';
 
 import { reactConfig } from '@jarl/vitest-config';
 
@@ -15,7 +16,46 @@ const themeStyles = Object.fromEntries(
   ]),
 );
 
-export default mergeConfig(
-  reactConfig,
-  defineConfig({ test: { provide: { themeStyles }, setupFiles: ['./vitest.setup.ts'] } }),
-);
+const BROWSER_TESTS = 'src/**/*.browser.test.tsx';
+
+export default defineConfig({
+  test: {
+    coverage: reactConfig.test?.coverage,
+    projects: [
+      mergeConfig(
+        reactConfig,
+        defineProject({
+          test: {
+            name: 'unit',
+            exclude: [...configDefaults.exclude, BROWSER_TESTS],
+            provide: { themeStyles },
+            setupFiles: ['./vitest.setup.ts'],
+          },
+        }),
+      ),
+      // What happy-dom does not have: layout, the top layer, and real keys, mouse and touch.
+      {
+        plugins: reactConfig.plugins,
+        resolve: reactConfig.resolve,
+        test: {
+          name: 'browser',
+          include: [BROWSER_TESTS],
+          globals: true,
+          setupFiles: ['./vitest.setup.ts', './vitest.browser.setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            screenshotFailures: false,
+            viewport: { width: 800, height: 600 },
+            provider: playwright({
+              contextOptions: { hasTouch: true },
+              // Headless Chromium hides the scrollbars, whose room `lockScroll` has to keep.
+              launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+            }),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+    ],
+  },
+});

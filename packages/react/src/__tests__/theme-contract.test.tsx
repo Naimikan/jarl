@@ -2,12 +2,12 @@ import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, inject, it } from 'vitest';
 import type { ReactElement } from 'react';
 
-import { Button, useButton } from './components/button';
-import { Checkbox, useCheckbox } from './components/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
-import { Input, InputGroup, InputGroupAddon, useInput } from './components/input';
-import { InputNumber, InputNumberDecrement, InputNumberIncrement } from './components/input-number';
-import { stubPopoverApi } from './utilities/floating/hooks/popover.test-utils';
+import { Button, useButton } from '@/components/button';
+import { Checkbox, useCheckbox } from '@/components/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
+import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
+import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 stubPopoverApi();
 

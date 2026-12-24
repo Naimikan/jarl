@@ -41,8 +41,9 @@ pnpm workspace with Turborepo.
 
 - Build the packages: `pnpm devbuild` (`pnpm build` also builds the website and the examples)
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint` (`pnpm lint:fix` applies the fixes) and
-  `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`. The
-  playground's tests need Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
+  `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`,
+  and only its happy-dom tests with `--project unit`. The rest of its tests and the playground's need
+  Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
 - The website's tests: `pnpm test:website`, which builds it first. `pnpm test` leaves them out
 - Published packages (publint and attw): `pnpm turbo run check:package`
 - Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
@@ -98,9 +99,10 @@ stacking), even though the docs advise against them.
   you discard and why.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
   The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
-  the first three, but `userEvent` simulates the keyboard and the pointer: check real Tab, hover and touch
-  by hand. When no test in the repo can see the bug, the pull request says so and how the fix
-  was checked. A reviewer's finding that a test can catch gets one too.
+  the first three, but their `userEvent` simulates the keyboard and the pointer. The browser tests of
+  `@jarl/react` (`<Name>.browser.test.tsx`) send real Tab, mouse and touch, with no theme; what has none
+  yet is checked by hand, hover included. When no test in the repo can see the bug, the pull request says
+  so and how the fix was checked. A reviewer's finding that a test can catch gets one too.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.

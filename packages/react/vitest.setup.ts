@@ -1,4 +1,3 @@
-import { format } from 'node:util';
 import { configure } from '@testing-library/react';
 import { afterAll, beforeEach } from 'vitest';
 
@@ -11,7 +10,11 @@ configure({ reactStrictMode: true });
 const logError = console.error;
 const errors: Error[] = [];
 
-const reportError = (...args: unknown[]) => {
+// `format` of `node:util` does not exist in the browser tests.
+const format = (message: unknown, ...values: unknown[]) =>
+  [String(message).replace(/%s/g, () => String(values.shift())), ...values].join(' ');
+
+const reportError = (...args: [unknown?, ...unknown[]]) => {
   errors.push(new Error(`console.error in a test: ${format(...args)}`));
   logError(...args);
 };

@@ -53,8 +53,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # For the playground's story tests (every story, in light and dark mode, with axe) and the website's
-      # tests (every page of the build: width, axe and focus). The catalog keeps both on one version.
+      # For the browser tests of @jarl/react, the playground's story tests (every story, in light and dark
+      # mode, with axe) and the website's tests (every page of the build: width, axe and focus). The
+      # catalog keeps them all on one version.
       - name: Install Chromium
         run: pnpm --filter @jarl/playground exec playwright install --with-deps chromium
 

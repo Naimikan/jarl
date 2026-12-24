@@ -4,23 +4,23 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
-import { Button, useButton } from './components/button';
-import { Checkbox, useCheckbox } from './components/checkbox';
+import { Button, useButton } from '@/components/button';
+import { Checkbox, useCheckbox } from '@/components/checkbox';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   useDialog,
-} from './components/dialog';
-import { Input, InputGroup, InputGroupAddon, useInput } from './components/input';
+} from '@/components/dialog';
+import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import {
   InputNumber,
   InputNumberDecrement,
   InputNumberIncrement,
   useInputNumber,
-} from './components/input-number';
-import { useAnchored, useFloating } from './utilities/floating';
+} from '@/components/input-number';
+import { useAnchored, useFloating } from '@/utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 
@@ -145,7 +145,7 @@ describe('server rendering', () => {
 
   it('imports every entry point without a DOM', async () => {
     // The root entry re-exports every other one in package.json.
-    const entry = await import('./index');
+    const entry = await import('@/index');
 
     expect(Object.keys(entry).length).toBeGreaterThan(0);
   });

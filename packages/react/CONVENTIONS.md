@@ -144,7 +144,8 @@ Button: Only activate on Space key up when the key went down on the same element
 
 Many bugs were in a state nobody had looked at. List the ones that apply before writing the code. Value,
 Content, Place and the disabled states each have a story, or a control in one; the rest is checked on those
-stories, in a browser. What happy-dom can see also gets a test. A story with something to open opens it in
+stories, in a browser. What happy-dom can see also gets a test, and what needs real Tab, mouse or touch, a
+browser test (`<Name>.browser.test.tsx`, as in Dialog). A story with something to open opens it in
 its `play` function, so the story tests check it with axe.
 
 - **Interaction**: hover, keyboard focus (the whole ring shows), pressed, disabled, disabled and `focusable`
@@ -163,7 +164,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
-- [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx`, and its entry in `.size-limit.mjs`
+- [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
 - [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] Every other place that lists or names components: the home page, the Theme docs page, the READMEs. After a rename, nothing still uses the old name
