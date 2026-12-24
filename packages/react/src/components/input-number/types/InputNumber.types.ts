@@ -17,8 +17,8 @@ export type InputNumberChangeReason =
   /** The user typed in the field. */
   | 'input'
   /**
-   * Arrow keys, Page Up, Page Down, Home or End, or Enter when it brought the value within `min` and
-   * `max`.
+   * Arrow keys, Page Up, Page Down, Home or End, or Enter when it rounded the value to the `format` or
+   * brought it within `min` and `max`.
    */
   | 'keyboard'
   /** `InputNumberIncrement`, or `increment()` from the hook. */
@@ -27,7 +27,7 @@ export type InputNumberChangeReason =
   | 'decrement'
   /** The mouse wheel, with `enableWheelChange`. */
   | 'wheel'
-  /** The field lost focus and the value was brought within `min` and `max`. */
+  /** The field lost focus and the value was rounded to the `format` or brought within the limits. */
   | 'blur'
   /** The form was reset. */
   | 'reset';
@@ -73,7 +73,8 @@ export interface UseInputNumberProps {
    * How the value is shown while the field does not have focus, with the options of
    * `Intl.NumberFormat` (`{ style: 'currency', currency: 'EUR' }`), in the field's `locale`. While
    * editing, the plain number is shown, without grouping; a percentage is edited as the number it
-   * shows (15 for 0.15). The formatted text is also the `aria-valuetext`.
+   * shows (15 for 0.15). A typed number is rounded to the decimals the format shows, or to those of
+   * `step`, `min` and `max` when they have more. The formatted text is also the `aria-valuetext`.
    */
   format?: Intl.NumberFormatOptions;
   /** The `id` of the visible field. A generated one is used without it. */
@@ -111,7 +112,7 @@ export interface UseInputNumberProps {
    * (`1234.5`), not to the visible field, which may show it formatted.
    */
   name?: string;
-  /** Called when the field loses focus, before the value is brought within `min` and `max`. */
+  /** Called when the field loses focus, before the value is rounded and brought within the limits. */
   onBlur?: FocusEventHandler<HTMLInputElement>;
   /** The native `change` event of the visible field, with its text. Not called while `disabled`. */
   onChange?: ChangeEventHandler<HTMLInputElement>;

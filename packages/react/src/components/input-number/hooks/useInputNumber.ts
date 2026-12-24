@@ -44,6 +44,12 @@ const WHEEL_PAUSE = 200;
 // A pattern that no text matches: the browser stops the form, with a message in the user's language.
 const NEVER_MATCHES = '(?!)';
 
+// Not in the types of the ES version the package targets.
+interface RoundingOptions {
+  roundingIncrement?: number | undefined;
+  roundingMode?: string | undefined;
+}
+
 const subscribeToNothing = () => () => {};
 
 // The locale of the server's HTML when `locale` is not set, so the first render in the browser
@@ -248,6 +254,42 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   };
 
   /**
+   * Rounds a typed number to the decimals the format shows, so the form gets what the user sees. Not
+   * with a format that shortens the number (`1.2K`), and never below the precision of `step`.
+   */
+  const roundToFormat = (number: number) => {
+    if (!formatter) {
+      return number;
+    }
+
+    const {
+      maximumFractionDigits = 0,
+      maximumSignificantDigits,
+      notation,
+      roundingIncrement,
+      roundingMode,
+    } = formatter.resolvedOptions() as Intl.ResolvedNumberFormatOptions & RoundingOptions;
+
+    if (notation !== 'standard' || maximumSignificantDigits !== undefined) {
+      return number;
+    }
+
+    const formatDigits = maximumFractionDigits + (percent ? 2 : 0);
+    const digits = Math.min(Math.max(precision, formatDigits), 100);
+    const options: Intl.NumberFormatOptions & RoundingOptions = {
+      useGrouping: false,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      roundingMode,
+      // It counts in the last decimal of the format.
+      roundingIncrement: digits === formatDigits ? roundingIncrement : undefined,
+    };
+
+    // `Intl` rounds as the format does: `toFixed` turns 1.005 into 1.00. `|| 0` avoids -0.
+    return Number(new Intl.NumberFormat('en-US', options).format(number)) || 0;
+  };
+
+  /**
    * One `step` up or down moves to the next value of the grid `min + n * step`, as
    * `<input type="number">` does: from 3, with `min` 0 and `step` 2, up is 4. A `largeStep` adds
    * as is.
@@ -281,7 +323,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       next = base + target * step;
     }
 
-    setTo(clamp(round(next, digits), min, max), reason, event);
+    next = round(next, digits);
+
+    // Page Up and Page Down keep the decimals of the number they start from, which may be too many.
+    setTo(clamp(typed === null ? next : roundToFormat(next), min, max), reason, event);
   };
 
   const canIncrement = !locked && (value === null || value < max);
@@ -391,7 +436,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     // the one of before.
     const parsed = requestedRef.current ? requestedRef.current.value : readText(typed);
 
-    commit(parsed === null ? null : clamp(parsed, min, max), reason, event);
+    commit(parsed === null ? null : clamp(roundToFormat(parsed), min, max), reason, event);
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {

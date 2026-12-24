@@ -721,6 +721,134 @@ describe('InputNumber', () => {
       expect(getField().value).toBe('€1,234.50');
     });
 
+    describe('rounding', () => {
+      const euros = { style: 'currency', currency: 'EUR' } as const;
+      // These options are not in the types of the ES version the package targets.
+      const rounding = (options: object): Intl.NumberFormatOptions => ({ ...euros, ...options });
+      const enter = (text: string, props: Partial<InputNumberProps>) => {
+        const onValueChange = vi.fn();
+        const { container, unmount } = render(
+          <InputNumber
+            aria-label="Price"
+            locale="en-US"
+            name="price"
+            onValueChange={onValueChange}
+            {...props}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        type(text);
+        fireEvent.blur(getField());
+
+        const shown = getField().value;
+        const submitted = container.querySelector<HTMLInputElement>('[name="price"]')?.value;
+
+        unmount();
+
+        return { onValueChange, shown, submitted };
+      };
+
+      it('rounds a typed number to what the format shows, on blur', () => {
+        const { onValueChange, shown, submitted } = enter('1.239', { format: euros, step: 0.01 });
+
+        expect(shown).toBe('€1.24');
+        expect(submitted).toBe('1.24');
+        expect(onValueChange).toHaveBeenLastCalledWith(
+          1.24,
+          expect.objectContaining({ reason: 'blur' }),
+        );
+      });
+
+      it.each<[string, Partial<InputNumberProps>, string, string]>([
+        // The formatter rounds the decimal number, not its binary one, which is a bit under.
+        ['1.005', { format: euros }, '€1.01', '1.01'],
+        ['-0.001', { format: euros }, '€0.00', '0'],
+        ['12.5', { format: { style: 'currency', currency: 'JPY' } }, '¥13', '13'],
+        ['12.34', { format: { style: 'percent' }, step: 0.01 }, '12%', '0.12'],
+        ['1.26', { format: { maximumFractionDigits: 1 } }, '1.3', '1.3'],
+        // The format decides how to round.
+        ['1.239', { format: rounding({ roundingMode: 'trunc' }) }, '€1.23', '1.23'],
+        ['1.231', { format: rounding({ roundingMode: 'ceil' }) }, '€1.24', '1.24'],
+        ['1.23', { format: rounding({ roundingIncrement: 5 }) }, '€1.25', '1.25'],
+        // The limits still win.
+        ['9.999', { format: euros, max: 9.99 }, '€9.99', '9.99'],
+      ])('rounds %s with %o', (text, props, shown, submitted) => {
+        expect(enter(text, props)).toMatchObject({ shown, submitted });
+      });
+
+      it.each<[string, Partial<InputNumberProps>, string]>([
+        ['1.239', { step: 0.01 }, '1.239'],
+        ['1.239', { format: euros, step: 0.001 }, '1.239'],
+        ['1234', { format: { notation: 'compact' } }, '1234'],
+        ['1234', { format: { maximumSignificantDigits: 2 } }, '1234'],
+      ])('keeps every digit of %s with %o', (text, props, submitted) => {
+        expect(enter(text, props).submitted).toBe(submitted);
+      });
+
+      it('rounds on Enter, before the form is submitted', () => {
+        const onValueChange = vi.fn();
+
+        render(
+          <InputNumber
+            aria-label="Price"
+            format={euros}
+            locale="en-US"
+            onValueChange={onValueChange}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        type('1.239');
+        fireEvent.keyDown(getField(), { key: 'Enter' });
+
+        expect(getField().value).toBe('1.24');
+        expect(onValueChange).toHaveBeenLastCalledWith(
+          1.24,
+          expect.objectContaining({ reason: 'keyboard' }),
+        );
+      });
+
+      it('rounds what a step adds to a typed number', () => {
+        render(
+          <InputNumber
+            aria-label="Price"
+            format={euros}
+            locale="en-US"
+            max={100}
+            min={0}
+            step={0.01}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        type('1.239');
+        fireEvent.keyDown(getField(), { key: 'PageUp' });
+
+        expect(getField().value).toBe('1.34');
+      });
+
+      it('leaves a value that was not typed as it is', () => {
+        const onValueChange = vi.fn();
+
+        render(
+          <InputNumber
+            aria-label="Price"
+            defaultValue={1.239}
+            format={euros}
+            locale="en-US"
+            onValueChange={onValueChange}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        expect(getField().value).toBe('1.239');
+        fireEvent.blur(getField());
+
+        expect(onValueChange).not.toHaveBeenCalled();
+      });
+    });
+
     it('shows the precision of the step without a format', () => {
       render(<InputNumber aria-label="Price" defaultValue={1.5} locale="en-US" step={0.01} />);
 

@@ -256,6 +256,25 @@ export const SubmitWithEnter: Story = {
   },
 };
 
+/** A typed number is rounded to what the format shows, so the form gets what the user sees. */
+export const RoundedToFormat: Story = {
+  args: {
+    format: { style: 'currency', currency: 'EUR' },
+    locale: 'en-US',
+    name: 'price',
+    step: 0.01,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const field = canvas.getByRole('spinbutton');
+
+    await userEvent.type(field, '1.239');
+    await userEvent.tab();
+
+    await expect(field).toHaveValue('€1.24');
+    await expect(canvasElement.querySelector('[name="price"]')).toHaveValue('1.24');
+  },
+};
+
 const HookStory = () => {
   const { inputProps, hiddenInputProps, increment, decrement, canIncrement, canDecrement } =
     useInputNumber({ defaultValue: 3, min: 0, max: 5, name: 'rating' });
