@@ -418,7 +418,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     positionArea: AREAS[placement],
     positionVisibility: 'anchors-visible',
     ...(flip ? { positionTryFallbacks: FALLBACKS[requested.side] } : {}),
-    ...(matchTriggerWidth ? { width: 'anchor-size(width)' } : {}),
+    // `anchor-size()` is the trigger's border box, so the element's padding and border must fit in it.
+    ...(matchTriggerWidth ? { boxSizing: 'border-box', width: 'anchor-size(width)' } : {}),
   };
 
   // Shown while open and while its exit animations run.

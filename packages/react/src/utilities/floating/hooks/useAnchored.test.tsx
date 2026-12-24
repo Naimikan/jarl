@@ -147,6 +147,7 @@ describe('useAnchored', () => {
       const { rerender } = render(<Probe flip matchTriggerWidth />);
 
       expect(JSON.parse(screen.getByRole('status').textContent ?? '{}').style).toMatchObject({
+        boxSizing: 'border-box',
         positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
         positionVisibility: 'anchors-visible',
         width: 'anchor-size(width)',
@@ -157,6 +158,12 @@ describe('useAnchored', () => {
       expect(JSON.parse(screen.getByRole('status').textContent ?? '{}').style).not.toHaveProperty(
         'positionTryFallbacks',
       );
+
+      rerender(<Probe />);
+
+      const { style } = JSON.parse(screen.getByRole('status').textContent ?? '{}');
+      expect(style).not.toHaveProperty('boxSizing');
+      expect(style).not.toHaveProperty('width');
     });
 
     it('measures the side and alignment the browser chose', () => {

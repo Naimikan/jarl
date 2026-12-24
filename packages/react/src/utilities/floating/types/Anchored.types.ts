@@ -57,7 +57,7 @@ export interface UseAnchoredProps extends Omit<UseFloatingProps, 'onOpenChange'>
    */
   flip?: boolean;
   /**
-   * Whether the element is as wide as the trigger.
+   * Whether the element is as wide as the trigger, padding and border included.
    *
    * @default false
    */

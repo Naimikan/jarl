@@ -1,5 +1,5 @@
+/* No box-sizing: the Match Trigger Width story checks that the hook sets it. */
 .anchored-panel {
-  box-sizing: border-box;
   padding: 0.5rem 0.75rem;
   margin: 8px;
   color: var(--jarl-color-text);
