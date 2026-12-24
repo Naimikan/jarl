@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 
 import { Button } from '@jarl/react/button';
 import { useFloating } from '@jarl/react/floating';
@@ -9,8 +9,10 @@ const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
 export const ScrollLockExample = () => {
   const id = useId();
+  const panelRef = useRef<HTMLElement>(null);
   const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
     id,
+    initialFocus: panelRef,
     lockScroll: true,
   });
 
@@ -26,7 +28,7 @@ export const ScrollLockExample = () => {
       <section
         aria-label="Long list"
         className="floating-panel floating-panel--scroll"
-        {...getFloatingProps()}
+        {...getFloatingProps({ ref: panelRef })}
       >
         <p>The page behind does not scroll. This list does.</p>
         <ul>

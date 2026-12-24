@@ -90,6 +90,7 @@ Where focus goes when the element opens depends on what it is, so it is an optio
 | --- | --- | --- |
 | Popover with controls, menu | `'first'` | The user opened it to use what is inside. |
 | A specific control, such as a search field | a ref to it | It is not the first focusable element. |
+| Long content with its controls at the end | a ref to the floating element | Focus on a control at the end would scroll past the content. |
 | Tooltip, select, disclosure | none | Focus stays on the trigger; the element only shows something, or the trigger keeps driving it. |
 
 With `'first'`, focus goes to the first element inside that can take it, or to the floating element itself when there is none. It never traps focus: Tab can leave the element. When the element closes, focus goes back to where it was before it opened.
@@ -108,8 +109,8 @@ Escape closes the last floating element opened, one per key press, so the user a
 <Example preview={<NestedExample />}>
 
 ```tsx
-const outer = useFloating();
-const inner = useFloating();
+const outer = useFloating({ initialFocus: 'first' });
+const inner = useFloating({ initialFocus: 'first' });
 
 return (
   <>
@@ -164,10 +165,34 @@ const floating = useFloating({ closeOnEscape: false, closeOnOutsidePress: false 
 
 With `lockScroll`, the page behind does not scroll while the element is open, for a full-screen menu, a side panel or a bottom sheet. The element itself and other scroll containers still scroll. The page scrolls again once the element has closed, after its exit animation.
 
+The only control of this list is at its end, so focus goes to the list itself when it opens: focus on the button would scroll the list down to it. The arrow keys scroll the list.
+
 <Example preview={<ScrollLockExample />}>
 
 ```tsx
-const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({ lockScroll: true });
+const id = useId();
+const panelRef = useRef<HTMLElement>(null);
+const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating({
+  id,
+  initialFocus: panelRef,
+  lockScroll: true,
+});
+
+return (
+  <>
+    <Button
+      {...getTriggerProps({ onClick: () => setOpen(!open) })}
+      aria-controls={id}
+      aria-expanded={open}
+    >
+      Open a long list
+    </Button>
+    <section aria-label="Long list" {...getFloatingProps({ ref: panelRef })}>
+      <ul>…</ul>
+      <Button onClick={() => setOpen(false)}>Close</Button>
+    </section>
+  </>
+);
 ```
 
 </Example>

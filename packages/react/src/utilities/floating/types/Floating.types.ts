@@ -125,7 +125,7 @@ export interface FloatingElementProps {
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   popover: 'manual';
   ref: RefCallback<HTMLElement>;
-  /** Lets the element itself take focus when `initialFocus` finds nothing inside to focus. */
+  /** With `initialFocus`, lets the element itself take focus: from a ref to it, or with nothing inside to focus. */
   tabIndex?: -1;
 }
 

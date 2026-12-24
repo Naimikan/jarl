@@ -8,8 +8,8 @@ import { useFloating } from '@jarl/react/floating';
 export const NestedExample = () => {
   const outerId = useId();
   const innerId = useId();
-  const outer = useFloating({ id: outerId });
-  const inner = useFloating({ id: innerId });
+  const outer = useFloating({ id: outerId, initialFocus: 'first' });
+  const inner = useFloating({ id: innerId, initialFocus: 'first' });
 
   return (
     <>
