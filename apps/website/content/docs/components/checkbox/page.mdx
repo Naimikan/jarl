@@ -38,7 +38,7 @@ Or only the tokens and the Checkbox styles, if every component you use has its o
 
 ## Anatomy
 
-`Checkbox` renders an `<input type="checkbox">` with the `jarl-checkbox` class. When it has children, they are its label: the input and the children are wrapped in a `<label>` with the `jarl-checkbox-label` class.
+`Checkbox` renders an `<input type="checkbox">` with the `jarl-checkbox` class. When it has children, they are its label: the input and a `<span>` with the children are wrapped in a `<label>` with the `jarl-checkbox-label` class.
 
 ```tsx
 <Checkbox name="terms">I accept the terms</Checkbox>
@@ -47,7 +47,7 @@ Or only the tokens and the Checkbox styles, if every component you use has its o
 ```html
 <label class="jarl-checkbox-label">
   <input type="checkbox" class="jarl-checkbox" name="terms" />
-  I accept the terms
+  <span>I accept the terms</span>
 </label>
 ```
 
@@ -469,7 +469,7 @@ A native input has no `data-state`: the browser already knows its state, includi
 
 The mixed state is the exception: it has no HTML attribute, so `:indeterminate` only matches once the page is hydrated. `Checkbox` also renders `data-indeterminate` from the prop, so the server-rendered HTML already shows it. Style both, as the theme does: see [Styling the mixed state](#styling-the-mixed-state).
 
-The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line, and follows the state of its checkbox: gray when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
+The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line. The text wraps next to the box, links included. The children are one text: when you pass several elements, such as an icon and a title, the space between them is yours to set. The label follows the state of its checkbox: gray when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
 
 ### Customizing the theme
 
@@ -598,7 +598,7 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
 
 ### Checkbox
 
-Renders an `<input type="checkbox">` with the `jarl-checkbox` class, wrapped in a `<label class="jarl-checkbox-label">` when it has children.
+Renders an `<input type="checkbox">` with the `jarl-checkbox` class, wrapped in a `<label class="jarl-checkbox-label">`, with the children in a `<span>`, when it has them.
 
 <ApiTable entry="checkbox" type="CheckboxProps" />
 
