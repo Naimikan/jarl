@@ -12,9 +12,11 @@ export interface CopyButtonProps {
   className?: string;
   /** Called on click, so it can read the DOM. */
   getText: () => string;
+  /** The accessible name of the button. */
+  label?: string;
 }
 
-export const CopyButton = ({ getText, className }: CopyButtonProps) => {
+export const CopyButton = ({ getText, className, label = 'Copy code' }: CopyButtonProps) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export const CopyButton = ({ getText, className }: CopyButtonProps) => {
   return (
     <>
       <Button
-        aria-label="Copy code"
+        aria-label={label}
         className={['copy-button', className].filter(Boolean).join(' ')}
         onClick={copy}
         {...buttonTheme({ variant: 'ghost' })}

@@ -21,16 +21,8 @@ interface PageProps {
 
 export const dynamicParams = false;
 
-/** With `output: 'export'` the route needs at least one page: until the first release, a 404 stand-in. */
-const NO_RELEASES = '_';
-
-export const generateStaticParams = () => {
-  const releases = getReleases();
-
-  return releases.length > 0
-    ? releases.map((release) => ({ version: release.slug }))
-    : [{ version: NO_RELEASES }];
-};
+export const generateStaticParams = () =>
+  getReleases().map((release) => ({ version: release.slug }));
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const release = getRelease((await params).version);

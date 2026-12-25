@@ -2,8 +2,8 @@
 
 ## Checklist
 
-- [ ] A changeset (`pnpm changeset`), starting with the component (`Button: ...`), or none because no
-      published package changes
+- [ ] A changeset (`pnpm changeset`), starting with the component (`Button: ...`), or none because
+      nothing published changes
 - [ ] Breaking changes called out above (removed or renamed props, `jarl-*` classes or `data-*`
       attributes)
 - [ ] For a bug fix: a test that fails without it, or why no test can see the bug and how it was checked

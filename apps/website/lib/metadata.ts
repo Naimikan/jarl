@@ -74,6 +74,3 @@ export const pageMetadata = ({
     twitter: { card: 'summary', title: fullTitle, description, images: [IMAGE] },
   };
 };
-
-/** For pages with nothing to show yet: kept out of search results, links still followed. */
-export const NO_INDEX: Metadata = { robots: { index: false, follow: true } };

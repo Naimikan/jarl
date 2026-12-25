@@ -12,9 +12,17 @@ export const toGroupId = (name: string) =>
 
 const Entry = ({ entry }: { entry: ChangeEntry }) => (
   <li className="release-notes__entry">
-    {entry.type === 'major' && <span className="release-notes__breaking">Breaking</span>}
+    {entry.type === 'major' && (
+      <>
+        <span className="release-notes__breaking">Breaking</span>{' '}
+      </>
+    )}
     {entry.package !== '@jarl-ui/react' && (
-      <span className="release-notes__package">{entry.package.replace('@jarl-ui/', '')}</span>
+      <>
+        <span className="release-notes__package">
+          {entry.package.replace('@jarl-ui/', '')}
+        </span>{' '}
+      </>
     )}
     <InlineMarkdown>{entry.description}</InlineMarkdown>
     {entry.pullRequest ? (
@@ -50,7 +58,7 @@ export const ReleaseNotes = ({ release }: { release: Release }) => (
     </p>
 
     {release.groups.map((group) => (
-      <section aria-labelledby={toGroupId(group.name)} key={group.name}>
+      <section key={group.name}>
         <h2 id={toGroupId(group.name)}>{group.name}</h2>
         <ul>
           {group.entries.map((entry) => (

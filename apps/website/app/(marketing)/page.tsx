@@ -11,6 +11,7 @@ import { ButtonDemo } from './_components/ButtonDemo';
 import CustomCode from './_components/code/custom.mdx';
 import ThemedCode from './_components/code/themed.mdx';
 import UnstyledCode from './_components/code/unstyled.mdx';
+import { InstallCommand } from './_components/InstallCommand';
 
 import './home.css';
 
@@ -69,9 +70,7 @@ export default function IndexPage() {
             GitHub
           </a>
         </div>
-        <p className="home__install-note">
-          Not on npm yet: see <Link href="/docs/releases">Releases</Link>.
-        </p>
+        <InstallCommand />
       </section>
 
       <section aria-label="Example" className="home__demo demo">

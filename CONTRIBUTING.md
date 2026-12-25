@@ -51,15 +51,14 @@ pnpm --filter @jarl-ui/example-vite dev       # an example (or `example-next`), 
    story tests (`apps/playground`) run in Chromium with the theme, and the website's tests open every page
    of its build. If no test in the repo can see the bug, say in the pull request how you checked the fix.
 4. **Update the docs** in `apps/website/content/docs` when behavior or API changes.
-5. **Add a changeset** if you changed `@jarl-ui/react` or `@jarl-ui/theme` (not needed until the first
-   release reaches npm):
+5. **Add a changeset** if you changed `@jarl-ui/react` or `@jarl-ui/theme`:
 
    ```bash
    pnpm changeset
    ```
 
-   Start the description with the component it is about (`Button: ...`). Changes to the website, the
-   playground, the examples or the tooling do not need one. [RELEASING.md](RELEASING.md) explains what happens after
+   Start the description with the component it is about (`Button: ...`). Changes to tests, the website,
+   the playground, the examples or the tooling do not need one. [RELEASING.md](RELEASING.md) explains what happens after
    the merge.
 
 Everything in the repository is written in English: code, comments, tests, commits and docs.

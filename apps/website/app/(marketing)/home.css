@@ -46,10 +46,31 @@
   margin-block-end: 1.5rem;
 }
 
-.home__install-note {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+.install-command {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  background-color: var(--site-bg-subtle);
+  border-radius: 0.25rem;
+}
+
+/* Two classes: over the inline code of the home. */
+.install-command .install-command__code {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* On narrow screens the command wraps between the packages, not at the hyphens of their names. */
+.install-command__word {
+  display: inline-block;
+}
+
+.install-command__prompt {
   color: var(--site-text-muted);
+  user-select: none;
 }
 
 .demo {

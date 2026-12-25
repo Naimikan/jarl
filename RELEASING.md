@@ -8,9 +8,7 @@ release branches: every PR targets `main`.
 
 1. **The PR adds a changeset.** Run `pnpm changeset`, pick the bump and write the description for users,
    starting with the component (`Button: ...`). See "Versioning and changesets" in
-   [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) for what counts as breaking. Until
-   the first release reaches npm, skip this step: the first release publishes the version in
-   `package.json` as it is.
+   [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) for what counts as breaking.
 2. **CI builds a preview.** Every PR gets installable builds from [pkg.pr.new](https://pkg.pr.new); a bot
    comments the install commands on the PR, with links that open the apps in `examples` in StackBlitz with
    those builds. Nothing is published to npm.
@@ -46,8 +44,10 @@ These steps happen outside the repository and only once.
 1. **npm scope.** The packages live in the `jarl-ui` npm organization, and whoever publishes needs write
    access to it and two-factor authentication on their npm account. The `@jarl` scope belongs to someone
    else.
-2. **First publish, by hand.** npm can only trust a workflow for a package that already exists, so the
-   first version is published from your machine. Until step 5, the workflow never publishes, so
+2. **First publish, by hand.** Done on 2026-12-25 for both packages, as 0.1.0.
+
+   Another package would need the same: npm can only trust a workflow for a package that already exists,
+   so its first version is published from your machine. Until step 5, the workflow never publishes, so
    `main` can receive changes in the meantime.
 
    Build and pack what `main` has. Nothing leaves your machine yet:
@@ -76,6 +76,9 @@ These steps happen outside the repository and only once.
    git tag -m '@jarl-ui/theme@0.1.0' '@jarl-ui/theme@0.1.0'
    git push origin '@jarl-ui/react@0.1.0' '@jarl-ui/theme@0.1.0'
    ```
+
+   npm takes a few minutes to process a new package. Until then it is not found, or shows a
+   `0.0.0-stage` placeholder: wait, do not publish again.
 
    Provenance is only generated in CI, and the `publishConfig` of both packages asks for it, so it has to
    be turned off for this one publish. Only the flag does it: `publishConfig` wins over the
