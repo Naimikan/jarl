@@ -1,4 +1,4 @@
-.copy-button {
+.copy-button:not(:has(> .copy-button__label)) {
   --jarl-button-gap: 0.375rem;
   --jarl-button-px: 0.375rem;
 }
@@ -7,4 +7,17 @@
 .copy-button__error {
   font-size: 0.8125rem;
   line-height: 1rem;
+}
+
+.copy-button__label {
+  display: inline-grid;
+  text-align: start;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+
+  > [data-hidden] {
+    visibility: hidden;
+  }
 }

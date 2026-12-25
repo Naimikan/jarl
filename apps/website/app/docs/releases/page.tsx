@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { EarlierReleases } from '@/components/releases/EarlierReleases';
 import { LatestRelease } from '@/components/releases/LatestRelease';
@@ -27,6 +28,7 @@ export default function ReleasesPage() {
           What changed in <code>@jarl-ui/react</code> and <code>@jarl-ui/theme</code>, which share a
           version number.
         </p>
+        <PageActions markdown={toMarkdownPath('/docs/releases')} />
         {latest && <LatestRelease release={latest} />}
         <EarlierReleases releases={earlier} />
       </Prose>

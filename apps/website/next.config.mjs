@@ -5,6 +5,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
+import rehypePageActions from './bin/rehype-page-actions.mjs';
 import rehypeTableLayout from './bin/rehype-table-layout.mjs';
 import remarkCallouts from './bin/remark-callouts.mjs';
 import remarkPageMeta from './bin/remark-page-meta.mjs';
@@ -17,6 +18,7 @@ const withMdx = createMdx({
     rehypePlugins: [
       rehypeSlug,
       rehypeTableLayout,
+      rehypePageActions,
       [
         rehypeAutolinkHeadings,
         {
