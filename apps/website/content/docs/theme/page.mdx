@@ -3,23 +3,23 @@ import { ColorOverview } from '@/components/colors/ColorOverview';
 
 # Theme
 
-`@jarl/theme` is the official look of Jarl: color tokens as CSS variables and the styles of each component. It is optional; the components work without it.
+`@jarl-ui/theme` is the official look of Jarl: color tokens as CSS variables and the styles of each component. It is optional; the components work without it.
 
 ## Import
 
 Load the whole theme, tokens and component styles, once at the root of your application:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 To ship only the styles of the components you use, load the tokens and one file per component instead. The component files read the color tokens, so `tokens.css` goes with them:
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/button.css';
-@import '@jarl/theme/checkbox.css';
-@import '@jarl/theme/dialog.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/button.css';
+@import '@jarl-ui/theme/checkbox.css';
+@import '@jarl-ui/theme/dialog.css';
 ```
 
 Each component the theme styles has its own file: `button.css`, `checkbox.css`, `dialog.css`, `input.css`, `input-number.css` (InputNumber also needs `input.css`) and `tooltip.css`. Loading `index.css` and a component file together repeats that component's rules; the result is the same.
@@ -29,7 +29,7 @@ If you write your own component styles and only want the tokens, load `tokens.cs
 The palette is available in JavaScript too, with its types:
 
 ```ts
-import { palette } from '@jarl/theme';
+import { palette } from '@jarl-ui/theme';
 
 palette.blue[500]; // '#3260ff'
 ```

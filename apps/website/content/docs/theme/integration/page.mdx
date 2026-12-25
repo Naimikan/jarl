@@ -1,6 +1,6 @@
 # Using with other CSS
 
-`@jarl/theme` puts all its rules in the `jarl` cascade layer. Where that layer sits among the rest of your CSS decides who wins a conflict. This page shows how to place it next to Tailwind CSS, other layered CSS and plain CSS, and how to adjust the theme from each.
+`@jarl-ui/theme` puts all its rules in the `jarl` cascade layer. Where that layer sits among the rest of your CSS decides who wins a conflict. This page shows how to place it next to Tailwind CSS, other layered CSS and plain CSS, and how to adjust the theme from each.
 
 ## How the layer decides
 
@@ -27,7 +27,7 @@ Tailwind declares its own layers: `theme`, `base`, `components` and `utilities`.
 @layer theme, base, jarl, components, utilities;
 
 @import 'tailwindcss';
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Both neighbors matter:
@@ -83,7 +83,7 @@ A reset, another component library or your own layers work the same way: name th
 @layer reset, jarl, components;
 
 @import './reset.css' layer(reset);
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 @import './components.css' layer(components);
 ```
 

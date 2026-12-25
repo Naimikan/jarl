@@ -2,7 +2,7 @@ import { PackageManagerTabs } from '@/components/ui/PackageManagerTabs';
 
 # Installation
 
-Jarl comes in two packages: `@jarl/react`, the headless components and hooks, and `@jarl/theme`, the
+Jarl comes in two packages: `@jarl-ui/react`, the headless components and hooks, and `@jarl-ui/theme`, the
 official styles.
 
 You can use the components on their own with your CSS, or add the theme for the default look.
@@ -11,30 +11,30 @@ You can use the components on their own with your CSS, or add the theme for the 
 
 > [!WARNING]
 > **Not on npm yet.** Jarl has not had its first release, so these commands do not work yet. They
-> will once `@jarl/react` and `@jarl/theme` are published. Follow [Releases](/docs/releases) for the
+> will once `@jarl-ui/react` and `@jarl-ui/theme` are published. Follow [Releases](/docs/releases) for the
 > first version.
 
 <PackageManagerTabs>
 
 ```bash
-pnpm add @jarl/react @jarl/theme
+pnpm add @jarl-ui/react @jarl-ui/theme
 ```
 
 ```bash
-npm install @jarl/react @jarl/theme
+npm install @jarl-ui/react @jarl-ui/theme
 ```
 
 ```bash
-yarn add @jarl/react @jarl/theme
+yarn add @jarl-ui/react @jarl-ui/theme
 ```
 
 ```bash
-bun add @jarl/react @jarl/theme
+bun add @jarl-ui/react @jarl-ui/theme
 ```
 
 </PackageManagerTabs>
 
-`@jarl/react` needs React 19.2 or later.
+`@jarl-ui/react` needs React 19.2 or later.
 
 Both packages are released together and always share a version number. Install the same version of
 each; when you update one, update the other too:
@@ -42,19 +42,19 @@ each; when you update one, update the other too:
 <PackageManagerTabs>
 
 ```bash
-pnpm add @jarl/react@latest @jarl/theme@latest
+pnpm add @jarl-ui/react@latest @jarl-ui/theme@latest
 ```
 
 ```bash
-npm install @jarl/react@latest @jarl/theme@latest
+npm install @jarl-ui/react@latest @jarl-ui/theme@latest
 ```
 
 ```bash
-yarn add @jarl/react@latest @jarl/theme@latest
+yarn add @jarl-ui/react@latest @jarl-ui/theme@latest
 ```
 
 ```bash
-bun add @jarl/react@latest @jarl/theme@latest
+bun add @jarl-ui/react@latest @jarl-ui/theme@latest
 ```
 
 </PackageManagerTabs>
@@ -71,7 +71,7 @@ before you move to a new minor version.
 Import the theme stylesheet once, at the root of your application:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 The theme lives in the `jarl` cascade layer, so any CSS of yours that is not in a layer overrides it
@@ -83,7 +83,7 @@ see [Using with other CSS](/docs/theme/integration). Skip this step if you bring
 Each component has its own entry point:
 
 ```tsx
-import { Button } from '@jarl/react/button';
+import { Button } from '@jarl-ui/react/button';
 
 export const SaveButton = () => <Button type="submit">Save</Button>;
 ```
@@ -103,7 +103,7 @@ they do not change the element they render.
 | A button that renders a link | An `<a>`, or your router's link, with the `jarl-button` class. See [Link with button styles](/docs/components/button#link-with-button-styles). |
 | A button on another element | `useButton({ nativeButton: false })` on that element. See [Custom element](/docs/components/button#custom-element). |
 
-Both packages are ES modules only, with no CommonJS build. `@jarl/react` has no dependencies
+Both packages are ES modules only, with no CommonJS build. `@jarl-ui/react` has no dependencies
 besides `react` and `react-dom`.
 
 ## Browser support
@@ -117,7 +117,7 @@ any browser React 19 supports. Some rely on newer platform features:
 | [Dialog](/docs/components/dialog) | Popover API | 114 | 125 | 17 |
 | [Tooltip](/docs/components/tooltip) | CSS anchor positioning | 129 | 147 | 26 |
 | [`useAnchored`](/docs/utilities/anchored) | CSS anchor positioning | 129 | 147 | 26 |
-| `@jarl/theme` | `light-dark()` | 123 | 120 | 17.5 |
+| `@jarl-ui/theme` | `light-dark()` | 123 | 120 | 17.5 |
 
 In an older browser, a floating element or a dialog is not hidden: it shows in the page where it is rendered. Without anchor positioning, an anchored element, a tooltip included, opens but is not placed next to its trigger. See
 [Theme](/docs/theme#browser-support) for what happens to the styles.

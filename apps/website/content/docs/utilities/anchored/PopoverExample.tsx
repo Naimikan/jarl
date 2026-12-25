@@ -2,8 +2,8 @@
 
 import { useId } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { useAnchored } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import { useAnchored } from '@jarl-ui/react/floating';
 
 export const PopoverExample = () => {
   const id = useId();

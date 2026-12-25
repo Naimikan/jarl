@@ -7,8 +7,8 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from '@jarl/react/dialog';
-import { dialogTheme } from '@jarl/theme';
+} from '@jarl-ui/react/dialog';
+import { dialogTheme } from '@jarl-ui/theme';
 
 import { Button } from '@/components/wrappers/Button';
 

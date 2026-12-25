@@ -57,7 +57,7 @@ export default function IndexPage() {
         </h1>
         <p className="home__lead">
           Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
-          Style them with your own CSS, or add <code>@jarl/theme</code> for a ready-made look.
+          Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
         </p>
         <div className="home__actions">
           <Link className="jarl-button" data-color="blue" href="/docs/get-started/installation">
@@ -86,7 +86,7 @@ export default function IndexPage() {
 
       <section className="home__packages">
         <div>
-          <h2>@jarl/react</h2>
+          <h2>@jarl-ui/react</h2>
           <p>
             Components and hooks that follow the WAI-ARIA patterns. Button, Checkbox, Dialog and
             Tooltip ship no styles and expose every state as a <code>data-*</code> attribute you can
@@ -94,7 +94,7 @@ export default function IndexPage() {
           </p>
         </div>
         <div>
-          <h2>@jarl/theme</h2>
+          <h2>@jarl-ui/theme</h2>
           <p>
             Design tokens and component styles in plain CSS, for light and dark mode, inside a
             cascade layer your own CSS overrides.

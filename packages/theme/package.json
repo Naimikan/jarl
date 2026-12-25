@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/theme",
+  "name": "@jarl-ui/theme",
   "version": "0.1.0",
   "type": "module",
   "description": "Official theme for Jarl: design tokens and component styles",
@@ -56,8 +56,8 @@
     "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css dialog.css input.css input-number.css tooltip.css"
   },
   "devDependencies": {
-    "@jarl/typescript-config": "workspace:*",
-    "@jarl/vite-config": "workspace:*",
+    "@jarl-ui/typescript-config": "workspace:*",
+    "@jarl-ui/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

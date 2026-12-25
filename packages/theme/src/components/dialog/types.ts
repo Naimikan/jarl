@@ -16,7 +16,7 @@ export type DialogPlacement =
 /** How the Jarl theme animates a dialog in and out (`data-animation`). Without one it fades. */
 export type DialogAnimation = 'fade' | 'scale' | 'none';
 
-/** The design options of the Jarl theme for a dialog. `@jarl/react` knows nothing about them. */
+/** The design options of the Jarl theme for a dialog. `@jarl-ui/react` knows nothing about them. */
 export interface DialogThemeProps {
   animation?: DialogAnimation;
   placement?: DialogPlacement;

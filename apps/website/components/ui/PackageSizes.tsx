@@ -1,7 +1,7 @@
 import { getPackageSizes } from '@/lib/sizes';
 
 interface PackageSizesProps {
-  /** The package whose entry points to list: `@jarl/react` or `@jarl/theme`. */
+  /** The package whose entry points to list: `@jarl-ui/react` or `@jarl-ui/theme`. */
   package: string;
 }
 

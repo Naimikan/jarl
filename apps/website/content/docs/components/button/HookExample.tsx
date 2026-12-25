@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
-import { useButton } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { useButton } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 export const HookExample = () => {
   const [count, setCount] = useState(0);

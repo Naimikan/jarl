@@ -14,12 +14,12 @@ stubPopoverApi();
 
 declare module 'vitest' {
   export interface ProvidedContext {
-    // Component folder in @jarl/theme → its styles.css (see vitest.config.ts).
+    // Component folder in @jarl-ui/theme → its styles.css (see vitest.config.ts).
     themeStyles: Record<string, string>;
   }
 }
 
-// @jarl/theme styles the `jarl-*` classes, the `data-*` attributes and the DOM structure these
+// @jarl-ui/theme styles the `jarl-*` classes, the `data-*` attributes and the DOM structure these
 // components render. Changing any of them is a breaking change for both packages: the snapshots make
 // it visible in review, and the second test fails when the theme styles an attribute or a value the
 // component never renders.
@@ -172,7 +172,7 @@ describe('theme contract', () => {
     });
 
     it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
-      // Set by the consumer through `buttonTheme()` from @jarl/theme.
+      // Set by the consumer through `buttonTheme()` from @jarl-ui/theme.
       expect(unrendered('button', buttonContract(), ['data-color', 'data-variant'])).toEqual([]);
     });
   });
@@ -332,7 +332,7 @@ describe('theme contract', () => {
     it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
       expect(
         unrendered('dialog', dialogContract(), [
-          // Set by the consumer through `dialogTheme()` from @jarl/theme.
+          // Set by the consumer through `dialogTheme()` from @jarl-ui/theme.
           'data-animation',
           'data-placement',
           // Set for the length of the enter and exit transitions.
@@ -563,7 +563,7 @@ describe('theme contract', () => {
     it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
       expect(
         unrendered('tooltip', tooltipContract(), [
-          // Set by the consumer through `tooltipTheme()` from @jarl/theme.
+          // Set by the consumer through `tooltipTheme()` from @jarl-ui/theme.
           'data-animation',
           'data-arrow',
           // Set for the length of the enter and exit transitions.

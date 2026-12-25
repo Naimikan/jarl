@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from '@jarl/react/dialog';
+} from '@jarl-ui/react/dialog';
 
 import { Button } from '@/components/wrappers/Button';
 

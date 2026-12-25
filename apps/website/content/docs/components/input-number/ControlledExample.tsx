@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { InputNumber } from '@jarl/react/input-number';
+import { InputNumber } from '@jarl-ui/react/input-number';
 
 export const ControlledExample = () => {
   const [guests, setGuests] = useState<number | null>(2);

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { createLibConfig } from '@jarl/vite-config';
+import { createLibConfig } from '@jarl-ui/vite-config';
 
 import pkg from './package.json' with { type: 'json' };
 import { palette, type SemanticColor, semanticColors, shadows } from './src/tokens.ts';

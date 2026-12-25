@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/website",
+  "name": "@jarl-ui/website",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@jarl/react": "workspace:*",
-    "@jarl/theme": "workspace:*",
+    "@jarl-ui/react": "workspace:*",
+    "@jarl-ui/theme": "workspace:*",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "catalog:",

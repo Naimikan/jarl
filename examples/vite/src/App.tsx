@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { Checkbox } from '@jarl/react/checkbox';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { Checkbox } from '@jarl-ui/react/checkbox';
+import { buttonTheme } from '@jarl-ui/theme';
 
 export const App = () => {
   const [accepted, setAccepted] = useState(false);

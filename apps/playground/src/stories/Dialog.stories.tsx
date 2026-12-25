@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from '@jarl/react/button';
-import { Checkbox } from '@jarl/react/checkbox';
+import { Button } from '@jarl-ui/react/button';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 import {
   Dialog,
   DialogClose,
@@ -13,11 +13,11 @@ import {
   type DialogProps,
   DialogTitle,
   DialogTrigger,
-} from '@jarl/react/dialog';
-import { useAnchored } from '@jarl/react/floating';
-import { Input } from '@jarl/react/input';
-import { InputNumber } from '@jarl/react/input-number';
-import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
+} from '@jarl-ui/react/dialog';
+import { useAnchored } from '@jarl-ui/react/floating';
+import { Input } from '@jarl-ui/react/input';
+import { InputNumber } from '@jarl-ui/react/input-number';
+import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl-ui/theme';
 
 import { expectVisible, getPage, openDialogWithKeyboard } from './play';
 

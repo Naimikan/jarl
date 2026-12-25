@@ -1,9 +1,9 @@
 import type { ButtonThemeAttributes, ButtonThemeProps } from './types';
 
 /**
- * Turns the theme options of a button into the `data-*` attributes that `@jarl/theme` styles.
+ * Turns the theme options of a button into the `data-*` attributes that `@jarl-ui/theme` styles.
  *
- * The headless `Button` from `@jarl/react` has no `color` or `variant` props: the theme owns that
+ * The headless `Button` from `@jarl-ui/react` has no `color` or `variant` props: the theme owns that
  * vocabulary. Spread the result on a `Button`, or on any element with the `jarl-button` class.
  *
  * @example

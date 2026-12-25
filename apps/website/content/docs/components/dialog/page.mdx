@@ -25,20 +25,20 @@ import {
   DialogTitle,
   DialogTrigger,
   useDialog,
-} from '@jarl/react/dialog';
+} from '@jarl-ui/react/dialog';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Or only the tokens and the Dialog styles (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/dialog.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/dialog.css';
 ```
 
 ## Anatomy
@@ -283,7 +283,7 @@ return (
 `useDialog` has the same behavior with no components: spread its getters on your own elements. Use it when the parts do not fit, for example to keep the dialog's state in a component of your own.
 
 ```tsx
-import { useDialog } from '@jarl/react/dialog';
+import { useDialog } from '@jarl-ui/react/dialog';
 
 const DeleteButton = () => {
   const { getCloseProps, getDialogProps, getTitleProps, getTriggerProps } = useDialog({
@@ -304,7 +304,7 @@ const DeleteButton = () => {
 
 ## Theming
 
-`Dialog` has no props for its look. `@jarl/theme` styles the `jarl-dialog` classes, the backdrop of a modal dialog (`[data-modal]::backdrop`) and two attributes you pass:
+`Dialog` has no props for its look. `@jarl-ui/theme` styles the `jarl-dialog` classes, the backdrop of a modal dialog (`[data-modal]::backdrop`) and two attributes you pass:
 
 | Attribute | Values | Default |
 | --- | --- | --- |
@@ -316,7 +316,7 @@ const DeleteButton = () => {
 <Example preview={<PlacementExample />}>
 
 ```tsx
-import { dialogTheme } from '@jarl/theme';
+import { dialogTheme } from '@jarl-ui/theme';
 
 <DialogContent {...dialogTheme({ animation: 'scale', placement: 'top' })}>…</DialogContent>
 ```
@@ -341,7 +341,7 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins. See [C
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Style the contract yourself: the classes, `::backdrop`, `[data-modal]`, `[data-state]` and the transition attributes. See [Data attributes](#data-attributes).
+Nothing in `@jarl-ui/react` depends on the theme. Style the contract yourself: the classes, `::backdrop`, `[data-modal]`, `[data-state]` and the transition attributes. See [Data attributes](#data-attributes).
 
 A closed dialog is a hidden popover. If your CSS sets `display` on it, set it only while it is open (`:popover-open`), or the closed dialog shows in the page.
 
@@ -383,7 +383,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 
 ### Visual accessibility
 
-| WCAG 2.2 criterion | What `@jarl/theme` does |
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | The text of the dialog is at least 4.5:1 against its background in light and dark mode, checked by Jarl's CI. |
 | 2.3.3 Animation from Interactions | With reduced motion, the `scale` animation only fades. |
@@ -482,12 +482,12 @@ In every getter your handlers run first: call `event.preventDefault()` to stop J
 | Selector | When |
 | --- | --- |
 | `.jarl-dialog`, `.jarl-dialog-title`, `.jarl-dialog-description`, `.jarl-dialog-close` | Always, on each part. Your `className` is appended after it. The theme does not style `.jarl-dialog-close`: it is there for your CSS, such as placing an icon-only close button. `DialogTrigger` has no class. |
-| `.jarl-dialog-footer` | Not rendered by `@jarl/react`: a layout class of `@jarl/theme` for your own element. |
+| `.jarl-dialog-footer` | Not rendered by `@jarl-ui/react`: a layout class of `@jarl-ui/theme` for your own element. |
 | `[data-state="open"]`, `[data-state="closed"]` | On the dialog. `closed` as soon as it starts to close. |
 | `[data-modal]` | On a modal dialog. |
 | `[data-starting-style]` | The first frame after the dialog opens: the start of the enter transition. |
 | `[data-ending-style]` | While the dialog closes, until its animations end. |
-| `[data-placement]`, `[data-animation]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
+| `[data-placement]`, `[data-animation]` | Not set by the component. Passed by you and styled by `@jarl-ui/theme` (see [Theming](#theming)). |
 
 ### CSS variables
 

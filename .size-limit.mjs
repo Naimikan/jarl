@@ -11,73 +11,73 @@ const react = (name, path, limit, extra = {}) => ({
 });
 
 export default [
-  react('@jarl/react/button', 'components/button/index.js', '800 B'),
-  react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
-  react('@jarl/react/dialog', 'components/dialog/index.js', '5.85 kB'),
-  react('@jarl/react/floating', 'utilities/floating/index.js', '6.4 kB'),
+  react('@jarl-ui/react/button', 'components/button/index.js', '800 B'),
+  react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
+  react('@jarl-ui/react/dialog', 'components/dialog/index.js', '5.85 kB'),
+  react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.4 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
-  react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
+  react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
     import: '{ useFloating }',
   }),
-  react('@jarl/react/input', 'components/input/index.js', '1 kB'),
-  react('@jarl/react/input-number', 'components/input-number/index.js', '5.35 kB'),
-  react('@jarl/react/tooltip', 'components/tooltip/index.js', '7.6 kB'),
-  // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
+  react('@jarl-ui/react/input', 'components/input/index.js', '1 kB'),
+  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.35 kB'),
+  react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.6 kB'),
+  // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
-  react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
+  react('@jarl-ui/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '14 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '14 kB'),
   {
-    name: '@jarl/theme/index.css',
+    name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
     limit: '6.7 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/tokens.css',
+    name: '@jarl-ui/theme/tokens.css',
     path: 'packages/theme/dist/tokens.css',
     limit: '950 B',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/button.css',
+    name: '@jarl-ui/theme/button.css',
     path: 'packages/theme/dist/button.css',
     limit: '1.9 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/checkbox.css',
+    name: '@jarl-ui/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
     limit: '1.7 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/dialog.css',
+    name: '@jarl-ui/theme/dialog.css',
     path: 'packages/theme/dist/dialog.css',
     limit: '1 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/input.css',
+    name: '@jarl-ui/theme/input.css',
     path: 'packages/theme/dist/input.css',
     limit: '1.3 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/input-number.css',
+    name: '@jarl-ui/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
     limit: '1 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme/tooltip.css',
+    name: '@jarl-ui/theme/tooltip.css',
     path: 'packages/theme/dist/tooltip.css',
     limit: '1.4 kB',
     rolldown: false,
   },
   {
-    name: '@jarl/theme',
+    name: '@jarl-ui/theme',
     path: 'packages/theme/dist/index.js',
     limit: '650 B',
   },

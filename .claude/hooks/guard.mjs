@@ -51,7 +51,7 @@ if (tool === 'Write' || tool === 'Edit') {
     const before = depNames(current);
     const added = [...depNames(nextContent(current))].filter((dep) => !before.has(dep));
     if (added.length > 0) {
-      decide('ask', `Adds ${added.join(', ')} to @jarl/${name}. AGENTS.md: ask first.`);
+      decide('ask', `Adds ${added.join(', ')} to @jarl-ui/${name}. AGENTS.md: ask first.`);
     }
   }
 }
@@ -142,10 +142,10 @@ if (tool === 'Bash') {
 
     const published =
       /\/packages\/(?:react|theme)(?:\/|$)/.test(cwd) ||
-      /\s(?:--filter|-F|--dir|-C)[=\s]+(?:@jarl\/|\S*packages\/)(?:react|theme)\b/.test(line);
+      /\s(?:--filter|-F|--dir|-C)[=\s]+(?:@jarl-ui\/|\S*packages\/)(?:react|theme)\b/.test(line);
     const adds = /^pnpm\b.*\s(?:add|install|i)\s(?:.*\s)?[^-\s]/.test(line);
     if (published && adds && !/\s(?:-D|--save-dev)\b/.test(line)) {
-      decide('ask', 'Adds a dependency to @jarl/react or @jarl/theme. AGENTS.md: ask first.');
+      decide('ask', 'Adds a dependency to @jarl-ui/react or @jarl-ui/theme. AGENTS.md: ask first.');
     }
   }
 }

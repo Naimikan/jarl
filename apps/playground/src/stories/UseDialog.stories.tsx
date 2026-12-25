@@ -2,8 +2,8 @@ import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { type UseDialogProps, useDialog } from '@jarl/react/dialog';
+import { Button } from '@jarl-ui/react/button';
+import { type UseDialogProps, useDialog } from '@jarl-ui/react/dialog';
 
 import { expectVisible, getPage, openDialogWithKeyboard } from './play';
 

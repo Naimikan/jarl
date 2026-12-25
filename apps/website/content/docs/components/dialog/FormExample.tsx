@@ -2,7 +2,13 @@
 
 import { type FormEvent, useState } from 'react';
 
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@jarl/react/dialog';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@jarl-ui/react/dialog';
 
 import { Button } from '@/components/wrappers/Button';
 

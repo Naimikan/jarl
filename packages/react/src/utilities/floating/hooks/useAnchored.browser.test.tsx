@@ -330,15 +330,21 @@ describe('useAnchored in a browser', () => {
       const onOpenChange = vi.fn();
 
       render(
-        <Panel onOpenChange={onOpenChange} openOn={['hover', 'focus']} style={{ margin: 20 }} />,
+        <Panel
+          delay={{ close: 500 }}
+          onOpenChange={onOpenChange}
+          openOn={['hover', 'focus']}
+          style={{ margin: 20 }}
+        />,
       );
       await movePointer(400, 300);
       await expectShown();
 
-      // Through the gap in one call: the time between two of them would count.
+      // The time between the two moves counts, and in CI it can be longer than the default 100ms, which
+      // the unit tests check.
       await userEvent.pointer([{ coords: { x: 400, y: 360 } }, { coords: { x: 400, y: 390 } }]);
       expect(document.elementFromPoint(400, 390)).toBe(panel());
-      await wait(250);
+      await wait(700);
       expect(onOpenChange).toHaveBeenCalledOnce();
       expect(isShown()).toBe(true);
 

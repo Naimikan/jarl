@@ -6,7 +6,7 @@ Button is the reference implementation. Every new component follows the same rul
 
 1. **Hook** (`useX`): behavior, state and ARIA. Returns props to spread on an element. Public.
 2. **Component**: renders the element(s) using the hook. No styles, no layout decisions.
-3. **`@jarl/theme`**: all the CSS. It only talks to the component through the contract below.
+3. **`@jarl-ui/theme`**: all the CSS. It only talks to the component through the contract below.
 
 ## Rules
 
@@ -116,7 +116,7 @@ next to the component (`'Components/Overlays/useDialog'`).
 
 ## Versioning and changesets
 
-`@jarl/react` and `@jarl/theme` are released together and always share a version number (`fixed` in
+`@jarl-ui/react` and `@jarl-ui/theme` are released together and always share a version number (`fixed` in
 `.changeset/config.json`). A release publishes both, even when only one changed. Users install the same
 version of each; there is no compatibility table to keep.
 

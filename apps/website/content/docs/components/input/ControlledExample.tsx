@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Input } from '@jarl/react/input';
+import { Input } from '@jarl-ui/react/input';
 
 export const ControlledExample = () => {
   const [name, setName] = useState('');

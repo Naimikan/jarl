@@ -1,5 +1,5 @@
-import { InputGroup, InputGroupAddon } from '@jarl/react/input';
-import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl/react/input-number';
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl-ui/react/input-number';
 
 import { ControlledExample } from './ControlledExample';
 import { HookExample } from './HookExample';
@@ -22,15 +22,15 @@ import {
   InputNumberDecrement,
   InputNumberIncrement,
   useInputNumber,
-} from '@jarl/react/input-number';
+} from '@jarl-ui/react/input-number';
 ```
 
-`InputGroup` and `InputGroupAddon` come from `@jarl/react/input`. The styles are in `@jarl/theme/index.css`. If you load the theme one file per component, `InputNumber` needs the Input styles and its own (see [Theme](/docs/theme#import)):
+`InputGroup` and `InputGroupAddon` come from `@jarl-ui/react/input`. The styles are in `@jarl-ui/theme/index.css`. If you load the theme one file per component, `InputNumber` needs the Input styles and its own (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/input.css';
-@import '@jarl/theme/input-number.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/input.css';
+@import '@jarl-ui/theme/input-number.css';
 ```
 
 ## Anatomy
@@ -250,7 +250,7 @@ Set `locale` when the page is rendered on the server. Without it, the server's H
 
 import { useState } from 'react';
 
-import { InputNumber } from '@jarl/react/input-number';
+import { InputNumber } from '@jarl-ui/react/input-number';
 
 export const ControlledExample = () => {
   const [guests, setGuests] = useState<number | null>(2);
@@ -275,7 +275,7 @@ It reads the number in its [locale](#locale). A pasted number with both `.` and 
 
 A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the field for the user to correct. The value is `null` while it is there, and when the field loses focus, or on Enter, it is marked as [invalid](#invalid). The browser does not submit the form with it, and asks the user to match the requested format, in their language.
 
-`@jarl/theme` only turns the border red, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
+`@jarl-ui/theme` only turns the border red, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
 
 ```tsx
 const [error, setError] = useState(false);
@@ -377,8 +377,8 @@ Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/c
 
 import { IconStar, IconStarFilled } from '@tabler/icons-react';
 
-import { Button } from '@jarl/react/button';
-import { useInputNumber } from '@jarl/react/input-number';
+import { Button } from '@jarl-ui/react/button';
+import { useInputNumber } from '@jarl-ui/react/input-number';
 
 export const HookExample = () => {
   const { inputProps, hiddenInputProps, value, increment, decrement, canIncrement, canDecrement } =
@@ -427,7 +427,7 @@ These buttons are in the tab order, unlike `InputNumberIncrement` and `InputNumb
 
 ## Theming
 
-`InputNumber` has no `size` or `variant` props. `@jarl/theme` styles the field like an [Input](/docs/components/input#theming), with the same classes and states, plus:
+`InputNumber` has no `size` or `variant` props. `@jarl-ui/theme` styles the field like an [Input](/docs/components/input#theming), with the same classes and states, plus:
 
 | Part | Selector |
 | --- | --- |
@@ -452,11 +452,11 @@ The variables of [Input](/docs/components/input#css-variables) apply to the fiel
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron. Style the classes and states in [Data attributes](#data-attributes).
+Nothing in `@jarl-ui/react` depends on the theme. Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron. Style the classes and states in [Data attributes](#data-attributes).
 
 ## Accessibility
 
-`InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
 
 ### Keyboard interactions
 
@@ -487,7 +487,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 
 The field has the contrast of [Input](/docs/components/input#visual-accessibility). Jarl's CI also checks the stepper buttons:
 
-| WCAG 2.2 criterion | What `@jarl/theme` does |
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
 | 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. |
 | 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring. |
@@ -505,7 +505,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 
 ## Known limitations
 
-- Without `@jarl/theme`, a mouse press on a stepper button that is disabled at its limit takes the focus out of the field: browsers do that with a disabled button. The theme avoids it with `pointer-events: none`, which also hides the `title` of a disabled button. Explain the limit in visible text, linked with `aria-describedby`.
+- Without `@jarl-ui/theme`, a mouse press on a stepper button that is disabled at its limit takes the focus out of the field: browsers do that with a disabled button. The theme avoids it with `pointer-events: none`, which also hides the `title` of a disabled button. Explain the limit in visible text, linked with `aria-describedby`.
 - Libraries that read the field from the DOM get the visible text, which may be formatted. Use `value` and `onValueChange`, or the library's controlled wrapper (see [Form libraries](#form-libraries)).
 - The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
 - The field reads the separators of its locale: in `en-US`, `1,5` is fifteen, as the comma groups thousands there. Users who type with another convention need a field in their locale.
@@ -558,7 +558,7 @@ Returned values:
 
 ### Data attributes
 
-`@jarl/react/input-number` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+`@jarl-ui/react/input-number` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
 
 | Selector | When |
 | --- | --- |
@@ -570,7 +570,7 @@ Returned values:
 
 ### CSS variables
 
-Read by `@jarl/theme` at the element, on top of those of [Input](/docs/components/input#css-variables).
+Read by `@jarl-ui/theme` at the element, on top of those of [Input](/docs/components/input#css-variables).
 
 | Variable | Default | Description |
 | --- | --- | --- |

@@ -7,7 +7,7 @@ import { useButton } from '../hooks/useButton';
 import type { ButtonProps } from '../types/Button.types';
 
 /**
- * A headless, accessible `<button>`. It ships no styles: pair it with `@jarl/theme` or your own CSS.
+ * A headless, accessible `<button>`. It ships no styles: pair it with `@jarl-ui/theme` or your own CSS.
  *
  * - Always renders a `<button>` with the `jarl-button` class. For links, use the class on an `<a>`.
  * - `type` defaults to `"button"` so it never submits a form by accident.

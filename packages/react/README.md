@@ -2,13 +2,13 @@
   <img width="120" src="https://raw.githubusercontent.com/Naimikan/jarl/main/apps/website/public/jarl.png" alt="" />
 </p>
 
-<h1 align="center">@jarl/react</h1>
+<h1 align="center">@jarl-ui/react</h1>
 
 <p align="center">Headless, accessible React components. Part of <a href="https://naimikan.github.io/jarl/">Jarl</a>, just another React library.</p>
 
 Every component handles behavior, state and accessibility (WAI-ARIA patterns, keyboard support) and
 renders plain HTML. Style it with your own CSS, or with
-[`@jarl/theme`](https://www.npmjs.com/package/@jarl/theme), the official theme.
+[`@jarl-ui/theme`](https://www.npmjs.com/package/@jarl-ui/theme), the official theme.
 
 ES modules only, no runtime dependencies, and one module per file, so your bundler keeps only what you
 import.
@@ -18,10 +18,10 @@ import.
 ## Installation
 
 ```bash
-pnpm add @jarl/react @jarl/theme
+pnpm add @jarl-ui/react @jarl-ui/theme
 ```
 
-Requires React 19.2 or later. `@jarl/react` and `@jarl/theme` are released together: install the same
+Requires React 19.2 or later. `@jarl-ui/react` and `@jarl-ui/theme` are released together: install the same
 version of both.
 
 ## Usage
@@ -29,7 +29,7 @@ version of both.
 Each component has its own entry point:
 
 ```tsx
-import { Button } from '@jarl/react/button';
+import { Button } from '@jarl-ui/react/button';
 
 export const SaveButton = () => <Button type="submit">Save</Button>;
 ```
@@ -37,7 +37,7 @@ export const SaveButton = () => <Button type="submit">Save</Button>;
 To use the official theme, load its stylesheet once, at the root of your application:
 
 ```css
-@import "@jarl/theme/index.css";
+@import "@jarl-ui/theme/index.css";
 ```
 
 Some components rely on newer browser features, such as the Popover API: see

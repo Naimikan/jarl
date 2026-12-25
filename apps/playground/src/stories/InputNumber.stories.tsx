@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { InputGroup, InputGroupAddon } from '@jarl/react/input';
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import {
   InputNumber,
   InputNumberDecrement,
   InputNumberIncrement,
   useInputNumber,
-} from '@jarl/react/input-number';
+} from '@jarl-ui/react/input-number';
 
 const meta = {
   title: 'Components/Forms/InputNumber',

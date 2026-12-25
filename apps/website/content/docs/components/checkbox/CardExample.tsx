@@ -2,8 +2,8 @@
 
 import { type FormEvent, useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { Checkbox } from '@jarl/react/checkbox';
+import { Button } from '@jarl-ui/react/button';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 export const CardExample = () => {
   const [status, setStatus] = useState('');

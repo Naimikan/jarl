@@ -2,7 +2,7 @@
  * The theme's color tokens, shaped for the Theme page, and WCAG 2.2 contrast ratios. The formula is the
  * one `packages/theme/scripts/check-contrast.ts` uses.
  */
-import { type ButtonColor, palette } from '@jarl/theme';
+import { type ButtonColor, palette } from '@jarl-ui/theme';
 
 export type PaletteName = ButtonColor;
 

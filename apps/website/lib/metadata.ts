@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
-import { palette } from '@jarl/theme';
+import { palette } from '@jarl-ui/theme';
 
 import { BASE_PATH, isProduction, SITE_URL } from '@/constants';
 

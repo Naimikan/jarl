@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 import { BASE_COLORS, PALETTES } from '@/lib/colors';
 

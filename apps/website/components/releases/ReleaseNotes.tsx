@@ -13,8 +13,8 @@ export const toGroupId = (name: string) =>
 const Entry = ({ entry }: { entry: ChangeEntry }) => (
   <li className="release-notes__entry">
     {entry.type === 'major' && <span className="release-notes__breaking">Breaking</span>}
-    {entry.package !== '@jarl/react' && (
-      <span className="release-notes__package">{entry.package.replace('@jarl/', '')}</span>
+    {entry.package !== '@jarl-ui/react' && (
+      <span className="release-notes__package">{entry.package.replace('@jarl-ui/', '')}</span>
     )}
     <InlineMarkdown>{entry.description}</InlineMarkdown>
     {entry.pullRequest ? (

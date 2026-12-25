@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/vitest-config",
+  "name": "@jarl-ui/vitest-config",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
-    "@jarl/typescript-config": "workspace:*",
+    "@jarl-ui/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "happy-dom": "catalog:",

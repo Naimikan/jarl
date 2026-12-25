@@ -1,6 +1,6 @@
 ---
 name: jarl-reviewer
-description: Reviews a Jarl change for bugs and broken rules before its pull request is opened. Use it once, when a change to @jarl/react, @jarl/theme or the website is finished; pass the branch or the files to review.
+description: Reviews a Jarl change for bugs and broken rules before its pull request is opened. Use it once, when a change to @jarl-ui/react, @jarl-ui/theme or the website is finished; pass the branch or the files to review.
 tools: Read, Grep, Glob, Bash
 model: inherit
 effort: medium

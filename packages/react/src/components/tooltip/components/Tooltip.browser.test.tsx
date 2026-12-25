@@ -30,7 +30,7 @@ const tab = async (from: string, to: string) => {
   }
 };
 
-/** The styles of `@jarl/theme`, without its colors. */
+/** The styles of `@jarl-ui/theme`, without its colors. */
 const ThemeStyles = () => <style>{inject('themeStyles').tooltip}</style>;
 
 const Example = () => (

@@ -34,7 +34,7 @@ ln -s <repo>/apps/playground/node_modules node_modules
 ```
 
 Write an `index.html` with a `#root`, a viewport `<meta>` and a module script, a `main.tsx` that imports
-`@jarl/theme/index.css` and renders the cases (by `location.hash`, for example), and a script that serves
+`@jarl-ui/theme/index.css` and renders the cases (by `location.hash`, for example), and a script that serves
 them to every engine at once:
 
 ```js

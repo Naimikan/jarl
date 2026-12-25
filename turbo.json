@@ -16,11 +16,11 @@
     "test": {
       "outputs": []
     },
-    "@jarl/react#test": {
+    "@jarl-ui/react#test": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/theme/src/components/**/styles.css"],
       "outputs": []
     },
-    "@jarl/playground#test": {
+    "@jarl-ui/playground#test": {
       "dependsOn": ["^build"],
       "outputs": []
     },
@@ -37,16 +37,16 @@
     "check:package": {
       "dependsOn": ["build"]
     },
-    "@jarl/website#build": {
+    "@jarl-ui/website#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.size-limit.mjs"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     },
-    "@jarl/example-next#build": {
+    "@jarl-ui/example-next#build": {
       "dependsOn": ["^build", "typecheck"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
-    "@jarl/website#test:browser": {
+    "@jarl-ui/website#test:browser": {
       "dependsOn": ["build"],
       "outputs": []
     }

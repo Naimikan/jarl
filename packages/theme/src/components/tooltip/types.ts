@@ -4,7 +4,7 @@
  */
 export type TooltipAnimation = 'shift' | 'fade' | 'none';
 
-/** The design options of the Jarl theme for a tooltip. `@jarl/react` knows nothing about them. */
+/** The design options of the Jarl theme for a tooltip. `@jarl-ui/react` knows nothing about them. */
 export interface TooltipThemeProps {
   animation?: TooltipAnimation;
   /** Whether it has an arrow that points at the trigger. */

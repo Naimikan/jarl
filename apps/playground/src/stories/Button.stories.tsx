@@ -1,7 +1,7 @@
 import { expect, fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button, type ButtonProps, useButton } from '@jarl/react/button';
+import { Button, type ButtonProps, useButton } from '@jarl-ui/react/button';
 
 import { expectSameLook } from './play';
 

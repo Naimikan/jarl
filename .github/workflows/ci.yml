@@ -53,11 +53,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # For the browser tests of @jarl/react, the playground's story tests (every story, in light and dark
+      # For the browser tests of @jarl-ui/react, the playground's story tests (every story, in light and dark
       # mode, with axe) and the website's tests (every page of the build: width, axe and focus). The
       # catalog keeps them all on one version. The first ones run in Firefox and WebKit too.
       - name: Install the browsers
-        run: pnpm --filter @jarl/playground exec playwright install --with-deps chromium firefox webkit
+        run: pnpm --filter @jarl-ui/playground exec playwright install --with-deps chromium firefox webkit
 
       # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
       - name: Build, typecheck and test

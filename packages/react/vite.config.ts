@@ -1,4 +1,4 @@
-import { createReactLibConfig } from '@jarl/vite-config';
+import { createReactLibConfig } from '@jarl-ui/vite-config';
 
 import pkg from './package.json' with { type: 'json' };
 

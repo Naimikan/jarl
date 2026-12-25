@@ -1,5 +1,5 @@
 {
-  "extends": "@jarl/typescript-config/browser",
+  "extends": "@jarl-ui/typescript-config/browser",
   "compilerOptions": {
     "rootDir": "src",
     // Public types are written, not inferred: a change in an implementation cannot change a .d.ts
