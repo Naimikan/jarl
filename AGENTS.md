@@ -103,9 +103,10 @@ stacking), even though the docs advise against them.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
   The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
   the first three, but their `userEvent` simulates the keyboard and the pointer. The browser tests of
-  `@jarl/react` (`<Name>.browser.test.tsx`) send real Tab, mouse and touch, with no theme; what has none
-  yet is checked by hand, hover included. When no test in the repo can see the bug, the pull request says
-  so and how the fix was checked. A reviewer's finding that a test can catch gets one too.
+  `@jarl/react` (`<Name>.browser.test.tsx`) send real Tab, mouse and touch, with no theme unless the test
+  renders its styles (`inject('themeStyles')`, as in Tooltip); what has none yet is checked by hand, hover
+  included. When no test in the repo can see the bug, the pull request says so and how the fix was checked.
+  A reviewer's finding that a test can catch gets one too.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.

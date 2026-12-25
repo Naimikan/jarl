@@ -243,7 +243,7 @@ The pointer waits 400 ms before the message opens, so crossing a toolbar does no
 
 ### Button that opens a dialog
 
-Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the dialog. When the dialog closes and the focus comes back to the button, the browser decides whether it shows the focus, as it does after using the keyboard, and then the message shows again.
+Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the dialog. When the dialog closes and the focus comes back to the button, the message shows again if the browser shows that focus, as it does after closing the dialog with the keyboard. After a click or a tap it stays closed.
 
 ```tsx
 <Dialog>
@@ -304,7 +304,7 @@ The theme styles `.jarl-tooltip` with inverse colors: dark on a light page and l
 | Option | Attribute | Values |
 | --- | --- | --- |
 | `animation` | `data-animation` | `shift` (default): fades in while it moves away from the trigger. `fade`: only fades. `none`. With reduced motion, `shift` only fades. |
-| `arrow` | `data-arrow` | An arrow that points at the trigger. Not shown in forced colors, where a border marks the message instead. |
+| `arrow` | `data-arrow` | An arrow that points at the trigger. Not shown in forced colors, where an outline marks the message instead. |
 
 Change the look with the [CSS variables](#css-variables), on `:root` or on one tooltip:
 
@@ -314,7 +314,7 @@ Change the look with the [CSS variables](#css-variables), on `:root` or on one t
 }
 ```
 
-Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow). Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps.
+Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow). Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps. If your message has a border, make the `::after` reach past it too: it is placed from inside the border. Limit the width as well, to `calc(100vw - 17px - 2 * <your margin>)` at most: `100vw` includes the scrollbar, and a message too wide for the window can cover its trigger.
 
 ## Accessibility
 
@@ -328,7 +328,9 @@ It follows the [WAI-ARIA Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patter
 | `Escape` | Closes the message, before the dialog or popover it is in. It does not open again until the pointer and the focus leave the trigger. |
 | `Enter` / `Space` | On a button, do what it does and close the message. On a link, `Enter` does. |
 
-The message opens when the focus comes from the keyboard. The focus of a click or a tap does not open it, on a text field either.
+The message opens when the focus comes from the keyboard. The focus of a click or a tap does not open it, on a text field either, nor on its `<label>`. When your code or a `Dialog` moves the focus within a second of a click or a tap, the message stays closed too, unless a key was pressed after it: a dialog opened with a key shows the message of its first control, and one opened with a click does not.
+
+If the trigger is replaced by another element, with a new `key` for example, the message follows the new one. After a press it stays closed until the pointer leaves, as with the same element, and a message open from the focus closes, since the focus is lost with the old element.
 
 ### Content on hover or focus
 
@@ -336,7 +338,7 @@ The message meets [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/cont
 
 ### With the theme
 
-The text has a contrast of at least 4.5:1 with its background, and the background at least 3:1 with the page and with a dialog, in light and dark mode. Forced colors add a border.
+The text has a contrast of at least 4.5:1 with its background, and the background at least 3:1 with the page and with a dialog, in light and dark mode. Forced colors add an outline.
 
 ## Known limitations
 
@@ -345,6 +347,7 @@ The text has a contrast of at least 4.5:1 with its background, and the backgroun
 - The description is left out when the message is the same text as the name, whatever its case. Jarl reads the name from `aria-labelledby`, `aria-label`, a `<label>`, the text and the `alt` of images, not as completely as a browser: text hidden with CSS counts, for example. When in doubt, the message is read twice rather than lost.
 - A screen reader gets the message as plain text, without its formatting.
 - The focus on one trigger and the pointer on another show two messages, and Escape closes one at a time.
+- A text field can show its message with no key pressed: when the focus reaches it more than a second after a click, when the click renders the tooltip later (after a request, for example) or inside a shadow root, and when the user comes back to the window with the focus on the field.
 - With `flip={false}`, a message that does not fit can cover its trigger.
 - Each tooltip waits for its own delay: moving along a toolbar, the next one does not open sooner.
 - The message is placed by [`useAnchored`](/docs/utilities/anchored), and shares its [limitations](/docs/utilities/anchored#known-limitations).
@@ -413,7 +416,7 @@ The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `
 | --- | --- | --- |
 | `--jarl-tooltip-color` | `--jarl-color-on-inverse` | Text color. |
 | `--jarl-tooltip-bg` | `--jarl-color-inverse` | Background, of the arrow too. |
-| `--jarl-tooltip-max-width` | `18rem` | Widest it gets before the text wraps, up to the width of the window. |
+| `--jarl-tooltip-max-width` | `18rem` | Widest it gets before the text wraps. In a narrow window it is less: the width of the window without the message's margins and 17px for a scrollbar. |
 | `--jarl-tooltip-padding` | `0.25rem 0.5rem` | Padding. |
 | `--jarl-tooltip-radius` | `0.25rem` | Border radius. |
 | `--jarl-tooltip-font-size` | `0.875rem` | Font size. |

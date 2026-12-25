@@ -1,6 +1,14 @@
 'use client';
 
-import { type FocusEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  type MouseEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useAnchored } from '@/utilities/floating/hooks/useAnchored';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
@@ -17,6 +25,12 @@ import type {
 // Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
 // biome-ignore lint/style/useNamingConvention: the name of the environment variable.
 declare const process: { env: { NODE_ENV?: string } };
+
+/**
+ * How long after a press the focus still comes from it. A screen reader moves the focus without sending
+ * any key to the page, so a press cannot count until the next one.
+ */
+const PRESS_FOCUS = 1000;
 
 /** What a screen reader reads of a node, or close to it: without hidden parts, with the text of images. */
 const readNode = (node: Node): string => {
@@ -103,7 +117,8 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
   const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
   const [composeElementRef] = useState(() => createRefComposer(setElement));
   const pressRef = useRef<Event | undefined>(undefined);
-  const mouseDownRef = useRef(false);
+  // The last press, anywhere, with no key after it: its focus may land here, from a label or a dialog.
+  const pressedAtRef = useRef(Number.NEGATIVE_INFINITY);
 
   const onAnchoredOpenChange = (next: boolean, details: AnchoredOpenChangeDetails) => {
     const press = pressRef.current;
@@ -136,6 +151,36 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
     ...(openOption === undefined ? {} : { open: openOption }),
   });
   const { open } = anchored;
+
+  // Rendered by the press itself, as in a dialog that only renders its content while open: the listeners
+  // below are late. The `detail` of a click from the keyboard is 0.
+  useLayoutEffect(() => {
+    if (((window.event as UIEvent | undefined)?.detail ?? 0) > 0) {
+      pressedAtRef.current = performance.now();
+    }
+  }, []);
+
+  // With no trigger too: a press may render it.
+  useEffect(() => {
+    const ownerDocument = trigger?.ownerDocument ?? document;
+    const onPress = () => {
+      pressedAtRef.current = performance.now();
+    };
+    const onKeyDown = () => {
+      pressedAtRef.current = Number.NEGATIVE_INFINITY;
+    };
+
+    ownerDocument.addEventListener('pointerdown', onPress, true);
+    // The click comes with it, however long the press was.
+    ownerDocument.addEventListener('pointerup', onPress, true);
+    ownerDocument.addEventListener('keydown', onKeyDown, true);
+
+    return () => {
+      ownerDocument.removeEventListener('pointerdown', onPress, true);
+      ownerDocument.removeEventListener('pointerup', onPress, true);
+      ownerDocument.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [trigger]);
 
   // The server and the first render describe the trigger, which is never wrong. Then both texts are read
   // from the DOM, where they end up whatever renders them, and may change without a render of this hook.
@@ -217,16 +262,16 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
         },
         onFocus: (event: FocusEvent<HTMLElement>) => {
           // Not the focus of a press, which stays after the pointer leaves. A field always shows its own.
-          if (!mouseDownRef.current && event.target.matches(':focus-visible')) {
+          if (
+            performance.now() - pressedAtRef.current > PRESS_FOCUS &&
+            event.target.matches(':focus-visible')
+          ) {
             openFromFocus?.(event);
           }
         },
-        // A tap sends it too, and the browser moves the focus right after it.
+        // Some tools send the mouse events without the pointer ones.
         onMouseDown: () => {
-          mouseDownRef.current = true;
-          setTimeout(() => {
-            mouseDownRef.current = false;
-          });
+          pressedAtRef.current = performance.now();
         },
       });
     },
