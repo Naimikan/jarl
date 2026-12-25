@@ -618,10 +618,15 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
   });
 
+  const previousTriggerRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    if (focusedRef.current) {
+    // Without one before, it may have taken the focus as it was rendered.
+    if (previousTriggerRef.current && focusedRef.current) {
       forgetFocus();
     }
+
+    previousTriggerRef.current = trigger;
 
     if (!hoveredRef.current) {
       return;

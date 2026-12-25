@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { useState } from 'react';
+import { type ComponentPropsWithRef, useId, useLayoutEffect, useState } from 'react';
 import { beforeEach, describe, expect, inject, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -87,6 +87,64 @@ const Field = (props: Pick<TooltipProps, 'onOpenChange'>) => (
     <input aria-label="Email" />
   </div>
 );
+
+/** Its trigger leaves while the form is there, and gets the focus when it comes back. */
+const Editable = () => {
+  const [step, setStep] = useState<'done' | 'edit' | 'start'>('start');
+
+  return (
+    <Tooltip>
+      {step === 'edit' ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setStep('done');
+          }}
+        >
+          <input aria-label="Name" ref={(element) => element?.focus()} />
+        </form>
+      ) : (
+        <TooltipTrigger
+          onClick={() => setStep('edit')}
+          ref={(element) => {
+            if (step === 'done') {
+              element?.focus();
+            }
+          }}
+        >
+          Edit
+        </TooltipTrigger>
+      )}
+      <TooltipContent>Its name</TooltipContent>
+    </Tooltip>
+  );
+};
+
+/** A field that takes the focus itself, before the hook has its element. */
+const SelfFocused = (props: ComponentPropsWithRef<'input'>) => {
+  const id = useId();
+
+  useLayoutEffect(() => document.getElementById(id)?.focus(), [id]);
+
+  return <input aria-label="Name" {...props} id={id} />;
+};
+
+/** The tooltip is around the dialog, and its trigger is only there while the dialog is open. */
+const TriggerInDialog = (props: Pick<TooltipProps, 'onOpenChange'>) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Tooltip {...props}>
+      <Dialog onOpenChange={setOpen} open={open}>
+        <DialogTrigger>Edit</DialogTrigger>
+        <DialogContent aria-label="Project">
+          {open && <TooltipTrigger render={<input aria-label="Name" />} />}
+          <TooltipContent>As in your passport</TooltipContent>
+        </DialogContent>
+      </Dialog>
+    </Tooltip>
+  );
+};
 
 interface FieldDialogProps extends Pick<TooltipProps, 'onOpenChange'> {
   /** Whether the content is rendered only while the dialog is open. */
@@ -326,6 +384,24 @@ describe('Tooltip in a browser', () => {
     expect(tooltip('Panel').getBoundingClientRect().top).toBeCloseTo(bottom, 0);
   });
 
+  it('stays when the pointer leaves a trigger that took the focus as it was rendered', async () => {
+    await userEvent.keyboard('{Shift}');
+    render(
+      <div style={{ padding: 100 }}>
+        <Tooltip delay={0}>
+          <TooltipTrigger render={<SelfFocused />} />
+          <TooltipContent style={{ margin: 8 }}>As in your passport</TooltipContent>
+        </Tooltip>
+      </div>,
+    );
+    await expectShown('As in your passport');
+
+    await moveTo(field());
+    await userEvent.pointer({ coords: { x: 700, y: 500 } });
+    await settle();
+    expect(isShown('As in your passport')).toBe(true);
+  });
+
   describe('a trigger replaced by another element', () => {
     it('opens for the new one after a press with the keyboard', async () => {
       render(<Replaced />);
@@ -445,6 +521,39 @@ describe('Tooltip in a browser', () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
+    it('does not open it on a trigger that the press renders, and does with the keyboard', async () => {
+      const onOpenChange = vi.fn();
+
+      render(<TriggerInDialog onOpenChange={onOpenChange} />);
+      await focusFirstField(() => pressAt(centerOf(button('Edit'))));
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(button('Edit')).toHaveFocus());
+      await focusFirstField(() => userEvent.keyboard('{Enter}'));
+      await expectShown('As in your passport');
+    });
+
+    it('opens it on a trigger that comes back after a click and then a key', async () => {
+      render(<Editable />);
+      await pressAt(centerOf(button('Edit')));
+      await vi.waitFor(() => expect(field()).toHaveFocus());
+      // With the pointer still where the press was, it stays closed.
+      await userEvent.pointer({ coords: { x: 700, y: 500 } });
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(button('Edit')).toHaveFocus());
+      await expectShown('Its name');
+    });
+
+    // As a screen reader moves it, which keeps the keys for itself.
+    it('opens it for a focus with no key, a while after a press', async () => {
+      render(<Field />);
+      await pressAt({ x: 700, y: 500 });
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      (field() as HTMLElement).focus();
+      await expectShown('As in your passport');
+    });
+
     it('opens it in a dialog opened with the keyboard', async () => {
       render(<FieldDialog lazy />);
       (button('Edit') as HTMLElement).focus();
@@ -453,19 +562,24 @@ describe('Tooltip in a browser', () => {
     });
   });
 
-  describe('with the theme and an arrow', () => {
+  describe('with the theme', () => {
     it.each([
-      [300, 16],
-      [375, 20],
+      [300, 16, true],
+      [300, 16, false],
+      [320, 16, true],
+      [375, 20, true],
     ])(
-      'does not cover its trigger in a window of %ipx with a root font of %ipx',
-      async (width, fontSize) => {
+      'does not cover its trigger in a window of %ipx with a root font of %ipx (arrow: %s)',
+      async (width, fontSize, arrow) => {
         const { innerHeight, innerWidth } = window;
 
         await page.viewport(width, 600);
         document.documentElement.style.fontSize = `${fontSize}px`;
+        // A page that scrolls: `100vw` includes a scrollbar that takes room.
+        document.body.style.minHeight = '2000px';
         onTestFinished(async () => {
           document.documentElement.style.fontSize = '';
+          document.body.style.minHeight = '';
           await page.viewport(innerWidth, innerHeight);
         });
 
@@ -477,7 +591,7 @@ describe('Tooltip in a browser', () => {
             <ThemeStyles />
             <Tooltip>
               <TooltipTrigger>Archive</TooltipTrigger>
-              <TooltipContent data-arrow>{text}</TooltipContent>
+              <TooltipContent data-arrow={arrow}>{text}</TooltipContent>
             </Tooltip>
           </div>,
         );

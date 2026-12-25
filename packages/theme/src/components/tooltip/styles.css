@@ -10,9 +10,10 @@
 
     box-sizing: border-box;
     inline-size: max-content;
+    /* `100vw` includes the scrollbar, of up to 17px, and a message that does not fit covers its trigger. */
     max-inline-size: min(
       var(--jarl-tooltip-max-width, 18rem),
-      calc(100vw - 2 * var(--jarl-tooltip-offset))
+      calc(100vw - 17px - 2 * var(--jarl-tooltip-offset))
     );
     padding: var(--jarl-tooltip-padding, 0.25rem 0.5rem);
     /* The distance to the trigger: more than its focus ring takes. */

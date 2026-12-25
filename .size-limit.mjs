@@ -31,7 +31,7 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '6.6 kB',
+    limit: '6.7 kB',
     rolldown: false,
   },
   {
@@ -73,7 +73,7 @@ export default [
   {
     name: '@jarl/theme/tooltip.css',
     path: 'packages/theme/dist/tooltip.css',
-    limit: '1.3 kB',
+    limit: '1.4 kB',
     rolldown: false,
   },
   {
