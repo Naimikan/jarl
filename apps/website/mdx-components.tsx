@@ -9,6 +9,7 @@ import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
 import { PackageSizes } from '@/components/ui/PackageSizes';
 import { Prose } from '@/components/ui/Prose';
+import { SITE_URL } from '@/constants';
 
 // biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
@@ -25,7 +26,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         );
       }
 
-      if (/^https?:\/\//.test(href)) {
+      if (/^https?:\/\//.test(href) && !href.startsWith(`${SITE_URL}/`)) {
         return (
           <a className="external-link" href={href} {...props}>
             {children}

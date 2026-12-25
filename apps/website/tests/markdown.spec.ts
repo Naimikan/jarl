@@ -73,6 +73,15 @@ test.describe('docs in Markdown', () => {
     });
   }
 
+  test('links to the files of this site do not look like links to another one', async ({
+    page,
+  }) => {
+    await page.goto('docs/get-started/installation/');
+
+    await expect(page.locator(`main a[href="${SITE_URL}llms.txt"]`)).toBeVisible();
+    await expect(page.locator(`a.external-link[href^="${SITE_URL}"]`)).toHaveCount(0);
+  });
+
   test('keeps the code of the examples and resolves the generated tables', async ({ request }) => {
     const tooltip = await read(request, 'docs/components/tooltip.md');
     const status = await read(request, 'docs/get-started/project-status.md');
