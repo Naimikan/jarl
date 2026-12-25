@@ -9,14 +9,13 @@ import { CodeBlock } from '@/components/ui/CodeBlock';
 import { Example } from '@/components/ui/Example';
 import { PackageSizes } from '@/components/ui/PackageSizes';
 import { Prose } from '@/components/ui/Prose';
-import { SITE_URL } from '@/constants';
 
 // biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     wrapper: Prose,
     // Internal links go through next/link so they get the basePath and client navigation. Links to
-    // other sites get an arrow, so the reader knows before following them.
+    // other sites, and to files of this one such as `llms.txt`, open in a new tab: the arrow, and a text for screen readers, say so before following them.
     a: ({ children, href = '', ...props }: ComponentPropsWithoutRef<'a'>) => {
       if (href.startsWith('/')) {
         return (
@@ -26,11 +25,15 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         );
       }
 
-      if (/^https?:\/\//.test(href) && !href.startsWith(`${SITE_URL}/`)) {
+      if (/^https?:\/\//.test(href)) {
         return (
-          <a className="external-link" href={href} {...props}>
+          <a className="external-link" href={href} rel="noreferrer" target="_blank" {...props}>
             {children}
             <IconArrowUpRight aria-hidden className="external-link__icon" size={14} />
+            <span className="visually-hidden" data-pagefind-ignore>
+              {' '}
+              (opens in a new tab)
+            </span>
           </a>
         );
       }

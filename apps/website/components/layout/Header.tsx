@@ -40,7 +40,7 @@ export const Header = () => (
       <div className="header__actions">
         <ThemeSwitch />
         <a
-          aria-label="Jarl on GitHub"
+          aria-label="Jarl on GitHub (opens in a new tab)"
           className="jarl-button header__icon-button"
           data-variant="ghost"
           href={REPOSITORY_URL}
