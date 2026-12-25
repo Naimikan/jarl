@@ -54,6 +54,8 @@ type Phase = 'starting' | 'open' | 'ending' | 'closed';
 export interface FloatingInternals {
   /** Whether the consumer passed `open`, when the hook on top always passes its own. */
   isControlled?: boolean;
+  /** Whether it cannot be seen, and must not take the focus when it opens. */
+  isHidden?: () => boolean;
   /** Whether the element is open only while the pointer or the focus is on something. */
   isTransient?: () => boolean;
   /** Whether it closed because the focus left it, for a reason that `useFloating` does not know. */
@@ -117,6 +119,7 @@ export const useFloatingInternal = (
   props: UseFloatingProps,
   {
     isControlled = props.open !== undefined,
+    isHidden = no,
     isTransient: isTransientOption = no,
     leftByFocus = no,
     modal,
@@ -258,7 +261,7 @@ export const useFloatingInternal = (
   const finishOpening = useEffectEvent(() => onOpened?.());
 
   const moveFocusIn = useEffectEvent((floating: HTMLElement) => {
-    if (!initialFocus) {
+    if (!initialFocus || isHidden()) {
       return;
     }
 

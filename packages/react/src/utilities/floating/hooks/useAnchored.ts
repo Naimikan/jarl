@@ -19,6 +19,12 @@ import { containsComposed, getComposedParent } from '@/utils/dom/containsCompose
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 
+import {
+  containsOpened,
+  hideWithParent,
+  isParentHidden,
+  setHidden,
+} from '../helpers/hiddenElements';
 import { getShownAround } from '../helpers/opening';
 import { useFloatingInternal } from './useFloating';
 import type {
@@ -321,6 +327,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     { ...floatingOptions, onOpenChange: onFloatingOpenChange, open },
     {
       isControlled: openProp !== undefined,
+      // Opened from a hidden element: `visibility` is not set on this one until the next render.
+      isHidden: () => !!(trigger && element && isParentHidden(trigger, element)),
       isTransient: () => transientRef.current,
       leftByFocus: () => leftByFocusRef.current,
     },
@@ -418,7 +426,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // Focus inside an element nobody can see: close it, and focus goes back to the trigger, without
   // scrolling the page back to it.
   const onAnchorHidden = useEffectEvent((floating: HTMLElement, anchor: HTMLElement) => {
-    if (containsComposed(floating, getActiveElement(floating.ownerDocument))) {
+    if (containsOpened(floating, getActiveElement(floating.ownerDocument))) {
       anchor.focus({ preventScroll: true });
       requestOpenChange(false, { reason: 'anchor-hidden' });
     }
@@ -468,6 +476,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // Kept while it closes, or the element would come back into view for its exit animation. Each opening
   // starts in view, so the element can take the focus.
   const [clipped, setClipped] = useState(false);
+  // Rendered in a portal, it does not inherit `visibility` from the element its trigger is in.
+  const [parentHidden, setParentHidden] = useState(false);
   const [previousOpen, setPreviousOpen] = useState(open);
 
   if (open !== previousOpen) {
@@ -475,6 +485,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
     if (open) {
       setClipped(false);
+      setParentHidden(false);
     }
   }
 
@@ -494,6 +505,33 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }
     });
   }, [open, trigger, element]);
+
+  const onParentClose = useEffectEvent(() => {
+    if (open) {
+      requestOpenChange(false, { reason: 'parent-close' });
+    }
+  });
+
+  // Shown while open and while its exit animations run.
+  const shown = open || 'data-ending-style' in floating.getFloatingProps();
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each opening starts in view, so look again.
+  useLayoutEffect(() => {
+    if (!(shown && trigger && element)) {
+      return;
+    }
+
+    return hideWithParent({ element, onHiddenChange: setParentHidden, onParentClose, trigger });
+  }, [open, shown, trigger, element]);
+
+  const hidden = shown && (clipped || parentHidden);
+
+  useLayoutEffect(() => {
+    // Not once it has closed: it is not back in view.
+    if (element && (hidden || open)) {
+      setHidden(element, hidden, open);
+    }
+  }, [element, hidden, open]);
 
   // A change waiting for its delay must not happen once the trigger is disabled, nor after unmount.
   useEffect(() => {
@@ -630,15 +668,12 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       }
     : {};
 
-  // Shown while open and while its exit animations run.
-  const shown = open || 'data-ending-style' in floating.getFloatingProps();
-
   const floatingStyle: CSSProperties & Record<`--jarl-${string}`, string> = {
     positionAnchor: anchorName,
     positionArea: area,
     // `position-visibility` should do this by itself, with its initial value. But that is `always` before
     // Chrome 142, and Firefox 162 and WebKit 27 leave a popover in view.
-    ...(shown && clipped ? { visibility: 'hidden' } : {}),
+    ...(hidden ? { visibility: 'hidden' } : {}),
     ...(flip ? { positionTryFallbacks: FALLBACKS[requested.side] } : {}),
     // `anchor-size()` is the trigger's border box, so the element's padding and border must fit in it.
     ...(matchTriggerWidth ? { boxSizing: 'border-box', width: 'anchor-size(width)' } : {}),
@@ -662,7 +697,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
         style: floatingStyle,
         'data-align': position.align,
         'data-side': position.side,
-        ...(open && (anchorHidden || clipped) ? { 'data-anchor-hidden': '' as const } : {}),
+        ...(open && (anchorHidden || hidden) ? { 'data-anchor-hidden': '' as const } : {}),
       }),
     getTriggerProps: <P extends FloatingUserProps>(user?: P) => {
       const own = user?.style?.anchorName;

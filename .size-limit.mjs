@@ -14,20 +14,20 @@ export default [
   react('@jarl/react/button', 'components/button/index.js', '800 B'),
   react('@jarl/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
   react('@jarl/react/dialog', 'components/dialog/index.js', '5.85 kB'),
-  react('@jarl/react/floating', 'utilities/floating/index.js', '6 kB'),
+  react('@jarl/react/floating', 'utilities/floating/index.js', '6.3 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
   react('@jarl/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl/react/input', 'components/input/index.js', '1 kB'),
   react('@jarl/react/input-number', 'components/input-number/index.js', '5.35 kB'),
-  react('@jarl/react/tooltip', 'components/tooltip/index.js', '7.2 kB'),
+  react('@jarl/react/tooltip', 'components/tooltip/index.js', '7.4 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  react('@jarl/react: everything', 'index.js', '13.6 kB'),
+  react('@jarl/react: everything', 'index.js', '13.8 kB'),
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
