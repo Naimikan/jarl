@@ -151,7 +151,10 @@ export const AtTheEdge: Story = {
     const message = tooltip.getBoundingClientRect();
     const arrow = getComputedStyle(tooltip, '::before');
     const center =
-      message.left + Number.parseFloat(arrow.left) + Number.parseFloat(arrow.width) / 2;
+      message.left +
+      Number.parseFloat(arrow.left) +
+      Number.parseFloat(arrow.marginLeft) +
+      Number.parseFloat(arrow.width) / 2;
 
     await expect(message.left).toBeGreaterThanOrEqual(0);
     await expect(Math.abs(center - (box.left + box.width / 2))).toBeLessThan(2);

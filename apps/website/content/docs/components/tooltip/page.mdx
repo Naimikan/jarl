@@ -243,7 +243,7 @@ The pointer waits 400 ms before the message opens, so crossing a toolbar does no
 
 ### Button that opens a dialog
 
-Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the dialog. When the dialog closes and the focus comes back to the button, the browser decides whether it shows the focus, as it does after using the keyboard, and then the message shows again.
+Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the dialog. When the dialog closes and the focus comes back to the button, the message shows again if the browser shows that focus, as it does after closing the dialog with the keyboard. After a click or a tap it stays closed.
 
 ```tsx
 <Dialog>
@@ -304,7 +304,7 @@ The theme styles `.jarl-tooltip` with inverse colors: dark on a light page and l
 | Option | Attribute | Values |
 | --- | --- | --- |
 | `animation` | `data-animation` | `shift` (default): fades in while it moves away from the trigger. `fade`: only fades. `none`. With reduced motion, `shift` only fades. |
-| `arrow` | `data-arrow` | An arrow that points at the trigger. Not shown in forced colors, where a border marks the message instead. |
+| `arrow` | `data-arrow` | An arrow that points at the trigger. Not shown in forced colors, where an outline marks the message instead. |
 
 Change the look with the [CSS variables](#css-variables), on `:root` or on one tooltip:
 
@@ -328,7 +328,7 @@ It follows the [WAI-ARIA Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patter
 | `Escape` | Closes the message, before the dialog or popover it is in. It does not open again until the pointer and the focus leave the trigger. |
 | `Enter` / `Space` | On a button, do what it does and close the message. On a link, `Enter` does. |
 
-The message opens when the focus comes from the keyboard. The focus of a click or a tap does not open it, on a text field either.
+The message opens when the focus comes from the keyboard. The focus of a click or a tap does not open it, on a text field either, nor on its `<label>`. When your code or a `Dialog` moves the focus, what counts is the last thing the user did: a dialog opened with a key shows the message of its first control, and one opened with a click or a tap does not.
 
 ### Content on hover or focus
 
@@ -336,7 +336,7 @@ The message meets [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/cont
 
 ### With the theme
 
-The text has a contrast of at least 4.5:1 with its background, and the background at least 3:1 with the page and with a dialog, in light and dark mode. Forced colors add a border.
+The text has a contrast of at least 4.5:1 with its background, and the background at least 3:1 with the page and with a dialog, in light and dark mode. Forced colors add an outline.
 
 ## Known limitations
 

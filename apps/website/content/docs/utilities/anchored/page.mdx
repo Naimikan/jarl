@@ -186,11 +186,15 @@ An arrow is CSS of yours. `data-side` tells which side of the element faces the 
 
   &[data-side='top']::before,
   &[data-side='bottom']::before {
-    left: clamp(
-      0.5rem,
-      calc(var(--jarl-anchor-x, 50%) - var(--arrow-size) / 2),
-      calc(100% - var(--arrow-size) - 0.5rem)
+    /* The margin adds what `left` subtracts, for a bug in Firefox (see below). */
+    left: calc(
+      clamp(
+        0.5rem,
+        var(--jarl-anchor-x, 50%) - var(--arrow-size) / 2,
+        100% - var(--arrow-size) - 0.5rem
+      ) - var(--jarl-anchor-x, 0px)
     );
+    margin-left: var(--jarl-anchor-x, 0px);
   }
 
   &[data-side='top']::before {
@@ -206,6 +210,8 @@ An arrow is CSS of yours. `data-side` tells which side of the element faces the 
 </Example>
 
 The hook measures the trigger when the element opens, when either or the window changes size, and when a scroll ends. Until the first measure the variables are not set, so give them a fallback, as `50%` here.
+
+When only the `left` or `top` of something inside the element changes, Firefox 162 can move the whole element to the corner of the window. It does not when a margin changes too: that is why the example subtracts the variable from `left` and adds it back in `margin-left`.
 
 ### Animations
 

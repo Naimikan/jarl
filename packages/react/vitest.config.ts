@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => ({
           name: 'browser',
           include: [BROWSER_TESTS],
           globals: true,
+          provide: { themeStyles },
           setupFiles: ['./vitest.setup.ts', './vitest.browser.setup.ts'],
           browser: {
             enabled: true,

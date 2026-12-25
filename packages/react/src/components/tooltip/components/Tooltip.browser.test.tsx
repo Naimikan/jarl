@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
+import { beforeEach, describe, expect, inject, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { centerOf, HAS_TOUCH, pressAt, settle, tapAt } from '@/__tests__/input.test-utils';
@@ -10,6 +11,7 @@ import { useAnchored } from '@/utilities/floating';
 import { Tooltip } from './Tooltip';
 import { TooltipContent } from './TooltipContent';
 import { TooltipTrigger } from './TooltipTrigger';
+import type { TooltipProps } from '../types/Tooltip.types';
 
 const button = (name: string) => page.getByRole('button', { name, exact: true }).element();
 const tooltip = (text: string) => page.getByText(text, { exact: true }).element();
@@ -17,6 +19,19 @@ const isShown = (text: string) => tooltip(text).matches(':popover-open');
 const expectShown = (text: string) => vi.waitFor(() => expect(isShown(text)).toBe(true));
 const expectHidden = (text: string) => vi.waitFor(() => expect(isShown(text)).toBe(false));
 const moveTo = (element: Element) => userEvent.pointer({ coords: centerOf(element) });
+
+const tab = async (from: string, to: string) => {
+  (button(from) as HTMLElement).focus();
+  await userEvent.keyboard('{Tab}');
+
+  // Safari leaves buttons out of the Tab order by default.
+  if (document.activeElement !== button(to)) {
+    (button(to) as HTMLElement).focus();
+  }
+};
+
+/** The styles of `@jarl/theme`, without its colors. */
+const ThemeStyles = () => <style>{inject('themeStyles').tooltip}</style>;
 
 const Example = () => (
   <div style={{ padding: 100 }}>
@@ -43,6 +58,58 @@ const Both = () => {
       <div {...popover.getFloatingProps({ style: { margin: 0 } })}>Panel</div>
     </div>
   );
+};
+
+/** Its trigger is another element after each press. */
+const Replaced = () => {
+  const [on, setOn] = useState(false);
+
+  return (
+    <div style={{ padding: 100 }}>
+      <button type="button">Before</button>
+      <Tooltip delay={0}>
+        <TooltipTrigger key={String(on)} onClick={() => setOn(!on)}>
+          Mute
+        </TooltipTrigger>
+        <TooltipContent style={{ margin: 8 }}>For everyone</TooltipContent>
+      </Tooltip>
+    </div>
+  );
+};
+
+const Field = (props: Pick<TooltipProps, 'onOpenChange'>) => (
+  <div style={{ padding: 100 }}>
+    <label htmlFor="name">Name</label>
+    <Tooltip {...props}>
+      <TooltipTrigger render={<input id="name" />} />
+      <TooltipContent>As in your passport</TooltipContent>
+    </Tooltip>
+    <input aria-label="Email" />
+  </div>
+);
+
+interface FieldDialogProps extends Pick<TooltipProps, 'onOpenChange'> {
+  /** Whether the content is rendered only while the dialog is open. */
+  lazy: boolean;
+}
+
+const FieldDialog = ({ lazy, ...props }: FieldDialogProps) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog onOpenChange={setOpen} open={open}>
+      <DialogTrigger>Edit</DialogTrigger>
+      <DialogContent aria-label="Project">{(open || !lazy) && <Field {...props} />}</DialogContent>
+    </Dialog>
+  );
+};
+
+const field = () => page.getByRole('textbox', { name: 'Name', exact: true }).element();
+
+const focusFirstField = async (openDialog: () => Promise<void>) => {
+  await openDialog();
+  await vi.waitFor(() => expect(field()).toHaveFocus());
+  await settle();
 };
 
 describe('Tooltip in a browser', () => {
@@ -257,5 +324,223 @@ describe('Tooltip in a browser', () => {
     const { bottom } = button('Share').getBoundingClientRect();
 
     expect(tooltip('Panel').getBoundingClientRect().top).toBeCloseTo(bottom, 0);
+  });
+
+  describe('a trigger replaced by another element', () => {
+    it('opens for the new one after a press with the keyboard', async () => {
+      render(<Replaced />);
+      await tab('Before', 'Mute');
+      await expectShown('For everyone');
+      await userEvent.keyboard('{Enter}');
+      await expectHidden('For everyone');
+
+      await moveTo(button('Mute'));
+      await expectShown('For everyone');
+    });
+
+    it('opens for the new one after a click and a pointer that leaves in one jump', async () => {
+      render(<Replaced />);
+      await moveTo(button('Mute'));
+      await expectShown('For everyone');
+      await pressAt(centerOf(button('Mute')));
+      await userEvent.pointer({ coords: { x: 700, y: 500 } });
+      await expectHidden('For everyone');
+
+      await moveTo(button('Mute'));
+      await expectShown('For everyone');
+    });
+
+    // As with the same element.
+    it('stays closed after a click while the pointer is still there', async () => {
+      render(<Replaced />);
+      await moveTo(button('Mute'));
+      await expectShown('For everyone');
+
+      const { x, y } = centerOf(button('Mute'));
+
+      await pressAt({ x, y });
+      await expectHidden('For everyone');
+      await settle();
+      await userEvent.pointer({ coords: { x: x + 2, y } });
+      await settle();
+      expect(isShown('For everyone')).toBe(false);
+    });
+
+    it('closes when the pointer leaves the new one', async () => {
+      const example = (key: string) => (
+        <div style={{ padding: 100 }}>
+          <Tooltip delay={0}>
+            <TooltipTrigger key={key}>Mute</TooltipTrigger>
+            <TooltipContent style={{ margin: 8 }}>For everyone</TooltipContent>
+          </Tooltip>
+        </div>
+      );
+      const { rerender } = render(example('a'));
+
+      await moveTo(button('Mute'));
+      await expectShown('For everyone');
+      rerender(example('b'));
+      await settle();
+      expect(isShown('For everyone')).toBe(true);
+
+      await userEvent.pointer({ coords: { x: 700, y: 500 } });
+      await expectHidden('For everyone');
+    });
+
+    it('closes when the focus was on the old one', async () => {
+      const example = (key: string) => (
+        <div style={{ padding: 100 }}>
+          <button type="button">Before</button>
+          <Tooltip>
+            <TooltipTrigger key={key}>Mute</TooltipTrigger>
+            <TooltipContent style={{ margin: 8 }}>For everyone</TooltipContent>
+          </Tooltip>
+        </div>
+      );
+      const { rerender } = render(example('a'));
+
+      await tab('Before', 'Mute');
+      await expectShown('For everyone');
+      rerender(example('b'));
+      await expectHidden('For everyone');
+    });
+  });
+
+  describe('the focus of a press somewhere else', () => {
+    it('does not open it from the label of its field', async () => {
+      const onOpenChange = vi.fn();
+
+      render(<Field onOpenChange={onOpenChange} />);
+
+      const label = page.getByText('Name', { exact: true }).element();
+
+      await pressAt(centerOf(label));
+      await vi.waitFor(() => expect(field()).toHaveFocus());
+      await settle();
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      // The next focus comes from the keyboard.
+      await userEvent.keyboard('{Tab}');
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      await vi.waitFor(() => expect(field()).toHaveFocus());
+      await expectShown('As in your passport');
+    });
+
+    it.each([
+      ['always rendered', false],
+      ['rendered while open', true],
+    ])('does not open it in a dialog opened with the mouse, %s', async (_name, lazy) => {
+      const onOpenChange = vi.fn();
+
+      render(<FieldDialog lazy={lazy} onOpenChange={onOpenChange} />);
+      await focusFirstField(() => pressAt(centerOf(button('Edit'))));
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it.runIf(HAS_TOUCH)('does not open it in a dialog opened with a tap', async () => {
+      const onOpenChange = vi.fn();
+
+      render(<FieldDialog lazy onOpenChange={onOpenChange} />);
+      await focusFirstField(() => tapAt(centerOf(button('Edit'))));
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('opens it in a dialog opened with the keyboard', async () => {
+      render(<FieldDialog lazy />);
+      (button('Edit') as HTMLElement).focus();
+      await focusFirstField(() => userEvent.keyboard('{Enter}'));
+      await expectShown('As in your passport');
+    });
+  });
+
+  describe('with the theme and an arrow', () => {
+    it.each([
+      [300, 16],
+      [375, 20],
+    ])(
+      'does not cover its trigger in a window of %ipx with a root font of %ipx',
+      async (width, fontSize) => {
+        const { innerHeight, innerWidth } = window;
+
+        await page.viewport(width, 600);
+        document.documentElement.style.fontSize = `${fontSize}px`;
+        onTestFinished(async () => {
+          document.documentElement.style.fontSize = '';
+          await page.viewport(innerWidth, innerHeight);
+        });
+
+        const text =
+          'Archived projects leave the list and stop sending notifications to everyone who follows them for now';
+
+        render(
+          <div style={{ left: 8, position: 'fixed', top: 8 }}>
+            <ThemeStyles />
+            <Tooltip>
+              <TooltipTrigger>Archive</TooltipTrigger>
+              <TooltipContent data-arrow>{text}</TooltipContent>
+            </Tooltip>
+          </div>,
+        );
+
+        await userEvent.keyboard('{Shift}');
+        (button('Archive') as HTMLElement).focus();
+        await expectShown(text);
+
+        expect(tooltip(text).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+          button('Archive').getBoundingClientRect().bottom,
+        );
+      },
+    );
+
+    // Firefox 162 moves the message to the corner of the window when an inset of the arrow changes.
+    it.each(['top', 'right', 'bottom', 'left'] as const)(
+      'stays next to its trigger once the arrow is placed (%s)',
+      async (placement) => {
+        render(
+          <p style={{ left: 300, margin: 0, position: 'fixed', top: 200 }}>
+            <ThemeStyles />
+            Read the{' '}
+            <Tooltip delay={0} placement={placement}>
+              <TooltipTrigger render={<a href="#guide">guide</a>} />
+              <TooltipContent data-arrow>Opens in English</TooltipContent>
+            </Tooltip>{' '}
+            first.
+          </p>,
+        );
+
+        const link = page.getByRole('link').element();
+
+        await moveTo(link);
+        await expectShown('Opens in English');
+        await settle();
+
+        const message = tooltip('Opens in English');
+        const box = message.getBoundingClientRect();
+        const around = link.getBoundingClientRect();
+        const arrow = getComputedStyle(message, '::before');
+        const isVertical = placement === 'top' || placement === 'bottom';
+        const gap = {
+          bottom: box.top - around.bottom,
+          left: around.left - box.right,
+          right: box.left - around.right,
+          top: around.top - box.bottom,
+        }[placement];
+
+        expect(gap).toBeGreaterThan(0);
+        expect(gap).toBeLessThan(20);
+
+        // The arrow points at the center of the trigger.
+        const start = isVertical
+          ? box.left + Number.parseFloat(arrow.left) + Number.parseFloat(arrow.marginLeft)
+          : box.top + Number.parseFloat(arrow.top) + Number.parseFloat(arrow.marginTop);
+        const center = start + Number.parseFloat(arrow.width) / 2;
+
+        expect(
+          Math.abs(
+            center - (isVertical ? around.left + around.width / 2 : around.top + around.height / 2),
+          ),
+        ).toBeLessThan(2);
+      },
+    );
   });
 });

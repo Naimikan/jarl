@@ -12,7 +12,7 @@
     inline-size: max-content;
     max-inline-size: min(
       var(--jarl-tooltip-max-width, 18rem),
-      calc(100vw - 2 * var(--jarl-tooltip-gap, 0.5rem))
+      calc(100vw - 2 * var(--jarl-tooltip-offset))
     );
     padding: var(--jarl-tooltip-padding, 0.25rem 0.5rem);
     /* The distance to the trigger: more than its focus ring takes. */
@@ -113,7 +113,11 @@
         0.4
       );
 
-      /* A square turned 45°, half behind the message, at the center of the trigger. */
+      /*
+        A square turned 45°, half behind the message, at the center of the trigger. The margin adds what
+        the inset subtracts: Firefox 162 moves the message to the corner of the window when only an inset
+        in it changes, and it does not when a margin changes too.
+      */
       &::before {
         position: absolute;
         inline-size: var(--jarl-tooltip-arrow);
@@ -125,19 +129,35 @@
       }
 
       &:is([data-side="top"], [data-side="bottom"])::before {
-        left: clamp(
-          var(--jarl-tooltip-arrow-inset),
-          calc(var(--jarl-anchor-x, 50%) - var(--jarl-tooltip-arrow) / 2),
-          calc(100% - var(--jarl-tooltip-arrow) - var(--jarl-tooltip-arrow-inset))
+        left: calc(
+          clamp(
+            var(--jarl-tooltip-arrow-inset),
+            var(--jarl-anchor-x, 50%) -
+            var(--jarl-tooltip-arrow) /
+            2,
+            100% -
+            var(--jarl-tooltip-arrow) -
+            var(--jarl-tooltip-arrow-inset)
+          ) -
+          var(--jarl-anchor-x, 0px)
         );
+        margin-left: var(--jarl-anchor-x, 0px);
       }
 
       &:is([data-side="left"], [data-side="right"])::before {
-        top: clamp(
-          var(--jarl-tooltip-arrow-inset),
-          calc(var(--jarl-anchor-y, 50%) - var(--jarl-tooltip-arrow) / 2),
-          calc(100% - var(--jarl-tooltip-arrow) - var(--jarl-tooltip-arrow-inset))
+        top: calc(
+          clamp(
+            var(--jarl-tooltip-arrow-inset),
+            var(--jarl-anchor-y, 50%) -
+            var(--jarl-tooltip-arrow) /
+            2,
+            100% -
+            var(--jarl-tooltip-arrow) -
+            var(--jarl-tooltip-arrow-inset)
+          ) -
+          var(--jarl-anchor-y, 0px)
         );
+        margin-top: var(--jarl-anchor-y, 0px);
       }
 
       &[data-side="top"]::before {
@@ -161,7 +181,9 @@
   /* They remove the background, and the arrow is only background. */
   @media (forced-colors: active) {
     .jarl-tooltip {
-      border: 1px solid CanvasText;
+      /* Not a border, which would move the message away from what covers the gap to the trigger. */
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
 
       &[data-arrow]::before {
         display: none;

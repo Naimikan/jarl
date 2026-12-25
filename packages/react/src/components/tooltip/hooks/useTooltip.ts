@@ -1,6 +1,14 @@
 'use client';
 
-import { type FocusEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  type MouseEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useAnchored } from '@/utilities/floating/hooks/useAnchored';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
@@ -103,7 +111,8 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
   const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
   const [composeElementRef] = useState(() => createRefComposer(setElement));
   const pressRef = useRef<Event | undefined>(undefined);
-  const mouseDownRef = useRef(false);
+  // Whether the last input was a press, anywhere: its focus may land here, from a label or a dialog it opens.
+  const pressedRef = useRef(false);
 
   const onAnchoredOpenChange = (next: boolean, details: AnchoredOpenChangeDetails) => {
     const press = pressRef.current;
@@ -136,6 +145,38 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
     ...(openOption === undefined ? {} : { open: openOption }),
   });
   const { open } = anchored;
+
+  // Rendered by the press itself, as in a dialog that only renders its content while open: its
+  // `pointerdown` has passed. The `detail` of a click from the keyboard is 0.
+  useLayoutEffect(() => {
+    pressedRef.current ||= ((window.event as UIEvent | undefined)?.detail ?? 0) > 0;
+  }, []);
+
+  useEffect(() => {
+    if (!trigger) {
+      return;
+    }
+
+    const { ownerDocument } = trigger;
+    const view = ownerDocument.defaultView ?? window;
+    const onPress = () => {
+      pressedRef.current = true;
+    };
+    const onOther = () => {
+      pressedRef.current = false;
+    };
+
+    ownerDocument.addEventListener('pointerdown', onPress, true);
+    ownerDocument.addEventListener('keydown', onOther, true);
+    // Tab from the address bar, or from a frame, sends no key to this page.
+    view.addEventListener('blur', onOther);
+
+    return () => {
+      ownerDocument.removeEventListener('pointerdown', onPress, true);
+      ownerDocument.removeEventListener('keydown', onOther, true);
+      view.removeEventListener('blur', onOther);
+    };
+  }, [trigger]);
 
   // The server and the first render describe the trigger, which is never wrong. Then both texts are read
   // from the DOM, where they end up whatever renders them, and may change without a render of this hook.
@@ -217,16 +258,13 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
         },
         onFocus: (event: FocusEvent<HTMLElement>) => {
           // Not the focus of a press, which stays after the pointer leaves. A field always shows its own.
-          if (!mouseDownRef.current && event.target.matches(':focus-visible')) {
+          if (!pressedRef.current && event.target.matches(':focus-visible')) {
             openFromFocus?.(event);
           }
         },
-        // A tap sends it too, and the browser moves the focus right after it.
+        // Some tools send the mouse events without the pointer ones.
         onMouseDown: () => {
-          mouseDownRef.current = true;
-          setTimeout(() => {
-            mouseDownRef.current = false;
-          });
+          pressedRef.current = true;
         },
       });
     },
