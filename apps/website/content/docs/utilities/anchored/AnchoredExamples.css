@@ -114,20 +114,36 @@
 
   &[data-side="top"]::before,
   &[data-side="bottom"]::before {
-    left: clamp(
-      0.5rem,
-      calc(var(--jarl-anchor-x, 50%) - var(--arrow-size) / 2),
-      calc(100% - var(--arrow-size) - 0.5rem)
+    left: calc(
+      clamp(
+        0.5rem,
+        var(--jarl-anchor-x, 50%) -
+        var(--arrow-size) /
+        2,
+        100% -
+        var(--arrow-size) -
+        0.5rem
+      ) -
+      var(--jarl-anchor-x, 0px)
     );
+    margin-left: var(--jarl-anchor-x, 0px);
   }
 
   &[data-side="left"]::before,
   &[data-side="right"]::before {
-    top: clamp(
-      0.5rem,
-      calc(var(--jarl-anchor-y, 50%) - var(--arrow-size) / 2),
-      calc(100% - var(--arrow-size) - 0.5rem)
+    top: calc(
+      clamp(
+        0.5rem,
+        var(--jarl-anchor-y, 50%) -
+        var(--arrow-size) /
+        2,
+        100% -
+        var(--arrow-size) -
+        0.5rem
+      ) -
+      var(--jarl-anchor-y, 0px)
     );
+    margin-top: var(--jarl-anchor-y, 0px);
   }
 
   &[data-side="top"]::before {

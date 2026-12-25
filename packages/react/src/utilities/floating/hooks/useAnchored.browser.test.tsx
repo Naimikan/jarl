@@ -12,6 +12,8 @@ import type { AnchoredPlacement, UseAnchoredProps } from '../types/Anchored.type
 interface PanelProps extends UseAnchoredProps {
   children?: ReactNode;
   style?: CSSProperties;
+  /** Another key renders another trigger. */
+  triggerKey?: string;
   /** Where the trigger is in the window. */
   triggerStyle?: CSSProperties;
 }
@@ -21,13 +23,14 @@ const EXIT = '[data-ending-style] { opacity: 0; transition: opacity 5s; }';
 const MIDDLE: CSSProperties = { left: 300, position: 'fixed', top: 250 };
 
 // Sizes with no scroll nor rounding: the trigger is 200x100 and the panel 80x40.
-const Panel = ({ children, style, triggerStyle = MIDDLE, ...options }: PanelProps) => {
+const Panel = ({ children, style, triggerKey, triggerStyle = MIDDLE, ...options }: PanelProps) => {
   const { getFloatingProps, getTriggerProps } = useAnchored(options);
   const box: CSSProperties = { border: 0, boxSizing: 'border-box', margin: 0, padding: 0 };
 
   return (
     <>
       <button
+        key={triggerKey}
         type="button"
         {...getTriggerProps({ style: { ...box, height: 100, width: 200, ...triggerStyle } })}
       >
@@ -351,6 +354,17 @@ describe('useAnchored in a browser', () => {
         false,
         expect.objectContaining({ reason: 'hover' }),
       );
+    });
+
+    it('leaves it open after a click when its trigger is replaced', async () => {
+      const { rerender } = render(<Panel openOn={['click', 'hover']} triggerKey="a" />);
+
+      await userEvent.pointer({ coords: { x: 400, y: 300 }, keys: '[MouseLeft]' });
+      await expectShown();
+      rerender(<Panel openOn={['click', 'hover']} triggerKey="b" />);
+      await movePointer(10, 10);
+      await wait(250);
+      expect(isShown()).toBe(true);
     });
 
     it('does not open it when it leaves before the delay', async () => {

@@ -5,7 +5,6 @@ import {
   type FocusEvent,
   type MouseEvent,
   type PointerEvent,
-  type SyntheticEvent,
   useEffect,
   useEffectEvent,
   useId,
@@ -300,7 +299,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // An element that is only rendered while it is open leaves the document without a `pointerleave` or a
   // `blur`: what is left is the pointer or the focus on the trigger.
   const forgetRemovedElement = useEffectEvent(() => {
-    if (trigger && element && !element.isConnected) {
+    if (trigger?.isConnected && element && !element.isConnected) {
       hoveredRef.current &&= trigger.matches(':hover');
       focusedRef.current &&= containsComposed(trigger, getActiveElement(trigger.ownerDocument));
     }
@@ -564,7 +563,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   });
 
   // Opens or closes to match where the pointer and the focus are.
-  const sync = (reason: AnchoredOpenChangeReason, event: SyntheticEvent) => {
+  const sync = (reason: AnchoredOpenChangeReason, event?: Event) => {
     const active =
       (modes.includes('hover') && hoveredRef.current) ||
       (modes.includes('focus') && focusedRef.current);
@@ -591,7 +590,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     }
 
     const wait = reason !== 'hover' ? 0 : next ? openDelay : Math.max(closeDelay, HOVER_GRACE);
-    const details = { event: event.nativeEvent, reason };
+    const details = event ? { event, reason } : { reason };
 
     if (wait > 0) {
       timerRef.current = setTimeout(() => changeAfterDelay.current(next, details), wait);
@@ -599,6 +598,53 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
       requestOpenChange(next, details);
     }
   };
+
+  // A trigger replaced by another element, as with a new `key`, leaves without a `pointerleave` or a `blur`.
+  const forgetFocus = useEffectEvent(() => {
+    const active = getActiveElement((trigger ?? element)?.ownerDocument ?? document);
+
+    if (![trigger, element].some((each) => each && containsComposed(each, active))) {
+      focusedRef.current = false;
+      sync('focus');
+    }
+  });
+
+  const forgetHover = useEffectEvent((event: globalThis.PointerEvent) => {
+    const path = event.composedPath();
+
+    if (hoveredRef.current && ![trigger, element].some((each) => each && path.includes(each))) {
+      hoveredRef.current = false;
+      sync('hover', event);
+    }
+  });
+
+  const previousTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    // Without one before, it may have taken the focus as it was rendered.
+    if (previousTriggerRef.current && focusedRef.current) {
+      forgetFocus();
+    }
+
+    previousTriggerRef.current = trigger;
+
+    if (!hoveredRef.current) {
+      return;
+    }
+
+    // Only the next move tells where the pointer is: `:hover` is out of date until then.
+    const { ownerDocument } = trigger ?? document.body;
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType !== 'touch') {
+        ownerDocument.removeEventListener('pointermove', onPointerMove, true);
+        forgetHover(event);
+      }
+    };
+
+    ownerDocument.addEventListener('pointermove', onPointerMove, true);
+
+    return () => ownerDocument.removeEventListener('pointermove', onPointerMove, true);
+  }, [trigger]);
 
   const isInside = (target: EventTarget | null) =>
     (element?.contains(target as Node | null) ?? false) ||
@@ -610,13 +656,13 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
           // A touch fires pointerenter on tap: touch opens with `click` or `focus`.
           if (event.pointerType !== 'touch') {
             hoveredRef.current = true;
-            sync('hover', event);
+            sync('hover', event.nativeEvent);
           }
         },
         onPointerLeave: (event: PointerEvent<HTMLElement>) => {
           if (event.pointerType !== 'touch') {
             hoveredRef.current = false;
-            sync('hover', event);
+            sync('hover', event.nativeEvent);
           }
         },
       }
@@ -628,7 +674,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
           // Focus moving between the trigger and the element keeps it open.
           if (!isInside(event.relatedTarget)) {
             focusedRef.current = false;
-            sync('focus', event);
+            sync('focus', event.nativeEvent);
           }
         },
       }
@@ -641,7 +687,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
           if (event.currentTarget.contains(event.target)) {
             focusedRef.current = true;
             suppressedRef.current ||= returningFocusRef.current;
-            sync('focus', event);
+            sync('focus', event.nativeEvent);
           }
         },
       }

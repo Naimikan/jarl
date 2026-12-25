@@ -6,7 +6,8 @@ import { configDefaults, defineConfig, defineProject, mergeConfig } from 'vitest
 
 import { reactConfig } from '@jarl-ui/vitest-config';
 
-// The theme's component styles, for the contract test. Read here because `src` has no Node types and
+// The theme's component styles, for the contract test and the browser
+// tests. Read here because `src` has no Node types and
 // Vitest returns CSS imports empty, even with `?raw`. Read once: restart watch mode after editing them.
 const themeComponents = fileURLToPath(new URL('../theme/src/components/', import.meta.url));
 const themeStyles = Object.fromEntries(
@@ -41,6 +42,7 @@ export default defineConfig(({ mode }) => ({
           name: 'browser',
           include: [BROWSER_TESTS],
           globals: true,
+          provide: { themeStyles },
           setupFiles: ['./vitest.setup.ts', './vitest.browser.setup.ts'],
           browser: {
             enabled: true,

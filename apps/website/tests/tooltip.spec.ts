@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { openPage } from './pages';
 
 // With the theme, a real pointer and layout, which no test of the packages has together.
-test.describe('Tooltip', () => {
+const testSlowPointer = () => {
   for (const [name, index] of [
     ['without an arrow', 0],
     ['with an arrow', 3],
@@ -31,10 +31,18 @@ test.describe('Tooltip', () => {
 
       for (let y = from.y + 1; y > to.y + to.height - 3; y -= 1) {
         await page.mouse.move(x, y);
-        await page.waitForTimeout(40);
+        // Longer than the time the pointer has to cross an empty gap.
+        await page.waitForTimeout(150);
       }
 
       await expect(message).toBeVisible();
     });
   }
+};
+
+test.describe('Tooltip', testSlowPointer);
+
+test.describe('Tooltip in forced colors', () => {
+  test.use({ contextOptions: { forcedColors: 'active', reducedMotion: 'reduce' } });
+  testSlowPointer();
 });
