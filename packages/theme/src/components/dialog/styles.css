@@ -1,9 +1,10 @@
 @layer jarl {
   :root {
     --jarl-dialog-color: var(--jarl-color-text);
-    --jarl-dialog-bg: var(--jarl-color-surface);
+    --jarl-dialog-bg: var(--jarl-color-surface-floating);
     --jarl-dialog-border-color: var(--jarl-color-border);
     --jarl-dialog-backdrop-bg: var(--jarl-color-backdrop);
+    --jarl-dialog-shadow: var(--jarl-shadow-floating);
   }
 
   .jarl-dialog {
@@ -21,6 +22,7 @@
     background-color: var(--jarl-dialog-bg);
     border: var(--jarl-dialog-border-width, 1px) solid var(--jarl-dialog-border-color);
     border-radius: var(--jarl-dialog-radius, 0.5rem);
+    box-shadow: var(--jarl-dialog-shadow);
     opacity: 1;
     transform: none;
     transition:

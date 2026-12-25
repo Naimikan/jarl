@@ -30,19 +30,19 @@ export default [
   {
     name: '@jarl/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '5.6 kB',
+    limit: '5.8 kB',
     rolldown: false,
   },
   {
     name: '@jarl/theme/tokens.css',
     path: 'packages/theme/dist/tokens.css',
-    limit: '900 B',
+    limit: '950 B',
     rolldown: false,
   },
   {
     name: '@jarl/theme/button.css',
     path: 'packages/theme/dist/button.css',
-    limit: '1.8 kB',
+    limit: '1.9 kB',
     rolldown: false,
   },
   {

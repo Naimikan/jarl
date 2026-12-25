@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createLibConfig } from '@jarl/vite-config';
 
 import pkg from './package.json' with { type: 'json' };
-import { palette, type SemanticColor, semanticColors } from './src/tokens.ts';
+import { palette, type SemanticColor, semanticColors, shadows } from './src/tokens.ts';
 
 export type TokenObject = {
   [key: string]: string | number | TokenObject;
@@ -128,7 +128,9 @@ const buildCssFiles = () => {
 
   const paletteCssVars = generateCssVars({ tokensObj: palette, prefix: '--jarl-palette' });
 
-  const tokensCss = `@layer jarl {\n:root {\n${paletteCssVars}${semanticCssVars()}}\n}\n`;
+  const shadowCssVars = generateCssVars({ tokensObj: shadows, prefix: '--jarl-shadow' });
+
+  const tokensCss = `@layer jarl {\n:root {\n${paletteCssVars}${semanticCssVars()}${shadowCssVars}}\n}\n`;
 
   assertLayered(tokensCss, 'tokens.css');
   fs.writeFileSync(path.join(DIST_DIR, 'tokens.css'), tokensCss, 'utf8');

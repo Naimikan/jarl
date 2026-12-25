@@ -424,7 +424,7 @@ Jarl's CI checks these ratios on every change, so a palette below them cannot sh
 | Touch | A double tap on a button does not zoom the page (`touch-action: manipulation`). The browser's tap highlight is hidden, because the pressed state (`:active`) already shows the tap. |
 | Forced colors (Windows High Contrast) | Borders stay visible, disabled buttons use `GrayText` and the focus ring uses `Highlight`. |
 
-Contrast depends on what is behind the button: the numbers assume `--jarl-color-surface` behind it (white in light mode, black in dark mode).
+Contrast depends on what is behind the button: the numbers hold on `--jarl-color-surface` (white in light mode, black in dark mode) and on `--jarl-color-surface-floating`, the background of a dialog.
 
 ### Left to you
 
@@ -509,8 +509,8 @@ Read by `@jarl/theme` at the element. Set them anywhere in the cascade to custom
 | `--jarl-button-tint-hover`, `--jarl-button-tint-active` | Per color | Fill of `outline` and `ghost` buttons when hovered and pressed. |
 | `--jarl-button-ink-disabled`, `--jarl-button-tint-disabled`, `--jarl-button-edge-disabled` | Per color | Text, `solid` fill and border of a disabled button with `data-color`. |
 
-With `data-color`, every color takes the same shades of its palette, which have the same contrast in every color (see [Colors](/docs/theme#colors)): the accent is shade 500 in light mode and 400 in dark mode, 600 and 300 hovered, 700 and 200 pressed; `on-accent` is `white` and `black`; the ink is 600 and 300, so outline and ghost text keeps 4.5:1 on its tints; the tints are 50 and 900 hovered, 100 and 800 pressed. Disabled, a color button takes the shades a neutral one takes in gray: text 500 and 400, fill 50 and 900, border 200 and 700, so its text keeps 4.5:1 on the page and on its fill.
+With `data-color`, every color takes the same shades of its palette, which have the same contrast in every color (see [Colors](/docs/theme#colors)): the accent is shade 500 in light mode and 400 in dark mode, 600 and 300 hovered, 700 and 200 pressed; `on-accent` is `white` and `black`; the ink is 600 and 300, so outline and ghost text keeps 4.5:1 on its tints; the tints are 50 and 900 hovered, 100 and 800 pressed, except in gray, which takes the tints of a neutral button. Disabled, a color button takes the shades a neutral one takes in gray: text 500 and 400, fill 50 and 900, border 200 and 700, so its text keeps 4.5:1 on the page and on its fill.
 
-Without `data-color`, these come from the [semantic colors](/docs/theme/tokens): the accent is `--jarl-color-inverse` (and its `-hover` and `-active`), `on-accent` is `--jarl-color-on-inverse`, the ink is `--jarl-color-inverse` too and the tints are `--jarl-color-surface-hover` and `--jarl-color-surface-active`. A button with no variant takes `--jarl-color-surface`, `--jarl-color-text` and `--jarl-color-border-control`.
+Without `data-color`, these come from the [semantic colors](/docs/theme/tokens): the accent is `--jarl-color-inverse` (and its `-hover` and `-active`), `on-accent` is `--jarl-color-on-inverse`, the ink is `--jarl-color-inverse` too and the tints are `--jarl-color-inverse` with a low opacity, so they show on the page and on a dialog. A button with no variant takes `--jarl-color-surface`, `--jarl-color-text` and `--jarl-color-border-control`.
 
 The variants resolve these into the final values (`--jarl-button-bg`, `--jarl-button-color`, `--jarl-button-border-color` and their `hover`, `active` and `disabled` versions), which you can also set directly for full control.
