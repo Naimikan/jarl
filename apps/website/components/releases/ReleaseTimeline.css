@@ -78,7 +78,7 @@
   padding: 0;
   margin: 0.25rem 0 0.75rem;
   font-size: 1.25rem;
-  border: 0;
+  background: none;
 
   > a {
     color: var(--site-accent);
@@ -105,24 +105,6 @@
   li {
     margin-block: 0.375rem;
   }
-}
-
-.release-empty {
-  padding: 2rem;
-  margin-block-start: 2rem;
-  text-align: center;
-  border: 1px dashed var(--site-border);
-  border-radius: 0.25rem;
-
-  p {
-    margin: 0.25rem 0;
-  }
-}
-
-.prose .release-empty__title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--site-text-strong);
 }
 
 @media (max-width: 48rem) {

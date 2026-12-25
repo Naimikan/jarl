@@ -130,11 +130,11 @@ breaking change for both packages, even if the theme's code did not change:
 Adding a new attribute, value or class is not breaking. While the version is `0.x`, breaking changes are
 released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
 
-Once the first release is on npm, every PR that changes a published package adds a changeset
-(`pnpm changeset`); until then none does, because a changeset would describe changes to code nobody has
-installed. [RELEASING.md](../../RELEASING.md) explains what happens next. Write its description for the
-user, in the imperative, and start it with the component it is about, followed by a colon. The website's
-Releases page groups changes by that name; without it, the change goes under "General changes":
+Every PR that changes what a published package does or contains adds a changeset (`pnpm changeset`). A
+change to its tests does not need one. Write the changeset's description for the user, in the imperative,
+and start it with the component it is about, followed by a colon. The website's Releases page groups
+changes by that name; without it, the change goes under "General changes".
+[RELEASING.md](../../RELEASING.md) explains what happens next.
 
 ```md
 Button: Only activate on Space key up when the key went down on the same element.
@@ -169,7 +169,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] Every other place that lists or names components: the home page, the Theme docs page, the READMEs. After a rename, nothing still uses the old name
 - [ ] Tried in a browser, with touch too if it handles the pointer: a ghost click on touch once went unnoticed
-- [ ] A changeset, once the first release is on npm (see "Versioning and changesets")
+- [ ] A changeset (see "Versioning and changesets")
 
 A public hook family that is not a component goes in `src/utilities/<name>/` and follows the same
 checklist, minus the parts about the component and the theme: its `index.ts` barrel, an entry in the
