@@ -204,6 +204,10 @@
     min-width: 40rem;
     table-layout: fixed;
 
+    .api-value {
+      white-space: nowrap;
+    }
+
     th:nth-child(1) {
       width: 11.5rem;
     }

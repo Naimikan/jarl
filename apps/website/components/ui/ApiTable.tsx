@@ -23,6 +23,18 @@ const renderInline = (text: string): ReactNode[] =>
       ),
     );
 
+/** A type whose string values do not break at their hyphens: `'top-start'` stays on one line. */
+const renderType = (type: string): ReactNode[] =>
+  type.split(/('[^']*')/).map((part, index) =>
+    part.startsWith("'") ? (
+      <span className="api-value" key={index}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 /**
  * The JSDoc of a prop as paragraphs and `- ` lists, the only block Markdown the types use. A line that
  * does not start a list item continues the previous paragraph or item.
@@ -84,7 +96,7 @@ export const ApiTable = ({ entry, label = 'Prop', type }: ApiTableProps) => {
                 <code>{prop.name}</code>
               </td>
               <td data-label="Type" role="cell">
-                <code>{prop.type}</code>
+                <code>{renderType(prop.type)}</code>
               </td>
               {prop.default ? (
                 <td data-label="Default" role="cell">
