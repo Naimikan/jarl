@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
 import { PageNavigation } from '@/components/layout/PageNavigation';
-import { ReleaseTimeline } from '@/components/releases/ReleaseTimeline';
+import { EarlierReleases } from '@/components/releases/EarlierReleases';
+import { LatestRelease } from '@/components/releases/LatestRelease';
 import { Prose } from '@/components/ui/Prose';
 import { pageMetadata } from '@/lib/metadata';
 import { getReleases } from '@/lib/releases';
@@ -9,20 +10,23 @@ import { getReleases } from '@/lib/releases';
 export const metadata: Metadata = pageMetadata({
   title: 'Releases',
   description:
-    'Changelogs for each Jarl release: what changed in @jarl-ui/react and @jarl-ui/theme, grouped by component.',
+    'What the latest version of @jarl-ui/react and @jarl-ui/theme changes, by component, and every earlier version.',
   path: '/docs/releases/',
 });
 
 export default function ReleasesPage() {
+  const [latest, ...earlier] = getReleases();
+
   return (
     <main className="docs-main" data-pagefind-body id="content">
       <Prose>
         <h1>Releases</h1>
         <p>
-          Changelogs for each Jarl release: what changed in <code>@jarl-ui/react</code> and{' '}
-          <code>@jarl-ui/theme</code>, grouped by component.
+          What changed in <code>@jarl-ui/react</code> and <code>@jarl-ui/theme</code>, which share a
+          version number.
         </p>
-        <ReleaseTimeline releases={getReleases()} />
+        {latest && <LatestRelease release={latest} />}
+        <EarlierReleases releases={earlier} />
       </Prose>
       <PageNavigation href="/docs/releases" />
     </main>

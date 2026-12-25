@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { MANY_RELEASES_PORT, MANY_RELEASES_URL } from './tests/many-releases';
+
 const PORT = 4173;
 
 export default defineConfig({
@@ -14,9 +16,16 @@ export default defineConfig({
     // No smooth scroll or transitions to wait for.
     contextOptions: { reducedMotion: 'reduce' },
   },
-  webServer: {
-    command: 'node tests/server.mjs',
-    env: { PORT: String(PORT) },
-    url: `http://127.0.0.1:${PORT}/jarl/`,
-  },
+  webServer: [
+    {
+      command: 'node tests/server.mjs',
+      env: { PORT: String(PORT) },
+      url: `http://127.0.0.1:${PORT}/jarl/`,
+    },
+    {
+      command: 'node tests/server.mjs',
+      env: { OUT: '../.next/many-releases', PORT: String(MANY_RELEASES_PORT) },
+      url: `${MANY_RELEASES_URL}docs/releases/`,
+    },
+  ],
 });

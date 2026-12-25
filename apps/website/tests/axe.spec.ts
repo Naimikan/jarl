@@ -1,21 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
+import { expectNoViolations } from './checks';
 import { openPage, PAGES, pageName, searchFor } from './pages';
-
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-
-const expectNoViolations = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-
-  expect(
-    violations.map(({ help, id, nodes }) => ({
-      help,
-      id,
-      targets: nodes.map((node) => node.target.join(' ')),
-    })),
-  ).toEqual([]);
-};
 
 for (const colorScheme of ['light', 'dark'] as const) {
   // Tables, the navigation and the header are laid out in another way on a phone.

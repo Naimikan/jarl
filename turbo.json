@@ -40,14 +40,18 @@
     "@jarl-ui/website#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.size-limit.mjs"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/many-releases/**", "out/**"]
+    },
+    "@jarl-ui/website#build:many-releases": {
+      "dependsOn": ["build"],
+      "outputs": [".next/many-releases/**"]
     },
     "@jarl-ui/example-next#build": {
       "dependsOn": ["^build", "typecheck"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "@jarl-ui/website#test:browser": {
-      "dependsOn": ["build"],
+      "dependsOn": ["build", "build:many-releases"],
       "outputs": []
     }
   }

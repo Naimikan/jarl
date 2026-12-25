@@ -10,6 +10,7 @@
     "postbuild": "pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
     "start": "next start",
     "clean": "rm -rf .next out .turbo",
+    "build:many-releases": "node tests/build-many-releases.mjs",
     "test:browser": "playwright test",
     "typecheck": "next typegen && tsc --noEmit"
   },
