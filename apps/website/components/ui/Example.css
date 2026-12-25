@@ -11,11 +11,17 @@
   --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 
   display: flex;
+  /* On narrow screens a failed copy does not fit next to the package managers. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding-inline: 0.5rem;
   background-color: light-dark(var(--jarl-palette-gray-50), var(--jarl-palette-gray-900));
   border-bottom: 1px solid light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
+}
+
+.example__toolbar .copy-button {
+  margin-inline-start: auto;
 }
 
 .example__tabs {
@@ -80,6 +86,13 @@
     flex-wrap: wrap;
     gap: 0.75rem;
     justify-content: center;
+  }
+}
+
+/* Room for the copy button in the same line, which on touch is 44px wide. */
+@media (max-width: 23rem) {
+  .example__tabs {
+    gap: 0.125rem;
   }
 }
 

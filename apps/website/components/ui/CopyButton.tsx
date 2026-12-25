@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCheck, IconCopy } from '@tabler/icons-react';
+import { IconAlertCircle, IconCheck, IconCopy } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@jarl-ui/react/button';
@@ -16,37 +16,66 @@ export interface CopyButtonProps {
   label?: string;
 }
 
+interface CopyResult {
+  failed: boolean;
+  id: number;
+}
+
+const COPIED = 'Copied to clipboard';
+const FAILED = "Couldn't copy";
+
 export const CopyButton = ({ getText, className, label = 'Copy code' }: CopyButtonProps) => {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<CopyResult | null>(null);
 
   useEffect(() => {
-    if (!copied) {
+    if (!result) {
       return;
     }
 
-    const timeout = setTimeout(() => setCopied(false), 2000);
+    // A failure has a text to read.
+    const timeout = setTimeout(() => setResult(null), result.failed ? 4000 : 2000);
 
     return () => clearTimeout(timeout);
-  }, [copied]);
+  }, [result]);
+
+  const showResult = (failed: boolean) =>
+    setResult((previous) => ({ failed, id: (previous?.id ?? 0) + 1 }));
 
   const copy = async () => {
     // rehype-pretty-code renders empty lines as a single space.
-    await navigator.clipboard.writeText(getText().replace(/^ $/gm, '').trimEnd());
-    setCopied(true);
+    const text = getText().replace(/^ $/gm, '').trimEnd();
+
+    try {
+      // Without HTTPS there is no `navigator.clipboard`, which throws here too.
+      await navigator.clipboard.writeText(text);
+      showResult(false);
+    } catch {
+      showResult(true);
+    }
   };
+
+  const failed = result?.failed ?? false;
 
   return (
     <>
       <Button
-        aria-label={label}
+        aria-label={failed ? `${FAILED}. ${label}` : label}
         className={['copy-button', className].filter(Boolean).join(' ')}
         onClick={copy}
-        {...buttonTheme({ variant: 'ghost' })}
+        {...buttonTheme({ color: failed ? 'red' : undefined, variant: 'ghost' })}
       >
-        {copied ? <IconCheck aria-hidden size={16} /> : <IconCopy aria-hidden size={16} />}
+        {!result && <IconCopy aria-hidden size={16} />}
+        {result && !failed && <IconCheck aria-hidden size={16} />}
+        {failed && (
+          <>
+            <IconAlertCircle aria-hidden size={16} />
+            <span className="copy-button__error">{FAILED}</span>
+          </>
+        )}
       </Button>
       <output aria-live="polite" className="visually-hidden">
-        {copied ? 'Copied to clipboard' : ''}
+        {/* The key replaces the element, so the same result twice in a row is announced twice. */}
+        {result && <span key={result.id}>{failed ? FAILED : COPIED}</span>}
       </output>
     </>
   );

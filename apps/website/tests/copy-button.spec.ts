@@ -1,0 +1,101 @@
+import { expect, type Page, test } from '@playwright/test';
+
+import { openPage } from './pages';
+
+const FAILED = "Couldn't copy";
+const INSTALLATION = 'docs/get-started/installation/';
+
+const rejectCopies = (page: Page) =>
+  page.addInitScript(() => {
+    navigator.clipboard.writeText = () =>
+      Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError'));
+  });
+
+const removeClipboard = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+  });
+
+for (const [reason, breakClipboard] of [
+  ['the browser rejects it', rejectCopies],
+  ['the page has no clipboard, as without HTTPS', removeClipboard],
+] as const) {
+  test(`a copy that fails shows it and says so when ${reason}`, async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await breakClipboard(page);
+    await openPage(page, '');
+    const button = page.getByRole('button', { name: 'Copy install command' });
+    await button.click();
+
+    await expect(page.getByRole('status').filter({ hasText: FAILED })).toBeAttached();
+    await expect(button.getByText(FAILED)).toBeVisible();
+    // WCAG 2.5.3: the visible text is part of the name.
+    await expect(button).toHaveAccessibleName(`${FAILED}. Copy install command`);
+    await expect(page.getByText('Copied to clipboard')).not.toBeAttached();
+
+    await expect(button).toHaveAccessibleName('Copy install command', { timeout: 10_000 });
+    await expect(page.getByText(FAILED)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a second copy in a row is announced again', async ({ context, page }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openPage(page, '');
+  const button = page.getByRole('button', { name: 'Copy install command' });
+  // Screen readers announce what is added to the live region.
+  const announcements = await page
+    .locator('.install-command')
+    .getByRole('status')
+    .evaluateHandle((status) => {
+      const added: (string | null)[] = [];
+      new MutationObserver((records) => {
+        for (const { addedNodes } of records) {
+          added.push(...Array.from(addedNodes, (node) => node.textContent));
+        }
+      }).observe(status, { childList: true, subtree: true });
+
+      return added;
+    });
+
+  await button.click();
+  await expect.poll(() => announcements.jsonValue()).toEqual(['Copied to clipboard']);
+  await button.click();
+  await expect
+    .poll(() => announcements.jsonValue())
+    .toEqual(['Copied to clipboard', 'Copied to clipboard']);
+});
+
+for (const [place, path, selector] of [
+  ['the install command', '', '.install-command'],
+  ['the package managers', INSTALLATION, '.example__toolbar'],
+  ['a color token', 'docs/theme/', '.color-detail__token'],
+] as const) {
+  test(`a failed copy next to ${place} fits in 320px`, async ({ page }) => {
+    await rejectCopies(page);
+    await page.setViewportSize({ height: 800, width: 320 });
+    await openPage(page, path);
+    const container = page.locator(selector).first();
+    await container.getByRole('button', { name: /^Copy/ }).click();
+    await expect(container.getByRole('button').getByText(FAILED)).toBeVisible();
+
+    expect(
+      await container.evaluate((element) => element.scrollWidth - element.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  });
+}
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { height: 800, width: 320 } });
+
+  test('the copy button is in the line of the package managers', async ({ page }) => {
+    await openPage(page, INSTALLATION);
+    const toolbar = page.locator('.example__toolbar').first();
+    const tabs = await toolbar.getByRole('tablist').boundingBox();
+    const button = await toolbar.getByRole('button', { name: 'Copy code' }).boundingBox();
+
+    expect(button?.width).toBe(44);
+    expect(button?.y).toBeLessThan((tabs?.y ?? 0) + (tabs?.height ?? 0) / 2);
+  });
+});
