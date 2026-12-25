@@ -276,7 +276,6 @@ describe('useAnchored', () => {
       expect(JSON.parse(screen.getByRole('status').textContent ?? '{}').style).toMatchObject({
         boxSizing: 'border-box',
         positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
-        positionVisibility: 'anchors-visible',
         width: 'anchor-size(width)',
       });
 

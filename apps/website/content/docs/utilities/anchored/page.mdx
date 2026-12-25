@@ -285,7 +285,7 @@ const anchored = useAnchored({
 
 ## Theming
 
-Style the element with your own CSS, as for [`useFloating`](/docs/utilities/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline; do not set `position-anchor`, `position-area` or `position-try-fallbacks` in your CSS. It also sets `visibility: hidden` while a scroll container clips the trigger.
+Style the element with your own CSS, as for [`useFloating`](/docs/utilities/floating#theming): set its `display` on `:popover-open`, and replace the browser's popover border and padding as you need. The hook sets the anchoring properties inline, or needs their initial value; do not set `position-anchor`, `position-area`, `position-try-fallbacks` or `position-visibility` in your CSS. It also sets `visibility: hidden` while a scroll container clips the trigger.
 
 Use `data-side` and `data-align` for styles that depend on where the element ended up, such as an [arrow](#arrow) or the direction of an [animation](#animations).
 
@@ -331,7 +331,7 @@ When a scroll container clips the trigger, the element is hidden, with `visibili
 - Firefox puts the element in the wrong place, often out of the screen, when its direction is not the page's, such as inside a `dir="rtl"` section of a left-to-right page. It is a [bug in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601) that affects every `placement`.
 - In Firefox, `Tab` does not scroll the page to a control of the element that is out of the window. A `max-height` and `overflow: auto` keep the controls within reach while the trigger is in view.
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
-- An element hidden because its trigger is clipped is still open: Escape closes it before what is below, such as the dialog that scrolls. In Firefox and Safari, a descendant with `visibility: visible` stays in view.
+- An element hidden because its trigger is clipped is still open: Escape closes it before what is below, such as the dialog that scrolls. In Firefox, Safari and Chrome before 142, a descendant with `visibility: visible` stays in view, and so does an element opened from inside it but rendered in a portal elsewhere.
 - An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
 - An element that opens with focus inside, from `setOpen` or `initialFocus`, closes at once with the reason `anchor-hidden` if a scroll container clips its trigger, or if neither the trigger nor the element is in view.
 - The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
