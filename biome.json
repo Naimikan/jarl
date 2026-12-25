@@ -13,7 +13,8 @@
       "!**/CHANGELOG.md",
       "!pnpm-lock.yaml",
       "!.claude/agents",
-      "!.claude/skills"
+      "!.claude/skills",
+      "!skills"
     ]
   },
   "assist": {

@@ -104,6 +104,16 @@ https://naimikan.github.io/jarl/llms.txt
 and the page of each component you use.
 ```
 
+Or give it the [Jarl skill](https://github.com/Naimikan/jarl/blob/main/skills/jarl/SKILL.md), a file with
+the entry points, the rules and a few examples, that links to these docs for the rest. For Claude Code, save
+it in your project as `.claude/skills/jarl/SKILL.md`:
+
+```bash
+curl --create-dirs -o .claude/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
+```
+
+The file describes the `main` branch: save it again when you update Jarl.
+
 ## What the components leave out
 
 Jarl components handle behavior, state and accessibility. They have no props for appearance, and

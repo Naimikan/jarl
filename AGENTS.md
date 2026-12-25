@@ -34,6 +34,8 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
 - `examples/*`: a Vite and a Next.js app that use the packages as a consumer would. They use nothing else
   from the repository, configs included: each pull request's preview opens them in StackBlitz, with their
   `workspace:` and `catalog:` versions replaced.
+- `skills/jarl`: the skill that teaches Jarl to the consumer's AI agent. The website's tests compile its examples
+  and compare its list of exports with the package.
 
 ## Commands
 

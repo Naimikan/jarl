@@ -52,6 +52,7 @@
     },
     "@jarl-ui/website#test:browser": {
       "dependsOn": ["build", "build:many-releases"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/skills/**"],
       "outputs": []
     }
   }

@@ -1,0 +1,224 @@
+---
+name: jarl
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, text or number field, dialog, tooltip, popover or another floating element.
+---
+
+# Jarl
+
+Jarl has two npm packages: `@jarl-ui/react`, components and hooks with behavior, keyboard support and ARIA
+but no styles, and `@jarl-ui/theme`, optional styles in plain CSS.
+
+## Before you write code
+
+1. Check that `package.json` has `@jarl-ui/react`, and whether it has `@jarl-ui/theme`. Both must have the
+   same version. Do not add the theme to a project that styles Jarl itself unless the user asks for it.
+2. Read the page of each component you use. https://naimikan.github.io/jarl/llms.txt lists them all.
+3. The docs describe the `main` branch, which can be ahead of the installed version. The types in
+   `node_modules/@jarl-ui/react/dist` are what the project has: when they differ from the docs, follow the
+   types.
+
+Do not guess a prop or a component from other libraries. If it is not in the docs or the types, Jarl does not
+have it: say so, and use a native element or your own CSS.
+
+## Entry points
+
+| Import from                   | What it has                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@jarl-ui/react/button`       | `Button`, `useButton`                                                                                      |
+| `@jarl-ui/react/checkbox`     | `Checkbox`, `useCheckbox`                                                                                  |
+| `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
+| `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
+| `@jarl-ui/react/dialog`       | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, `useDialog` |
+| `@jarl-ui/react/tooltip`      | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `useTooltip`                                                |
+| `@jarl-ui/react/floating`     | `useFloating`, `useAnchored`                                                                               |
+| `@jarl-ui/theme`              | `buttonTheme`, `dialogTheme`, `tooltipTheme`, `palette`                                                    |
+
+Each part is a named export: `DialogContent`, not `Dialog.Content`.
+
+## Rules
+
+- **No design props.** There is no `variant`, `color` or `size`. With the theme, spread its helper; without
+  it, use `className` and your own CSS.
+- **No `as` or `asChild`.** `DialogTrigger`, `DialogTitle`, `DialogDescription`, `DialogClose`, `TooltipTrigger`,
+  `InputNumberIncrement` and `InputNumberDecrement` take `render`:
+  `<DialogTrigger render={<Button />}>Open</DialogTrigger>`.
+- **A link is an `<a>`**, or the router's link, with the `jarl-button` class when it has to look like a
+  button. Do not put it inside a `Button` or navigate from `onClick`.
+- **Style the state, do not copy it.** Components expose it as `data-*` attributes (`data-disabled`,
+  `data-invalid`, `data-state`) or leave it to the native selector (`:checked` on a `Checkbox`).
+- **`Input` and `Checkbox` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
+  an `<input>`, and a form library can register them like any other field.
+- **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
+  `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
+- **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.
+
+## Theme
+
+Load it once, at the root of the application, and let the page choose its color mode:
+
+```css
+@import "@jarl-ui/theme/index.css";
+
+:root {
+  color-scheme: light dark;
+}
+```
+
+Its rules are in the `jarl` cascade layer, so CSS outside a layer overrides them without `!important` or more
+specificity. To change one value, set the component's variable, such as `--jarl-button-radius`. In your own
+CSS, use the semantic colors, such as `--jarl-color-text`, which follow the mode.
+
+With Tailwind CSS v4, `jarl` goes between `base` and `components`, before the imports:
+
+```css
+@layer theme, base, jarl, components, utilities;
+
+@import "tailwindcss";
+@import "@jarl-ui/theme/index.css";
+```
+
+## Examples
+
+A button and a link that looks like one:
+
+```tsx
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
+
+export const Actions = () => (
+  <>
+    <Button type="submit" {...buttonTheme({ color: 'blue', variant: 'solid' })}>
+      Save
+    </Button>
+    <a className="jarl-button" href="/docs" {...buttonTheme({ variant: 'outline' })}>
+      Read the docs
+    </a>
+  </>
+);
+```
+
+A field with an error:
+
+```tsx
+import { Input } from '@jarl-ui/react/input';
+
+export const EmailField = ({ error }: { error?: string }) => (
+  <>
+    <label htmlFor="email">Email</label>
+    <Input
+      aria-describedby={error ? 'email-error' : undefined}
+      autoComplete="email"
+      id="email"
+      invalid={Boolean(error)}
+      name="email"
+      type="email"
+    />
+    {error && <p id="email-error">{error}</p>}
+  </>
+);
+```
+
+A number the application controls:
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import {
+  InputNumber,
+  InputNumberDecrement,
+  InputNumberIncrement,
+} from '@jarl-ui/react/input-number';
+
+export const Guests = () => {
+  const [guests, setGuests] = useState<number | null>(2);
+
+  return (
+    <>
+      <label htmlFor="guests">Guests, from 1 to 12</label>
+      <InputGroup>
+        <InputNumber id="guests" max={12} min={1} onValueChange={setGuests} value={guests} />
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+    </>
+  );
+};
+```
+
+A confirmation, with the focus on the action that loses nothing:
+
+```tsx
+'use client';
+
+import { useRef } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@jarl-ui/react/dialog';
+import { buttonTheme } from '@jarl-ui/theme';
+
+export const DeleteProject = ({ onDelete }: { onDelete: () => void }) => {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Dialog initialFocus={cancelRef} role="alertdialog">
+      <DialogTrigger render={<Button />}>Delete project</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Delete the project?</DialogTitle>
+        <DialogDescription>This cannot be undone.</DialogDescription>
+        <div className="jarl-dialog-footer">
+          <DialogClose ref={cancelRef} render={<Button {...buttonTheme({ variant: 'ghost' })} />}>
+            Cancel
+          </DialogClose>
+          <DialogClose onClick={onDelete} render={<Button {...buttonTheme({ color: 'red' })} />}>
+            Delete
+          </DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+```
+
+An icon-only button, named by its `aria-label` and not by its tooltip:
+
+```tsx
+import { Button } from '@jarl-ui/react/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl-ui/react/tooltip';
+
+export const ArchiveButton = ({ onArchive }: { onArchive: () => void }) => (
+  <Tooltip>
+    <TooltipTrigger onClick={onArchive} render={<Button aria-label="Archive" />}>
+      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
+        <path d="M2 3h12v3H2zM3 7h10v6H3z" />
+      </svg>
+    </TooltipTrigger>
+    <TooltipContent>Archive</TooltipContent>
+  </Tooltip>
+);
+```
+
+## What Jarl leaves to you
+
+Check these before you finish:
+
+- Every field has a label, and every icon-only button an `aria-label`.
+- An `invalid` field has an error in text, linked with `aria-describedby`.
+- A dialog has a `DialogTitle`, or an `aria-label` on `DialogContent`, and a visible way to close it. With
+  `role="alertdialog"` it also has a `DialogDescription`.
+- Nothing essential is only in a tooltip: it does not open on touch screens.
+- A group of checkboxes is in a `<fieldset>` with a `<legend>`.
+- A button that is disabled while it has the focus also has `focusable`, or the focus is lost.
+- A menu, a list of options or a popover built on `useAnchored` has the roles and the arrow keys it needs: the
+  hook opens, places and closes it, and handles the focus, but not the movement between items.
