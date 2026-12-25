@@ -73,13 +73,15 @@ test.describe('docs in Markdown', () => {
     });
   }
 
-  test('links to the files of this site do not look like links to another one', async ({
-    page,
-  }) => {
+  test('links to the files of this site open in a new tab, with an arrow', async ({ page }) => {
     await page.goto('docs/get-started/installation/');
 
-    await expect(page.locator(`main a[href="${SITE_URL}llms.txt"]`)).toBeVisible();
-    await expect(page.locator(`a.external-link[href^="${SITE_URL}"]`)).toHaveCount(0);
+    for (const file of ['llms.txt', 'llms-full.txt', 'docs/components/button.md']) {
+      const link = page.locator(`main a[href="${SITE_URL}${file}"]`);
+      await expect(link).toHaveAccessibleName(`${file} (opens in a new tab)`);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link.locator('.external-link__icon')).toBeVisible();
+    }
   });
 
   test('keeps the code of the examples and resolves the generated tables', async ({ request }) => {
