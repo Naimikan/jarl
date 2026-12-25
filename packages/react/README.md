@@ -47,6 +47,8 @@ Some components rely on newer browser features, such as the Popover API: see
 
 Components, examples and accessibility notes: **[naimikan.github.io/jarl](https://naimikan.github.io/jarl/)**.
 
+For AI agents, the same pages in Markdown: [llms.txt](https://naimikan.github.io/jarl/llms.txt).
+
 ## License
 
 [MIT](https://github.com/Naimikan/jarl/blob/main/packages/react/LICENSE)

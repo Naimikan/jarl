@@ -86,6 +86,24 @@ export const SaveButton = () => <Button type="submit">Save</Button>;
 See each component's page for its parts, examples and accessibility notes, and
 [Releases](/docs/releases) for what changed in each version.
 
+## Use the docs with an AI agent
+
+These docs are also plain Markdown, made from the same files as this site:
+
+- [`llms.txt`](https://naimikan.github.io/jarl/llms.txt) lists every page, with what it covers.
+- [`llms-full.txt`](https://naimikan.github.io/jarl/llms-full.txt) has all the pages in one file.
+- Each page of the sidebar has its own file: replace the slash at the end of its address with `.md`, as in
+  [`docs/components/button.md`](https://naimikan.github.io/jarl/docs/components/button.md).
+
+An agent does not know about them by itself. Name the index in the instructions file of your project, such
+as `AGENTS.md`:
+
+```md
+Before using `@jarl-ui/react` or `@jarl-ui/theme`, read
+https://naimikan.github.io/jarl/llms.txt
+and the page of each component you use.
+```
+
 ## What the components leave out
 
 Jarl components handle behavior, state and accessibility. They have no props for appearance, and

@@ -1,13 +1,9 @@
-import { getPackageSizes } from '@/lib/sizes';
+import { listPackageSizes } from '@/lib/sizes';
 
 interface PackageSizesProps {
   /** The package whose entry points to list: `@jarl-ui/react` or `@jarl-ui/theme`. */
   package: string;
 }
-
-/** `672 B`, `4.4 kB`: kilobytes of 1000 bytes, with one decimal, as the limits in `.size-limit.mjs`. */
-const formatSize = (bytes: number) =>
-  bytes < 1000 ? `${bytes} B` : `${(bytes / 1000).toFixed(1)} kB`;
 
 /**
  * What each entry point of a package costs, measured at build time with the configuration CI checks
@@ -15,23 +11,10 @@ const formatSize = (bytes: number) =>
  * out.
  */
 export const PackageSizes = ({ package: packageName }: PackageSizesProps) => {
-  const sizes = getPackageSizes();
+  const rows = listPackageSizes(packageName);
 
-  if (!sizes) {
+  if (!rows) {
     return <p>The sizes could not be measured: build the packages first.</p>;
-  }
-
-  const rows = sizes
-    .filter(
-      ({ name }) =>
-        name === packageName ||
-        name.startsWith(`${packageName}/`) ||
-        name.startsWith(`${packageName}: `),
-    )
-    .filter(({ name }) => !name.includes(': {'));
-
-  if (rows.length === 0) {
-    throw new Error(`No sizes for ${packageName} in .size-limit.mjs.`);
   }
 
   // Explicit roles, as in `mdx-components.tsx`: Safari drops table semantics when CSS changes `display`.
@@ -48,19 +31,15 @@ export const PackageSizes = ({ package: packageName }: PackageSizesProps) => {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {rows.map(({ name, size }) => {
-            const [entry, note] = name.split(': ');
-
-            return (
-              <tr key={name} role="row">
-                <td role="cell">
-                  <code>{entry}</code>
-                  {note && ` (${note})`}
-                </td>
-                <td role="cell">{formatSize(size)}</td>
-              </tr>
-            );
-          })}
+          {rows.map(({ entry, name, note, size }) => (
+            <tr key={name} role="row">
+              <td role="cell">
+                <code>{entry}</code>
+                {note && ` (${note})`}
+              </td>
+              <td role="cell">{size}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

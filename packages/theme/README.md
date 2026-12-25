@@ -83,6 +83,8 @@ Firefox 120, Safari 17.5 or later.
 
 Theme options, CSS variables and tokens: **[naimikan.github.io/jarl](https://naimikan.github.io/jarl/)**.
 
+For AI agents, the same pages in Markdown: [llms.txt](https://naimikan.github.io/jarl/llms.txt).
+
 ## License
 
 [MIT](https://github.com/Naimikan/jarl/blob/main/packages/theme/LICENSE)

@@ -7,6 +7,7 @@ import { EditPageLink } from '@/components/layout/EditPageLink';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
 import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
+import { toMarkdownPath } from '@/lib/markdown';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -30,7 +31,11 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const path = slug.join('/');
   const { meta } = await getDocBySlug(path);
 
-  return pageMetadata({ ...meta, path: `/docs/${path}/` });
+  return pageMetadata({
+    ...meta,
+    markdown: toMarkdownPath(`/docs/${path}`),
+    path: `/docs/${path}/`,
+  });
 };
 
 export default async function DocPage({ params }: PageProps) {

@@ -6,7 +6,7 @@ import { BASE_PATH, isProduction, SITE_URL } from '@/constants';
 
 const SITE_NAME = 'Jarl';
 const DEFAULT_TITLE = 'Jarl: headless React components';
-const DEFAULT_DESCRIPTION =
+export const DEFAULT_DESCRIPTION =
   'Headless React components that take care of behavior, keyboard support and ARIA, with an optional theme.';
 
 // Resolved against `metadataBase`, which already carries the base path.
@@ -44,6 +44,8 @@ export const VIEWPORT: Viewport = {
 
 interface PageMetadataOptions {
   description?: string;
+  /** The path of the page's Markdown version, for the tools that prefer it to the HTML. */
+  markdown?: string;
   /** The page's path without the base path, with a trailing slash: `/docs/components/button/`. */
   path: string;
   /** Shown before the site name (`Button | Jarl`). Leave it out on the home page. */
@@ -54,6 +56,7 @@ interface PageMetadataOptions {
 export const pageMetadata = ({
   title,
   description = DEFAULT_DESCRIPTION,
+  markdown,
   path,
 }: PageMetadataOptions): Metadata => {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
@@ -61,7 +64,7 @@ export const pageMetadata = ({
   return {
     title: title ?? { absolute: DEFAULT_TITLE },
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: markdown ? { 'text/markdown': markdown } : undefined },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
