@@ -1,4 +1,4 @@
 {
-  "extends": "@jarl/typescript-config/node",
+  "extends": "@jarl-ui/typescript-config/node",
   "include": ["src"]
 }

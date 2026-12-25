@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/playground",
+  "name": "@jarl-ui/playground",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -16,8 +16,8 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@jarl/react": "workspace:*",
-    "@jarl/theme": "workspace:*",
+    "@jarl-ui/react": "workspace:*",
+    "@jarl-ui/theme": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-vitest": "catalog:",
     "@storybook/react-vite": "catalog:",

@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/example-next",
+  "name": "@jarl-ui/example-next",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "next typegen && tsc"
   },
   "dependencies": {
-    "@jarl/react": "workspace:*",
-    "@jarl/theme": "workspace:*",
+    "@jarl-ui/react": "workspace:*",
+    "@jarl-ui/theme": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

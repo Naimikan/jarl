@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from '@jarl/react/button';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@jarl/react/dialog';
-import { useAnchored } from '@jarl/react/floating';
-import { Tooltip, TooltipContent, type TooltipProps, TooltipTrigger } from '@jarl/react/tooltip';
-import { type TooltipAnimation, tooltipTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@jarl-ui/react/dialog';
+import { useAnchored } from '@jarl-ui/react/floating';
+import { Tooltip, TooltipContent, type TooltipProps, TooltipTrigger } from '@jarl-ui/react/tooltip';
+import { type TooltipAnimation, tooltipTheme } from '@jarl-ui/theme';
 
 import { expectVisible, getPage } from './play';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { type UseInputProps, useInput } from '@jarl/react/input';
+import { type UseInputProps, useInput } from '@jarl-ui/react/input';
 
 type CommentProps = UseInputProps<HTMLTextAreaElement> & {
   id: string;

@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/react",
+  "name": "@jarl-ui/react",
   "version": "0.1.0",
   "type": "module",
   "description": "Headless, accessible React components",
@@ -75,9 +75,9 @@
     "check:package": "publint --strict && attw --pack . --profile esm-only"
   },
   "devDependencies": {
-    "@jarl/typescript-config": "workspace:*",
-    "@jarl/vite-config": "workspace:*",
-    "@jarl/vitest-config": "workspace:*",
+    "@jarl-ui/typescript-config": "workspace:*",
+    "@jarl-ui/vite-config": "workspace:*",
+    "@jarl-ui/vitest-config": "workspace:*",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",

@@ -2,8 +2,8 @@
 
 import { useId } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { useFloating } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import { useFloating } from '@jarl-ui/react/floating';
 
 export const AnimatedExample = () => {
   const id = useId();

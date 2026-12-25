@@ -1,4 +1,4 @@
-import { Checkbox } from '@jarl/react/checkbox';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 import { CardExample } from './CardExample';
 import { ControlledExample } from './ControlledExample';
@@ -13,27 +13,27 @@ import './SelectAllExample.css';
 
 Lets the user turn an option on or off, or pick several options from a list. `Checkbox` is headless: it renders a native `<input type="checkbox">`, inside a `<label>` when you give it one, and ships no styles.
 
-It adds what the native input lacks: a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl/theme` or from your own CSS.
+It adds what the native input lacks: a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl-ui/theme` or from your own CSS.
 
 Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, a switch is the usual control. For one choice among several, use radio buttons.
 
 ## Import
 
 ```tsx
-import { Checkbox, useCheckbox } from '@jarl/react/checkbox';
+import { Checkbox, useCheckbox } from '@jarl-ui/react/checkbox';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Or only the tokens and the Checkbox styles, if every component you use has its own file (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/checkbox.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/checkbox.css';
 ```
 
 ## Anatomy
@@ -96,7 +96,7 @@ Pass `checked` and update it in `onCheckedChange`, which receives the new state 
 
 import { useState } from 'react';
 
-import { Checkbox } from '@jarl/react/checkbox';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 export const ControlledExample = () => {
   const [subscribed, setSubscribed] = useState(false);
@@ -159,7 +159,7 @@ A checkbox that controls a group is checked when all the items are, unchecked wh
 
 import { useState } from 'react';
 
-import { Checkbox } from '@jarl/react/checkbox';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 const TOPPINGS = ['Cheese', 'Mushrooms', 'Olives'];
 
@@ -285,8 +285,8 @@ For a card that is checked as a whole, render the `Checkbox` without children in
 
 import { type FormEvent, useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { Checkbox } from '@jarl/react/checkbox';
+import { Button } from '@jarl-ui/react/button';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 export const CardExample = () => {
   const [status, setStatus] = useState('');
@@ -372,7 +372,7 @@ When the checkbox cannot be an `<input>`, for example a settings card that saves
 
 import { useId, useState } from 'react';
 
-import { useCheckbox } from '@jarl/react/checkbox';
+import { useCheckbox } from '@jarl-ui/react/checkbox';
 
 interface SettingCardProps {
   description: string;
@@ -456,7 +456,7 @@ A non-native checkbox does not take part in forms: it sends no value and ignores
 
 ## Theming
 
-`Checkbox` has no `color`, `size` or label `position` props: design decisions belong to the theme. `@jarl/theme` styles the box through the `jarl-checkbox` class and these states:
+`Checkbox` has no `color`, `size` or label `position` props: design decisions belong to the theme. `@jarl-ui/theme` styles the box through the `jarl-checkbox` class and these states:
 
 | State | Native input | Other elements (`useCheckbox`) |
 | --- | --- | --- |
@@ -499,7 +499,7 @@ The mark is the `::before` of the box, drawn with `mask`, so it takes the color 
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-checkbox` and `jarl-checkbox-label` classes, the states in the table above and `:focus-visible`. Without any CSS, `Checkbox` is the browser's own checkbox. See [Data attributes](#data-attributes).
+Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the `jarl-checkbox` and `jarl-checkbox-label` classes, the states in the table above and `:focus-visible`. Without any CSS, `Checkbox` is the browser's own checkbox. See [Data attributes](#data-attributes).
 
 ### Styling the mixed state
 
@@ -526,7 +526,7 @@ An app that renders only on the client does not need `[data-indeterminate]`: the
 
 ## Accessibility
 
-`Checkbox` follows the [WAI-ARIA Authoring Practices Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The component and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Checkbox` follows the [WAI-ARIA Authoring Practices Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The component and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
 
 ### Keyboard interactions
 
@@ -553,7 +553,7 @@ Native inputs get this from the browser. With `useCheckbox({ nativeInput: false 
 
 Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
 
-| WCAG 2.2 criterion | What `@jarl/theme` does |
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | The red text of an invalid label and the gray text of a disabled one are at least 4.5:1, in light and dark mode. WCAG exempts disabled controls, but the theme keeps them legible with `--jarl-color-text-disabled` instead of fading them with opacity. |
 | 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. So are the border, the fill and the mark of a disabled checkbox. |
@@ -578,7 +578,7 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
 - A non-native checkbox (`nativeInput: false`) does not take part in forms: no value is submitted and `form.reset()` does not affect it.
 - `useCheckbox` returns props, not a `checked` boolean. On a non-native element, read the state from the returned `aria-checked` or `data-state`, or use the hook controlled.
 - The `<label>` that `Checkbox` renders with children takes no props of its own: style it through `jarl-checkbox-label`, or render the checkbox without children inside your own `<label>`.
-- `hidden` goes to the `<input>`, like any other prop. `@jarl/theme` hides the label with it; without the theme, the text stays visible and a press on it still toggles the checkbox, so hide the label yourself or do not render the checkbox.
+- `hidden` goes to the `<input>`, like any other prop. `@jarl-ui/theme` hides the label with it; without the theme, the text stays visible and a press on it still toggles the checkbox, so hide the label yourself or do not render the checkbox.
 - Before hydration, the mixed state is only visual: `data-indeterminate` draws it, but assistive technologies read the native state, unchecked, until React sets the property.
 - A click before hydration changes the box, as on any native checkbox, but `onChange` and `onCheckedChange` are not called for it. An uncontrolled checkbox still submits the right value; a controlled one may show a state that is not yours until it renders again.
 - When `onClick` cancels the click, the browser puts the box back as it was after your handler. A `checked` you change in that same handler is lost: change it without cancelling the click, or later.
@@ -633,7 +633,7 @@ Returned props:
 
 ### Data attributes
 
-`@jarl/react/checkbox` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+`@jarl-ui/react/checkbox` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
 
 | Selector | When |
 | --- | --- |
@@ -649,7 +649,7 @@ Any other `data-*` attribute you pass is forwarded to the `<input>` untouched.
 
 ### CSS variables
 
-Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme.
+Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to customize the theme.
 
 | Variable | Default | Description |
 | --- | --- | --- |

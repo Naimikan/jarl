@@ -23,11 +23,11 @@
           "level": "on",
           "options": {
             "groups": [
-              { "type": false, "source": [":NODE:", ":PACKAGE:", "!@jarl/**"] },
-              { "type": true, "source": [":NODE:", ":PACKAGE:", "!@jarl/**"] },
+              { "type": false, "source": [":NODE:", ":PACKAGE:", "!@jarl-ui/**"] },
+              { "type": true, "source": [":NODE:", ":PACKAGE:", "!@jarl-ui/**"] },
               ":BLANK_LINE:",
-              { "type": false, "source": ["@jarl/**"] },
-              { "type": true, "source": ["@jarl/**"] },
+              { "type": false, "source": ["@jarl-ui/**"] },
+              { "type": true, "source": ["@jarl-ui/**"] },
               ":BLANK_LINE:",
               { "type": false, "source": ["@/**"] },
               { "type": true, "source": ["@/**"] },
@@ -204,7 +204,7 @@
                 "patterns": [
                   {
                     "group": ["**/*.css"],
-                    "message": "@jarl/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
+                    "message": "@jarl-ui/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
                   },
                   {
                     "group": ["../**"],
@@ -228,7 +228,7 @@
                 "patterns": [
                   {
                     "group": ["**/*.css"],
-                    "message": "@jarl/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
+                    "message": "@jarl-ui/react is headless: styles go in packages/theme/src/components/<name>/styles.css."
                   },
                   {
                     "group": ["../../**"],

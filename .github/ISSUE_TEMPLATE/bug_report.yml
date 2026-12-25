@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in @jarl/react or @jarl/theme does not work as documented.
+description: Something in @jarl-ui/react or @jarl-ui/theme does not work as documented.
 labels: [bug]
 body:
   - type: textarea
@@ -21,8 +21,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Of @jarl/react, @jarl/theme and React.
-      placeholder: '@jarl/react 0.1.0, @jarl/theme 0.1.0, react 19.2.0'
+      description: Of @jarl-ui/react, @jarl-ui/theme and React.
+      placeholder: '@jarl-ui/react 0.1.0, @jarl-ui/theme 0.1.0, react 19.2.0'
     validations:
       required: true
   - type: input

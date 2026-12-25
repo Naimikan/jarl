@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 import ts from 'typescript';
 
-/** One documented prop of a public `@jarl/react` type. */
+/** One documented prop of a public `@jarl-ui/react` type. */
 export interface ApiProp {
   default?: string;
   /** The JSDoc text, without its tags. */
@@ -36,13 +36,13 @@ if (!config) {
 
 const { options } = config;
 
-/** The source file behind a public entry point, from the `exports` of `@jarl/react`. */
+/** The source file behind a public entry point, from the `exports` of `@jarl-ui/react`. */
 const getEntrySource = (entry: string) => {
   const manifest = JSON.parse(readFileSync(join(reactRoot, 'package.json'), 'utf8'));
   const types: string | undefined = manifest.exports[`./${entry}`]?.types;
 
   if (!types) {
-    throw new Error(`@jarl/react has no "./${entry}" entry point`);
+    throw new Error(`@jarl-ui/react has no "./${entry}" entry point`);
   }
 
   return join(reactRoot, types.replace(/^\.\/dist\//, 'src/').replace(/\.d\.ts$/, '.ts'));
@@ -119,7 +119,7 @@ const getStringUnions = (node: ts.Node, checker: ts.TypeChecker) => {
 };
 
 /**
- * The props of `typeName`, exported from `@jarl/react/<entry>`, that `@jarl/react` declares itself, in
+ * The props of `typeName`, exported from `@jarl-ui/react/<entry>`, that `@jarl-ui/react` declares itself, in
  * declaration order. Props inherited from React's DOM types are left out. Throws if the type is not
  * exported there or if a prop has no JSDoc, so the build fails instead of printing an incomplete table.
  */
@@ -138,13 +138,13 @@ export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
       .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
       .join('\n');
 
-    throw new Error(`Cannot read ${typeName} from @jarl/react/${entry}: ${message}`);
+    throw new Error(`Cannot read ${typeName} from @jarl-ui/react/${entry}: ${message}`);
   }
 
   const alias = file.statements.find(ts.isTypeAliasDeclaration);
 
   if (!alias) {
-    throw new Error(`Cannot read ${typeName} from @jarl/react/${entry}`);
+    throw new Error(`Cannot read ${typeName} from @jarl-ui/react/${entry}`);
   }
 
   const target = checker.getTypeAtLocation(alias.name);
@@ -160,7 +160,7 @@ export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
       const description = ts.displayPartsToString(prop.getDocumentationComment(checker)).trim();
 
       if (!description) {
-        throw new Error(`${typeName}.${prop.name} in @jarl/react/${entry} has no JSDoc`);
+        throw new Error(`${typeName}.${prop.name} in @jarl-ui/react/${entry} has no JSDoc`);
       }
 
       const defaultTag = prop.getJsDocTags(checker).find((tag) => tag.name === 'default');

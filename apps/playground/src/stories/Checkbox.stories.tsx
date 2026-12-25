@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Checkbox, type CheckboxProps, useCheckbox } from '@jarl/react/checkbox';
+import { Checkbox, type CheckboxProps, useCheckbox } from '@jarl-ui/react/checkbox';
 
 import { expectSameLook } from './play';
 

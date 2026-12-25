@@ -148,7 +148,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      # Publishes what is not on npm yet and pushes the `@jarl/react@x.y.z` tags. No GitHub releases:
+      # Publishes what is not on npm yet and pushes the `@jarl-ui/react@x.y.z` tags. No GitHub releases:
       # the website's Releases page is the release notes.
       - name: Publish packages
         id: publish

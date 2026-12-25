@@ -4,8 +4,8 @@ import { IconMenu2, IconX } from '@tabler/icons-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 import { DocsNavigation, scrollIntoList } from './DocsNavigation';
 import { NavLinks } from './HeaderNavLinks';

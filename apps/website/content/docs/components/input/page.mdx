@@ -1,5 +1,5 @@
-import { Button } from '@jarl/react/button';
-import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
+import { Button } from '@jarl-ui/react/button';
+import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 
 import { ControlledExample } from './ControlledExample';
 import { HookExample } from './HookExample';
@@ -11,27 +11,27 @@ import './InputExamples.css';
 
 A single-line text field. `Input` is headless: it renders a native `<input>` and ships no styles.
 
-It adds what the native input lacks: an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl/theme` or from your own CSS.
+It adds what the native input lacks: an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl-ui/theme` or from your own CSS.
 
 For numbers, use [InputNumber](/docs/components/input-number).
 
 ## Import
 
 ```tsx
-import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl/react/input';
+import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl-ui/react/input';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Or only the tokens and the Input styles, if every component you use has its own file (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/input.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/input.css';
 ```
 
 ## Anatomy
@@ -105,7 +105,7 @@ Pass `value` and update it in `onValueChange`, which receives the new value as a
 
 import { useState } from 'react';
 
-import { Input } from '@jarl/react/input';
+import { Input } from '@jarl-ui/react/input';
 
 export const ControlledExample = () => {
   const [name, setName] = useState('');
@@ -183,8 +183,8 @@ Chromium and Safari draw their own clear button in a search field. With a button
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
+import { Button } from '@jarl-ui/react/button';
+import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 
 export const SearchExample = () => {
   const [query, setQuery] = useState('');
@@ -305,7 +305,7 @@ The text can still be selected and copied. The theme hides the caret, because th
 ```tsx
 'use client';
 
-import { type UseInputProps, useInput } from '@jarl/react/input';
+import { type UseInputProps, useInput } from '@jarl-ui/react/input';
 
 type CommentProps = UseInputProps<HTMLTextAreaElement> & {
   id: string;
@@ -332,7 +332,7 @@ The `jarl-input` class gives the textarea the theme's look.
 
 ## Theming
 
-`Input` has no `size` or `variant` props: design decisions belong to the theme. `@jarl/theme` styles the field through the `jarl-input` class, the group through `jarl-input-group` and these states:
+`Input` has no `size` or `variant` props: design decisions belong to the theme. `@jarl-ui/theme` styles the field through the `jarl-input` class, the group through `jarl-input-group` and these states:
 
 | State | Selector |
 | --- | --- |
@@ -362,11 +362,11 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the classes and the states in the table above. Without any CSS, `Input` is the browser's own text field, and `InputGroup` and `InputGroupAddon` are plain `<div>`s. See [Data attributes](#data-attributes).
+Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the classes and the states in the table above. Without any CSS, `Input` is the browser's own text field, and `InputGroup` and `InputGroupAddon` are plain `<div>`s. See [Data attributes](#data-attributes).
 
 ## Accessibility
 
-`Input` is a native text field, and `@jarl/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Input` is a native text field, and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
 
 ### Keyboard interactions
 
@@ -390,7 +390,7 @@ Typing, selecting and moving the caret are the browser's own. The group and the 
 
 Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
 
-| WCAG 2.2 criterion | What `@jarl/theme` does |
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | The text, the placeholder and the text of the addons are at least 4.5:1 on the field, in light and dark mode. So are the text of a read-only field and the gray text of a disabled one. |
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
@@ -461,7 +461,7 @@ Returned props:
 
 ### Data attributes
 
-`@jarl/react/input` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+`@jarl-ui/react/input` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
 
 | Selector | When |
 | --- | --- |
@@ -476,7 +476,7 @@ Any other `data-*` attribute you pass is forwarded untouched.
 
 ### CSS variables
 
-Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme. They apply to a field on its own and to a group.
+Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to customize the theme. They apply to a field on its own and to a group.
 
 | Variable | Default | Description |
 | --- | --- | --- |

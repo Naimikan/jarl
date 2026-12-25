@@ -137,7 +137,7 @@ importers:
       '@commitlint/config-conventional':
         specifier: 'catalog:'
         version: 21.3.0
-      '@jarl/typescript-config':
+      '@jarl-ui/typescript-config':
         specifier: workspace:*
         version: link:packages/configs/typescript-config
       '@size-limit/preset-small-lib':
@@ -174,10 +174,10 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@jarl/react':
+      '@jarl-ui/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@jarl/theme':
+      '@jarl-ui/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       '@storybook/addon-a11y':
@@ -222,10 +222,10 @@ importers:
 
   apps/website:
     dependencies:
-      '@jarl/react':
+      '@jarl-ui/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@jarl/theme':
+      '@jarl-ui/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       '@mdx-js/loader':
@@ -298,10 +298,10 @@ importers:
 
   examples/next:
     dependencies:
-      '@jarl/react':
+      '@jarl-ui/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@jarl/theme':
+      '@jarl-ui/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       next:
@@ -329,10 +329,10 @@ importers:
 
   examples/vite:
     dependencies:
-      '@jarl/react':
+      '@jarl-ui/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@jarl/theme':
+      '@jarl-ui/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       react:
@@ -369,7 +369,7 @@ importers:
 
   packages/configs/vite-config:
     devDependencies:
-      '@jarl/typescript-config':
+      '@jarl-ui/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@types/node':
@@ -390,7 +390,7 @@ importers:
 
   packages/configs/vitest-config:
     devDependencies:
-      '@jarl/typescript-config':
+      '@jarl-ui/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@types/node':
@@ -411,13 +411,13 @@ importers:
 
   packages/react:
     devDependencies:
-      '@jarl/typescript-config':
+      '@jarl-ui/typescript-config':
         specifier: workspace:*
         version: link:../configs/typescript-config
-      '@jarl/vite-config':
+      '@jarl-ui/vite-config':
         specifier: workspace:*
         version: link:../configs/vite-config
-      '@jarl/vitest-config':
+      '@jarl-ui/vitest-config':
         specifier: workspace:*
         version: link:../configs/vitest-config
       '@testing-library/dom':
@@ -474,10 +474,10 @@ importers:
 
   packages/theme:
     devDependencies:
-      '@jarl/typescript-config':
+      '@jarl-ui/typescript-config':
         specifier: workspace:*
         version: link:../configs/typescript-config
-      '@jarl/vite-config':
+      '@jarl-ui/vite-config':
         specifier: workspace:*
         version: link:../configs/vite-config
       '@types/node':

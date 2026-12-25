@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from '@jarl/react/button';
-import { type AnchoredPlacement, type UseAnchoredProps, useAnchored } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import {
+  type AnchoredPlacement,
+  type UseAnchoredProps,
+  useAnchored,
+} from '@jarl-ui/react/floating';
 
 import { expectVisible, getPage } from './play';
 

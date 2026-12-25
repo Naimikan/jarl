@@ -15,15 +15,15 @@
 
 ## Packages
 
-| Package                         | Description                                                    |
-| ------------------------------- | -------------------------------------------------------------- |
-| [`@jarl/react`](packages/react) | Headless, accessible React components and hooks.               |
-| [`@jarl/theme`](packages/theme) | The official theme: design tokens and component styles in CSS. |
+| Package                            | Description                                                    |
+| ---------------------------------- | -------------------------------------------------------------- |
+| [`@jarl-ui/react`](packages/react) | Headless, accessible React components and hooks.               |
+| [`@jarl-ui/theme`](packages/theme) | The official theme: design tokens and component styles in CSS. |
 
 Both packages are released together and share a version number.
 
 ```bash
-pnpm add @jarl/react @jarl/theme
+pnpm add @jarl-ui/react @jarl-ui/theme
 ```
 
 ## Contributing

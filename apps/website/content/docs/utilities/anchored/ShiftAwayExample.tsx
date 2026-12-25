@@ -2,8 +2,8 @@
 
 import { useId } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { type AnchoredPlacement, useAnchored } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import { type AnchoredPlacement, useAnchored } from '@jarl-ui/react/floating';
 
 const placements: AnchoredPlacement[] = ['top', 'right', 'bottom', 'left'];
 

@@ -7,11 +7,11 @@
     }
   ],
   "commit": false,
-  "fixed": [["@jarl/react", "@jarl/theme"]],
+  "fixed": [["@jarl-ui/react", "@jarl-ui/theme"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@jarl/website"],
+  "ignore": ["@jarl-ui/website"],
   "format": false
 }

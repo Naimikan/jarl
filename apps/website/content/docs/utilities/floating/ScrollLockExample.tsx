@@ -2,8 +2,8 @@
 
 import { useId, useRef } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { useFloating } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import { useFloating } from '@jarl-ui/react/floating';
 
 const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 

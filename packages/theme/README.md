@@ -2,9 +2,9 @@
   <img width="120" src="https://raw.githubusercontent.com/Naimikan/jarl/main/apps/website/public/jarl.png" alt="" />
 </p>
 
-<h1 align="center">@jarl/theme</h1>
+<h1 align="center">@jarl-ui/theme</h1>
 
-<p align="center">The official theme for <a href="https://www.npmjs.com/package/@jarl/react">@jarl/react</a>, the headless components of <a href="https://naimikan.github.io/jarl/">Jarl</a>.</p>
+<p align="center">The official theme for <a href="https://www.npmjs.com/package/@jarl-ui/react">@jarl-ui/react</a>, the headless components of <a href="https://naimikan.github.io/jarl/">Jarl</a>.</p>
 
 Design tokens and component styles in plain CSS, for light and dark mode. The colors come at two
 levels: a palette (`--jarl-palette-blue-500`) and semantic colors named by role
@@ -18,10 +18,10 @@ borders of every component are checked against WCAG 2.2 AA contrast in both mode
 ## Installation
 
 ```bash
-pnpm add @jarl/react @jarl/theme
+pnpm add @jarl-ui/react @jarl-ui/theme
 ```
 
-`@jarl/react` and `@jarl/theme` are released together: install the same version of both. The theme
+`@jarl-ui/react` and `@jarl-ui/theme` are released together: install the same version of both. The theme
 styles the classes and `data-*` attributes the components render, so a theme from another version may
 not match them.
 
@@ -30,29 +30,29 @@ not match them.
 Load the stylesheet once, at the root of your application:
 
 ```css
-@import "@jarl/theme/index.css";
+@import "@jarl-ui/theme/index.css";
 ```
 
 Or only the tokens and the components you use. The component files read the color tokens, so
 `tokens.css` goes with them:
 
 ```css
-@import "@jarl/theme/tokens.css";
-@import "@jarl/theme/button.css";
-@import "@jarl/theme/checkbox.css";
-@import "@jarl/theme/dialog.css";
+@import "@jarl-ui/theme/tokens.css";
+@import "@jarl-ui/theme/button.css";
+@import "@jarl-ui/theme/checkbox.css";
+@import "@jarl-ui/theme/dialog.css";
 ```
 
 Each component the theme styles has its own file: `button.css`, `checkbox.css`, `dialog.css`,
 `input.css`, `input-number.css` (InputNumber also needs `input.css`) and `tooltip.css`.
-`@jarl/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
+`@jarl-ui/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
 your own component styles.
 
 Components take the theme's options as `data-*` attributes. The helpers build them with types:
 
 ```tsx
-import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 export const SaveButton = () => (
   <Button type="submit" {...buttonTheme({ color: 'blue', variant: 'outline' })}>
@@ -68,7 +68,7 @@ the imports:
 @layer theme, base, jarl, components, utilities;
 
 @import "tailwindcss";
-@import "@jarl/theme/index.css";
+@import "@jarl-ui/theme/index.css";
 ```
 
 See [Using with other CSS](https://naimikan.github.io/jarl/docs/theme/integration) for other layers and

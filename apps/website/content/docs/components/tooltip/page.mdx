@@ -15,20 +15,20 @@ A tooltip is extra help. People on touch screens do not see it, so the page has 
 ## Import
 
 ```tsx
-import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@jarl/react/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@jarl-ui/react/tooltip';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Or only the tokens and the Tooltip styles (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/tooltip.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/tooltip.css';
 ```
 
 ## Using it accessibly
@@ -121,7 +121,7 @@ There is no hover on a touch screen, and a tap on a button does what the button 
 | Leaves out a description that repeats the name | A short message, in text only |
 | Opens with the keyboard at once, and with the pointer after a delay | A trigger that takes the focus |
 | Closes with Escape, and lets the pointer move onto the message | Nothing essential only in the tooltip |
-| With `@jarl/theme`, contrast, and no gap that a slow pointer falls into | Both, when you use your own CSS |
+| With `@jarl-ui/theme`, contrast, and no gap that a slow pointer falls into | Both, when you use your own CSS |
 
 ### Check it
 
@@ -204,14 +204,14 @@ Says why a button is disabled, when that is good to know and not something to fi
 
 ### Arrow and placement
 
-`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. `start` and `end` [follow the writing direction](/docs/utilities/anchored#placement). In TypeScript, the type is `AnchoredPlacement`, from `@jarl/react/floating`.
+`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. `start` and `end` [follow the writing direction](/docs/utilities/anchored#placement). In TypeScript, the type is `AnchoredPlacement`, from `@jarl-ui/react/floating`.
 
 When the message does not fit there, it moves to the opposite side, or above or below when it fits on neither `left` nor `right`, unless `flip` is `false`. The theme draws an arrow with `data-arrow`, useful when several controls are close together. It points at the center of the trigger, also when the browser moves the message to keep it in the window.
 
 <Example preview={<ArrowExample />}>
 
 ```tsx
-import { tooltipTheme } from '@jarl/theme';
+import { tooltipTheme } from '@jarl-ui/theme';
 
 <Tooltip placement="right">
   <TooltipTrigger render={<Button />}>right</TooltipTrigger>
@@ -405,7 +405,7 @@ The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `
 | `[data-align]` | `start`, `center` or `end`. |
 | `[data-starting-style]` | The first frame after it opens. |
 | `[data-ending-style]` | While it closes, until its animations end. |
-| `[data-animation]`, `[data-arrow]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
+| `[data-animation]`, `[data-arrow]` | Not set by the component. Passed by you and styled by `@jarl-ui/theme` (see [Theming](#theming)). |
 
 ### CSS variables
 

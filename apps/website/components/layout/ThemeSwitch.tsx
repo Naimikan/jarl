@@ -3,8 +3,8 @@
 import { IconMoon, IconSun } from '@tabler/icons-react';
 import { useSyncExternalStore } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 import { getTheme, setTheme, subscribeToTheme } from '@/lib/theme';
 

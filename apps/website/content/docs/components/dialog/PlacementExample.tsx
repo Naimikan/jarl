@@ -1,7 +1,13 @@
 'use client';
 
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@jarl/react/dialog';
-import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl/theme';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@jarl-ui/react/dialog';
+import { type DialogAnimation, type DialogPlacement, dialogTheme } from '@jarl-ui/theme';
 
 import { Button } from '@/components/wrappers/Button';
 

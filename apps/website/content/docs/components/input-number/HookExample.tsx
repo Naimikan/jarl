@@ -2,8 +2,8 @@
 
 import { IconStar, IconStarFilled } from '@tabler/icons-react';
 
-import { Button } from '@jarl/react/button';
-import { useInputNumber } from '@jarl/react/input-number';
+import { Button } from '@jarl-ui/react/button';
+import { useInputNumber } from '@jarl-ui/react/input-number';
 
 export const HookExample = () => {
   const { inputProps, hiddenInputProps, value, increment, decrement, canIncrement, canDecrement } =

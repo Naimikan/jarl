@@ -1,7 +1,7 @@
 import type { TooltipThemeAttributes, TooltipThemeProps } from './types';
 
 /**
- * Turns the theme options of a tooltip into the `data-*` attributes that `@jarl/theme` styles. Spread
+ * Turns the theme options of a tooltip into the `data-*` attributes that `@jarl-ui/theme` styles. Spread
  * the result on a `TooltipContent`, or on any element with the `jarl-tooltip` class.
  *
  * @example

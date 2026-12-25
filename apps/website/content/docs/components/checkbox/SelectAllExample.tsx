@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Checkbox } from '@jarl/react/checkbox';
+import { Checkbox } from '@jarl-ui/react/checkbox';
 
 const TOPPINGS = ['Cheese', 'Mushrooms', 'Olives'];
 

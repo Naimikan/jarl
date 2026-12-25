@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-import { useCheckbox } from '@jarl/react/checkbox';
+import { useCheckbox } from '@jarl-ui/react/checkbox';
 
 interface SettingCardProps {
   description: string;

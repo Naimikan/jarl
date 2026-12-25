@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, defineConfig, defineProject, mergeConfig } from 'vitest/config';
 
-import { reactConfig } from '@jarl/vitest-config';
+import { reactConfig } from '@jarl-ui/vitest-config';
 
 // The theme's component styles, for the contract test. Read here because `src` has no Node types and
 // Vitest returns CSS imports empty, even with `?raw`. Read once: restart watch mode after editing them.

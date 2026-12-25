@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Until 1.0, only the latest minor version of `@jarl/react` and `@jarl/theme` gets fixes. Both packages
+Until 1.0, only the latest minor version of `@jarl-ui/react` and `@jarl-ui/theme` gets fixes. Both packages
 are released together, so a fix ships in both.
 
 ## Reporting a vulnerability

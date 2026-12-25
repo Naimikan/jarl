@@ -21,11 +21,11 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
 
 ## Layout
 
-- `packages/react`: `@jarl/react`, published. `components/` has what renders a `jarl-<name>` element, and
+- `packages/react`: `@jarl-ui/react`, published. `components/` has what renders a `jarl-<name>` element, and
   `utilities/` the public hook families that are not components and have no theme class (`useFloating`,
   `useAnchored`). `hooks/` and `utils/` are internal: no entry point exports them. A util goes in the
   folder of its domain (`assert`, `css`, `dom`, `react`, `types`).
-- `packages/theme`: `@jarl/theme`, published. All the styling, in plain CSS.
+- `packages/theme`: `@jarl-ui/theme`, published. All the styling, in plain CSS.
 - `packages/configs/*`: private configs for Vite, TypeScript and Vitest.
 - `apps/website`: the documentation site (Next.js, MDX, static export to GitHub Pages). Its tests open every
   page of the build in Chromium: no sideways scroll at 320, 375 and 1280px, axe in light and dark, and the
@@ -41,16 +41,16 @@ pnpm workspace with Turborepo.
 
 - Build the packages: `pnpm devbuild` (`pnpm build` also builds the website and the examples)
 - Checks: `pnpm typecheck`, `pnpm test`, `pnpm lint` (`pnpm lint:fix` applies the fixes) and
-  `pnpm --filter @jarl/theme check:contrast`. One package: `pnpm --filter @jarl/react test`,
+  `pnpm --filter @jarl-ui/theme check:contrast`. One package: `pnpm --filter @jarl-ui/react test`,
   and only its happy-dom tests with `--project unit`. The rest of its tests and the playground's need
-  Chromium: `pnpm --filter @jarl/playground exec playwright install chromium`
-- The browser tests in Firefox and WebKit: `pnpm --filter @jarl/react test:other-browsers`, after the same
+  Chromium: `pnpm --filter @jarl-ui/playground exec playwright install chromium`
+- The browser tests in Firefox and WebKit: `pnpm --filter @jarl-ui/react test:other-browsers`, after the same
   `playwright install` with `firefox webkit` (it lists the system packages that Linux lacks). Only CI runs
   them for you
 - The website's tests: `pnpm test:website`, which builds it first. `pnpm test` leaves them out
 - Published packages (publint and attw): `pnpm turbo run check:package`
 - Bundle sizes and tree-shaking (after a build): `pnpm size`; limits in `.size-limit.mjs`
-- Theme palette: `pnpm --filter @jarl/theme generate:palette`
+- Theme palette: `pnpm --filter @jarl-ui/theme generate:palette`
 - Website: `pnpm docs:dev`. Storybook: `pnpm storybook`
 
 In Claude Code, hooks lint what changed and run the typecheck, the tests and the theme's contrast check,
@@ -103,13 +103,13 @@ stacking), even though the docs advise against them.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
   The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
   the first three, but their `userEvent` simulates the keyboard and the pointer. The browser tests of
-  `@jarl/react` (`<Name>.browser.test.tsx`) send real Tab, mouse and touch, with no theme; what has none
+  `@jarl-ui/react` (`<Name>.browser.test.tsx`) send real Tab, mouse and touch, with no theme; what has none
   yet is checked by hand, hover included. When no test in the repo can see the bug, the pull request says
   so and how the fix was checked. A reviewer's finding that a test can catch gets one too.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.
-- Ask before adding a dependency to `@jarl/react` or `@jarl/theme`.
+- Ask before adding a dependency to `@jarl-ui/react` or `@jarl-ui/theme`.
 - A comment gives a reason the code cannot show: a browser quirk, a workaround, a WCAG target. No comments
   that repeat the code, and no header blocks in CSS. Public JSDoc is short: what it does and one example.
 - Biome sorts the imports, except for two things: a type and a value from the same module go in one import

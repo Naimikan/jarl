@@ -1,7 +1,7 @@
 import type { DialogThemeAttributes, DialogThemeProps } from './types';
 
 /**
- * Turns the theme options of a dialog into the `data-*` attributes that `@jarl/theme` styles. Spread
+ * Turns the theme options of a dialog into the `data-*` attributes that `@jarl-ui/theme` styles. Spread
  * the result on a `DialogContent`, or on any element with the `jarl-dialog` class.
  *
  * @example

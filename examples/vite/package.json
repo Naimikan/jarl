@@ -1,5 +1,5 @@
 {
-  "name": "@jarl/example-vite",
+  "name": "@jarl-ui/example-vite",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@jarl/react": "workspace:*",
-    "@jarl/theme": "workspace:*",
+    "@jarl-ui/react": "workspace:*",
+    "@jarl-ui/theme": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { getApiProps } from '@/lib/api';
 
 interface ApiTableProps {
-  /** The entry point of `@jarl/react` that exports the type: `button` for `@jarl/react/button`. */
+  /** The entry point of `@jarl-ui/react` that exports the type: `button` for `@jarl-ui/react/button`. */
   entry: string;
   /** Header of the first column. */
   label?: string;
@@ -67,7 +67,7 @@ const renderDescription = (text: string) =>
   });
 
 /**
- * The props of a public type of `@jarl/react`, read from its declaration and JSDoc at build time. Renders
+ * The props of a public type of `@jarl-ui/react`, read from its declaration and JSDoc at build time. Renders
  * the same markup as a Markdown table after `bin/rehype-table-layout.mjs`, so it lays out the same way
  * on a phone.
  */

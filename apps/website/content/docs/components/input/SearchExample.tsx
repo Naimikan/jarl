@@ -3,8 +3,8 @@
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 
-import { Button } from '@jarl/react/button';
-import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
+import { Button } from '@jarl-ui/react/button';
+import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 
 export const SearchExample = () => {
   const [query, setQuery] = useState('');

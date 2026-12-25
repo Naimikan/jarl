@@ -9,7 +9,7 @@ stubPopoverApi();
 
 const runAxe = async (container: HTMLElement) => {
   const { violations } = await axe.run(container, {
-    // happy-dom does not compute layout or colors: those rules are covered in @jarl/theme.
+    // happy-dom does not compute layout or colors: those rules are covered in @jarl-ui/theme.
     rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
   });
 

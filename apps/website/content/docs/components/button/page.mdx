@@ -13,27 +13,27 @@ import './ToggleExample.css';
 
 Triggers an action when the user clicks it or activates it with the keyboard. `Button` is headless: it renders a native `<button>` and ships no styles.
 
-It takes care of the semantics, focus handling and disabled states. The look comes from `@jarl/theme` or from your own CSS.
+It takes care of the semantics, focus handling and disabled states. The look comes from `@jarl-ui/theme` or from your own CSS.
 
 Use a button for actions: saving, opening a dialog, submitting a form. To go to another page, use a link, styled like a button if you want: see [Link with button styles](#link-with-button-styles).
 
 ## Import
 
 ```tsx
-import { Button, useButton } from '@jarl/react/button';
+import { Button, useButton } from '@jarl-ui/react/button';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
 
 ```css
-@import '@jarl/theme/index.css';
+@import '@jarl-ui/theme/index.css';
 ```
 
 Or only the tokens and the Button styles, if every component you use has its own file (see [Theme](/docs/theme#import)):
 
 ```css
-@import '@jarl/theme/tokens.css';
-@import '@jarl/theme/button.css';
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/button.css';
 ```
 
 ## Anatomy
@@ -129,7 +129,7 @@ While an action runs, combine `disabled` and `focusable`. With `disabled` alone,
 
 ```tsx
 import { useId, useState } from 'react';
-import { Button } from '@jarl/react/button';
+import { Button } from '@jarl-ui/react/button';
 
 const SaveButton = () => {
   const [loading, setLoading] = useState(false);
@@ -183,7 +183,7 @@ A toggle button switches something on and off, like **Bold** in a text editor. P
 <Example preview={<ToggleExample />}>
 
 ```tsx
-import { buttonTheme } from '@jarl/theme';
+import { buttonTheme } from '@jarl-ui/theme';
 
 const [bold, setBold] = useState(false);
 
@@ -222,7 +222,7 @@ The theme does not style `aria-pressed`, so show the state visually yourself. Th
 
 ```tsx
 import Link from 'next/link';
-import { buttonTheme } from '@jarl/theme';
+import { buttonTheme } from '@jarl-ui/theme';
 
 <Link className="jarl-button" href="/docs" {...buttonTheme({ color: 'blue' })}>
   Get started
@@ -241,7 +241,7 @@ When the element cannot be a `<button>` (a card that is clickable as a whole, or
 <Example preview={<HookExample />}>
 
 ```tsx
-import { useButton } from '@jarl/react/button';
+import { useButton } from '@jarl-ui/react/button';
 
 const ClickableCard = ({ children, disabled, onClick }) => {
   const buttonProps = useButton({ nativeButton: false, disabled, onClick });
@@ -260,7 +260,7 @@ const ClickableCard = ({ children, disabled, onClick }) => {
 
 ## Theming
 
-`Button` has no `color`, `variant` or `size` props: design decisions belong to the theme, not to the component. `@jarl/theme` styles the button through the `jarl-button` class and two `data-*` attributes. With neither attribute you get the neutral button.
+`Button` has no `color`, `variant` or `size` props: design decisions belong to the theme, not to the component. `@jarl-ui/theme` styles the button through the `jarl-button` class and two `data-*` attributes. With neither attribute you get the neutral button.
 
 | Attribute | Values | Default |
 | --- | --- | --- |
@@ -333,11 +333,11 @@ A color only defines a palette; the variant decides how it is used. A `data-colo
 
 ### The buttonTheme helper
 
-Writing the attributes by hand works, but `buttonTheme` from `@jarl/theme` gives you types and autocomplete, and turns a typo into a type error:
+Writing the attributes by hand works, but `buttonTheme` from `@jarl-ui/theme` gives you types and autocomplete, and turns a typo into a type error:
 
 ```tsx
-import { Button } from '@jarl/react/button';
-import { buttonTheme } from '@jarl/theme';
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
 
 <Button {...buttonTheme({ color: 'blue', variant: 'outline' })}>Save</Button>
 ```
@@ -345,8 +345,8 @@ import { buttonTheme } from '@jarl/theme';
 The usual pattern is a wrapper in your design system that exposes the options as props. This is the one used on this page:
 
 ```tsx
-import { type ButtonProps, Button as JarlButton } from '@jarl/react/button';
-import { type ButtonThemeProps, buttonTheme } from '@jarl/theme';
+import { type ButtonProps, Button as JarlButton } from '@jarl-ui/react/button';
+import { type ButtonThemeProps, buttonTheme } from '@jarl-ui/theme';
 
 export const Button = ({ color, variant, ...props }: ButtonProps & ButtonThemeProps) => (
   <JarlButton {...buttonTheme({ color, variant })} {...props} />
@@ -381,11 +381,11 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without
 
 ### Your own styles
 
-Nothing in `@jarl/react` depends on the theme. Skip `@jarl/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]` and `:disabled`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
+Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]` and `:disabled`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
 
 ## Accessibility
 
-`Button` follows the [WAI-ARIA Authoring Practices Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and `@jarl/theme` is built to meet WCAG 2.2 level AA. The component is covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Button` follows the [WAI-ARIA Authoring Practices Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The component is covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
 
 ### Keyboard interactions
 
@@ -414,7 +414,7 @@ In Safari on macOS, `Tab` skips native buttons and links by default. It stops at
 
 Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
 
-| WCAG 2.2 criterion | What `@jarl/theme` does |
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. WCAG exempts disabled controls, but the theme keeps their text legible: a disabled button takes its own colors, with less contrast, instead of being faded with opacity: `--jarl-color-text-disabled` without a color, and the same shades of its own color with `data-color`. |
 | 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
@@ -436,8 +436,8 @@ Contrast depends on what is behind the button: the numbers hold on `--jarl-color
 ## Known limitations
 
 - `nativeButton` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders a button that cannot be focused, and `false` on a `<button>` adds a redundant `role` and handlers. There is no development-only warning yet.
-- Variants and colors need a stylesheet: `data-variant` and `data-color` do nothing without `@jarl/theme` or CSS of your own.
-- With `@jarl/theme`, a single word wider than the screen does not break. Set `overflow-wrap: anywhere` on a button that may get one.
+- Variants and colors need a stylesheet: `data-variant` and `data-color` do nothing without `@jarl-ui/theme` or CSS of your own.
+- With `@jarl-ui/theme`, a single word wider than the screen does not break. Set `overflow-wrap: anywhere` on a button that may get one.
 - There is no loading prop. Compose it with `disabled`, `focusable` and `aria-labelledby` as shown in [Loading state](#loading-state).
 
 ## API reference
@@ -476,20 +476,20 @@ Returned props:
 
 ### Data attributes
 
-`@jarl/react/button` ships no CSS. This is the contract that `@jarl/theme`, or your own CSS, styles:
+`@jarl-ui/react/button` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
 
 | Selector | When |
 | --- | --- |
 | `.jarl-button` | Always, on the root element. Your `className` is appended after it. |
 | `[data-disabled]` | The button is disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-active]` | Pressed with the keyboard. Only on non-native elements using `useButton`; native buttons use `:active`. |
-| `[data-color]`, `[data-variant]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
+| `[data-color]`, `[data-variant]` | Not set by the component. Passed by you and styled by `@jarl-ui/theme` (see [Theming](#theming)). |
 
 Any other `data-*` attribute you pass is forwarded untouched.
 
 ### CSS variables
 
-Read by `@jarl/theme` at the element. Set them anywhere in the cascade to customize the theme.
+Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to customize the theme.
 
 | Variable | Default | Description |
 | --- | --- | --- |

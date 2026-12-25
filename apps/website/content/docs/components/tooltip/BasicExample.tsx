@@ -1,6 +1,6 @@
 'use client';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl/react/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl-ui/react/tooltip';
 
 import { Button } from '@/components/wrappers/Button';
 

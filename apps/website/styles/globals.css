@@ -1,4 +1,4 @@
-@import url("@jarl/theme/index.css");
+@import url("@jarl-ui/theme/index.css");
 
 /* Website tokens, built on the Jarl theme tokens. */
 :root {

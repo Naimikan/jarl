@@ -1,6 +1,6 @@
 ---
 name: jarl-a11y-reviewer
-description: Reviews the accessibility of a Jarl change (WCAG 2.2 AA and the WAI-ARIA APG patterns) before it is reported as done or opened as a pull request, and recommends good practices. Use it after any change to a component or hook of @jarl/react, to @jarl/theme, or to the website's UI or docs pages, next to jarl-reviewer; pass the branch or the files to review. Also use it to audit an existing component or page.
+description: Reviews the accessibility of a Jarl change (WCAG 2.2 AA and the WAI-ARIA APG patterns) before it is reported as done or opened as a pull request, and recommends good practices. Use it after any change to a component or hook of @jarl-ui/react, to @jarl-ui/theme, or to the website's UI or docs pages, next to jarl-reviewer; pass the branch or the files to review. Also use it to audit an existing component or page.
 tools: Read, Grep, Glob, Bash
 model: inherit
 effort: medium
@@ -18,7 +18,7 @@ The automated checks miss most of what matters here:
 - The story tests (`apps/playground`) run axe in Chromium with the theme, in light and dark mode, on the
   state each story ends in. They do see `color-contrast` and the top layer, but not states without a
   story, focus indicators or touch.
-- `pnpm --filter @jarl/theme check:contrast` checks token pairs, not what a component draws on a page.
+- `pnpm --filter @jarl-ui/theme check:contrast` checks token pairs, not what a component draws on a page.
 - axe-core as a whole finds roughly a third of WCAG failures. It does not know the APG keyboard model,
   where focus goes on open and close, or whether a name makes sense.
 
@@ -73,7 +73,7 @@ A new primitive gets the same treatment: find its APG pattern first, then compar
 - State in `data-*` is for styling. Any state a user must perceive also needs its ARIA attribute or
   native state.
 
-### Theme (`@jarl/theme`)
+### Theme (`@jarl-ui/theme`)
 
 - Every interactive element has a visible `:focus-visible` indicator with at least 3:1 against what is
   next to it (WCAG 2.4.7, 1.4.11), and it is not hidden by `overflow`, the backdrop or another layer

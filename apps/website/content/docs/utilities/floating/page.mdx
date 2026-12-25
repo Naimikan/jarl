@@ -14,10 +14,10 @@ It is the base for anything that floats: panels, menus, popovers, tooltips. It d
 ## Import
 
 ```tsx
-import { useFloating } from '@jarl/react/floating';
+import { useFloating } from '@jarl-ui/react/floating';
 ```
 
-`@jarl/theme` has no styles for floating elements: they are yours.
+`@jarl-ui/theme` has no styles for floating elements: they are yours.
 
 ## Anatomy
 
@@ -133,7 +133,7 @@ Closing an element also closes the ones rendered inside it, last opened first: t
 
 An element inside another in the DOM goes above it, even when both open at the same time, and Escape closes it first. If both open with `initialFocus`, the focus ends in the one inside.
 
-The order is shared by every floating element on the page, wherever it is rendered: in another part of the tree, or in another application that bundles its own copy of `@jarl/react`.
+The order is shared by every floating element on the page, wherever it is rendered: in another part of the tree, or in another application that bundles its own copy of `@jarl-ui/react`.
 
 ### Controlled
 
@@ -197,7 +197,7 @@ return (
 
 </Example>
 
-When several open elements lock the scroll, in any part of the page or in another copy of `@jarl/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, and no `scrollbar-gutter: stable` that keeps its room, the `<body>` gets its width as padding while the scroll is locked, so the content does not move sideways and a backdrop still reaches the edge of the window.
+When several open elements lock the scroll, in any part of the page or in another copy of `@jarl-ui/react`, the page scrolls again when the last of them closes. If the page had a scrollbar, and no `scrollbar-gutter: stable` that keeps its room, the `<body>` gets its width as padding while the scroll is locked, so the content does not move sideways and a backdrop still reaches the edge of the window.
 
 Elements of your page with `position: fixed` are placed against the window, which grows when the scrollbar goes away: one placed against the edge the scrollbar was on, or centered, moves. Jarl sets `--jarl-scrollbar-width` on `<html>` while the scroll is locked, so it can keep its place. With the scrollbar on the right, as in most browsers:
 

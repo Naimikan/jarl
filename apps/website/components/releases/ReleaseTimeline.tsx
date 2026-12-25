@@ -17,9 +17,9 @@ export const ReleaseTimeline = ({ releases }: ReleaseTimelineProps) => {
       <div className="release-empty">
         <p className="release-empty__title">Pre-release</p>
         <p>
-          Jarl is not on npm yet. The first release will publish <code>@jarl/react</code> and{' '}
-          <code>@jarl/theme</code> as <code>v{JARL_VERSION}</code>; from then on, the notes for each
-          version appear here. Until 1.0, a minor version can include breaking changes.
+          Jarl is not on npm yet. The first release will publish <code>@jarl-ui/react</code> and{' '}
+          <code>@jarl-ui/theme</code> as <code>v{JARL_VERSION}</code>; from then on, the notes for
+          each version appear here. Until 1.0, a minor version can include breaking changes.
         </p>
       </div>
     );

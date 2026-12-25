@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from '@jarl/react/button';
-import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl/react/input';
+import { Button } from '@jarl-ui/react/button';
+import { Input, InputGroup, InputGroupAddon, useInput } from '@jarl-ui/react/input';
 
 import { expectSameLook } from './play';
 

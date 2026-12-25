@@ -1,8 +1,8 @@
 'use client';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl/react/tooltip';
-import { tooltipTheme } from '@jarl/theme';
-import type { AnchoredPlacement } from '@jarl/react/floating';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl-ui/react/tooltip';
+import { tooltipTheme } from '@jarl-ui/theme';
+import type { AnchoredPlacement } from '@jarl-ui/react/floating';
 
 import { Button } from '@/components/wrappers/Button';
 

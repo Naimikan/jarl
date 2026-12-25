@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from '@jarl/react/button';
-import { type UseFloatingProps, useFloating } from '@jarl/react/floating';
+import { Button } from '@jarl-ui/react/button';
+import { type UseFloatingProps, useFloating } from '@jarl-ui/react/floating';
 
 import { expectVisible, getPage } from './play';
 

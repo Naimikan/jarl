@@ -8,8 +8,8 @@ import { join } from 'node:path';
 
 /** The packages shown in the releases, in display order. */
 const PACKAGES = [
-  { name: '@jarl/react', dir: 'packages/react' },
-  { name: '@jarl/theme', dir: 'packages/theme' },
+  { name: '@jarl-ui/react', dir: 'packages/react' },
+  { name: '@jarl-ui/theme', dir: 'packages/theme' },
 ] as const;
 
 const WEBSITE_ROOT = process.cwd();
@@ -34,7 +34,7 @@ export interface ChangeEntry {
 }
 
 export interface PackageVersion {
-  /** Internal dependencies bumped in this version, e.g. `@jarl/theme@0.1.1`. */
+  /** Internal dependencies bumped in this version, e.g. `@jarl-ui/theme@0.1.1`. */
   dependencies: string[];
   entries: ChangeEntry[];
   name: string;
@@ -173,7 +173,7 @@ const compareVersions = (a: string, b: string) => {
   return 0;
 };
 
-/** The creation date of the tag `changeset publish` adds (`@jarl/react@0.2.0`), if git has it. */
+/** The creation date of the tag `changeset publish` adds (`@jarl-ui/react@0.2.0`), if git has it. */
 const tagDate = (name: string, version: string): string | undefined => {
   try {
     const output = execFileSync(

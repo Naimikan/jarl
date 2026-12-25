@@ -14,9 +14,9 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { Dialog, DialogContent, DialogTrigger } from '@jarl/react/dialog';
-import { Input, InputGroup, InputGroupAddon } from '@jarl/react/input';
-import { dialogTheme } from '@jarl/theme';
+import { Dialog, DialogContent, DialogTrigger } from '@jarl-ui/react/dialog';
+import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import { dialogTheme } from '@jarl-ui/theme';
 
 import { loadPagefind, type SearchHit, searchDocs } from '@/lib/search';
 
