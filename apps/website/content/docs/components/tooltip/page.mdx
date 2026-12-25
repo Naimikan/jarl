@@ -204,7 +204,9 @@ Says why a button is disabled, when that is good to know and not something to fi
 
 ### Arrow and placement
 
-`placement` is a side of the trigger, with `-start` or `-end` to line up with its edge. When the message does not fit there, it moves to the opposite side, or above or below when it fits on neither `left` nor `right`, unless `flip` is `false`. The theme draws an arrow with `data-arrow`, useful when several controls are close together. It points at the center of the trigger, also when the browser moves the message to keep it in the window.
+`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. `start` and `end` [follow the writing direction](/docs/utilities/anchored#placement). In TypeScript, the type is `AnchoredPlacement`, from `@jarl/react/floating`.
+
+When the message does not fit there, it moves to the opposite side, or above or below when it fits on neither `left` nor `right`, unless `flip` is `false`. The theme draws an arrow with `data-arrow`, useful when several controls are close together. It points at the center of the trigger, also when the browser moves the message to keep it in the window.
 
 <Example preview={<ArrowExample />}>
 

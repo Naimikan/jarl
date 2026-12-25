@@ -87,6 +87,38 @@ const typeFormat =
   ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 
 /**
+ * The string unions `node` refers to by name, with their values: `AnchoredOpenOn` as
+ * `'click' | 'focus' | 'hover'`. The name alone does not tell the reader what to write.
+ */
+const getStringUnions = (node: ts.Node, checker: ts.TypeChecker) => {
+  const unions = new Map<string, string>();
+
+  const visit = (child: ts.Node) => {
+    if (ts.isTypeReferenceNode(child) && !child.typeArguments) {
+      const type = checker.getTypeFromTypeNode(child);
+
+      if (type.isUnion() && type.types.every((member) => member.isStringLiteral())) {
+        const declared = type.aliasSymbol?.declarations?.find(ts.isTypeAliasDeclaration)?.type;
+        // The checker sorts a union by when it first saw each value, so the order comes from the source
+        // when it lists them all.
+        const values =
+          declared && ts.isUnionTypeNode(declared) && declared.types.every(ts.isLiteralTypeNode)
+            ? declared.types.map((member) => member.getText())
+            : type.types.map((member) => checker.typeToString(member, undefined, typeFormat));
+
+        unions.set(child.typeName.getText(), values.join(' | '));
+      }
+    }
+
+    ts.forEachChild(child, visit);
+  };
+
+  visit(node);
+
+  return unions;
+};
+
+/**
  * The props of `typeName`, exported from `@jarl/react/<entry>`, that `@jarl/react` declares itself, in
  * declaration order. Props inherited from React's DOM types are left out. Throws if the type is not
  * exported there or if a prop has no JSDoc, so the build fails instead of printing an incomplete table.
@@ -142,6 +174,14 @@ export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
       // `React.` is how the checker names React's types from this file; the docs import them by name.
       // `SyntheticEvent`'s second argument is its default, `Event`.
       type = type.replace(/\bReact\./g, '').replace(/(SyntheticEvent<\w+), Event>/g, '$1>');
+
+      for (const declaration of prop.declarations ?? []) {
+        for (const [name, values] of getStringUnions(declaration, checker)) {
+          type = type
+            .replace(new RegExp(`\\b${name}\\[\\]`, 'g'), `(${values})[]`)
+            .replace(new RegExp(`\\b${name}\\b`, 'g'), values);
+        }
+      }
 
       // A function type keeps the parentheses it needed next to `| undefined`.
       if (wrapsWhole(type)) {

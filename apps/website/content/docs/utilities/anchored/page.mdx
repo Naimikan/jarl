@@ -121,7 +121,7 @@ For a tooltip and a popover on the same button, pass the trigger props of one ho
 
 ### Placement
 
-`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. `start` and `end` follow the writing direction, so `bottom-start` lines up with the right edge in right-to-left text. The direction is the element's own, read when it opens: a `dir` on a section of the page counts. An element rendered in a portal does not inherit it: set `dir` on the element.
+`placement` is a side of the trigger, with `-start` or `-end` to line up with that edge of the trigger instead of its center: `top`, `top-start`, `top-end`, and the same for `right`, `bottom` and `left`. In TypeScript, the type is `AnchoredPlacement`, from `@jarl/react/floating`. `start` and `end` follow the writing direction, so `bottom-start` lines up with the right edge in right-to-left text. The direction is the element's own, read when it opens: a `dir` on a section of the page counts. An element rendered in a portal does not inherit it: set `dir` on the element.
 
 <Example preview={<PlacementExample />}>
 
