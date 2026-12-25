@@ -114,33 +114,20 @@
 
   &[data-side="top"]::before,
   &[data-side="bottom"]::before {
-    inset-inline-start: calc(50% - var(--arrow-size) / 2);
+    left: clamp(
+      0.5rem,
+      calc(var(--jarl-anchor-x, 50%) - var(--arrow-size) / 2),
+      calc(100% - var(--arrow-size) - 0.5rem)
+    );
   }
 
   &[data-side="left"]::before,
   &[data-side="right"]::before {
-    inset-block-start: calc(50% - var(--arrow-size) / 2);
-  }
-
-  /* Lined up with an edge of the trigger: point near that edge, not at the center. */
-  &[data-side="top"][data-align="start"]::before,
-  &[data-side="bottom"][data-align="start"]::before {
-    inset-inline-start: 1rem;
-  }
-
-  &[data-side="top"][data-align="end"]::before,
-  &[data-side="bottom"][data-align="end"]::before {
-    inset-inline: auto 1rem;
-  }
-
-  &[data-side="left"][data-align="start"]::before,
-  &[data-side="right"][data-align="start"]::before {
-    inset-block-start: 0.75rem;
-  }
-
-  &[data-side="left"][data-align="end"]::before,
-  &[data-side="right"][data-align="end"]::before {
-    inset-block: auto 0.75rem;
+    top: clamp(
+      0.5rem,
+      calc(var(--jarl-anchor-y, 50%) - var(--arrow-size) / 2),
+      calc(100% - var(--arrow-size) - 0.5rem)
+    );
   }
 
   &[data-side="top"]::before {

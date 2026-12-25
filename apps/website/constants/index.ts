@@ -57,7 +57,13 @@ export const NAVIGATION: NavigationSection[] = [
           { title: 'InputNumber', href: '/docs/components/input-number' },
         ],
       },
-      { label: 'Overlays', items: [{ title: 'Dialog', href: '/docs/components/dialog' }] },
+      {
+        label: 'Overlays',
+        items: [
+          { title: 'Dialog', href: '/docs/components/dialog' },
+          { title: 'Tooltip', href: '/docs/components/tooltip' },
+        ],
+      },
     ],
   },
   {

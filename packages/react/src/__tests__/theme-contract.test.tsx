@@ -7,6 +7,7 @@ import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { Tooltip, TooltipContent } from '@/components/tooltip';
 import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 stubPopoverApi();
@@ -512,6 +513,64 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input-number', inputNumberContract())).toEqual([]);
+    });
+  });
+
+  describe('Tooltip', () => {
+    const sides = ['top', 'right', 'bottom', 'left'] as const;
+    const tooltipContract = () =>
+      renderStates({
+        closed: (
+          <Tooltip>
+            <TooltipContent>Message</TooltipContent>
+          </Tooltip>
+        ),
+        ...Object.fromEntries(
+          sides.map((side) => [
+            `open, ${side}`,
+            <Tooltip defaultOpen key={side} placement={side}>
+              <TooltipContent>Message</TooltipContent>
+            </Tooltip>,
+          ]),
+        ),
+      });
+
+    it('renders the classes and data attributes the theme styles', () => {
+      const contract = tooltipContract();
+
+      expect({ closed: contract.closed, open: contract['open, top'] }).toMatchInlineSnapshot(`
+        {
+          "closed": {
+            "className": "jarl-tooltip",
+            "data": {
+              "data-align": "center",
+              "data-side": "top",
+              "data-state": "closed",
+            },
+          },
+          "open": {
+            "className": "jarl-tooltip",
+            "data": {
+              "data-align": "center",
+              "data-side": "top",
+              "data-state": "open",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders, or the theme-owned ones', () => {
+      expect(
+        unrendered('tooltip', tooltipContract(), [
+          // Set by the consumer through `tooltipTheme()` from @jarl/theme.
+          'data-animation',
+          'data-arrow',
+          // Set for the length of the enter and exit transitions.
+          'data-starting-style',
+          'data-ending-style',
+        ]),
+      ).toEqual([]);
     });
   });
 });

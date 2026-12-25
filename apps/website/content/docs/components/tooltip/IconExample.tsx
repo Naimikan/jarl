@@ -1,0 +1,16 @@
+'use client';
+
+import { IconArchive } from '@tabler/icons-react';
+
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl/react/tooltip';
+
+import { Button } from '@/components/wrappers/Button';
+
+export const IconExample = () => (
+  <Tooltip>
+    <TooltipTrigger render={<Button aria-label="Archive" />}>
+      <IconArchive aria-hidden size={18} />
+    </TooltipTrigger>
+    <TooltipContent>Archive</TooltipContent>
+  </Tooltip>
+);

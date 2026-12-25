@@ -110,7 +110,8 @@ export interface AnchoredElementProps extends Omit<FloatingElementProps, 'onFocu
   onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
   /**
    * The CSS anchor positioning that places it next to the trigger, and `visibility: hidden` while a
-   * scroll container clips the trigger.
+   * scroll container clips the trigger. Once placed, `--jarl-anchor-x` and `--jarl-anchor-y` are the
+   * center of the trigger from the element's top left corner, for an arrow.
    */
   style: CSSProperties;
 }

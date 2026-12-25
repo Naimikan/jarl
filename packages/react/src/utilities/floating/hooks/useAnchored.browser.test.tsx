@@ -520,4 +520,35 @@ describe('useAnchored in a browser', () => {
       expect(scroll.scrollTop).toBe(150);
     });
   });
+
+  // The browser moves a centered element that does not fit: its middle is no longer the trigger's.
+  it.each([
+    ['in the middle', { left: 300 }],
+    ['at the left edge', { left: 0 }],
+    ['at the right edge', { left: 600 }],
+  ])('tells where the center of a trigger %s is, for an arrow', async (_name, place) => {
+    render(
+      <Panel
+        openOn="click"
+        placement="top"
+        style={{ borderLeft: '10px solid', width: 400 }}
+        triggerStyle={{ ...MIDDLE, ...place }}
+      />,
+    );
+
+    await userEvent.click(trigger());
+
+    const panel = page.getByTestId('panel').element() as HTMLElement;
+
+    await vi.waitFor(() => expect(panel.matches(':popover-open')).toBe(true));
+
+    const x = Number.parseFloat(panel.style.getPropertyValue('--jarl-anchor-x'));
+    const y = Number.parseFloat(panel.style.getPropertyValue('--jarl-anchor-y'));
+    const { left, top } = panel.getBoundingClientRect();
+    const center = centerOf(trigger());
+
+    // From inside the border, where an absolutely positioned arrow starts.
+    expect(left + 10 + x).toBeCloseTo(center.x, 0);
+    expect(top + y).toBeCloseTo(center.y, 0);
+  });
 });

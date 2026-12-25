@@ -107,7 +107,7 @@ A disabled `ghost` button has no fill or border to lose, so only its text, with 
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled button in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and keys still do nothing. Its clicks do not reach a container either, such as a card with an `onClick`, and your `onPointerDown`, `onMouseDown`, `onTouchStart` and `onDoubleClick` are not called. Your hover and focus handlers still run, so a tooltip can say why it is disabled. A touch opens no such tooltip: put the reason in visible text too, linked with `aria-describedby`.
+Add `focusable` to keep a disabled button in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and keys still do nothing. Its clicks do not reach a container either, such as a card with an `onClick`, and your `onPointerDown`, `onMouseDown`, `onTouchStart` and `onDoubleClick` are not called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled. A touch opens no such tooltip: put the reason in visible text too, linked with `aria-describedby`.
 
 <Example preview={<Button disabled focusable>Publish</Button>}>
 
@@ -174,7 +174,7 @@ A button with only an icon has no text, so it has no accessible name and screen 
 
 </Example>
 
-A visible label is still clearer for everyone. If space is tight, consider a tooltip that repeats the same text as the `aria-label`.
+A visible label is still clearer for everyone. If space is tight, consider a [tooltip](/docs/components/tooltip#icon-button) that repeats the same text as the `aria-label`.
 
 ### Toggle button
 

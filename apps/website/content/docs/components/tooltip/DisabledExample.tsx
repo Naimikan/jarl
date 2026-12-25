@@ -1,0 +1,12 @@
+'use client';
+
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl/react/tooltip';
+
+import { Button } from '@/components/wrappers/Button';
+
+export const DisabledExample = () => (
+  <Tooltip>
+    <TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+    <TooltipContent>It is already published</TooltipContent>
+  </Tooltip>
+);

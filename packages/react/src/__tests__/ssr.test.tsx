@@ -20,6 +20,7 @@ import {
   InputNumberIncrement,
   useInputNumber,
 } from '@/components/input-number';
+import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@/components/tooltip';
 import { useAnchored, useFloating } from '@/utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
@@ -45,6 +46,19 @@ const AnchoredExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
         Trigger
       </button>
       <div {...getFloatingProps()}>Tip</div>
+    </>
+  );
+};
+
+const TooltipExample = () => {
+  const { getTooltipProps, getTriggerProps } = useTooltip({ id: 'tip' });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Archive
+      </button>
+      <span {...getTooltipProps()}>For 30 days</span>
     </>
   );
 };
@@ -129,6 +143,17 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
       </DialogContent>
     </Dialog>,
     'jarl-dialog-title',
+  ],
+  ['useTooltip', <TooltipExample key="t" />, 'aria-describedby="tip"'],
+  [
+    'Tooltip in a paragraph',
+    <p key="t">
+      <Tooltip defaultOpen>
+        <TooltipTrigger>Archive</TooltipTrigger>
+        <TooltipContent>For 30 days</TooltipContent>
+      </Tooltip>
+    </p>,
+    'jarl-tooltip',
   ],
 ];
 
