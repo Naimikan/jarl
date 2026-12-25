@@ -22,7 +22,8 @@ export type AnchoredOpenOn = 'click' | 'focus' | 'hover';
 /**
  * Why the open state is changing: a reason of `useFloating`, what the user did to the trigger, or
  * `anchor-hidden`: focus was inside the element when a scroll container clipped the trigger, or when
- * both the trigger and the element left the view.
+ * both the trigger and the element left the view. `parent-close` also comes to an element in a portal,
+ * when the one it was opened from closes while hidden.
  */
 export type AnchoredOpenChangeReason = FloatingOpenChangeReason | AnchoredOpenOn | 'anchor-hidden';
 
@@ -99,7 +100,8 @@ export interface AnchoredElementProps extends Omit<FloatingElementProps, 'onFocu
   'data-align': AnchoredAlign;
   /**
    * Present while open and the trigger is out of view. The element is hidden when a scroll container
-   * clips the trigger, not when the page scrolls past it.
+   * clips the trigger, not when the page scrolls past it. In a portal, it is also hidden with the
+   * element it was opened from.
    */
   'data-anchor-hidden'?: '';
   /** The side of the trigger it is on, measured once placed: it may differ from `placement`. */

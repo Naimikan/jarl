@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { createPortal } from 'react-dom';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { cdp, page, server, userEvent } from 'vitest/browser';
 import type { CSSProperties, ReactNode } from 'react';
@@ -14,6 +15,8 @@ interface PanelProps extends UseAnchoredProps {
   /** Where the trigger is in the window. */
   triggerStyle?: CSSProperties;
 }
+
+const EXIT = '[data-ending-style] { opacity: 0; transition: opacity 5s; }';
 
 const MIDDLE: CSSProperties = { left: 300, position: 'fixed', top: 250 };
 
@@ -64,6 +67,75 @@ const Inner = () => {
       <div {...inner.getFloatingProps()} data-testid="inner">
         Inner
       </div>
+    </>
+  );
+};
+
+interface PortaledProps extends UseAnchoredProps {
+  children?: ReactNode;
+  name: string;
+}
+
+/** Opened from where it is rendered, but at the end of the body. */
+const Portaled = ({ children, name, ...options }: PortaledProps) => {
+  const portaled = useAnchored({ openOn: 'click', ...options });
+
+  return (
+    <>
+      <button type="button" {...portaled.getTriggerProps()}>
+        Open {name}
+      </button>
+      {createPortal(
+        <div
+          {...portaled.getFloatingProps({ style: { positionVisibility: 'always' } })}
+          data-testid={name}
+        >
+          {name}
+          {children}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+};
+
+/** Both hooks in one component, so their effects run in the order of the hooks. */
+const Both = () => {
+  const outer = useAnchored({ openOn: 'click', placement: 'top' });
+  const inner = useAnchored({ openOn: 'click' });
+
+  return (
+    <>
+      <style>{EXIT}</style>
+      <button type="button" {...outer.getTriggerProps({ style: { marginTop: 60 } })}>
+        Trigger
+      </button>
+      <div
+        {...outer.getFloatingProps({ style: { positionVisibility: 'always' } })}
+        data-testid="panel"
+      >
+        <button type="button" {...inner.getTriggerProps()}>
+          Open inner
+        </button>
+      </div>
+      {createPortal(
+        <div
+          {...inner.getFloatingProps({ style: { positionVisibility: 'always' } })}
+          data-testid="inner"
+        >
+          Inner
+        </div>,
+        document.body,
+      )}
+      <button
+        onClick={() => {
+          outer.setOpen(false);
+          inner.setOpen(false);
+        }}
+        type="button"
+      >
+        Close both
+      </button>
     </>
   );
 };
@@ -549,6 +621,264 @@ describe('useAnchored in a browser', () => {
       await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
       const { x, y } = centerOf(inner);
       expect(document.elementFromPoint(x, y)).not.toBe(inner);
+    });
+
+    describe('with an element opened inside it, but rendered in a portal', () => {
+      const style: CSSProperties = { positionVisibility: 'always' };
+
+      const openPortaled = async (name: string) => {
+        // Not a real click: with the focus inside, the panel would close.
+        // And by its text: a hidden button has no role.
+        (page.getByText(`Open ${name}`, { exact: true }).element() as HTMLElement).click();
+
+        const element = page.getByTestId(name).element() as HTMLElement;
+
+        await vi.waitFor(() => expect(element.matches(':popover-open')).toBe(true));
+
+        return element;
+      };
+
+      const isInView = (element: HTMLElement) => {
+        const { x, y } = centerOf(element);
+
+        // Inside the window, or `elementFromPoint` would say nothing about it.
+        expect(y).toBeGreaterThan(0);
+
+        return element.contains(document.elementFromPoint(x, y));
+      };
+
+      it('hides that one too, until the trigger comes back', async () => {
+        const scroll = renderInScroll({ children: <Portaled name="inner" />, style });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = await openPortaled('inner');
+        expect(isInView(inner)).toBe(true);
+
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(panel()).toHaveAttribute('data-anchor-hidden'));
+        await vi.waitFor(() => expect(isInView(inner)).toBe(false));
+        expect(inner).toHaveAttribute('data-anchor-hidden');
+        expect(inner.matches(':popover-open')).toBe(true);
+
+        scroll.scrollTop = 0;
+        await vi.waitFor(() => expect(isInView(inner)).toBe(true));
+        expect(inner).not.toHaveAttribute('data-anchor-hidden');
+      });
+
+      it('hides one opened from a portal in turn', async () => {
+        const scroll = renderInScroll({
+          children: (
+            <Portaled name="inner">
+              <Portaled name="innermost" />
+            </Portaled>
+          ),
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        await openPortaled('inner');
+        const innermost = await openPortaled('innermost');
+        expect(isInView(innermost)).toBe(true);
+
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(isInView(innermost)).toBe(false));
+
+        scroll.scrollTop = 0;
+        await vi.waitFor(() => expect(isInView(innermost)).toBe(true));
+      });
+
+      it('closes both with the focus in that one, which goes to the trigger in the page', async () => {
+        const onInnerOpenChange = vi.fn();
+        const onOpenChange = vi.fn();
+        const scroll = renderInScroll({
+          children: (
+            <Portaled initialFocus="first" name="inner" onOpenChange={onInnerOpenChange}>
+              <button type="button">Inside</button>
+            </Portaled>
+          ),
+          onOpenChange,
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = await openPortaled('inner');
+        await vi.waitFor(() =>
+          expect(page.getByRole('button', { name: 'Inside' }).element()).toHaveFocus(),
+        );
+        onInnerOpenChange.mockClear();
+        onOpenChange.mockClear();
+
+        scroll.scrollTop = 150;
+        await expectHidden();
+        await vi.waitFor(() => expect(inner.matches(':popover-open')).toBe(false));
+        // As for one that is inside it in the DOM.
+        expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'anchor-hidden' }]]);
+        expect(onInnerOpenChange.mock.calls).toEqual([[false, { reason: 'parent-close' }]]);
+        expect(trigger()).toHaveFocus();
+        expect(scroll.scrollTop).toBe(150);
+      });
+
+      it('closes three with the focus in the innermost one', async () => {
+        const reasons: string[] = [];
+        const log =
+          (name: string): UseAnchoredProps['onOpenChange'] =>
+          (open, { reason }) => {
+            if (!open) {
+              reasons.push(`${name}: ${reason}`);
+            }
+          };
+        const scroll = renderInScroll({
+          children: (
+            <Portaled name="inner" onOpenChange={log('inner')}>
+              <Portaled initialFocus="first" name="innermost" onOpenChange={log('innermost')}>
+                <button type="button">Inside</button>
+              </Portaled>
+            </Portaled>
+          ),
+          onOpenChange: log('outer'),
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        await openPortaled('inner');
+        const innermost = await openPortaled('innermost');
+        await vi.waitFor(() =>
+          expect(page.getByRole('button', { name: 'Inside' }).element()).toHaveFocus(),
+        );
+
+        scroll.scrollTop = 150;
+        await expectHidden();
+        await vi.waitFor(() => expect(innermost.matches(':popover-open')).toBe(false));
+        expect(reasons).toEqual([
+          'outer: anchor-hidden',
+          'inner: parent-close',
+          'innermost: parent-close',
+        ]);
+        expect(trigger()).toHaveFocus();
+      });
+
+      it('leaves the focus where it is when that one opens while hidden', async () => {
+        const scroll = renderInScroll({
+          children: (
+            <Portaled initialFocus="first" name="inner">
+              <button type="button">Inside</button>
+            </Portaled>
+          ),
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        // Safari does not focus a button on click.
+        (trigger() as HTMLElement).focus();
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(getComputedStyle(panel()).visibility).toBe('hidden'));
+
+        const inner = await openPortaled('inner');
+        await wait(100);
+        expect(getComputedStyle(inner).visibility).toBe('hidden');
+        expect(trigger()).toHaveFocus();
+      });
+
+      it('keeps that one hidden when it stays open after the outer one closes', async () => {
+        const scroll = renderInScroll({ children: <Portaled name="inner" open />, style });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = page.getByTestId('inner').element() as HTMLElement;
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(getComputedStyle(inner).visibility).toBe('hidden'));
+
+        (trigger() as HTMLElement).click();
+        await expectHidden();
+        await wait(100);
+        expect(inner.matches(':popover-open')).toBe(true);
+        expect(getComputedStyle(inner).visibility).toBe('hidden');
+
+        scroll.scrollTop = 0;
+        (trigger() as HTMLElement).click();
+        await expectShown();
+        await vi.waitFor(() => expect(getComputedStyle(inner).visibility).toBe('visible'));
+      });
+
+      it('hides that one while it closes', async () => {
+        const scroll = renderInScroll({
+          children: (
+            <Portaled name="inner">
+              <style>{EXIT}</style>
+            </Portaled>
+          ),
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = await openPortaled('inner');
+        (page.getByRole('button', { name: 'Open inner' }).element() as HTMLElement).click();
+        await vi.waitFor(() => expect(inner).toHaveAttribute('data-ending-style'));
+        expect(getComputedStyle(inner).visibility).toBe('visible');
+
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(getComputedStyle(inner).visibility).toBe('hidden'));
+        expect(inner.matches(':popover-open')).toBe(true);
+      });
+
+      it('keeps it hidden when one component closes both at once', async () => {
+        render(
+          <div
+            data-testid="scroll"
+            style={{ height: 200, left: 100, overflow: 'auto', position: 'fixed', top: 200 }}
+          >
+            <Both />
+            <div style={{ height: 1000 }} />
+          </div>,
+        );
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = await openPortaled('inner');
+        page.getByTestId('scroll').element().scrollTop = 150;
+        await vi.waitFor(() => expect(getComputedStyle(inner).visibility).toBe('hidden'));
+
+        const close = page.getByRole('button', { name: 'Close both' }).element() as HTMLElement;
+        close.click();
+        await vi.waitFor(() => expect(inner).toHaveAttribute('data-ending-style'));
+        await wait(100);
+        expect(inner.matches(':popover-open')).toBe(true);
+        expect(getComputedStyle(inner).visibility).toBe('hidden');
+      });
+
+      it('keeps that one hidden while both close', async () => {
+        const scroll = renderInScroll({
+          children: (
+            <Portaled initialFocus="first" name="inner">
+              <style>{EXIT}</style>
+              <button type="button">Inside</button>
+            </Portaled>
+          ),
+          style,
+        });
+
+        await userEvent.click(trigger());
+        await expectShown();
+        const inner = await openPortaled('inner');
+        await vi.waitFor(() =>
+          expect(page.getByRole('button', { name: 'Inside' }).element()).toHaveFocus(),
+        );
+
+        scroll.scrollTop = 150;
+        await vi.waitFor(() => expect(inner).toHaveAttribute('data-ending-style'));
+        // The outer one goes first.
+        for (const animation of panel().getAnimations()) {
+          animation.finish();
+        }
+        await expectHidden();
+        expect(inner.matches(':popover-open')).toBe(true);
+        expect(getComputedStyle(inner).visibility).toBe('hidden');
+      });
     });
 
     it('closes with the focus inside, which goes to the trigger without scrolling back', async () => {
