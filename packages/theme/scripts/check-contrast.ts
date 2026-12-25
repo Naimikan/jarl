@@ -2,7 +2,7 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
- * Dialog, Input and InputNumber. Checks that every step of the palette has its contrast against white in every hue (see
+ * Dialog, Input, InputNumber and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`) and the background of what
  * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.
@@ -20,6 +20,7 @@ const checkboxCss = readStyles('checkbox');
 const dialogCss = readStyles('dialog');
 const inputCss = readStyles('input');
 const inputNumberCss = readStyles('input-number');
+const tooltipCss = readStyles('tooltip');
 
 const TEXT = 4.5;
 const BORDER = 3;
@@ -417,6 +418,21 @@ for (const scheme of ['light', 'dark'] as const) {
     dialog['--jarl-dialog-bg']?.[scheme] as string,
     TEXT,
   );
+}
+
+// Tooltip: its text on its own background, and that background on what it covers.
+const tooltip = readBlock(':root {', tooltipCss, '--jarl-tooltip-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  const background = tooltip['--jarl-tooltip-bg']?.[scheme] as string;
+
+  expectContrast(
+    `tooltip (${scheme}) text`,
+    tooltip['--jarl-tooltip-color']?.[scheme] as string,
+    background,
+    TEXT,
+  );
+  expectOnBackdrops(`tooltip (${scheme}) background`, background, scheme, BORDER);
 }
 
 // Input: the text, the placeholder and the addons on the field, and the frame on the page.

@@ -7,6 +7,7 @@ import type { RenderProp } from '@/utils/types/types';
 import { useRender } from './useRender';
 
 type PartProps = {
+  'aria-describedby'?: string;
   children?: ReactNode;
   className?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
@@ -203,5 +204,15 @@ describe('useRender', () => {
     expect(element.tagName).toBe('DIV');
     expect(element.className).toBe('jarl-part');
     expect(ref.current).toBe(element);
+  });
+
+  it('keeps the description of the element next to the one of the part', () => {
+    render(
+      <Part aria-describedby="part" render={<button aria-describedby="own" type="button" />}>
+        Open
+      </Part>,
+    );
+
+    expect(screen.getByRole('button').getAttribute('aria-describedby')).toBe('own part');
   });
 });

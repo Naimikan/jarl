@@ -1,0 +1,171 @@
+@layer jarl {
+  :root {
+    --jarl-tooltip-color: var(--jarl-color-on-inverse);
+    --jarl-tooltip-bg: var(--jarl-color-inverse);
+  }
+
+  .jarl-tooltip {
+    --jarl-tooltip-shift: 0 0;
+    --jarl-tooltip-offset: var(--jarl-tooltip-gap, 0.5rem);
+
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(
+      var(--jarl-tooltip-max-width, 18rem),
+      calc(100vw - 2 * var(--jarl-tooltip-gap, 0.5rem))
+    );
+    padding: var(--jarl-tooltip-padding, 0.25rem 0.5rem);
+    /* The distance to the trigger: more than its focus ring takes. */
+    margin: var(--jarl-tooltip-offset);
+    /* The browser's popover styles clip what sticks out, as the arrow does. */
+    overflow: visible;
+    font-size: var(--jarl-tooltip-font-size, 0.875rem);
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--jarl-tooltip-color);
+    text-align: start;
+    overflow-wrap: break-word;
+    white-space: normal;
+    background-color: var(--jarl-tooltip-bg);
+    border: 0;
+    border-radius: var(--jarl-tooltip-radius, 0.25rem);
+    transition:
+      opacity var(--jarl-tooltip-duration, 150ms) ease,
+      translate var(--jarl-tooltip-duration, 150ms) ease;
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+
+    &[data-side="top"] {
+      --jarl-tooltip-shift: 0 0.25rem;
+    }
+
+    &[data-side="bottom"] {
+      --jarl-tooltip-shift: 0 -0.25rem;
+    }
+
+    &[data-side="left"] {
+      --jarl-tooltip-shift: 0.25rem 0;
+    }
+
+    &[data-side="right"] {
+      --jarl-tooltip-shift: -0.25rem 0;
+    }
+
+    /* Over the gap to the trigger, or a slow pointer would close it on its way here (WCAG 1.4.13). */
+    &::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+    }
+
+    &[data-side="top"]::after {
+      top: auto;
+      bottom: calc(var(--jarl-tooltip-offset) * -1);
+      block-size: var(--jarl-tooltip-offset);
+    }
+
+    &[data-side="bottom"]::after {
+      top: calc(var(--jarl-tooltip-offset) * -1);
+      bottom: auto;
+      block-size: var(--jarl-tooltip-offset);
+    }
+
+    &[data-side="left"]::after {
+      right: calc(var(--jarl-tooltip-offset) * -1);
+      left: auto;
+      inline-size: var(--jarl-tooltip-offset);
+    }
+
+    &[data-side="right"]::after {
+      right: auto;
+      left: calc(var(--jarl-tooltip-offset) * -1);
+      inline-size: var(--jarl-tooltip-offset);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-starting-style]:not([data-animation="fade"], [data-animation="none"]) {
+        translate: var(--jarl-tooltip-shift);
+      }
+    }
+
+    &[data-animation="none"] {
+      transition: none;
+    }
+
+    /* `data-arrow={false}` in JSX renders the attribute too. */
+    &[data-arrow]:not([data-arrow="false"]) {
+      --jarl-tooltip-arrow: var(--jarl-tooltip-arrow-size, 0.625rem);
+      /* Far enough from the corners not to cut their radius, or in the middle when there is no room. */
+      --jarl-tooltip-arrow-inset: min(
+        var(--jarl-tooltip-radius, 0.25rem) +
+        0.125rem,
+        50% -
+        var(--jarl-tooltip-arrow) /
+        2
+      );
+
+      --jarl-tooltip-offset: calc(
+        var(--jarl-tooltip-gap, 0.5rem) +
+        var(--jarl-tooltip-arrow) *
+        0.4
+      );
+
+      /* A square turned 45°, half behind the message, at the center of the trigger. */
+      &::before {
+        position: absolute;
+        inline-size: var(--jarl-tooltip-arrow);
+        block-size: var(--jarl-tooltip-arrow);
+        content: "";
+        background-color: inherit;
+        border-radius: 0.125rem;
+        rotate: 45deg;
+      }
+
+      &:is([data-side="top"], [data-side="bottom"])::before {
+        left: clamp(
+          var(--jarl-tooltip-arrow-inset),
+          calc(var(--jarl-anchor-x, 50%) - var(--jarl-tooltip-arrow) / 2),
+          calc(100% - var(--jarl-tooltip-arrow) - var(--jarl-tooltip-arrow-inset))
+        );
+      }
+
+      &:is([data-side="left"], [data-side="right"])::before {
+        top: clamp(
+          var(--jarl-tooltip-arrow-inset),
+          calc(var(--jarl-anchor-y, 50%) - var(--jarl-tooltip-arrow) / 2),
+          calc(100% - var(--jarl-tooltip-arrow) - var(--jarl-tooltip-arrow-inset))
+        );
+      }
+
+      &[data-side="top"]::before {
+        bottom: calc(var(--jarl-tooltip-arrow) * -0.4);
+      }
+
+      &[data-side="bottom"]::before {
+        top: calc(var(--jarl-tooltip-arrow) * -0.4);
+      }
+
+      &[data-side="left"]::before {
+        right: calc(var(--jarl-tooltip-arrow) * -0.4);
+      }
+
+      &[data-side="right"]::before {
+        left: calc(var(--jarl-tooltip-arrow) * -0.4);
+      }
+    }
+  }
+
+  /* They remove the background, and the arrow is only background. */
+  @media (forced-colors: active) {
+    .jarl-tooltip {
+      border: 1px solid CanvasText;
+
+      &[data-arrow]::before {
+        display: none;
+      }
+    }
+  }
+}
