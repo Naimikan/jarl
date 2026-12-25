@@ -42,6 +42,12 @@ interface Position {
   side: AnchoredSide;
 }
 
+/** Where the element is, and the center of the trigger from its top left corner, for an arrow. */
+interface Measure extends Position {
+  x: number;
+  y: number;
+}
+
 // `x-start` and `y-start` follow the writing mode of the page, not the element's: `getArea` replaces the
 // `x` ones once the element's direction is known.
 
@@ -80,12 +86,13 @@ const getArea = (placement: AnchoredPlacement, direction: string | null): string
   return `${side} span-${(align === 'start') === (direction === 'rtl') ? 'left' : 'right'}`;
 };
 
-// The opposite side first, then the other edge.
+// The opposite side first, then the other edge. A wide element may fit on neither side of the trigger in a
+// narrow window: above or below, it does not cover it.
 const FALLBACKS: Record<AnchoredSide, string> = {
   top: 'flip-block, flip-inline, flip-block flip-inline',
   bottom: 'flip-block, flip-inline, flip-block flip-inline',
-  left: 'flip-inline, flip-block, flip-block flip-inline',
-  right: 'flip-inline, flip-block, flip-block flip-inline',
+  left: 'flip-inline, flip-block, flip-block flip-inline, top, bottom',
+  right: 'flip-inline, flip-block, flip-block flip-inline, top, bottom',
 };
 
 /** At least this long between the pointer leaving and closing, to cross the gap to the element. */
@@ -95,7 +102,7 @@ const HOVER_GRACE = 100;
  * Where the browser placed the element. The offsets of a fixed element ignore transforms, so an entry
  * animation that scales or moves it does not change the result.
  */
-const measure = (trigger: HTMLElement, floating: HTMLElement): Position | null => {
+const measure = (trigger: HTMLElement, floating: HTMLElement): Measure | null => {
   const anchor = trigger.getBoundingClientRect();
   // The margin box: a margin is the usual way to leave a gap from the trigger.
   const margin = getComputedStyle(floating);
@@ -131,7 +138,13 @@ const measure = (trigger: HTMLElement, floating: HTMLElement): Position | null =
     align = startMatches !== rtl ? 'start' : 'end';
   }
 
-  return { align, side };
+  // From inside the border, where an absolutely positioned arrow is placed from.
+  return {
+    align,
+    side,
+    x: Math.round(anchor.left + anchor.width / 2 - floating.offsetLeft - floating.clientLeft),
+    y: Math.round(anchor.top + anchor.height / 2 - floating.offsetTop - floating.clientTop),
+  };
 };
 
 /**
@@ -255,6 +268,9 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     if (next) {
       transientRef.current = details.reason === 'hover' || details.reason === 'focus';
       openedByClickRef.current = details.reason === 'click' || (open && openedByClickRef.current);
+    } else if (!open) {
+      // Closed before it opened, during the delay: no change of `open` will tell.
+      suppressedRef.current = hoveredRef.current || focusedRef.current;
     }
 
     if (openProp === undefined) {
@@ -322,7 +338,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // Several React roots on one page need their own `identifierPrefix`, or ids and anchor names repeat.
   const anchorName = `--jarl-anchor-${useId().replace(/[^\w-]/g, '')}`;
   const requested = parsePlacement(placement);
-  const [measured, setMeasured] = useState<Position | null>(null);
+  const [measured, setMeasured] = useState<Measure | null>(null);
   const [direction, setDirection] = useState<string | null>(null);
   const [anchorHidden, setAnchorHidden] = useState(false);
   const area = getArea(placement, direction);
@@ -348,7 +364,10 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
       if (position) {
         setMeasured((previous) =>
-          previous?.side === position.side && previous.align === position.align
+          previous?.side === position.side &&
+          previous.align === position.align &&
+          previous.x === position.x &&
+          previous.y === position.y
             ? previous
             : position,
         );
@@ -522,6 +541,11 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
 
     const next = active && !suppressedRef.current;
 
+    // The focus left and the pointer is still there: it opens when its delay ends, not now.
+    if (next && !open && reason === 'focus' && !focusedRef.current) {
+      return;
+    }
+
     clearTimeout(timerRef.current);
 
     if (next === open) {
@@ -609,7 +633,7 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   // Shown while open and while its exit animations run.
   const shown = open || 'data-ending-style' in floating.getFloatingProps();
 
-  const floatingStyle: CSSProperties = {
+  const floatingStyle: CSSProperties & Record<`--jarl-${string}`, string> = {
     positionAnchor: anchorName,
     positionArea: area,
     // `position-visibility` should do this by itself, with its initial value. But that is `always` before
@@ -618,6 +642,9 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
     ...(flip ? { positionTryFallbacks: FALLBACKS[requested.side] } : {}),
     // `anchor-size()` is the trigger's border box, so the element's padding and border must fit in it.
     ...(matchTriggerWidth ? { boxSizing: 'border-box', width: 'anchor-size(width)' } : {}),
+    ...(shown && measured
+      ? { '--jarl-anchor-x': `${measured.x}px`, '--jarl-anchor-y': `${measured.y}px` }
+      : {}),
   };
 
   const position = (shown && measured) || requested;

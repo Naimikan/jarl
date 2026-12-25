@@ -1,0 +1,422 @@
+import { ArrowExample } from './ArrowExample';
+import { BasicExample } from './BasicExample';
+import { CopyExample } from './CopyExample';
+import { DisabledExample } from './DisabledExample';
+import { IconExample } from './IconExample';
+
+import './TooltipExamples.css';
+
+# Tooltip
+
+Shows a short message next to a control while the pointer rests on it or the keyboard focuses it. `Tooltip` is headless: its parts render plain elements and ship no styles.
+
+A tooltip is extra help. People on touch screens do not see it, so the page has to make sense without it. Read [Using it accessibly](#using-it-accessibly) before you add one: Jarl does the wiring, and the choices there are yours.
+
+## Import
+
+```tsx
+import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@jarl/react/tooltip';
+```
+
+Load the theme once, at the root of your application, if you want the default styles:
+
+```css
+@import '@jarl/theme/index.css';
+```
+
+Or only the tokens and the Tooltip styles (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl/theme/tokens.css';
+@import '@jarl/theme/tooltip.css';
+```
+
+## Using it accessibly
+
+### Is it a tooltip
+
+| What you have | What to use |
+| --- | --- |
+| The name of an icon-only button, or a short note about a control | A tooltip |
+| Something people need to complete the task: a format, a requirement, an error, a price | Text in view, linked to its field with `aria-describedby` |
+| A link, a button, a field, or text to read at length | A popover that opens on click: [`useAnchored`](/docs/utilities/anchored#popover) with `openOn: 'click'` |
+| Help about a word or an icon that does nothing | Text in view, or a button that opens a popover |
+
+A tooltip needs a trigger that takes the focus, such as a button, a link or a field. On a `<span>` or an icon, the keyboard never opens it, and Jarl warns about it in development. Do not add `tabIndex` to such an element to make it work: it becomes a Tab stop that does nothing.
+
+### Name the button
+
+The name of a button is what a screen reader says and what people say to voice control ("click Archive"). The tooltip never gives the button its name: give it one as if there were no tooltip.
+
+**A button with text** already has its name. The tooltip adds something the text does not say, and Jarl links it as the description:
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+  <TooltipContent>You can restore it for 30 days</TooltipContent>
+</Tooltip>
+```
+
+**An icon-only button** needs an `aria-label`. The tooltip shows the same text to people who see the icon:
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button aria-label="Archive" />}>
+    <ArchiveIcon aria-hidden />
+  </TooltipTrigger>
+  <TooltipContent>Archive</TooltipContent>
+</Tooltip>
+```
+
+Do not leave the name to the tooltip. This button has no name, and its tooltip is only a description:
+
+```tsx
+// Wrong: the button has no name.
+<Tooltip>
+  <TooltipTrigger render={<Button />}>
+    <ArchiveIcon aria-hidden />
+  </TooltipTrigger>
+  <TooltipContent>Archive</TooltipContent>
+</Tooltip>
+```
+
+This is what assistive technologies get in each case. The words and their order depend on the screen reader and its settings:
+
+| Button | Name | Description |
+| --- | --- | --- |
+| Text and a different message | Archive | You can restore it for 30 days |
+| `aria-label` and the same message | Archive | None: the same text would be read twice, so Jarl leaves it out |
+| `aria-label` and a different message | Archive | The message. Someone who uses voice control says what they see, so start it with the name: "Archive: you can restore it" |
+| Icon with no `aria-label` | None. A screen reader may say only "button" | Archive |
+
+In development, Jarl warns in the console when a tooltip opens on a trigger with no name.
+
+When a button shows text, its `aria-label`, if it has one, has to include that text ([WCAG 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). Do not add a `title` as well: the browser shows its own tooltip over this one.
+
+**A field** gets its name from a `<label>`. Link it with `htmlFor` and render the tooltip outside it: inside, the message becomes part of the name while it shows. Jarl warns about that too.
+
+### Disabled buttons
+
+A native disabled button takes no focus, so the keyboard cannot reach a tooltip that says why it is disabled. Use `disabled` with `focusable`: the button stays in the tab order, is announced as unavailable and still does nothing.
+
+```tsx
+<TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+```
+
+On a touch screen nobody sees that reason. If people need it to go on, put it in view, next to the button.
+
+### Touch screens
+
+There is no hover on a touch screen, and a tap on a button does what the button does. Jarl does not open the tooltip on a tap or a long press, so the message is not seen there. A screen reader on a phone still gets the description. For each tooltip, check what is lost without it:
+
+- For an icon-only button, the icon has to be understood on its own. If it is not, show its text.
+- For anything people need, use text in view.
+- For help on demand, use a separate button that opens a popover on click.
+
+### Who does what
+
+| Jarl does | You do |
+| --- | --- |
+| `role="tooltip"`, and `aria-describedby` on the trigger, joined to yours | A name for the trigger |
+| Leaves out a description that repeats the name | A short message, in text only |
+| Opens with the keyboard at once, and with the pointer after a delay | A trigger that takes the focus |
+| Closes with Escape, and lets the pointer move onto the message | Nothing essential only in the tooltip |
+| With `@jarl/theme`, contrast, and no gap that a slow pointer falls into | Both, when you use your own CSS |
+
+### Check it
+
+1. **Keyboard:** Tab to the trigger. The message shows at once and does not cover the focus ring. Escape hides it and the focus stays.
+2. **Pointer:** move onto the message, slowly. It stays on the way and while you read it.
+3. **Zoom:** at 400%, the whole message fits in the window and does not cover its trigger.
+4. **Touch:** try the task on a phone. Everything you need is in view.
+5. **Screen reader:** move to the trigger. You hear its name, and the message once.
+
+Jarl's tests cover Escape, the pointer and the description. They do not check how the message sits on your page, nor use a screen reader.
+
+## Anatomy
+
+```tsx
+<Tooltip>
+  <TooltipTrigger>Archive</TooltipTrigger>
+  <TooltipContent>You can restore it for 30 days</TooltipContent>
+</Tooltip>
+```
+
+```html
+<button type="button" aria-describedby="«r1»">Archive</button>
+<span id="«r1»" popover="manual" role="tooltip" class="jarl-tooltip" data-state="closed" data-side="top" data-align="center">
+  You can restore it for 30 days
+</span>
+```
+
+- `Tooltip` renders no element. It holds the state the parts share, and takes the options of `useTooltip`.
+- `TooltipTrigger` renders a `<button>`, or the element in `render`.
+- `TooltipContent` renders the message: a `<span>`, so it can go inside a paragraph, shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Keep it rendered: the description comes from it while it is closed too.
+
+## Examples
+
+### Basic
+
+A note about what a button does. The button makes sense without it.
+
+<Example preview={<BasicExample />}>
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+  <TooltipContent>You can restore it for 30 days</TooltipContent>
+</Tooltip>
+```
+
+</Example>
+
+### Icon button
+
+Shows the name of an icon-only button to people who see it. The `aria-label` names the button; see [Name the button](#name-the-button).
+
+<Example preview={<IconExample />}>
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button aria-label="Archive" />}>
+    <IconArchive aria-hidden size={18} />
+  </TooltipTrigger>
+  <TooltipContent>Archive</TooltipContent>
+</Tooltip>
+```
+
+</Example>
+
+### Disabled button
+
+Says why a button is disabled, when that is good to know and not something to fix: a requirement goes in view. It needs `focusable`; see [Disabled buttons](#disabled-buttons). A press on it does not close the message, since nothing was pressed.
+
+<Example preview={<DisabledExample />}>
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+  <TooltipContent>It is already published</TooltipContent>
+</Tooltip>
+```
+
+</Example>
+
+### Arrow and placement
+
+`placement` is a side of the trigger, with `-start` or `-end` to line up with its edge. When the message does not fit there, it moves to the opposite side, or above or below when it fits on neither `left` nor `right`, unless `flip` is `false`. The theme draws an arrow with `data-arrow`, useful when several controls are close together. It points at the center of the trigger, also when the browser moves the message to keep it in the window.
+
+<Example preview={<ArrowExample />}>
+
+```tsx
+import { tooltipTheme } from '@jarl/theme';
+
+<Tooltip placement="right">
+  <TooltipTrigger render={<Button />}>right</TooltipTrigger>
+  <TooltipContent {...tooltipTheme({ arrow: true })}>Points at its button</TooltipContent>
+</Tooltip>
+```
+
+</Example>
+
+### Delay
+
+The pointer waits 400 ms before the message opens, so crossing a toolbar does not open one after another. `delay` changes it: a number for both ways, or `{ open, close }`. A longer `close` gives more time to reach the message, for people who move the pointer with less precision or use screen magnification. It never closes before 100 ms. With the keyboard, there is no wait.
+
+```tsx
+<Tooltip delay={{ close: 300 }}>…</Tooltip>
+<Tooltip delay={{ open: 700, close: 200 }}>…</Tooltip>
+```
+
+### Link
+
+`render` takes any element that takes the focus, and does not change what it is. A link stays a link.
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<a href="/guide" />}>Guide</TooltipTrigger>
+  <TooltipContent>Opens in English</TooltipContent>
+</Tooltip>
+```
+
+### Button that opens a dialog
+
+Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the dialog. When the dialog closes and the focus comes back to the button, the browser decides whether it shows the focus, as it does after using the keyboard, and then the message shows again.
+
+```tsx
+<Dialog>
+  <Tooltip>
+    <TooltipTrigger render={<DialogTrigger render={<Button />} />}>Edit</TooltipTrigger>
+    <TooltipContent>Name and description</TooltipContent>
+  </Tooltip>
+  <DialogContent>…</DialogContent>
+</Dialog>
+```
+
+### Confirm an action
+
+A press closes the tooltip. To keep it and change its message, control it: pass `open` and update it from `onOpenChange`, whose `reason` says what happened. Not every screen reader reads a description that changes, so the confirmation is also in a `role="status"`. A tap shows this one, since the press is what opens it, and a tap elsewhere closes it.
+
+<Example preview={<CopyExample />}>
+
+```tsx
+const [open, setOpen] = useState(false);
+const [copied, setCopied] = useState(false);
+
+return (
+  <>
+    <Tooltip
+      onOpenChange={(next, { reason }) => {
+        setOpen(next);
+
+        if (reason !== 'trigger-press') {
+          setCopied(false);
+        }
+      }}
+      open={open || copied}
+    >
+      <TooltipTrigger onClick={() => setCopied(true)} render={<Button />}>
+        Copy link
+      </TooltipTrigger>
+      <TooltipContent>{copied ? 'Link copied' : 'Anyone with it can read'}</TooltipContent>
+    </Tooltip>
+    {/* Hidden from view, not from screen readers. */}
+    <span className="visually-hidden" role="status">
+      {copied ? 'Link copied' : ''}
+    </span>
+  </>
+);
+```
+
+</Example>
+
+## Theming
+
+The theme styles `.jarl-tooltip` with inverse colors: dark on a light page and light on a dark one. `tooltipTheme` turns its options into `data-*` attributes; you can write them yourself too.
+
+```tsx
+<TooltipContent {...tooltipTheme({ animation: 'fade', arrow: true })}>…</TooltipContent>
+<TooltipContent data-animation="fade" data-arrow>…</TooltipContent>
+```
+
+| Option | Attribute | Values |
+| --- | --- | --- |
+| `animation` | `data-animation` | `shift` (default): fades in while it moves away from the trigger. `fade`: only fades. `none`. With reduced motion, `shift` only fades. |
+| `arrow` | `data-arrow` | An arrow that points at the trigger. Not shown in forced colors, where a border marks the message instead. |
+
+Change the look with the [CSS variables](#css-variables), on `:root` or on one tooltip:
+
+```css
+.jarl-tooltip {
+  --jarl-tooltip-max-width: 12rem;
+}
+```
+
+Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow). Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps.
+
+## Accessibility
+
+It follows the [WAI-ARIA Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/). How to use it is in [Using it accessibly](#using-it-accessibly).
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Focus on the trigger opens the message at once. When the focus leaves, it closes. |
+| `Escape` | Closes the message, before the dialog or popover it is in. It does not open again until the pointer and the focus leave the trigger. |
+| `Enter` / `Space` | On a button, do what it does and close the message. On a link, `Enter` does. |
+
+The message opens when the focus comes from the keyboard. The focus of a click or a tap does not open it, on a text field either.
+
+### Content on hover or focus
+
+The message meets [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html): Escape closes it without moving the pointer or the focus, the pointer can move onto it, slowly too with the theme, and it stays until the pointer and the focus leave or the trigger is pressed. It never closes on its own after a time.
+
+### With the theme
+
+The text has a contrast of at least 4.5:1 with its background, and the background at least 3:1 with the page and with a dialog, in light and dark mode. Forced colors add a border.
+
+## Known limitations
+
+- Touch screens do not show the message: see [Touch screens](#touch-screens).
+- It needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the message opens but not next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
+- The description is left out when the message is the same text as the name, whatever its case. Jarl reads the name from `aria-labelledby`, `aria-label`, a `<label>`, the text and the `alt` of images, not as completely as a browser: text hidden with CSS counts, for example. When in doubt, the message is read twice rather than lost.
+- A screen reader gets the message as plain text, without its formatting.
+- The focus on one trigger and the pointer on another show two messages, and Escape closes one at a time.
+- With `flip={false}`, a message that does not fit can cover its trigger.
+- Each tooltip waits for its own delay: moving along a toolbar, the next one does not open sooner.
+- The message is placed by [`useAnchored`](/docs/utilities/anchored), and shares its [limitations](/docs/utilities/anchored#known-limitations).
+
+## API reference
+
+### Tooltip
+
+Renders no element. Takes the options of [`useTooltip`](#usetooltip) and the parts as `children`.
+
+<ApiTable entry="tooltip" type="TooltipProps" />
+
+### TooltipTrigger
+
+Renders a `<button type="button">`, or the element in `render`.
+
+<ApiTable entry="tooltip" type="TooltipTriggerProps" />
+
+`ref`, `className` and every other prop go to the `<button>`, or to the element in `render`. It has no class of its own. An `aria-describedby` of yours is kept, before the tooltip's.
+
+### TooltipContent
+
+Renders a `<span>` with the `jarl-tooltip` class. `className` is appended after `jarl-tooltip` and `ref` is forwarded. Every other prop of a `<span>` is forwarded too, except the ones the tooltip sets: `id` (pass it to `Tooltip`), `role` and `popover`.
+
+### useTooltip
+
+```tsx
+const { open, setOpen, getTriggerProps, getTooltipProps } = useTooltip(options);
+```
+
+```tsx
+<button type="button" {...getTriggerProps()}>Archive</button>
+<span {...getTooltipProps()}>You can restore it for 30 days</span>
+```
+
+<ApiTable entry="tooltip" label="Option" type="UseTooltipProps" />
+
+Returned values:
+
+| Value | Description |
+| --- | --- |
+| `open` | Whether the tooltip is open or opening. |
+| `setOpen` | Opens or closes the tooltip. Calls `onOpenChange` with the reason `programmatic`. |
+| `getTriggerProps(props?)` | The props of the trigger, merged with `props`: `aria-describedby`, `ref`, `style` and the pointer, mouse, focus and click handlers. Pass your own `aria-describedby` here, to keep both. |
+| `getTooltipProps(props?)` | The props of the message: `id`, `role`, `popover="manual"`, `ref`, `style`, the handlers and the data attributes below. |
+
+In every getter your handlers run first: call `event.preventDefault()` to stop Jarl's.
+
+The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `outside-press`, `parent-close`, `programmatic` or another reason of [`useAnchored`](/docs/utilities/anchored#controlled).
+
+### Data attributes
+
+| Selector | When |
+| --- | --- |
+| `.jarl-tooltip` | Always, on the message. Your `className` is appended after it. `TooltipTrigger` has no class. |
+| `[data-state="open"]`, `[data-state="closed"]` | On the message. `closed` as soon as it starts to close. |
+| `[data-side]` | The side of the trigger the message is on: `top`, `right`, `bottom` or `left`. |
+| `[data-align]` | `start`, `center` or `end`. |
+| `[data-starting-style]` | The first frame after it opens. |
+| `[data-ending-style]` | While it closes, until its animations end. |
+| `[data-animation]`, `[data-arrow]` | Not set by the component. Passed by you and styled by `@jarl/theme` (see [Theming](#theming)). |
+
+### CSS variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-tooltip-color` | `--jarl-color-on-inverse` | Text color. |
+| `--jarl-tooltip-bg` | `--jarl-color-inverse` | Background, of the arrow too. |
+| `--jarl-tooltip-max-width` | `18rem` | Widest it gets before the text wraps, up to the width of the window. |
+| `--jarl-tooltip-padding` | `0.25rem 0.5rem` | Padding. |
+| `--jarl-tooltip-radius` | `0.25rem` | Border radius. |
+| `--jarl-tooltip-font-size` | `0.875rem` | Font size. |
+| `--jarl-tooltip-gap` | `0.5rem` | Distance to the trigger, and to the edge of the window. The arrow adds its own. |
+| `--jarl-tooltip-arrow-size` | `0.625rem` | Side of the square that makes the arrow. |
+| `--jarl-tooltip-duration` | `150ms` | Length of the enter and exit transitions. |
+
+`useAnchored` sets `--jarl-anchor-x` and `--jarl-anchor-y` on the message: the center of the trigger, from its top left corner.
