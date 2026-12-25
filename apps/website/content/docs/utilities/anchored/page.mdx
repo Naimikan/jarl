@@ -84,6 +84,8 @@ return (
 
 ### Tooltip
 
+For a tooltip, use [`Tooltip`](/docs/components/tooltip), which is built on this hook and adds the ARIA, the description and closing on a press. This is what the hook does on its own.
+
 `openOn: ['hover', 'focus']` shows the element while the pointer or the focus is on the trigger. Focus stays on the trigger, which the tooltip describes with `aria-describedby`. Keep `aria-describedby` on the trigger while the tooltip is closed: a description can come from hidden content, and a screen reader reads it as soon as the trigger takes focus.
 
 <Example preview={<TooltipExample />}>
@@ -154,13 +156,13 @@ const { getFloatingProps, getTriggerProps, open } = useAnchored({ id, openOn: 'c
 
 The `toggle` class keeps the chosen placement visible in forced colors: its CSS is in [Toggle button](/docs/components/button#toggle-button).
 
-When the element does not fit where `placement` puts it, the browser moves it to the opposite side, or lines it up with the other edge. `data-side` and `data-align` tell where it ended up, so your styles can follow, for an animation or an arrow. Turn this off with `flip: false`.
+When the element does not fit where `placement` puts it, the browser moves it to the opposite side, or lines it up with the other edge. One that fits on neither the `left` nor the `right` goes above or below. `data-side` and `data-align` tell where it ended up, so your styles can follow, for an animation or an arrow. Turn this off with `flip: false`.
 
 Leave a gap from the trigger with a `margin` on the element. The hook measures the element with its margin, so a margin does not change `data-align`.
 
 ### Arrow
 
-An arrow is CSS of yours, placed from `data-side` and `data-align`: on the side of the element that faces the trigger, in the middle when the element is centered on the trigger, and near the edge it lines up with otherwise. It follows the element when the browser moves it to the other side.
+An arrow is CSS of yours. `data-side` tells which side of the element faces the trigger, and `--jarl-anchor-x` and `--jarl-anchor-y` where the center of the trigger is, in pixels from the element's top left corner, inside its border. The arrow points there also when the browser moves the element to fit in the window. `clamp()` keeps it off the corners.
 
 <Example preview={<ArrowExample />}>
 
@@ -184,12 +186,11 @@ An arrow is CSS of yours, placed from `data-side` and `data-align`: on the side 
 
   &[data-side='top']::before,
   &[data-side='bottom']::before {
-    inset-inline-start: calc(50% - var(--arrow-size) / 2);
-  }
-
-  &[data-side='top'][data-align='start']::before,
-  &[data-side='bottom'][data-align='start']::before {
-    inset-inline-start: 1rem;
+    left: clamp(
+      0.5rem,
+      calc(var(--jarl-anchor-x, 50%) - var(--arrow-size) / 2),
+      calc(100% - var(--arrow-size) - 0.5rem)
+    );
   }
 
   &[data-side='top']::before {
@@ -198,13 +199,13 @@ An arrow is CSS of yours, placed from `data-side` and `data-align`: on the side 
     border-inline-start-color: transparent;
   }
 
-  /* The same for `end`, and for the other sides. */
+  /* The same for `bottom`, and for `left` and `right` with `top` and `--jarl-anchor-y`. */
 }
 ```
 
 </Example>
 
-The arrow points near the edge of the trigger, not at a spot measured on it: give it an offset smaller than half the width of your narrowest trigger.
+The hook measures the trigger when the element opens, when either or the window changes size, and when a scroll ends. Until the first measure the variables are not set, so give them a fallback, as `50%` here.
 
 ### Animations
 
@@ -332,7 +333,7 @@ When a scroll container clips the trigger, the element is hidden, with `visibili
 - In Firefox, `Tab` does not scroll the page to a control of the element that is out of the window. A `max-height` and `overflow: auto` keep the controls within reach while the trigger is in view.
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.
 - An element hidden because its trigger is clipped is still open: Escape closes it before what is below, such as the dialog that scrolls. In Firefox and Safari, a descendant with `visibility: visible` stays in view.
-- An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `data-side` and `data-align`, as in [Arrow](#arrow); a centered element that the browser moves to fit the viewport no longer has its middle on the trigger, and its arrow stops pointing at the center of the trigger.
+- An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `--jarl-anchor-x` and `--jarl-anchor-y`, as in [Arrow](#arrow). They are measured, so in the middle of a scroll the arrow can be behind until the scroll ends.
 - An element that opens with focus inside, from `setOpen` or `initialFocus`, closes at once with the reason `anchor-hidden` if a scroll container clips its trigger, or if neither the trigger nor the element is in view.
 - The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
 - The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
@@ -366,3 +367,12 @@ The floating element has those of [`useFloating`](/docs/utilities/floating#data-
 | `data-side` | `top`, `right`, `bottom`, `left` | Always. The side it ended up on while open and while its exit animation runs; the side of `placement` otherwise. |
 | `data-align` | `start`, `center`, `end` | Always. The edge of the trigger it lines up with, in the writing direction. |
 | `data-anchor-hidden` | - | While open and the trigger is scrolled out of view or clipped. The element is hidden when a scroll container clips the trigger, not when the page scrolls past it. |
+
+### CSS variables
+
+Set by the hook on the element, once it is open and placed. They stay until it has closed.
+
+| Variable | Description |
+| --- | --- |
+| `--jarl-anchor-x` | The center of the trigger, in pixels from the left edge of the element, inside its border. |
+| `--jarl-anchor-y` | The same, from its top edge. |
