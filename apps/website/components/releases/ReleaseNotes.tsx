@@ -1,6 +1,6 @@
-import { type ChangeEntry, formatReleaseDate, type Release } from '@/lib/releases';
+import { formatReleaseDate, type Release } from '@/lib/releases';
 
-import { InlineMarkdown } from './InlineMarkdown';
+import { Change } from './Change';
 
 import './ReleaseNotes.css';
 
@@ -9,41 +9,6 @@ export const toGroupId = (name: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-
-const Entry = ({ entry }: { entry: ChangeEntry }) => (
-  <li className="release-notes__entry">
-    {entry.type === 'major' && (
-      <>
-        <span className="release-notes__breaking">Breaking</span>{' '}
-      </>
-    )}
-    {entry.package !== '@jarl-ui/react' && (
-      <>
-        <span className="release-notes__package">
-          {entry.package.replace('@jarl-ui/', '')}
-        </span>{' '}
-      </>
-    )}
-    <InlineMarkdown>{entry.description}</InlineMarkdown>
-    {entry.pullRequest ? (
-      <>
-        {' '}
-        (<a href={entry.pullRequest.url}>#{entry.pullRequest.number}</a>)
-      </>
-    ) : (
-      entry.commit && (
-        <>
-          {' '}
-          (
-          <a href={entry.commit.url}>
-            <code>{entry.commit.hash}</code>
-          </a>
-          )
-        </>
-      )
-    )}
-  </li>
-);
 
 export const ReleaseNotes = ({ release }: { release: Release }) => (
   <>
@@ -62,7 +27,9 @@ export const ReleaseNotes = ({ release }: { release: Release }) => (
         <h2 id={toGroupId(group.name)}>{group.name}</h2>
         <ul>
           {group.entries.map((entry) => (
-            <Entry entry={entry} key={`${entry.package}-${entry.description}`} />
+            <li className="release-notes__entry" key={`${entry.package}-${entry.description}`}>
+              <Change entry={entry} />
+            </li>
           ))}
         </ul>
       </section>

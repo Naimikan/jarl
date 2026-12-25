@@ -4,6 +4,7 @@ import { Fragment, isValidElement, type ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
 
+import { InstallCommand } from '@/components/ui/InstallCommand';
 import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -11,7 +12,6 @@ import { ButtonDemo } from './_components/ButtonDemo';
 import CustomCode from './_components/code/custom.mdx';
 import ThemedCode from './_components/code/themed.mdx';
 import UnstyledCode from './_components/code/unstyled.mdx';
-import { InstallCommand } from './_components/InstallCommand';
 
 import './home.css';
 

@@ -50,6 +50,8 @@ const withMdx = createMdx({
 export default withMdx({
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   reactStrictMode: true,
+  // Where the export goes; the build itself is still in `.next`. Only tests/build-many-releases.mjs sets it.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   output: 'export',
   basePath: isProduction ? '/jarl' : '',
   assetPrefix: isProduction ? '/jarl' : '',

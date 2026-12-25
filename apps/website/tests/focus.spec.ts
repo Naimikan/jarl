@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
+import { MANY_RELEASES_URL } from './many-releases';
 import { openPage, PAGES, pageName } from './pages';
 
 const MAX_STOPS = 500;
@@ -156,6 +157,11 @@ const readFocus = () => {
 const tabThrough = async (page: Page, path: string, key: 'Shift+Tab' | 'Tab') => {
   await openPage(page, path);
 
+  await page.evaluate(() => {
+    for (const details of document.querySelectorAll<HTMLDetailsElement>('.older-releases')) {
+      details.open = true;
+    }
+  });
   await page.evaluate(markOutlined);
 
   const problems: string[] = [];
@@ -187,7 +193,7 @@ for (const [mode, options] of Object.entries(MODES)) {
     test.describe(`${mode}, ${width}px`, () => {
       test.use({ ...options, viewport: { height: 800, width } });
 
-      for (const path of PAGES) {
+      for (const path of [...PAGES, `${MANY_RELEASES_URL}docs/releases/`]) {
         test(`${pageName(path)} shows the focus on every Tab stop`, async ({ page }) => {
           const forward = await tabThrough(page, path, 'Tab');
           // Backwards the page scrolls up, and the element ends next to the sticky header.

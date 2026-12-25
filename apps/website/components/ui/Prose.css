@@ -158,7 +158,7 @@
   }
 
   /* Links inside running text: the theme's blue, underlined so they are not told apart by color alone. */
-  :is(p, li, td, th) > a:not(.jarl-button) {
+  :is(p, li, dd, td, th) > a:not(.jarl-button) {
     color: var(--site-accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;

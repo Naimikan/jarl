@@ -1,11 +1,12 @@
-// Serves the static export under `/jarl/`, with `404.html` for an unknown path, as GitHub Pages does.
+// Serves the static export, or the one in `OUT`, under `/jarl/`, with `404.html` for an unknown path, as GitHub Pages does.
 // Pages need their trailing slash: there is no redirect.
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = fileURLToPath(new URL('../out', import.meta.url));
+const OUT = fileURLToPath(new URL(process.env.OUT ?? '../out', import.meta.url));
 const BASE_PATH = '/jarl';
 const CONTENT_TYPES = {
   '.css': 'text/css',
@@ -16,6 +17,10 @@ const CONTENT_TYPES = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
+
+if (!existsSync(OUT)) {
+  throw new Error(`${OUT} is missing. Run \`pnpm test:website\` from the root of the repository.`);
+}
 
 const readPage = async (path) => {
   const file = normalize(path.endsWith('/') ? `${path}index.html` : path);

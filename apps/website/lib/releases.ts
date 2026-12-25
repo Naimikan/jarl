@@ -1,6 +1,6 @@
 /**
- * Releases parsed at build time from the packages' CHANGELOG.md files. Optional hand-written highlights
- * for the timeline live in `content/releases/<version>.md`.
+ * Releases parsed at build time from the packages' CHANGELOG.md files. An optional hand-written summary,
+ * one paragraph shown while the release is the latest, lives in `content/releases/<version>.md`.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,9 +13,9 @@ const PACKAGES = [
 ] as const;
 
 const WEBSITE_ROOT = process.cwd();
-const REPO_ROOT = join(WEBSITE_ROOT, '..', '..');
-const HIGHLIGHTS_DIR = join(WEBSITE_ROOT, 'content', 'releases');
-const MAX_HIGHLIGHTS = 4;
+/** Where the changelogs and the git tags are. The tests build the page from a repository of their own. */
+const REPO_ROOT = process.env.JARL_RELEASES_ROOT ?? join(WEBSITE_ROOT, '..', '..');
+const SUMMARIES_DIR = join(WEBSITE_ROOT, 'content', 'releases');
 
 export const GENERAL_GROUP = 'General changes';
 
@@ -23,6 +23,8 @@ export type ChangeType = 'major' | 'minor' | 'patch';
 
 export interface ChangeEntry {
   author?: { name: string; url: string };
+  /** Until 1.0 a breaking change is released as minor, and everything else as patch. */
+  breaking: boolean;
   commit?: { hash: string; url: string };
   /** The component named at the start of the description (`Button: ...`). */
   component?: string;
@@ -49,14 +51,14 @@ export interface ChangeGroup {
 export interface Release {
   /** ISO date (YYYY-MM-DD) of the git tag, when there is one. */
   date?: string;
-  /** "General changes" first, then components in alphabetical order. */
+  /** The ones with breaking changes first, then "General changes" and the components by name. */
   groups: ChangeGroup[];
-  /** Short summary for the timeline, in Markdown. */
-  highlights: string[];
   /** Packages released in this version. */
   packages: PackageVersion[];
   /** URL segment: `v0-2-0`. */
   slug: string;
+  /** What the release brings, in one paragraph of Markdown. */
+  summary?: string;
   version: string;
 }
 
@@ -78,7 +80,12 @@ export const toReleaseSlug = (version: string) => `v${version.replaceAll('.', '-
  * Plain entries (`abc1234: Description`, or just text) are accepted too.
  */
 export const parseEntry = (raw: string, type: ChangeType, pkg: string): ChangeEntry => {
-  const entry: ChangeEntry = { description: raw.trim(), type, package: pkg };
+  const entry: ChangeEntry = {
+    breaking: type === 'major',
+    description: raw.trim(),
+    type,
+    package: pkg,
+  };
   const separator = raw.indexOf(' - ');
   const meta = separator >= 0 ? raw.slice(0, separator) : '';
 
@@ -152,6 +159,13 @@ export const parseChangelog = (name: string, markdown: string): PackageVersion[]
 
   flush();
 
+  // The first version has nothing earlier to break.
+  for (const { entries, version } of versions.slice(0, -1)) {
+    for (const entry of entries) {
+      entry.breaking ||= version.startsWith('0.') && entry.type === 'minor';
+    }
+  }
+
   return versions;
 };
 
@@ -173,33 +187,36 @@ const compareVersions = (a: string, b: string) => {
   return 0;
 };
 
-/** The creation date of the tag `changeset publish` adds (`@jarl-ui/react@0.2.0`), if git has it. */
-const tagDate = (name: string, version: string): string | undefined => {
+/**
+ * The creation dates of the tags `changeset publish` adds, by tag (`@jarl-ui/react@0.2.0`). One command for
+ * them all: every release page needs every release.
+ */
+const readTagDates = (): Map<string, string> => {
   try {
     const output = execFileSync(
       'git',
-      ['for-each-ref', '--format=%(creatordate:short)', `refs/tags/${name}@${version}`],
+      ['for-each-ref', '--format=%(refname:lstrip=2) %(creatordate:short)', 'refs/tags/@jarl-ui/'],
       { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     ).trim();
 
-    return output || undefined;
+    return new Map(output.split('\n').map((line) => line.split(' ') as [string, string]));
   } catch {
-    return undefined;
+    return new Map();
   }
 };
 
-const readHighlights = (version: string): string[] | undefined => {
-  const file = join(HIGHLIGHTS_DIR, `${version}.md`);
+const readSummary = (version: string): string | undefined => {
+  const file = join(SUMMARIES_DIR, `${version}.md`);
 
-  if (!existsSync(file)) {
-    return undefined;
-  }
-
-  return readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line.startsWith('- '))
-    .map((line) => line.slice(2).trim());
+  return existsSync(file) ? readFileSync(file, 'utf8').trim() : undefined;
 };
+
+export const isBreaking = (group: ChangeGroup) => group.entries.some((entry) => entry.breaking);
+
+const compareGroups = (a: ChangeGroup, b: ChangeGroup) =>
+  Number(isBreaking(b)) - Number(isBreaking(a)) ||
+  Number(b.name === GENERAL_GROUP) - Number(a.name === GENERAL_GROUP) ||
+  a.name.localeCompare(b.name);
 
 const groupEntries = (entries: ChangeEntry[]): ChangeGroup[] => {
   const groups = new Map<string, ChangeEntry[]>();
@@ -210,17 +227,16 @@ const groupEntries = (entries: ChangeEntry[]): ChangeGroup[] => {
   }
 
   return [...groups.entries()]
-    .sort(([a], [b]) => (a === GENERAL_GROUP ? -1 : b === GENERAL_GROUP ? 1 : a.localeCompare(b)))
     .map(([name, groupEntries]) => ({
       name,
       entries: groupEntries.sort((x, y) => TYPE_ORDER[x.type] - TYPE_ORDER[y.type]),
-    }));
+    }))
+    .sort(compareGroups);
 };
-
-const firstLine = (markdown: string) => markdown.split('\n')[0]?.trim() ?? '';
 
 /** Every release, newest first. */
 export const getReleases = (): Release[] => {
+  const tagDates = readTagDates();
   const byVersion = new Map<string, PackageVersion[]>();
 
   for (const { name, dir } of PACKAGES) {
@@ -239,21 +255,12 @@ export const getReleases = (): Release[] => {
     .sort(([a], [b]) => compareVersions(a, b))
     .map(([version, packages]) => {
       const entries = packages.flatMap((each) => each.entries);
-      const byImportance = [...entries].sort((x, y) => TYPE_ORDER[x.type] - TYPE_ORDER[y.type]);
 
       return {
         version,
         slug: toReleaseSlug(version),
-        date: packages.map((each) => tagDate(each.name, version)).find(Boolean),
-        highlights:
-          readHighlights(version) ??
-          byImportance
-            .slice(0, MAX_HIGHLIGHTS)
-            .map((entry) =>
-              entry.component
-                ? `${entry.component}: ${firstLine(entry.description)}`
-                : firstLine(entry.description),
-            ),
+        date: packages.map((each) => tagDates.get(`${each.name}@${version}`)).find(Boolean),
+        summary: readSummary(version),
         groups: groupEntries(entries),
         packages,
       };
