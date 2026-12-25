@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, server, userEvent } from 'vitest/browser';
+import { cdp, page, server, userEvent } from 'vitest/browser';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, tapAt } from '@/__tests__/input.test-utils';
@@ -41,6 +41,17 @@ const Panel = ({ children, style, triggerStyle = MIDDLE, ...options }: PanelProp
     </>
   );
 };
+
+interface LogEvent {
+  entry: { text: string };
+}
+
+// Its type comes from the provider, which would bring the Node types into `src`.
+interface LogSession {
+  off: (event: 'Log.entryAdded', listener: (event: LogEvent) => void) => void;
+  on: (event: 'Log.entryAdded', listener: (event: LogEvent) => void) => void;
+  send: (method: 'Log.disable' | 'Log.enable') => Promise<unknown>;
+}
 
 const Inner = () => {
   const inner = useAnchored({ openOn: ['hover', 'focus'] });
@@ -89,6 +100,30 @@ const position = () => {
 };
 
 describe('useAnchored in a browser', () => {
+  // Chromium warns outside the page's own `console`, so only its protocol sees it.
+  it.runIf(server.browser === 'chromium')('opens without a deprecation warning', async () => {
+    const warnings: string[] = [];
+    const session = cdp() as unknown as LogSession;
+    const onEntry = ({ entry }: LogEvent) => {
+      if (entry.text.includes('deprecated')) {
+        warnings.push(entry.text);
+      }
+    };
+
+    session.on('Log.entryAdded', onEntry);
+    await session.send('Log.enable');
+    onTestFinished(async () => {
+      session.off('Log.entryAdded', onEntry);
+      await session.send('Log.disable');
+    });
+
+    render(<Panel defaultOpen matchTriggerWidth />);
+    await expectShown();
+    await wait(100);
+
+    expect(warnings).toEqual([]);
+  });
+
   describe('the placement', () => {
     it.each<[AnchoredPlacement, left: number, top: number]>([
       ['top', 360, 210],
@@ -332,6 +367,22 @@ describe('useAnchored in a browser', () => {
         expect(document.elementFromPoint(x, y)).toBe(panel());
       },
     );
+
+    // The initial value before Chrome 142, where the browser hides nothing by itself.
+    it('is hidden with `position-visibility: always` too', async () => {
+      const scroll = renderInScroll({ style: { positionVisibility: 'always' } });
+
+      await userEvent.click(trigger());
+      await expectShown();
+      expect(getComputedStyle(panel()).visibility).toBe('visible');
+
+      scroll.scrollTop = 150;
+      await vi.waitFor(() => expect(getComputedStyle(panel()).visibility).toBe('hidden'));
+      expect(getComputedStyle(panel()).positionVisibility).toBe('always');
+
+      scroll.scrollTop = 0;
+      await vi.waitFor(() => expect(getComputedStyle(panel()).visibility).toBe('visible'));
+    });
 
     it('stays hidden while it closes, and is in view when it opens again', async () => {
       const scroll = renderInScroll({

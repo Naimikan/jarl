@@ -636,9 +636,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const floatingStyle: CSSProperties & Record<`--jarl-${string}`, string> = {
     positionAnchor: anchorName,
     positionArea: area,
-    positionVisibility: 'anchors-visible',
-    // Firefox 162 and WebKit 27 know `position-visibility`, but leave a popover in view when a scroll
-    // container clips its trigger.
+    // `position-visibility` should do this by itself, with its initial value. But that is `always` before
+    // Chrome 142, and Firefox 162 and WebKit 27 leave a popover in view.
     ...(shown && clipped ? { visibility: 'hidden' } : {}),
     ...(flip ? { positionTryFallbacks: FALLBACKS[requested.side] } : {}),
     // `anchor-size()` is the trigger's border box, so the element's padding and border must fit in it.
