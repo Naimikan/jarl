@@ -4,6 +4,7 @@ import { PageNavigation } from '@/components/layout/PageNavigation';
 import { EarlierReleases } from '@/components/releases/EarlierReleases';
 import { LatestRelease } from '@/components/releases/LatestRelease';
 import { Prose } from '@/components/ui/Prose';
+import { toMarkdownPath } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/metadata';
 import { getReleases } from '@/lib/releases';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Releases',
   description:
     'What the latest version of @jarl-ui/react and @jarl-ui/theme changes, by component, and every earlier version.',
+  markdown: toMarkdownPath('/docs/releases'),
   path: '/docs/releases/',
 });
 

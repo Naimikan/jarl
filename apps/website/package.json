@@ -7,7 +7,7 @@
     "predev": "pnpm -w devbuild",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "postbuild": "pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
+    "postbuild": "node bin/place-markdown.mjs && pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
     "start": "next start",
     "clean": "rm -rf .next out .turbo",
     "build:many-releases": "node tests/build-many-releases.mjs",
@@ -29,8 +29,8 @@
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
-    "@types/node": "catalog:",
     "@types/mdx": "^2.0.14",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "estree-util-value-to-estree": "^3.5.0",
@@ -39,7 +39,10 @@
     "rehype-autolink-headings": "^7.1.0",
     "rehype-pretty-code": "^0.14.6",
     "rehype-slug": "^6.0.0",
+    "remark-mdx": "^3.1.1",
     "remark-mdx-toc": "^0.3.1",
-    "typescript": "catalog:"
+    "remark-parse": "^11.0.0",
+    "typescript": "catalog:",
+    "unified": "^11.0.5"
   }
 }

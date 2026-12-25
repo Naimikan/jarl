@@ -60,3 +60,33 @@ export const getPackageSizes = (): PackageSize[] | null => {
 
   return sizes;
 };
+
+/** `672 B`, `4.4 kB`: kilobytes of 1000 bytes, with one decimal, as the limits in `.size-limit.mjs`. */
+const formatSize = (bytes: number) =>
+  bytes < 1000 ? `${bytes} B` : `${(bytes / 1000).toFixed(1)} kB`;
+
+/**
+ * What each entry point of `packageName` costs. Entries that only check tree-shaking (`{ Button } from the
+ * root entry`) are left out. `null` when `getPackageSizes` cannot measure them.
+ */
+export const listPackageSizes = (packageName: string) => {
+  const rows = getPackageSizes()
+    ?.filter(
+      ({ name }) =>
+        name === packageName ||
+        name.startsWith(`${packageName}/`) ||
+        name.startsWith(`${packageName}: `),
+    )
+    .filter(({ name }) => !name.includes(': {'))
+    .map(({ name, size }) => {
+      const [entry = name, note] = name.split(': ');
+
+      return { entry, name, note, size: formatSize(size) };
+    });
+
+  if (rows?.length === 0) {
+    throw new Error(`No sizes for ${packageName} in .size-limit.mjs.`);
+  }
+
+  return rows ?? null;
+};
