@@ -267,7 +267,7 @@ const { getFloatingProps, getTriggerProps } = useAnchored({ matchTriggerWidth: t
 
 ### Delays
 
-`delay` waits before opening and before closing on `hover`: one number for both, or `{ open, close }`. Focus and clicks open and close right away, so a screen reader reads the element with the trigger. A click on an element open from `hover` or `focus` keeps it open until the next click.
+`delay` waits before opening and before closing on `hover`: one number for both, or `{ open, close }`. Focus and clicks open and close right away, so a screen reader reads the element with the trigger. A click on an element open from `hover` or `focus` keeps it open until the next click. If the trigger is replaced by another element while open from `hover` or `focus`, the element closes when the pointer is no longer on either of them, or at once if the focus was lost with the old trigger; open from a click, it stays.
 
 ```tsx
 const tooltip = useAnchored({ delay: { open: 400, close: 100 }, openOn: ['hover', 'focus'] });
@@ -341,6 +341,7 @@ When a scroll container clips the trigger, the element is hidden, with `visibili
 - An element hidden because its trigger is clipped is still open: Escape closes it before what is below, such as the dialog that scrolls. In Firefox, Safari and Chrome before 142, a descendant with `visibility: visible` stays in view. A `Dialog` or a `useFloating` element opened from inside it but rendered in a portal elsewhere stays in view in every browser.
 - An element opened from inside another one but rendered in a portal elsewhere closes with it only when the outer one closes while hidden. When the outer one closes in view, from `setOpen` for example, the inner one stays open: close it too.
 - An arrow cannot be placed against the trigger with CSS alone: an element inside the floating element cannot use the trigger as its anchor. Place it from `--jarl-anchor-x` and `--jarl-anchor-y`, as in [Arrow](#arrow). They are measured, so in the middle of a scroll the arrow can be behind until the scroll ends.
+- Firefox 162 can move the element to the corner of the window when only the `left` or `top` of something inside it changes, as an arrow does. [Arrow](#arrow) shows how to avoid it.
 - An element that opens with focus inside, from `setOpen` or `initialFocus`, closes at once with the reason `anchor-hidden` if a scroll container clips its trigger, or if neither the trigger nor the element is in view.
 - The element is placed against the viewport, in the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer): it shows over a sticky header and above a parent's `z-index` and `overflow`, and it cannot be kept inside a container, as a micro frontend may want. This is on purpose: like a native popover, the list of a `<select>` or the `title` tooltip, the element can use the whole viewport, not only a container's box, and no container cuts off its content.
 - The anchor name comes from React's `useId`. With several React roots on one page, as in micro frontends, give each root its own `identifierPrefix`, as React asks for its ids: otherwise two roots can repeat a name, and an element is placed against the trigger of the other root.
