@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { cdp, page, server, userEvent } from 'vitest/browser';
-import type { CSSProperties, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, tapAt } from '@/__tests__/input.test-utils';
 
@@ -70,6 +70,20 @@ const Inner = () => {
       <div {...inner.getFloatingProps()} data-testid="inner">
         Inner
       </div>
+    </>
+  );
+};
+
+const RefOutside = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Trigger
+      </button>
+      <div {...getFloatingProps()} data-testid="panel" id="menu" ref={ref} />
     </>
   );
 };
@@ -951,5 +965,20 @@ describe('useAnchored in a browser', () => {
     // From inside the border, where an absolutely positioned arrow starts.
     expect(left + 10 + x).toBeCloseTo(center.x, 0);
     expect(top + y).toBeCloseTo(center.y, 0);
+  });
+
+  it('warns when a ref next to the spread keeps the element hidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
+
+    render(<RefOutside />);
+    await userEvent.click(trigger());
+
+    await vi.waitFor(() =>
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('getFloatingProps({ ref })'),
+      ),
+    );
+    expect(page.getByTestId('panel').element().matches(':popover-open')).toBe(false);
   });
 });
