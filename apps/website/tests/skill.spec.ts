@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import ts from 'typescript';
@@ -65,6 +65,24 @@ test.describe('the skill for AI agents', () => {
 
     expect(examples.size).toBeGreaterThan(0);
     expect(errors).toEqual([]);
+  });
+
+  test('names CSS variables and type folders that exist', () => {
+    const packages = `${WEBSITE}../../packages`;
+    const css = readFileSync(`${packages}/theme/dist/index.css`, 'utf8');
+    const variables = new Set(SKILL.match(/--jarl-[a-z0-9-]+/g));
+    const names = Object.keys(reactPackage.exports)
+      .filter((entry) => /^\.\/[a-z-]+$/.test(entry) && entry !== './floating')
+      .map((entry) => entry.slice(2));
+    const folders = (SKILL.match(/(?:components|utilities)\/[a-z<>-]+\/types\//g) ?? []).flatMap(
+      (folder) => names.map((name) => folder.replace('<name>', name)),
+    );
+
+    expect(folders.length).toBeGreaterThan(0);
+    expect(
+      [...variables].filter((variable) => !new RegExp(`${variable}(?![a-z0-9-])`).test(css)),
+    ).toEqual([]);
+    expect(folders.filter((folder) => !existsSync(`${packages}/react/dist/${folder}`))).toEqual([]);
   });
 
   test('links pages that exist', async ({ request }) => {
