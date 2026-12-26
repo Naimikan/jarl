@@ -1,5 +1,13 @@
 # @jarl-ui/react
 
+## 0.1.1
+
+### Patch Changes
+
+- [#184](https://github.com/Naimikan/jarl/pull/184) [`3df7911`](https://github.com/Naimikan/jarl/commit/3df79114dd21e9b7b2cd2db33184a539f90265c9) Thanks [@Naimikan](https://github.com/Naimikan)! - Link the documentation in Markdown (`llms.txt`) from the README, for AI agents.
+
+- [#191](https://github.com/Naimikan/jarl/pull/191) [`f2f8539`](https://github.com/Naimikan/jarl/commit/f2f85393b34e9eedfc33849dce6209a00041be40) Thanks [@Naimikan](https://github.com/Naimikan)! - useFloating: Warn in development when the element is open but cannot be shown, because a `ref` next to `{...getFloatingProps()}` replaced the hook's. `useAnchored`, `useDialog` and `useTooltip` warn too.
+
 ## 0.1.0
 
 ### Minor Changes
