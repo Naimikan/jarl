@@ -13,9 +13,10 @@ but no styles, and `@jarl-ui/theme`, optional styles in plain CSS.
 1. Check that `package.json` has `@jarl-ui/react`, and whether it has `@jarl-ui/theme`. Both must have the
    same version. Do not add the theme to a project that styles Jarl itself unless the user asks for it.
 2. Read the page of each component you use. https://naimikan.github.io/jarl/llms.txt lists them all.
-3. The docs describe the `main` branch, which can be ahead of the installed version. The types in
-   `node_modules/@jarl-ui/react/dist` are what the project has: when they differ from the docs, follow the
-   types.
+3. The docs describe the `main` branch, which can be ahead of the installed version. The types are what the
+   project has: when they differ from the docs, follow the types. In `node_modules/@jarl-ui/react/dist` they
+   are in `components/<name>/types/`, with the name of the entry point (`components/input-number/types/`), and
+   in `utilities/floating/types/` for `useFloating` and `useAnchored`.
 
 Do not guess a prop or a component from other libraries. If it is not in the docs or the types, Jarl does not
 have it: say so, and use a native element or your own CSS.
@@ -51,6 +52,10 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.
+- **With a hook, your `ref`, `style` and event handlers go inside its functions**, such as
+  `<div {...getFloatingProps({ onKeyDown, ref: menuRef })}>`. Next to the spread they replace the hook's, with
+  no type error or warning: with `<div {...getFloatingProps()} ref={menuRef}>`, the element never opens. `role`
+  and `aria-*` can go next to it.
 
 ## Theme
 
@@ -65,8 +70,54 @@ Load it once, at the root of the application, and let the page choose its color 
 ```
 
 Its rules are in the `jarl` cascade layer, so CSS outside a layer overrides them without `!important` or more
-specificity. To change one value, set the component's variable, such as `--jarl-button-radius`. In your own
-CSS, use the semantic colors, such as `--jarl-color-text`, which follow the mode.
+specificity. To change one value, set the component's variable, such as `--jarl-button-radius`.
+
+In your own CSS, use the semantic colors, which follow the mode:
+
+| Color                           | For                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `--jarl-color-text`             | Text and icons                                                           |
+| `--jarl-color-danger`           | Error messages                                                           |
+| `--jarl-color-surface`          | The page and what sits on it. The theme does not paint the page: you do  |
+| `--jarl-color-surface-floating` | What floats over the page, such as a menu, with `--jarl-shadow-floating` |
+| `--jarl-color-surface-hover`    | An item of the page under the pointer, not of a menu or a dialog         |
+| `--jarl-color-border`           | Borders that only separate, such as the edge of a card                   |
+| `--jarl-color-border-control`   | Borders that show where a control is, such as a `<select>`               |
+| `--jarl-color-focus`            | The focus ring                                                           |
+
+In dark mode, `surface-hover` is the same color as `surface-floating`. For an item of a menu under the pointer
+or with the focus, use a tint: `color-mix(in srgb, currentColor 8%, transparent)`.
+
+A palette color, such as `--jarl-palette-gray-500`, is the same in both modes: on its own, it is hard to read
+in one of them. When no semantic color fits, pick a shade for each mode with `light-dark()`. For secondary
+text, such as a hint:
+
+```css
+.hint {
+  color: light-dark(var(--jarl-palette-gray-500), var(--jarl-palette-gray-400));
+}
+```
+
+In forced colors, such as the contrast themes of Windows, the browser replaces your backgrounds and removes the
+shadows. The theme covers Jarl's components. In what you build, a state that is only a fill, such as the selected
+tab or a switch that is on, cannot be seen there. Give the control a border, which can be transparent because
+forced colors show it, and the state system colors:
+
+```css
+.tab,
+.switch {
+  border: 1px solid transparent;
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected="true"],
+  .switch:checked {
+    color: HighlightText;
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+```
 
 With Tailwind CSS v4, `jarl` goes between `base` and `components`, before the imports:
 
@@ -191,6 +242,97 @@ export const DeleteProject = ({ onDelete }: { onDelete: () => void }) => {
 };
 ```
 
+The same from a list, with one dialog for all the rows. On cancel the focus goes back to the button of the row.
+On delete that button is gone, so it goes to the heading. The project stays in state while the dialog closes, so
+its name does not disappear before the dialog does:
+
+```tsx
+'use client';
+
+import { useRef, useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@jarl-ui/react/dialog';
+import { buttonTheme } from '@jarl-ui/theme';
+
+interface Project {
+  id: string;
+  name: string;
+}
+
+interface ProjectListProps {
+  onDelete: (project: Project) => void;
+  projects: Project[];
+}
+
+export const ProjectList = ({ onDelete, projects }: ProjectListProps) => {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement>(null);
+
+  return (
+    <>
+      <h2 ref={headingRef} tabIndex={-1}>
+        Projects
+      </h2>
+      <ul>
+        {projects.map((project) => (
+          <li key={project.id}>
+            {project.name}
+            <Button
+              aria-label={`Delete ${project.name}`}
+              onClick={(event) => {
+                returnFocusRef.current = event.currentTarget;
+                setSelected(project);
+                setOpen(true);
+              }}
+            >
+              Delete
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <Dialog
+        initialFocus={cancelRef}
+        onOpenChange={setOpen}
+        open={open}
+        restoreFocus={returnFocusRef}
+        role="alertdialog"
+      >
+        <DialogContent>
+          <DialogTitle>Delete {selected?.name}?</DialogTitle>
+          <DialogDescription>This cannot be undone.</DialogDescription>
+          <div className="jarl-dialog-footer">
+            <DialogClose ref={cancelRef} render={<Button {...buttonTheme({ variant: 'ghost' })} />}>
+              Cancel
+            </DialogClose>
+            <DialogClose
+              onClick={() => {
+                if (selected) {
+                  returnFocusRef.current = headingRef.current;
+                  onDelete(selected);
+                }
+              }}
+              render={<Button {...buttonTheme({ color: 'red' })} />}
+            >
+              Delete
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+```
+
 An icon-only button, named by its `aria-label` and not by its tooltip:
 
 ```tsx
@@ -209,6 +351,90 @@ export const ArchiveButton = ({ onArchive }: { onArchive: () => void }) => (
 );
 ```
 
+A menu, which Jarl does not have, built on `useAnchored`. The arrow keys and the roles are yours. If your CSS gives
+the menu a `display`, put it in `:popover-open`: anywhere else, it shows the menu while it is closed.
+
+```tsx
+'use client';
+
+import { type KeyboardEvent, useId, useRef } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { useAnchored } from '@jarl-ui/react/floating';
+
+interface MenuProps {
+  actions: { label: string; onSelect: () => void }[];
+  label: string;
+}
+
+export const Menu = ({ actions, label }: MenuProps) => {
+  const id = useId();
+  const triggerId = useId();
+  const menuRef = useRef<HTMLElement>(null);
+  const { getFloatingProps, getTriggerProps, open, setOpen } = useAnchored({
+    closeOnFocusOut: true,
+    id,
+    initialFocus: 'first',
+    openOn: 'click',
+    placement: 'bottom-start',
+  });
+
+  const moveFocus = (event: KeyboardEvent<HTMLElement>) => {
+    const items = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ];
+    const index = items.findIndex((item) => item === document.activeElement);
+    const targets: Record<string, number> = {
+      ArrowDown: (index + 1) % items.length,
+      // The menu itself has the focus after a press on its padding: `index` is -1.
+      ArrowUp: Math.max(index, 0) - 1,
+      End: -1,
+      Home: 0,
+    };
+    const target = targets[event.key];
+
+    if (target !== undefined) {
+      event.preventDefault();
+      items.at(target)?.focus();
+    }
+  };
+
+  return (
+    <>
+      <Button
+        aria-controls={id}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        id={triggerId}
+        {...getTriggerProps()}
+      >
+        {label}
+      </Button>
+      <div
+        aria-labelledby={triggerId}
+        role="menu"
+        {...getFloatingProps({ onKeyDown: moveFocus, ref: menuRef })}
+      >
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            onClick={() => {
+              setOpen(false);
+              action.onSelect();
+            }}
+            role="menuitem"
+            tabIndex={-1}
+            type="button"
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+};
+```
+
 ## What Jarl leaves to you
 
 Check these before you finish:
@@ -217,6 +443,8 @@ Check these before you finish:
 - An `invalid` field has an error in text, linked with `aria-describedby`.
 - A dialog has a `DialogTitle`, or an `aria-label` on `DialogContent`, and a visible way to close it. With
   `role="alertdialog"` it also has a `DialogDescription`.
+- After a dialog closes, or a form gives way to a message, the focus is on something that is still there.
+- Every state of what you build shows in forced colors.
 - Nothing essential is only in a tooltip: it does not open on touch screens.
 - A group of checkboxes is in a `<fieldset>` with a `<legend>`.
 - A button that is disabled while it has the focus also has `focusable`, or the focus is lost.
