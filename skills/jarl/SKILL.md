@@ -54,8 +54,8 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.
 - **With a hook, your `ref`, `style` and event handlers go inside its functions**, such as
   `<div {...getFloatingProps({ onKeyDown, ref: menuRef })}>`. Next to the spread they replace the hook's, with
-  no type error or warning: with `<div {...getFloatingProps()} ref={menuRef}>`, the element never opens. `role`
-  and `aria-*` can go next to it.
+  no type error: with `<div {...getFloatingProps()} ref={menuRef}>`, the element never opens. `role` and
+  `aria-*` can go next to it.
 
 ## Theme
 

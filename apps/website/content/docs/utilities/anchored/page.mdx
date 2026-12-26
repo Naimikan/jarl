@@ -40,7 +40,7 @@ const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
   style="position-anchor: --jarl-anchor-_r_1_; position-area: bottom; …">…</div>
 ```
 
-Pass your own props for those elements to the functions, not next to the spread: `getTriggerProps({ onClick, ref, style })`. Your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's, which keeps the anchoring, and an `anchor-name` of yours is kept next to the hook's. Props you put next to the spread replace the hook's with the same name.
+Pass your own props for those elements to the functions, not next to the spread: `getTriggerProps({ onClick, ref, style })`. Your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's, which keeps the anchoring, and an `anchor-name` of yours is kept next to the hook's. Props you put next to the spread replace the hook's with the same name. A `ref` next to `{...getFloatingProps()}` keeps the element from ever showing, and the hook warns about it in development.
 
 ## Examples
 

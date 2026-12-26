@@ -38,7 +38,7 @@ const { open, setOpen, getFloatingProps, getTriggerProps } = useFloating();
 <section id="_r_1_" popover="manual" data-state="closed">…</section>
 ```
 
-Pass your own props for those elements to the functions, not next to the spread, so they are merged with the hook's: your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's. Props you put next to the spread replace the hook's with the same name.
+Pass your own props for those elements to the functions, not next to the spread, so they are merged with the hook's: your event handlers run first, and calling `event.preventDefault()` in one skips the hook's; your `ref` is set too; your `style` is merged with the hook's. Props you put next to the spread replace the hook's with the same name. A `ref` next to `{...getFloatingProps()}` keeps the element from ever showing, and the hook warns about it in development.
 
 Because the element stays where you render it, it keeps the styles of its container and stays inside its application, also in a microfrontend.
 

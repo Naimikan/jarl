@@ -42,6 +42,10 @@ import type {
   UseFloatingReturn,
 } from '../types/Floating.types';
 
+// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warning.
+// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
+declare const process: { env: { NODE_ENV?: string } };
+
 /**
  * - `starting`: open, on the first frame, with `data-starting-style`.
  * - `open`: open; entry animations may still be running.
@@ -450,6 +454,41 @@ export const useFloatingInternal = (
 
     return undefined;
   }, [element, phase]);
+
+  const warnedRef = useRef(false);
+
+  // On every render: the element may be rendered some time after it opens.
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production' || !open || element || warnedRef.current) {
+      return;
+    }
+
+    // The ref of an element that mounts open arrives in the next render. One that is not rendered yet,
+    // as while it loads, is fine: look for one that is opening and that no hook has shown. An element
+    // open in the server's HTML has no starting style until it hydrates.
+    const timer = setTimeout(() => {
+      const root = (trigger?.getRootNode() ?? document) as ParentNode;
+      const opening = root.querySelectorAll<HTMLElement>(
+        '[popover="manual"][data-state="open"][data-starting-style]',
+      );
+      const isLost = [...opening].some(
+        (each) =>
+          typeof each.showPopover === 'function' &&
+          !each.matches(':popover-open') &&
+          // React hides what is in a suspended boundary or a hidden Activity, with no refs, like this.
+          !each.closest('[style*="display: none"]'),
+      );
+
+      if (isLost) {
+        warnedRef.current = true;
+        console.warn(
+          "Jarl: a floating element is open but cannot be shown, because the hook did not get its ref. Pass your own ref to the function that returns its props, as in getFloatingProps({ ref }), getDialogProps({ ref }) or getTooltipProps({ ref }): next to the spread it replaces the hook's. A component that takes these props has to pass the ref to its element.",
+        );
+      }
+    });
+
+    return () => clearTimeout(timer);
+  });
 
   // From the moment it opens until its exit animations end, so the page does not jump while it fades.
   const scrollLocked = lockScroll && phase !== 'closed';
