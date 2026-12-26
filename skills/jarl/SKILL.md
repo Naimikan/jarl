@@ -98,6 +98,27 @@ text, such as a hint:
 }
 ```
 
+In forced colors, such as the contrast themes of Windows, the browser replaces your backgrounds and removes the
+shadows. The theme covers Jarl's components. In what you build, a state that is only a fill, such as the selected
+tab or a switch that is on, cannot be seen there. Give the control a border, which can be transparent because
+forced colors show it, and the state system colors:
+
+```css
+.tab,
+.switch {
+  border: 1px solid transparent;
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected="true"],
+  .switch:checked {
+    color: HighlightText;
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+```
+
 With Tailwind CSS v4, `jarl` goes between `base` and `components`, before the imports:
 
 ```css
@@ -221,6 +242,97 @@ export const DeleteProject = ({ onDelete }: { onDelete: () => void }) => {
 };
 ```
 
+The same from a list, with one dialog for all the rows. On cancel the focus goes back to the button of the row.
+On delete that button is gone, so it goes to the heading. The project stays in state while the dialog closes, so
+its name does not disappear before the dialog does:
+
+```tsx
+'use client';
+
+import { useRef, useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@jarl-ui/react/dialog';
+import { buttonTheme } from '@jarl-ui/theme';
+
+interface Project {
+  id: string;
+  name: string;
+}
+
+interface ProjectListProps {
+  onDelete: (project: Project) => void;
+  projects: Project[];
+}
+
+export const ProjectList = ({ onDelete, projects }: ProjectListProps) => {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement>(null);
+
+  return (
+    <>
+      <h2 ref={headingRef} tabIndex={-1}>
+        Projects
+      </h2>
+      <ul>
+        {projects.map((project) => (
+          <li key={project.id}>
+            {project.name}
+            <Button
+              aria-label={`Delete ${project.name}`}
+              onClick={(event) => {
+                returnFocusRef.current = event.currentTarget;
+                setSelected(project);
+                setOpen(true);
+              }}
+            >
+              Delete
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <Dialog
+        initialFocus={cancelRef}
+        onOpenChange={setOpen}
+        open={open}
+        restoreFocus={returnFocusRef}
+        role="alertdialog"
+      >
+        <DialogContent>
+          <DialogTitle>Delete {selected?.name}?</DialogTitle>
+          <DialogDescription>This cannot be undone.</DialogDescription>
+          <div className="jarl-dialog-footer">
+            <DialogClose ref={cancelRef} render={<Button {...buttonTheme({ variant: 'ghost' })} />}>
+              Cancel
+            </DialogClose>
+            <DialogClose
+              onClick={() => {
+                if (selected) {
+                  returnFocusRef.current = headingRef.current;
+                  onDelete(selected);
+                }
+              }}
+              render={<Button {...buttonTheme({ color: 'red' })} />}
+            >
+              Delete
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+```
+
 An icon-only button, named by its `aria-label` and not by its tooltip:
 
 ```tsx
@@ -331,6 +443,8 @@ Check these before you finish:
 - An `invalid` field has an error in text, linked with `aria-describedby`.
 - A dialog has a `DialogTitle`, or an `aria-label` on `DialogContent`, and a visible way to close it. With
   `role="alertdialog"` it also has a `DialogDescription`.
+- After a dialog closes, or a form gives way to a message, the focus is on something that is still there.
+- Every state of what you build shows in forced colors.
 - Nothing essential is only in a tooltip: it does not open on touch screens.
 - A group of checkboxes is in a `<fieldset>` with a `<legend>`.
 - A button that is disabled while it has the focus also has `focusable`, or the focus is lost.
