@@ -7,6 +7,8 @@ out/
 .next/
 storybook-static/
 *.tsbuildinfo
+# Copied from `skills/` by the build of the package
+packages/react/skills/
 *.tgz
 
 # Tooling caches

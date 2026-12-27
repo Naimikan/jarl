@@ -16,6 +16,11 @@
     "test": {
       "outputs": []
     },
+    "@jarl-ui/react#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/skills/**"],
+      "outputs": ["dist/**", "skills/**"]
+    },
     "@jarl-ui/react#test": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/theme/src/components/**/styles.css"],
       "outputs": []
