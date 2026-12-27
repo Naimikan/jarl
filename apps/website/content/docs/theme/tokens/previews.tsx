@@ -41,7 +41,7 @@ const Form = ({ root }: { root: Variables }) => (
 );
 
 export const SemanticColor = () => (
-  <Form root={{ '--jarl-color-surface': 'light-dark(#fff3d6, #2b2110)' }} />
+  <Form root={{ '--jarl-color-text': 'light-dark(#a3480f, #ff9963)' }} />
 );
 
 export const PaletteShade = () => <Form root={{ '--jarl-palette-gray-950': '#a3480f' }} />;

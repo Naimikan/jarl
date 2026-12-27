@@ -25,14 +25,11 @@ for (const { colorScheme, forcedColors } of [
       await openPage(page, TOKENS);
 
       const role = findPreviews(page, 'Restyle a role');
-      const surface = role.do.locator('.token-preview');
-      const checkbox = role.do.locator('.jarl-checkbox');
-      for (const element of [surface, role.do.getByText('Cancel'), checkbox]) {
-        await expect(element).toHaveCSS('background-color', 'rgb(255, 243, 214)');
+      for (const preview of [role.do, role.dont]) {
+        await expect(preview.getByText('Cancel')).toHaveCSS('color', 'rgb(163, 72, 15)');
       }
       await expect(role.do.getByText('Save')).toHaveCSS('outline-color', 'rgb(23, 25, 28)');
       await expect(role.dont.getByText('Save')).toHaveCSS('outline-color', 'rgb(163, 72, 15)');
-      await expect(role.dont.getByText('Cancel')).toHaveCSS('color', 'rgb(163, 72, 15)');
 
       const modes = findPreviews(page, 'Cover both color modes');
       const colors = (preview: typeof modes.do) =>
@@ -107,7 +104,7 @@ test('the groups, the copy buttons and the Markdown say which one is the do', as
   }
 
   const markdown = await (await request.get('docs/theme/tokens.md')).text();
-  expect(markdown).toContain('\n**Do:** Change a semantic color');
+  expect(markdown).toContain('\n**Do:** Change the semantic color');
   expect(markdown).toContain("\n**Don't:** Change a palette shade");
   expect(markdown).not.toContain('previewLabel');
 });

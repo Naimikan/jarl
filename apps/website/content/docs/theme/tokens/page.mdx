@@ -96,15 +96,15 @@ To remove it everywhere, set it to `none` on `:root`.
 <Guideline
   kind="do"
   preview={<SemanticColor />}
-  previewLabel="In light mode, a solid button, a plain one and an unchecked checkbox. The plain button and the box of the checkbox are as warm as the surface around them. The text of the plain button and of the checkbox is still gray, and so is the focus ring."
+  previewLabel="In light mode, a solid button, a plain one and an unchecked checkbox. The text of the plain button and of the checkbox is orange. The focus ring is still gray."
 >
 
-Change a semantic color when you mean every component that plays that role.
+Change the semantic color of the role. Every component that plays it changes, and the other roles stay the same.
 
 ```css
 :root {
-  --jarl-color-surface:
-    light-dark(#fff3d6, #2b2110);
+  --jarl-color-text:
+    light-dark(#a3480f, #ff9963);
 }
 ```
 
@@ -113,7 +113,7 @@ Change a semantic color when you mean every component that plays that role.
 <Guideline
   kind="dont"
   preview={<PaletteShade />}
-  previewLabel="The same controls in light mode, on a white surface. The text of the plain button and of the checkbox is orange, and so is the focus ring."
+  previewLabel="The same controls in light mode, with the same orange text. The focus ring is orange too."
 >
 
 Change a palette shade to restyle one role. Other roles use the same shade: in light mode, a new color for the text reaches the focus ring too. The color variants of Button also read the palette.
