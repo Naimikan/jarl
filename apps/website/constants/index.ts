@@ -33,6 +33,7 @@ export const NAVIGATION: NavigationSection[] = [
     label: 'Get Started',
     items: [
       { title: 'Installation', href: '/docs/get-started/installation' },
+      { title: 'Work with AI', href: '/docs/get-started/work-with-ai' },
       { title: 'Project status', href: '/docs/get-started/project-status' },
       { title: 'Releases', href: '/docs/releases' },
     ],

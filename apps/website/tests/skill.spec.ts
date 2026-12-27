@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -83,6 +84,22 @@ test.describe('the skill for AI agents', () => {
       [...variables].filter((variable) => !new RegExp(`${variable}(?![a-z0-9-])`).test(css)),
     ).toEqual([]);
     expect(folders.filter((folder) => !existsSync(`${packages}/react/dist/${folder}`))).toEqual([]);
+  });
+
+  // `npx skills add` offers every skill of the repository that does not say it is internal.
+  test('is the only one the installer offers', () => {
+    const root = `${WEBSITE}../..`;
+    const files = execFileSync('git', ['ls-files', '*SKILL.md'], { cwd: root, encoding: 'utf8' });
+    const offered = files
+      .trim()
+      .split('\n')
+      .filter((file) => {
+        const [, frontmatter = ''] = readFileSync(`${root}/${file}`, 'utf8').split(/^---$/m);
+
+        return !/^metadata:\n(?: {2}.*\n)*? {2}internal: true$/m.test(frontmatter);
+      });
+
+    expect(offered).toEqual(['skills/jarl/SKILL.md']);
   });
 
   test('links pages that exist', async ({ request }) => {
