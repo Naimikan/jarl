@@ -1,0 +1,115 @@
+# Work with AI
+
+Give your coding agent the rules, the props and the examples of Jarl, so it does not guess them from other
+libraries.
+
+There are two ways, and you can use both: a skill, which the agent loads when it works on your interface, and
+a few lines in the instructions file of your project. For a chat outside your project, copy a page as Markdown.
+
+## Install the skill
+
+The [Jarl skill](https://github.com/Naimikan/jarl/blob/main/skills/jarl/SKILL.md) is a file with the entry
+points, the rules, a few examples and what to check at the end. It links to these docs for the rest. It uses
+the open [Agent Skills](https://agentskills.io) format, which most coding agents read.
+
+Run this at the root of your project:
+
+```bash
+npx skills add Naimikan/jarl --skill jarl
+```
+
+[`skills`](https://github.com/vercel-labs/skills) is an open source installer made by Vercel, not part of Jarl.
+It needs Node.js 22.20 or later, asks which agents you use and puts the file where each one looks for it. It
+sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
+
+Commit the files it adds, `skills-lock.json` included, so everyone on your team has the skill.
+
+### Without the installer
+
+Save the file yourself in the folder your agent reads:
+
+| Agent | Folder in your project |
+| --- | --- |
+| Codex, Cursor (the editor), Gemini CLI, GitHub Copilot, Junie CLI, OpenCode, Windsurf (now Devin) | `.agents/skills/jarl/` |
+| Claude Code | `.claude/skills/jarl/` |
+
+For the agents that read `.agents`:
+
+```bash
+curl --create-dirs -o .agents/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
+```
+
+For Claude Code:
+
+```bash
+curl --create-dirs -o .claude/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
+```
+
+For an agent that is not in the table, look for "skills" in its documentation. If it does not support them,
+use the instructions file.
+
+### Update the skill
+
+The skill describes the `main` branch, so update it when you update Jarl:
+
+```bash
+npx skills update jarl
+```
+
+If you saved the file yourself, save it again.
+
+## Add Jarl to your instructions file
+
+Many agents read an [`AGENTS.md`](https://agents.md) file at the root of the project before they start. Add
+this to yours:
+
+```md
+Before using `@jarl-ui/react` or `@jarl-ui/theme`, read
+https://naimikan.github.io/jarl/llms.txt
+and the page of each component you use.
+```
+
+Two agents may need one more step:
+
+- **Claude Code** skips `AGENTS.md` when the project has a `CLAUDE.md` or a `CLAUDE.local.md`, and in versions
+  before 2.1.277. Add a line with `@AGENTS.md` to `CLAUDE.md`, or put the text there.
+- **Gemini CLI** reads `GEMINI.md`. Put the text there, or add `AGENTS.md` to the files it reads, in
+  `.gemini/settings.json`:
+
+  ```json
+  {
+    "context": {
+      "fileName": ["AGENTS.md", "GEMINI.md"]
+    }
+  }
+  ```
+
+## Ask in a chat
+
+A chat such as ChatGPT, Claude or Gemini on the web does not see your project. Use **Copy as Markdown**, at the
+top of each page of the sidebar, and paste the page before your question. For a question about several
+components, attach `llms-full.txt`.
+
+## Read the docs as Markdown
+
+These docs are also plain Markdown, made from the same files as this site:
+
+- [`llms.txt`](https://naimikan.github.io/jarl/llms.txt) lists every page, with what it covers.
+- [`llms-full.txt`](https://naimikan.github.io/jarl/llms-full.txt) has all the pages in one file.
+- Each page of the sidebar has its own file: replace the slash at the end of its address with `.md`, as in
+  [`docs/components/button.md`](https://naimikan.github.io/jarl/docs/components/button.md).
+
+They describe the `main` branch, which can be ahead of the version you have installed. When they differ, the
+types in your project are right.
+
+## Check the result
+
+An agent can write code that compiles and still does not work for everyone. Before you accept it:
+
+- Use it with only the keyboard: you can do everything the mouse can, the focus is always visible, and when a
+  dialog closes it goes to something that is still there.
+- Check that every field has a label, every icon-only button an accessible name, every dialog a title, and
+  every error a text.
+- Look at it in light and dark mode, and on a narrow screen.
+- Run an accessibility checker such as axe. It finds some of the problems, not all of them.
+- Look for props that Jarl does not have, such as `variant` or `asChild`. TypeScript reports most of them.

@@ -74,7 +74,7 @@ test.describe('docs in Markdown', () => {
   }
 
   test('links to the files of this site open in a new tab, with an arrow', async ({ page }) => {
-    await page.goto('docs/get-started/installation/');
+    await page.goto('docs/get-started/work-with-ai/');
 
     for (const file of ['llms.txt', 'llms-full.txt', 'docs/components/button.md']) {
       const link = page.locator(`main a[href="${SITE_URL}${file}"]`);

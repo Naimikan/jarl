@@ -10,7 +10,9 @@ speed and with no flash of unstyled content. It is a library of parts to compose
 prefer an explicit part to a built-in default.
 
 `Button` is the reference component: when unsure, look at it first. The rules for components, their
-documentation page, versions and the checklist for a component pull request:
+documentation page, versions and the checklist for a component pull request are in the file below. Some agents
+load it from this line. If yours did not, read it before you change a component, a hook, the theme or a page of
+the docs:
 
 @packages/react/CONVENTIONS.md
 
@@ -57,7 +59,8 @@ pnpm workspace with Turborepo.
 
 In Claude Code, hooks lint what changed and run the typecheck, the tests and the theme's contrast check,
 when you finish and before a pull request; the commit hook does the formatting. There is no need to run
-them all again before reporting. When a change touches `exports` or what a module imports, also run
+them all again before reporting. With any other agent, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and the
+contrast check yourself. When a change touches `exports` or what a module imports, also run
 `check:package` and `pnpm size`, and when a published package or the website changes, `pnpm test:website`:
 only CI does it for you.
 
@@ -102,6 +105,8 @@ stacking), even though the docs advise against them.
   story tests only see the states a story shows, so focus indicators and states without a story go
   unnoticed. Check each finding against the code, fix the real ones, and list in the pull request the ones
   you discard and why.
+- The `jarl-*` agents are in `.claude/agents`, and the steps to check a change in a browser in
+  `.claude/skills/verify/SKILL.md`. If your tool does not load them, read the file you need and follow it yourself.
 - Run `jarl-browser-tester` in parallel with the reviewers when a component, an interactive hook or the
   theme's component styles change. It is optional: no hook asks for it.
 - Before designing a new component or public hook, ask the user for their ideas, then run `jarl-researcher`

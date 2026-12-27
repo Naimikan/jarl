@@ -88,31 +88,8 @@ See each component's page for its parts, examples and accessibility notes, and
 
 ## Use the docs with an AI agent
 
-These docs are also plain Markdown, made from the same files as this site:
-
-- [`llms.txt`](https://naimikan.github.io/jarl/llms.txt) lists every page, with what it covers.
-- [`llms-full.txt`](https://naimikan.github.io/jarl/llms-full.txt) has all the pages in one file.
-- Each page of the sidebar has its own file: replace the slash at the end of its address with `.md`, as in
-  [`docs/components/button.md`](https://naimikan.github.io/jarl/docs/components/button.md).
-
-An agent does not know about them by itself. Name the index in the instructions file of your project, such
-as `AGENTS.md`:
-
-```md
-Before using `@jarl-ui/react` or `@jarl-ui/theme`, read
-https://naimikan.github.io/jarl/llms.txt
-and the page of each component you use.
-```
-
-Or give it the [Jarl skill](https://github.com/Naimikan/jarl/blob/main/skills/jarl/SKILL.md), a file with
-the entry points, the rules and a few examples, that links to these docs for the rest. For Claude Code, save
-it in your project as `.claude/skills/jarl/SKILL.md`:
-
-```bash
-curl --create-dirs -o .claude/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
-```
-
-The file describes the `main` branch: save it again when you update Jarl.
+Jarl has a skill for coding agents, and these docs are also plain Markdown. See
+[Work with AI](/docs/get-started/work-with-ai) to set up yours.
 
 ## What the components leave out
 

@@ -1,6 +1,8 @@
 ---
 name: verify
 description: Check a Jarl change in a real browser before committing it. Use it when what a browser shows or does changed (a component, a hook, the theme, the website's UI), not for text, tests, types or tooling.
+metadata:
+  internal: true
 ---
 
 The unit tests run without CSS or layout, so they miss what most website fixes so far were about: the
