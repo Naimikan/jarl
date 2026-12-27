@@ -53,24 +53,26 @@ export default function IndexPage() {
         <StyleDemo />
       </section>
 
-      <section className="home__section home__container">
-        <div className="home__text">
-          <h2>One piece of JSX for the three</h2>
-          <p>
-            The three forms render these components, with the same HTML. Labels and layout are left
-            out here. The theme is one stylesheet in the <code>jarl</code> cascade layer, so your
-            own CSS wins without extra specificity.
-          </p>
-          <p>
-            <Link href="/docs/get-started/styling">How to style the components</Link>
-          </p>
-        </div>
-        <div className="home__box home__code">
-          <FormCode components={CODE_COMPONENTS} />
+      <section className="home__container">
+        <div className="home__jsx">
+          <div className="home__text">
+            <h2>One piece of JSX for the three</h2>
+            <p>
+              The three forms render these components, with the same HTML. Labels and layout are
+              left out here. The theme is one stylesheet in the <code>jarl</code> cascade layer, so
+              your own CSS wins without extra specificity.
+            </p>
+            <p>
+              <Link href="/docs/get-started/styling">How to style the components</Link>
+            </p>
+          </div>
+          <div className="home__box home__code">
+            <FormCode components={CODE_COMPONENTS} />
+          </div>
         </div>
       </section>
 
-      <section className="home__section home__container">
+      <section className="home__section home__states home__container">
         <div className="home__text">
           <h2>Your CSS can read every state</h2>
           <p>
@@ -89,7 +91,7 @@ export default function IndexPage() {
         </div>
       </section>
 
-      <section className="home__section home__container">
+      <section className="home__section home__sizes home__container">
         <div className="home__text">
           <h2>You ship what you import</h2>
           <p>

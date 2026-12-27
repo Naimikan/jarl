@@ -72,10 +72,9 @@
 
 .home__section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 4.5rem;
-  align-items: center;
-  padding-block-start: 6rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  padding-block-start: 7rem;
 }
 
 .home__text {
@@ -112,6 +111,67 @@
   border-radius: 0.5rem;
 }
 
+.home__jsx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-block-start: 3.5rem;
+}
+
+@media (width > 64rem) {
+  /* The last row of the panel with the forms. */
+  .home__jsx {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--site-border);
+    border-block-start: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+
+    .home__text {
+      padding: 2.25rem 1.5rem;
+    }
+
+    .home__box {
+      /* The code can be shorter than the text next to it. */
+      background-color: var(--site-bg-subtle);
+      border: 0;
+      border-inline-start: 1px solid var(--site-border-subtle);
+      border-radius: 0 0 calc(0.75rem - 1px) 0;
+    }
+  }
+
+  .home__states .home__text {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 3rem;
+
+    h2 {
+      max-width: 16ch;
+      margin: 0;
+      font-size: 2.25rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .home__sizes .home__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: 3rem;
+
+    h2 {
+      grid-row: span 2;
+    }
+
+    p:not(:last-child) {
+      margin-block-end: 0.5rem;
+    }
+  }
+}
+
 .home__code {
   figure[data-rehype-pretty-code-figure] {
     margin: 0;
@@ -135,7 +195,7 @@
   overflow: hidden;
   background-color: var(--site-bg);
   border: 1px solid var(--site-border);
-  border-radius: 0.75rem;
+  border-radius: 0.75rem 0.75rem 0 0;
 }
 
 .style-demo__modes {
@@ -431,6 +491,32 @@
   }
 }
 
+/* A column for each element. */
+@media (width > 64rem) {
+  .state-demo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+
+  .state-demo__code {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  .state-demo__element {
+    /* The 6 lines of a field with a value over the limit. */
+    min-height: calc(6 * 1.7em + 4rem);
+    padding: 2rem 1.5rem;
+
+    & + & {
+      margin: 0;
+      border-inline-start: 1px solid var(--site-border-subtle);
+    }
+  }
+}
+
 .state-demo__attribute mark {
   color: inherit;
   background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
@@ -478,14 +564,82 @@
   }
 }
 
+/* One bar for the three: each row is the part of its size that the rows before it do not cover. */
+@media (width > 64rem) {
+  .home-sizes {
+    display: flex;
+  }
+
+  .home-sizes__row {
+    --bar: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-400));
+
+    position: relative;
+    display: block;
+    width: calc((var(--share) - var(--previous-share)) * 100%);
+    padding: 0;
+    text-align: end;
+    white-space: nowrap;
+    border: 0;
+
+    &::before {
+      /* Not positioned: axe does not check the contrast of a text with a positioned background. */
+      display: block;
+      width: auto;
+      height: 0.75rem;
+      margin-block-end: 1rem;
+      background-color: var(--bar);
+      border-radius: 0;
+
+      @media (forced-colors: active) {
+        background-color: Canvas;
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* From the end of the bar to its label. */
+    &::after {
+      position: absolute;
+      inset: 0.75rem 0 auto auto;
+      width: 1px;
+      height: 0.75rem;
+      content: "";
+      background-color: var(--site-border);
+    }
+
+    &:first-child {
+      --bar: light-dark(var(--jarl-palette-blue-700), var(--jarl-palette-blue-200));
+
+      /* In line with the rest of the page, so it needs no mark at the end of its bar. */
+      text-align: start;
+
+      &::after {
+        content: none;
+      }
+    }
+
+    &:last-child {
+      --bar: light-dark(var(--jarl-palette-blue-200), var(--jarl-palette-blue-700));
+    }
+
+    dt {
+      color: var(--site-text-muted);
+    }
+
+    dd {
+      font-size: 1.125rem;
+      font-weight: 500;
+      text-align: inherit;
+    }
+  }
+}
+
 @media (max-width: 64rem) {
   .home__intro,
   .home__section {
     gap: 2rem;
   }
 
-  .home__start,
-  .home__section {
+  .home__start {
     grid-template-columns: minmax(0, 1fr);
   }
 

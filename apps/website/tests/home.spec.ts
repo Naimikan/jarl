@@ -74,6 +74,16 @@ test('the three forms start at the same height, even when a caption wraps', asyn
   expect(new Set(tops).size).toBe(1);
 });
 
+test('the links of the texts are underlined', async ({ page }) => {
+  await openPage(page, '');
+  const links = page.locator('.home__text a');
+
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  }
+});
+
 test('the three forms have the same HTML', async ({ page }) => {
   await openPage(page, '');
   const forms = await page.locator('.style-demo form').evaluateAll((elements) =>
@@ -84,6 +94,44 @@ test('the three forms have the same HTML', async ({ page }) => {
   expect(forms).toHaveLength(3);
   expect(new Set(forms).size).toBe(1);
 });
+
+for (const width of [1025, 1920]) {
+  test(`the code is the last row of the panel with the forms at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '');
+    const forms = await page.locator('.style-demo').boundingBox();
+    const code = await page.locator('.home__jsx').boundingBox();
+
+    expect(code?.x).toBe(forms?.x);
+    expect(code?.width).toBe(forms?.width);
+    expect(code?.y).toBeCloseTo((forms?.y ?? 0) + (forms?.height ?? 0), 0);
+  });
+
+  test(`the labels of the sizes do not touch at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '');
+    const labels = await page.locator('.home-sizes__row').evaluateAll((rows) =>
+      rows.map((row) => {
+        const boxes = [...row.children].map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+
+          return range.getBoundingClientRect();
+        });
+
+        return {
+          left: Math.min(...boxes.map(({ left }) => left)),
+          right: Math.max(...boxes.map(({ right }) => right)),
+        };
+      }),
+    );
+
+    expect(labels).toHaveLength(3);
+    for (const [index, { left }] of labels.entries()) {
+      expect(left).toBeGreaterThan(index === 0 ? 0 : (labels[index - 1]?.right ?? 0) + 16);
+    }
+  });
+}
 
 test('narrow screens show one form at a time', async ({ page }) => {
   await page.setViewportSize({ height: 800, width: 375 });
@@ -161,7 +209,7 @@ test.describe('without JavaScript', () => {
   });
 });
 
-for (const width of [320, 1100, 1280]) {
+for (const width of [320, 1025, 1280]) {
   test(`an invalid value does not move the page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ height: 800, width });
     await openPage(page, '');
