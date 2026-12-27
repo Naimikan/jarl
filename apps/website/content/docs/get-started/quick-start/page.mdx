@@ -1,0 +1,79 @@
+import { PackageManagerTabs } from '@/components/ui/PackageManagerTabs';
+
+# Quick start
+
+Install Jarl, load its theme and render your first component.
+
+Jarl comes in two packages: `@jarl-ui/react`, the headless components and hooks, and `@jarl-ui/theme`, the
+official styles. The theme is optional: you can style the components with your own CSS.
+
+## Install the packages
+
+<PackageManagerTabs>
+
+```bash
+pnpm add @jarl-ui/react @jarl-ui/theme
+```
+
+```bash
+npm install @jarl-ui/react @jarl-ui/theme
+```
+
+```bash
+yarn add @jarl-ui/react @jarl-ui/theme
+```
+
+```bash
+bun add @jarl-ui/react @jarl-ui/theme
+```
+
+</PackageManagerTabs>
+
+`@jarl-ui/react` needs React 19.2 or later, and has no dependencies besides `react` and `react-dom`. Both
+packages are ES modules only, with no CommonJS build.
+
+Install the same version of both, and update them together: see
+[Versions](/docs/get-started/project-status#versions).
+
+## Load the theme
+
+Import the theme stylesheet once, at the root of your application:
+
+```css
+@import '@jarl-ui/theme/index.css';
+```
+
+Skip this step if you bring your own styles. If you use Tailwind CSS or other cascade layers, set the order
+of the layers: see [Using with other CSS](/docs/theme/integration).
+
+The theme uses light mode until you set `color-scheme`: see
+[Light and dark mode](/docs/theme#light-and-dark-mode).
+
+## Use a component
+
+Each component has its own entry point:
+
+```tsx
+import { Button } from '@jarl-ui/react/button';
+
+export const SaveButton = () => (
+  <Button data-color="blue" type="submit">
+    Save
+  </Button>
+);
+```
+
+`data-color` is for the theme. The component passes it to the `<button>` and does nothing else with it.
+
+There is a complete application with [Vite](https://github.com/Naimikan/jarl/tree/main/examples/vite) and
+another with [Next.js](https://github.com/Naimikan/jarl/tree/main/examples/next) in the repository.
+
+## Next steps
+
+- [Styling](/docs/get-started/styling): the theme, your own CSS, and what to use instead of a `variant` or an
+  `as` prop.
+- [Button](/docs/components/button), and the other components in the menu: their parts, examples and
+  accessibility notes.
+- [Work with AI](/docs/get-started/work-with-ai): a skill for coding agents, and these docs as Markdown.
+- [Project status](/docs/get-started/project-status): the browsers Jarl needs, bundle sizes and what is
+  tested.

@@ -408,7 +408,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 - In a modal dialog, Tab skips the controls of a web component with a closed shadow root, an image map's `<area>`, an `<object>` and a link with `xlink:href` when they are before or after every other control, not counting scroll areas. Put another control, such as a close button, on that side of them.
 - Nested dialogs work, but avoid them when you can: see [Nested dialogs](#nested-dialogs).
 - While a modal dialog is open, the page's scrollbar goes away and `<body>` takes its width as padding, unless `scrollbar-gutter: stable` keeps its room. An element of your page with `position: fixed` against the edge the scrollbar was on moves, unless it uses `--jarl-scrollbar-width`: see [Locking the page scroll](/docs/utilities/floating#locking-the-page-scroll). A `<body>` that is a scroll container of its own still scrolls: see the [limitations of `useFloating`](/docs/utilities/floating#known-limitations).
-- In browsers without the Popover API, the dialog is not hidden and has no top layer. See [Browser support](/docs/get-started/installation#browser-support).
+- In browsers without the Popover API, the dialog is not hidden and has no top layer. See [Browser support](/docs/get-started/project-status#browser-support).
 
 ## API reference
 

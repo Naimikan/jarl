@@ -343,7 +343,7 @@ The text has a contrast of at least 4.5:1 with its background, and the backgroun
 ## Known limitations
 
 - Touch screens do not show the message: see [Touch screens](#touch-screens).
-- It needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the message opens but not next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
+- It needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the message opens but not next to the trigger. See [Browser support](/docs/get-started/project-status#browser-support).
 - The description is left out when the message is the same text as the name, whatever its case. Jarl reads the name from `aria-labelledby`, `aria-label`, a `<label>`, the text and the `alt` of images, not as completely as a browser: text hidden with CSS counts, for example. When in doubt, the message is read twice rather than lost.
 - A screen reader gets the message as plain text, without its formatting.
 - The focus on one trigger and the pointer on another show two messages, and Escape closes one at a time.

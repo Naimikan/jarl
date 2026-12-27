@@ -1,18 +1,44 @@
+import { PackageManagerTabs } from '@/components/ui/PackageManagerTabs';
 import { JARL_VERSION } from '@/lib/version';
 
 # Project status
 
-What is published, what is tested, and when Jarl is not the right choice yet.
+What is published, the browsers it needs, what is tested, and when Jarl is not the right choice yet.
 
-## Release
+## Versions
 
 [`@jarl-ui/react`](https://www.npmjs.com/package/@jarl-ui/react) and
 [`@jarl-ui/theme`](https://www.npmjs.com/package/@jarl-ui/theme) are on npm. The current version is
 <code>{JARL_VERSION}</code>. This site is built from the `main` branch, so it can describe changes that are
 not released yet.
 
-Both packages are released together and always share a version number. Until 1.0, a minor version can
-include breaking changes; the [release notes](/docs/releases) say what changed.
+Both packages are released together and always share a version number. The theme styles the classes and
+`data-*` attributes the components render, so a theme from another version may not match them. When you update
+one, update the other too:
+
+<PackageManagerTabs>
+
+```bash
+pnpm add @jarl-ui/react@latest @jarl-ui/theme@latest
+```
+
+```bash
+npm install @jarl-ui/react@latest @jarl-ui/theme@latest
+```
+
+```bash
+yarn add @jarl-ui/react@latest @jarl-ui/theme@latest
+```
+
+```bash
+bun add @jarl-ui/react@latest @jarl-ui/theme@latest
+```
+
+</PackageManagerTabs>
+
+Until 1.0, a minor version can include breaking changes. The range your package manager saves (`^0.x.y`)
+only accepts patch versions while Jarl is in 0.x, so read [Releases](/docs/releases) before you move to a new
+minor version.
 
 ## Bundle size
 
@@ -34,9 +60,19 @@ Each component has its own entry point, and the root entry is tree-shakeable: CI
 
 ## Browser support
 
-Some components rely on newer platform features: see
-[Browser support](/docs/get-started/installation#browser-support) in Installation for the versions and
-what happens in older browsers.
+Jarl uses what the browser already does instead of rebuilding it in JavaScript. Most components work in
+any browser React 19 supports. Some rely on newer platform features:
+
+| Part | Relies on | Chrome and Edge | Firefox | Safari (macOS and iOS) |
+| --- | --- | --- | --- | --- |
+| [`useFloating`](/docs/utilities/floating) | Popover API | 114 | 125 | 17 |
+| [Dialog](/docs/components/dialog) | Popover API | 114 | 125 | 17 |
+| [Tooltip](/docs/components/tooltip) | CSS anchor positioning | 129 | 147 | 26 |
+| [`useAnchored`](/docs/utilities/anchored) | CSS anchor positioning | 129 | 147 | 26 |
+| `@jarl-ui/theme` | `light-dark()` | 123 | 120 | 17.5 |
+
+In an older browser, a floating element or a dialog is not hidden: it shows in the page where it is rendered. Without anchor positioning, an anchored element, a tooltip included, opens but is not placed next to its trigger. See
+[Theme](/docs/theme#browser-support) for what happens to the styles.
 
 ## Accessibility
 
@@ -76,7 +112,7 @@ Every pull request runs these checks in
 Jarl may not fit your project yet if:
 
 - You need React 18 or earlier: `@jarl-ui/react` needs React 19.2 or later.
-- You support browsers older than the ones in [Browser support](/docs/get-started/installation#browser-support).
+- You support browsers older than the ones in [Browser support](#browser-support).
 - You need a component Jarl does not have yet: [Accessibility](#accessibility) names every one there is.
 - You need a stable API today: until 1.0, minor versions can include breaking changes.
 

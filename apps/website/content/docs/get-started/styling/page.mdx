@@ -1,0 +1,94 @@
+# Styling
+
+Jarl components have no props for their appearance. You style their HTML with CSS: the official theme, your
+own stylesheet, or both.
+
+## What you can select
+
+Every component renders plain HTML with three things for your CSS:
+
+- **A class.** `jarl-button` on `Button`, and `jarl-<component>-<part>` on the parts of a larger component,
+  such as `jarl-dialog-title`. Your `className` is added after it.
+- **Its state.** What the browser already tells CSS stays native: `:hover`, `:focus-visible`, `:checked`. The
+  rest is a `data-*` attribute, such as `data-disabled`, `data-invalid` or `data-state="open"`.
+- **Your own attributes.** Any `data-*` attribute you pass reaches the element.
+
+A disabled button, for example, renders this:
+
+```html
+<button class="jarl-button" type="button" disabled data-disabled="true">Save</button>
+```
+
+The page of each component lists them all, under "Data attributes".
+
+## With the theme
+
+`@jarl-ui/theme` styles those classes and states, and adds variants you choose with `data-*` attributes:
+
+```tsx
+<Button data-color="blue">Save</Button>
+<Button data-variant="outline">Cancel</Button>
+```
+
+For Button, `buttonTheme` writes the same attributes with types and autocomplete:
+
+```tsx
+import { Button } from '@jarl-ui/react/button';
+import { buttonTheme } from '@jarl-ui/theme';
+
+<Button {...buttonTheme({ color: 'blue' })}>Save</Button>
+```
+
+To adjust the theme, set its CSS variables:
+
+```css
+.jarl-button {
+  --jarl-button-radius: 999px;
+}
+```
+
+The theme lives in the `jarl` cascade layer, so any CSS of yours that is not in a layer wins over it, with no
+extra specificity. See [Theme](/docs/theme) for the colors and the dark mode, and
+[Using with other CSS](/docs/theme/integration) for Tailwind CSS and other layers.
+
+## With your own CSS
+
+Nothing in `@jarl-ui/react` needs the theme. Leave it out and style the same classes and attributes:
+
+```css
+.jarl-button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: white;
+  background: rebeccapurple;
+  border: 0;
+
+  &:focus-visible {
+    outline: 2px solid rebeccapurple;
+    outline-offset: 2px;
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
+
+  &[data-size='large'] {
+    padding: 0.75rem 1.5rem;
+  }
+}
+```
+
+`data-size` is not part of Jarl: it is a variant this stylesheet makes up, and `<Button data-size="large">` uses
+it. Without the theme, the contrast and the focus ring are yours to check.
+
+## What the components leave out
+
+The components handle behavior, state and accessibility, and do not change the element they render. If you
+come from a library with these props, this is what to use:
+
+| Instead of | Use |
+| --- | --- |
+| `variant`, `color` or `size` props | The theme's `data-*` attributes, set with a helper such as `buttonTheme({ variant: 'outline' })`, or your own CSS. See [Theming](/docs/components/button#theming). |
+| An `as` prop | A `render` prop on the parts that can render another element: `<DialogTrigger render={<Button />}>`. See [Render another element](/docs/components/dialog#render-another-element). |
+| A button that renders a link | An `<a>`, or your router's link, with the `jarl-button` class. See [Link with button styles](/docs/components/button#link-with-button-styles). |
+| A button on another element | `useButton({ nativeButton: false })` on that element. See [Custom element](/docs/components/button#custom-element). |

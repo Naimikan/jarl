@@ -26,7 +26,7 @@ export const GET = () => {
     `Two npm packages, released together with the same version number (${JARL_VERSION}): \`@jarl-ui/react\`, the components and hooks, and \`@jarl-ui/theme\`, the optional styles in plain CSS.`,
     [
       "- Import each component from its own entry point: `import { Button } from '@jarl-ui/react/button'`.",
-      '- No component has props for its appearance (`variant`, `color`, `size`) or an `as` prop. The Installation page says what to use instead.',
+      '- No component has props for its appearance (`variant`, `color`, `size`) or an `as` prop. The Styling page says what to use instead.',
       '- These docs are built from the `main` branch, so they can describe changes that are not released yet. The Releases page lists what each version has.',
       '- The API tables of each page list every prop Jarl adds to the native element.',
     ].join('\n'),

@@ -41,7 +41,7 @@ To use the official theme, load its stylesheet once, at the root of your applica
 ```
 
 Some components rely on newer browser features, such as the Popover API: see
-[Browser support](https://naimikan.github.io/jarl/docs/get-started/installation/#browser-support).
+[Browser support](https://naimikan.github.io/jarl/docs/get-started/project-status/#browser-support).
 
 ## Documentation
 
