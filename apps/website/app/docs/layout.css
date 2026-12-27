@@ -16,19 +16,20 @@
   padding-inline: 1.5rem;
   margin-inline: auto;
   isolation: isolate;
+}
 
-  /* The background of the sidebar, up to the edge of the window. Not on the sidebar, which scrolls and
-     would clip it. What overflows on the start side never makes the page scroll. */
-  &::before {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: -100vw;
-    z-index: -1;
-    width: calc(100vw + 1.5rem + var(--docs-sidebar-width));
-    content: "";
-    background-color: var(--site-bg-subtle);
-    border-inline-end: 1px solid var(--site-border-subtle);
-  }
+/* The background of the sidebar, up to the edge of the window. An element of its own: the sidebar scrolls
+   and would clip it, and under a pseudo-element axe skips the contrast of the whole page. What overflows
+   on the start side never makes the page scroll. */
+.docs-layout__sidebar-background {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -100vw;
+  z-index: -1;
+  /* 1px more, so the sidebar does not cover the border. */
+  width: calc(100vw + 1.5rem + var(--docs-sidebar-width) + 1px);
+  background-color: var(--site-bg-subtle);
+  border-inline-end: 1px solid var(--site-border-subtle);
 }
 
 .docs-layout > .sidebar {
@@ -75,10 +76,10 @@
       "main"
       "footer";
     grid-template-columns: minmax(0, 1fr);
+  }
 
-    &::before {
-      content: none;
-    }
+  .docs-layout__sidebar-background {
+    display: none;
   }
 }
 

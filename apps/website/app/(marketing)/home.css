@@ -5,7 +5,7 @@
   column-gap: 4rem;
   align-content: start;
   width: 100%;
-  /* As wide as the header, so the title starts under the logo. */
+  /* As wide as the header, so both start at the same place. */
   max-width: 90rem;
   padding: 5rem 1.5rem 4rem;
   margin-inline: auto;

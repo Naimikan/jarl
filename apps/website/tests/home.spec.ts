@@ -13,8 +13,8 @@ test('the install command is copied in one line, and says so', async ({ context,
   );
 });
 
-for (const width of [375, 1280, 1920]) {
-  test(`the title starts under the logo at ${width}px`, async ({ page }) => {
+for (const width of [375, 800, 1280, 1920]) {
+  test(`the title lines up with the content of the header at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openPage(page, '');
 
