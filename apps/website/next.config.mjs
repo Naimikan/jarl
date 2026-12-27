@@ -5,6 +5,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { remarkMdxToc } from 'remark-mdx-toc';
 
+import rehypeCopyLabels from './bin/rehype-copy-labels.mjs';
 import rehypePageActions from './bin/rehype-page-actions.mjs';
 import rehypeTableLayout from './bin/rehype-table-layout.mjs';
 import remarkCallouts from './bin/remark-callouts.mjs';
@@ -45,6 +46,8 @@ const withMdx = createMdx({
         rehypePrettyCode,
         { theme: { dark: 'github-dark-default', light: 'github-light-high-contrast' } },
       ],
+      // After rehype-pretty-code, which replaces the properties of each <pre>.
+      rehypeCopyLabels,
     ],
   },
 });

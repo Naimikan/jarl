@@ -188,12 +188,15 @@ export const ColorExplorer = () => {
             <p className="color-detail__label">CSS variable</p>
             <div className="color-detail__token">
               <code>{`var(${shade.cssVariable})`}</code>
-              <CopyButton getText={() => `var(${shade.cssVariable})`} />
+              <CopyButton getText={() => `var(${shade.cssVariable})`} label="Copy CSS variable" />
             </div>
             <p className="color-detail__label">JavaScript</p>
             <div className="color-detail__token">
               <code>{`palette.${palette.name}[${shade.step}]`}</code>
-              <CopyButton getText={() => `palette.${palette.name}[${shade.step}]`} />
+              <CopyButton
+                getText={() => `palette.${palette.name}[${shade.step}]`}
+                label="Copy JavaScript token"
+              />
             </div>
           </div>
         </div>

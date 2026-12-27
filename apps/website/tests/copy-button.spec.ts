@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { openPage } from './pages';
+import { openPage, PAGES, pageName } from './pages';
 
 const FAILED = "Couldn't copy";
 const INSTALLATION = 'docs/get-started/installation/';
@@ -67,6 +67,36 @@ test('a second copy in a row is announced again', async ({ context, page }) => {
     .toEqual(['Copied to clipboard', 'Copied to clipboard']);
 });
 
+for (const path of PAGES) {
+  test(`${pageName(path)} names each copy button differently`, async ({ page }) => {
+    await openPage(page, path);
+    const names = await page
+      .locator('.copy-button')
+      .filter({ visible: true })
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
+
+    expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+    expect(names, 'a button with no label of its own').not.toContain('Copy code');
+  });
+}
+
+test('a copy button is named after its section', async ({ page }) => {
+  await openPage(page, INSTALLATION);
+  // The heading also has a hidden link, which is not part of the name.
+  await expect(
+    page.getByRole('button', { exact: true, name: 'Copy code: Load the theme' }),
+  ).toBeVisible();
+  // Two blocks in the same section.
+  await expect(
+    page.getByRole('button', { exact: true, name: 'Copy code: Install the packages, 2 of 2' }),
+  ).toBeVisible();
+
+  await openPage(page, 'docs/components/tooltip/');
+  await expect(
+    page.getByRole('button', { exact: true, name: 'Copy code: Icon button' }),
+  ).toBeVisible();
+});
+
 for (const [place, path, selector] of [
   ['the install command', '', '.install-command'],
   ['the package managers', INSTALLATION, '.example__toolbar'],
@@ -93,7 +123,7 @@ test.describe('on a touch screen', () => {
     await openPage(page, INSTALLATION);
     const toolbar = page.locator('.example__toolbar').first();
     const tabs = await toolbar.getByRole('tablist').boundingBox();
-    const button = await toolbar.getByRole('button', { name: 'Copy code' }).boundingBox();
+    const button = await toolbar.getByRole('button', { name: /^Copy code/ }).boundingBox();
 
     expect(button?.width).toBe(44);
     expect(button?.y).toBeLessThan((tabs?.y ?? 0) + (tabs?.height ?? 0) / 2);

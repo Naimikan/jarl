@@ -14,6 +14,8 @@ import './Example.css';
 export interface ExampleProps {
   /** The fenced code block shown in the Code tab. */
   children: ReactNode;
+  /** The name of the copy button. `bin/rehype-copy-labels.mjs` passes it, from the heading above. */
+  copyLabel?: string;
   /** What the code renders, shown in the Preview tab. */
   preview: ReactNode;
 }
@@ -24,7 +26,7 @@ type Tab = (typeof TABS)[number];
 const LABELS: Record<Tab, string> = { preview: 'Preview', code: 'Code' };
 
 /** Both panels stay mounted, so the state of the preview survives a tab switch. */
-export const Example = ({ children, preview }: ExampleProps) => {
+export const Example = ({ children, copyLabel, preview }: ExampleProps) => {
   const [selected, setSelected] = useState<Tab>('preview');
   const id = useId();
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
@@ -69,7 +71,10 @@ export const Example = ({ children, preview }: ExampleProps) => {
             </Button>
           ))}
         </div>
-        <CopyButton getText={() => codeRef.current?.querySelector('pre')?.textContent ?? ''} />
+        <CopyButton
+          getText={() => codeRef.current?.querySelector('pre')?.textContent ?? ''}
+          label={copyLabel}
+        />
       </div>
 
       <div
