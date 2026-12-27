@@ -579,6 +579,7 @@ These values are for the theme's default colors: check the contrast again when y
 | 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
 | 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. Invalid needs your error text. |
 | Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. |
+| Print | The fill and the mark are printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The short transitions of the box and the mark are removed with `prefers-reduced-motion: reduce`. |
 
 The hover preview of the mark is a hint, not a state: it only appears where the primary pointer can hover, never on a checked, indeterminate or disabled checkbox. Contrast depends on what is behind the checkbox: the numbers hold on `--jarl-color-surface` (white in light mode, black in dark mode) and on `--jarl-color-surface-floating`, the background of a dialog.

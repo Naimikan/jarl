@@ -13,6 +13,9 @@
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    /* Without backgrounds, as browsers print by default, checked and unchecked look the same on paper. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 
     background-color: var(--jarl-checkbox-bg);
     border-color: var(--jarl-checkbox-border-color);
