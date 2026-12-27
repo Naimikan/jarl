@@ -334,7 +334,7 @@ When a scroll container clips the trigger, the element is hidden, with `visibili
 
 ## Known limitations
 
-- The browser needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the element opens but is not placed next to the trigger. See [Browser support](/docs/get-started/installation#browser-support).
+- The browser needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the element opens but is not placed next to the trigger. See [Browser support](/docs/get-started/project-status#browser-support).
 - Firefox puts the element in the wrong place, often out of the screen, when its direction is not the page's, such as inside a `dir="rtl"` section of a left-to-right page. It is a [bug in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601) that affects every `placement`.
 - In Firefox, `Tab` does not scroll the page to a control of the element that is out of the window. A `max-height` and `overflow: auto` keep the controls within reach while the trigger is in view.
 - While the page or a container scrolls, the browser keeps the side it chose, even if the element no longer fits there; it picks again when the layout changes. This is how CSS anchor positioning works.

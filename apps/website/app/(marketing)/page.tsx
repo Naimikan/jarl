@@ -61,7 +61,7 @@ export default function IndexPage() {
           Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
         </p>
         <div className="home__actions">
-          <Link className="jarl-button" data-color="blue" href="/docs/get-started/installation">
+          <Link className="jarl-button" data-color="blue" href="/docs/get-started/quick-start">
             Get started
             <IconArrowRight aria-hidden size={16} />
           </Link>
@@ -102,8 +102,8 @@ export default function IndexPage() {
         <div>
           <h2>Documentation</h2>
           <p>
-            Installation, theming and a page for each component, with examples you can copy. Start
-            with <Link href="/docs/get-started/installation">Installation</Link>.
+            Setup, styling and a page for each component, with examples you can copy. Start with{' '}
+            <Link href="/docs/get-started/quick-start">Quick start</Link>.
           </p>
         </div>
       </section>

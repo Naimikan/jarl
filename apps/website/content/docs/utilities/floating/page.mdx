@@ -327,7 +327,7 @@ Focus that a `closeOnFocusOut` function lets move into another library's content
 - The element is not placed next to its trigger: that is the job of [`useAnchored`](/docs/utilities/anchored).
 - With `closeOnFocusOut`, an element opened from inside another one but rendered outside it in the DOM, through a portal, closes the outer one when focus moves into it: for the browser, focus has left the outer element. A function in `closeOnFocusOut` can turn that move down.
 - A floating element rendered inside another library's popover or dialog can close with it on Escape: a library that closes its layer on Escape before Jarl sees the key (Radix listens in the capture phase) closes its own layer first, and the floating element goes with it.
-- In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/installation#browser-support).
+- In browsers without the Popover API, the element is not hidden: it shows in the page where it is rendered. See [Browser support](/docs/get-started/project-status#browser-support).
 
 ## API reference
 

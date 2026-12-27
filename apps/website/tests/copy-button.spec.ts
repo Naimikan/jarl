@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { openPage, PAGES, pageName } from './pages';
 
 const FAILED = "Couldn't copy";
-const INSTALLATION = 'docs/get-started/installation/';
+const QUICK_START = 'docs/get-started/quick-start/';
 
 const rejectCopies = (page: Page) =>
   page.addInitScript(() => {
@@ -81,14 +81,16 @@ for (const path of PAGES) {
 }
 
 test('a copy button is named after its section', async ({ page }) => {
-  await openPage(page, INSTALLATION);
+  await openPage(page, QUICK_START);
   // The heading also has a hidden link, which is not part of the name.
   await expect(
     page.getByRole('button', { exact: true, name: 'Copy code: Load the theme' }),
   ).toBeVisible();
-  // Two blocks in the same section.
+
+  // Several blocks in the same section.
+  await openPage(page, 'docs/get-started/styling/');
   await expect(
-    page.getByRole('button', { exact: true, name: 'Copy code: Install the packages, 2 of 2' }),
+    page.getByRole('button', { exact: true, name: 'Copy code: With the theme, 2 of 3' }),
   ).toBeVisible();
 
   await openPage(page, 'docs/components/tooltip/');
@@ -99,7 +101,7 @@ test('a copy button is named after its section', async ({ page }) => {
 
 for (const [place, path, selector] of [
   ['the install command', '', '.install-command'],
-  ['the package managers', INSTALLATION, '.example__toolbar'],
+  ['the package managers', QUICK_START, '.example__toolbar'],
   ['a color token', 'docs/theme/', '.color-detail__token'],
 ] as const) {
   test(`a failed copy next to ${place} fits in 320px`, async ({ page }) => {
@@ -120,7 +122,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { height: 800, width: 320 } });
 
   test('the copy button is in the line of the package managers', async ({ page }) => {
-    await openPage(page, INSTALLATION);
+    await openPage(page, QUICK_START);
     const toolbar = page.locator('.example__toolbar').first();
     const tabs = await toolbar.getByRole('tablist').boundingBox();
     const button = await toolbar.getByRole('button', { name: /^Copy code/ }).boundingBox();
