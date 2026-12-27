@@ -2,4 +2,4 @@
 '@jarl-ui/react': patch
 ---
 
-Link the browser support table from its new page in the README.
+Update the link of the README to the browser support table, which is now in the Project status page.

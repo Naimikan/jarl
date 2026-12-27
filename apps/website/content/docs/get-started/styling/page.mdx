@@ -5,13 +5,16 @@ own stylesheet, or both.
 
 ## What you can select
 
-Every component renders plain HTML with three things for your CSS:
+The components render plain HTML with three things for your CSS:
 
-- **A class.** `jarl-button` on `Button`, and `jarl-<component>-<part>` on the parts of a larger component,
-  such as `jarl-dialog-title`. Your `className` is added after it.
-- **Its state.** What the browser already tells CSS stays native: `:hover`, `:focus-visible`, `:checked`. The
-  rest is a `data-*` attribute, such as `data-disabled`, `data-invalid` or `data-state="open"`.
-- **Your own attributes.** Any `data-*` attribute you pass reaches the element.
+- **Classes.** `jarl-button` on `Button`, and one on most parts of a larger component, such as `jarl-dialog` and
+  `jarl-dialog-title`. Your `className` is added after it. The triggers of Dialog and Tooltip have no class:
+  render a `Button` with them, or pass your own.
+- **Their state.** What the browser already tells CSS stays native: `:hover`, `:focus-visible`, `:checked`. The
+  rest is a `data-*` attribute, such as `data-invalid` or `data-state="open"`. A disabled component has
+  `data-disabled`, also when it can still take the focus. Inside a `<fieldset disabled>` it does not, so select
+  `:disabled` too.
+- **Your own attributes.** Any other `data-*` attribute you pass reaches the element.
 
 A disabled button, for example, renders this:
 
@@ -19,7 +22,7 @@ A disabled button, for example, renders this:
 <button class="jarl-button" type="button" disabled data-disabled="true">Save</button>
 ```
 
-The page of each component lists them all, under "Data attributes".
+The page of each component lists its classes and attributes: see [those of Button](/docs/components/button#data-attributes).
 
 ## With the theme
 
@@ -30,7 +33,8 @@ The page of each component lists them all, under "Data attributes".
 <Button data-variant="outline">Cancel</Button>
 ```
 
-For Button, `buttonTheme` writes the same attributes with types and autocomplete:
+The theme's helpers write the same attributes with types and autocomplete: `buttonTheme`, `dialogTheme` and
+`tooltipTheme`.
 
 ```tsx
 import { Button } from '@jarl-ui/react/button';
@@ -68,7 +72,7 @@ Nothing in `@jarl-ui/react` needs the theme. Leave it out and style the same cla
     outline-offset: 2px;
   }
 
-  &[data-disabled] {
+  &:is(:disabled, [data-disabled]) {
     opacity: 0.5;
   }
 
@@ -83,8 +87,8 @@ it. Without the theme, the contrast and the focus ring are yours to check.
 
 ## What the components leave out
 
-The components handle behavior, state and accessibility, and do not change the element they render. If you
-come from a library with these props, this is what to use:
+The components handle behavior, state and accessibility. If you come from a library with these props, this is
+what to use:
 
 | Instead of | Use |
 | --- | --- |

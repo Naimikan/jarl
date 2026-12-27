@@ -10,6 +10,7 @@ for (const [from, to, heading] of [
     'styling/#what-the-components-leave-out',
     'What the components leave out',
   ],
+  ['#use-the-docs-with-an-ai-agent', 'work-with-ai/', 'Work with AI'],
   ['#load-the-theme', 'quick-start/#load-the-theme', 'Load the theme'],
   ['', 'quick-start/', 'Quick start'],
 ] as const) {

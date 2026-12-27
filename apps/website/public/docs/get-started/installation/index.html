@@ -7,12 +7,13 @@
     <title>Quick start | Jarl</title>
     <link href="https://naimikan.github.io/jarl/docs/get-started/quick-start/" rel="canonical" />
     <script>
-      const pages = {
-        '#browser-support': '../project-status/',
-        '#what-the-components-leave-out': '../styling/',
+      const sections = {
+        '#browser-support': '../project-status/#browser-support',
+        '#use-the-docs-with-an-ai-agent': '../work-with-ai/',
+        '#what-the-components-leave-out': '../styling/#what-the-components-leave-out',
       };
 
-      location.replace((pages[location.hash] ?? '../quick-start/') + location.hash);
+      location.replace(sections[location.hash] ?? `../quick-start/${location.hash}`);
     </script>
     <noscript><meta content="0; url=../quick-start/" http-equiv="refresh" /></noscript>
   </head>
