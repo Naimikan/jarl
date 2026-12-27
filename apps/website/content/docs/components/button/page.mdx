@@ -52,8 +52,6 @@ The behavior also exists on its own as the `useButton` hook, for elements that a
 
 ## Examples
 
-The previews on this page use a small wrapper of this website that adds `color` and `variant` props (see [Theming](#theming)). The code samples show the plain Jarl API, so you can copy them as they are.
-
 ### Basic usage
 
 Pass the label as children and handle the action with `onClick`. The text of the button is also its accessible name, so describe the action ("Save changes") rather than the element ("Click here").
@@ -101,7 +99,7 @@ Unlike a plain `<button>`, `type` defaults to `"button"`, so a `Button` inside a
 
 The button also gets `data-disabled`, which the theme uses to give it text with less contrast on a muted fill: gray, or the same shades of its own color with `data-color`. Style it as well as `:disabled`: a focusable disabled button only has the attribute.
 
-In a `<fieldset disabled>`, the browser disables the button and React does not see it, so there is no `data-disabled`. The theme styles `:disabled` too, and the button looks disabled. A non-native button is not a form control: a fieldset does not disable it.
+In a `<fieldset disabled>`, the button is disabled by the browser and has no `data-disabled`: `:disabled` covers that case. A non-native button is not a form control: a fieldset does not disable it.
 
 A disabled `ghost` button has no fill or border to lose, so only its text, with less contrast, tells it apart. When that matters, use `outline` or `solid`, or keep it [focusable](#disabled-but-focusable) next to a hint that says why it is unavailable.
 
@@ -216,7 +214,7 @@ The theme does not style `aria-pressed`, so show the state visually yourself. Th
 
 ### Link with button styles
 
-`Button` always renders a `<button>`, and there is no `as` prop to change that: a link that navigates is not a button. Screen readers announce it as a link, it opens in a new tab with a middle click and the browser shows its URL. To make a link look like a button, give it the same class and data attributes.
+To go to another page, use a link: screen readers announce it as one, it opens in a new tab with a middle click and the browser shows its URL. To make it look like a button, give it the same class and data attributes.
 
 <Example preview={<a className="jarl-button" data-color="blue" href="#theming">Go to Theming</a>}>
 
@@ -260,7 +258,7 @@ const ClickableCard = ({ children, disabled, onClick }) => {
 
 ## Theming
 
-`Button` has no `color`, `variant` or `size` props: design decisions belong to the theme, not to the component. `@jarl-ui/theme` styles the button through the `jarl-button` class and two `data-*` attributes. With neither attribute you get the neutral button.
+With `@jarl-ui/theme`, two `data-*` attributes choose the look of the button. With neither, you get the neutral button.
 
 | Attribute | Values | Default |
 | --- | --- | --- |
@@ -342,7 +340,7 @@ import { buttonTheme } from '@jarl-ui/theme';
 <Button {...buttonTheme({ color: 'blue', variant: 'outline' })}>Save</Button>
 ```
 
-The usual pattern is a wrapper in your design system that exposes the options as props. This is the one used on this page:
+To use the options as props across your application, wrap the button once:
 
 ```tsx
 import { type ButtonProps, Button as JarlButton } from '@jarl-ui/react/button';
@@ -353,7 +351,7 @@ export const Button = ({ color, variant, ...props }: ButtonProps & ButtonThemePr
 );
 ```
 
-Because the contract is only a class and attributes, the same options work on a link or on any element with the `jarl-button` class.
+The same options work on a link, or on any element with the `jarl-button` class.
 
 ### Customizing the theme
 
@@ -381,11 +379,11 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without
 
 ### Your own styles
 
-Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the `jarl-button` class, `[data-disabled]` and `:disabled`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
+To write all the CSS yourself, leave out `@jarl-ui/theme` and style the `jarl-button` class, `[data-disabled]` and `:disabled`, `[data-active]`, `:focus-visible` and any `data-*` attributes you decide to pass. See [Data attributes](#data-attributes).
 
 ## Accessibility
 
-`Button` follows the [WAI-ARIA Authoring Practices Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The component is covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Button` follows the [WAI-ARIA Authoring Practices Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA.
 
 ### Keyboard interactions
 
@@ -397,7 +395,7 @@ Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and styl
 
 Native buttons get this from the browser. With `useButton({ nativeButton: false })` the hook reproduces it, and sets `data-active` while the key is held so you can show the pressed state. As on a native button, Space does not scroll the page while a focusable button is disabled.
 
-In Safari on macOS, `Tab` skips native buttons and links by default. It stops at text fields, pop-up menus and elements with an explicit `tabindex="0"`, such as the ones from `useButton({ nativeButton: false })`. This is a preference of the user, so `Button` does not override it. `Option`+`Tab` goes through every item, and "Press Tab to highlight each item on a webpage", in Safari's Advanced settings, swaps the two. When one of them skips a button, try the other before looking for a bug.
+In Safari on macOS, `Tab` skips native buttons and links by default. It stops at text fields, pop-up menus and elements with an explicit `tabindex="0"`, such as the ones from `useButton({ nativeButton: false })`. `Option`+`Tab` goes through every item, and "Press Tab to highlight each item on a webpage", in Safari's Advanced settings, swaps the two. When one of them skips a button, try the other.
 
 ### Roles and attributes
 
@@ -408,16 +406,16 @@ In Safari on macOS, `Tab` skips native buttons and links by default. It stops at
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` instead, and the button stays reachable. |
 | Accessible name | Your responsibility: visible text, `aria-label` or `aria-labelledby`. |
 | Toggle state | Pass `aria-pressed`. See [Toggle button](#toggle-button). |
-| Menu button | Pass `aria-haspopup` and `aria-expanded` yourself until Jarl ships a menu component. |
+| Menu button | Pass `aria-haspopup` and `aria-expanded`. The roles, the keys and the focus of the menu are yours too. |
 
 ### Visual accessibility
 
-Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
+These values are for the theme's default colors: check the contrast again when you change them.
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. WCAG exempts disabled controls, but the theme keeps their text legible: a disabled button takes its own colors, with less contrast, instead of being faded with opacity: `--jarl-color-text-disabled` without a color, and the same shades of its own color with `data-color`. |
-| 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. |
+| 1.4.3 Contrast (Minimum) | Text is at least 4.5:1 in every color, variant and state, in light and dark mode, disabled included. |
+| 1.4.11 Non-text Contrast | Outline and neutral borders and the focus ring are at least 3:1 against the page. The border of a disabled button is lighter: WCAG exempts disabled controls. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, 4px away from the button, at least 3:1 against the page. |
 | 1.4.10 Reflow | A long text wraps instead of running out of a 320px screen. A single word wider than the screen does not, and a flex row of buttons has to wrap (see [Theming](#theming)). |
 | 2.5.8 Target Size (Minimum), 2.5.5 Target Size (Enhanced) | At least `1.5rem` (24 CSS pixels at the default font size). When the primary pointer is touch (`pointer: coarse`), at least `2.75rem` (44 pixels, level AAA). Both grow with the browser's font size and never drop below 24 and 44 pixels. |
@@ -435,10 +433,10 @@ Contrast depends on what is behind the button: the numbers hold on `--jarl-color
 
 ## Known limitations
 
-- `nativeButton` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders a button that cannot be focused, and `false` on a `<button>` adds a redundant `role` and handlers. There is no development-only warning yet.
+- `nativeButton` is not checked at runtime. If it does not match the element you render, nothing warns you: `true` on a `<div>` renders a button that cannot be focused, and `false` on a `<button>` adds a redundant `role` and handlers.
 - Variants and colors need a stylesheet: `data-variant` and `data-color` do nothing without `@jarl-ui/theme` or CSS of your own.
 - With `@jarl-ui/theme`, a single word wider than the screen does not break. Set `overflow-wrap: anywhere` on a button that may get one.
-- There is no loading prop. Compose it with `disabled`, `focusable` and `aria-labelledby` as shown in [Loading state](#loading-state).
+- There is no loading prop: combine `disabled`, `focusable` and `aria-labelledby` as shown in [Loading state](#loading-state).
 
 ## API reference
 
@@ -476,7 +474,7 @@ Returned props:
 
 ### Data attributes
 
-`@jarl-ui/react/button` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
+The classes, attributes and states you can select in your CSS:
 
 | Selector | When |
 | --- | --- |

@@ -55,15 +55,22 @@ Each component has its own entry point:
 
 ```tsx
 import { Button } from '@jarl-ui/react/button';
+import { Checkbox } from '@jarl-ui/react/checkbox';
+import { Input } from '@jarl-ui/react/input';
 
-export const SaveButton = () => (
-  <Button data-color="blue" type="submit">
-    Save
-  </Button>
+export const SignUpForm = () => (
+  <form>
+    <label htmlFor="email">Email</label>
+    <Input autoComplete="email" id="email" name="email" required type="email" />
+    <Checkbox name="updates">Send me product updates</Checkbox>
+    <Button data-color="blue" type="submit">
+      Sign up
+    </Button>
+  </form>
 );
 ```
 
-`data-color` is for the theme. The component passes it to the `<button>` and does nothing else with it.
+`data-color` picks one of the theme's colors. If you do not use the theme, leave it out or style it in your own CSS.
 
 The repository has two complete applications: the
 [Vite example](https://github.com/Naimikan/jarl/tree/main/examples/vite) and the
@@ -71,10 +78,8 @@ The repository has two complete applications: the
 
 ## Next steps
 
-- [Styling](/docs/get-started/styling): the theme, your own CSS, and what to use instead of a `variant` or an
-  `as` prop.
-- [Button](/docs/components/button), and the other components in the menu: their parts, examples and
-  accessibility notes.
+- [Styling](/docs/get-started/styling): use the theme, adjust it or write your own CSS.
+- The page of each component, in the menu: its parts, examples and accessibility notes.
 - [Work with AI](/docs/get-started/work-with-ai): a skill for coding agents, and these docs as Markdown.
-- [Project status](/docs/get-started/project-status): the browsers Jarl needs, bundle sizes and what is
-  tested.
+- [Project status](/docs/get-started/project-status): browser support, bundle sizes and accessibility
+  testing.

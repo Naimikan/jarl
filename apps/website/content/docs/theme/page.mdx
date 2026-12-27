@@ -38,7 +38,7 @@ palette.blue[500]; // '#3260ff'
 
 Nine palettes of eleven shades each, from 50 (lightest) to 950 (darkest), plus `white` and `black`, the page backgrounds of the light and dark modes.
 
-The palette is built from one color, `blue-500` (`#3260ff`, indigo). Each shade has the same contrast against `white` in all nine palettes, so a shade plays the same role whatever the color, and `green-500` can replace `blue-500` without losing contrast:
+Each shade has the same contrast against `white` in all nine palettes, so you can replace `blue-500` with `green-500` without losing contrast:
 
 | Shade | Contrast with `white` | Contrast with `black` | Use in light mode | Use in dark mode |
 | --- | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ Every token at a glance. On this site, select a shade to open it in the explorer
 
 ## Using the tokens
 
-Every color of the palette is a CSS variable named `--jarl-palette-<palette>-<shade>`, or `--jarl-palette-white` and `--jarl-palette-black`. The components do not read the palette directly: they read semantic colors such as `--jarl-color-text` and `--jarl-color-surface`, named by what the color is for. [Color tokens](/docs/theme/tokens) lists them and shows which level to change.
+Every color of the palette is a CSS variable named `--jarl-palette-<palette>-<shade>`, or `--jarl-palette-white` and `--jarl-palette-black`. For text, surfaces and borders, use the semantic colors, such as `--jarl-color-text` and `--jarl-color-surface`: they are named by what the color is for and have a value for each mode. [Color tokens](/docs/theme/tokens) lists them.
 
 ```css
 .notice {
@@ -78,7 +78,7 @@ Every color of the palette is a CSS variable named `--jarl-palette-<palette>-<sh
 
 ## Light and dark mode
 
-The semantic colors choose their values with `light-dark()`, which follows the page's `color-scheme`. The theme does not set it, so your application decides. To follow the operating system:
+The semantic colors choose their values with `light-dark()`, which follows the page's `color-scheme`. Set it in your application. To follow the operating system:
 
 ```css
 :root {
@@ -98,11 +98,11 @@ To let users pick a mode, set `color-scheme` to `light` or `dark` from your own 
 }
 ```
 
-Without any `color-scheme`, the browser uses light mode. The theme's contrast checks assume the page background is `white` in light mode and `black` in dark mode, and also cover the background of a dialog (`--jarl-color-surface-floating`).
+Without any `color-scheme`, the browser uses light mode. The text, the control borders and the focus ring of the components have enough contrast on a `white` page in light mode, on a `black` one in dark mode, and on the background of a dialog (`--jarl-color-surface-floating`). On any other background, check the contrast.
 
 ## Browser support
 
-The theme is plain CSS, shipped as written: no build step adds prefixes or fallbacks. It uses native CSS nesting, cascade layers, `color-mix()` and `light-dark()`; the last of them reached every major browser in May 2024:
+The theme is plain CSS and has no fallbacks for older browsers. It uses native CSS nesting, cascade layers, `color-mix()` and `light-dark()`; the last of them reached every major browser in May 2024:
 
 | Browser | Version |
 | --- | --- |
@@ -110,7 +110,7 @@ The theme is plain CSS, shipped as written: no build step adds prefixes or fallb
 | Firefox | 120 |
 | Safari (macOS and iOS) | 17.5 |
 
-In older browsers the component styles break, fully or in part. The components themselves still work: they do not depend on the theme.
+In older browsers the component styles break, fully or in part. The behavior of the components does not depend on the theme.
 
 ## Overriding the theme
 

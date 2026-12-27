@@ -13,7 +13,7 @@ import './SelectAllExample.css';
 
 Lets the user turn an option on or off, or pick several options from a list. `Checkbox` is headless: it renders a native `<input type="checkbox">`, inside a `<label>` when you give it one, and ships no styles.
 
-It adds what the native input lacks: a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl-ui/theme` or from your own CSS.
+On top of the native input, it has a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl-ui/theme` or from your own CSS.
 
 Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, a switch is the usual control. For one choice among several, use radio buttons.
 
@@ -51,7 +51,7 @@ Or only the tokens and the Checkbox styles, if every component you use has its o
 </label>
 ```
 
-`ref`, `className` and every other prop always go to the `<input>`, with or without a label: the input is the checkbox. Your `className` is appended after `jarl-checkbox`.
+`ref`, `className` and every other prop always go to the `<input>`, with or without a label. Your `className` is appended after `jarl-checkbox`.
 
 Without children, only the input is rendered. Use it when the label lives elsewhere: a `<label htmlFor>`, an `aria-label`, or a [card](#checkbox-card).
 
@@ -239,7 +239,7 @@ The tri-state checkbox in the WAI-ARIA Authoring Practices can also go back to t
 
 </Example>
 
-The input gets `data-disabled`, and the theme grays out the box and the label text. A checkbox in a `<fieldset disabled>` looks the same through `:disabled`: the browser disables it and React does not see it, so it has no `data-disabled`.
+The input gets `data-disabled`, and the theme grays out the box and the label text. In a `<fieldset disabled>`, the checkbox is disabled by the browser and has no `data-disabled`: `:disabled` covers that case, and the theme shows it the same way.
 
 ### Disabled but focusable
 
@@ -456,7 +456,7 @@ A non-native checkbox does not take part in forms: it sends no value and ignores
 
 ## Theming
 
-`Checkbox` has no `color`, `size` or label `position` props: design decisions belong to the theme. `@jarl-ui/theme` styles the box through the `jarl-checkbox` class and these states:
+`@jarl-ui/theme` styles the box through the `jarl-checkbox` class and these states:
 
 | State | Native input | Other elements (`useCheckbox`) |
 | --- | --- | --- |
@@ -465,9 +465,9 @@ A non-native checkbox does not take part in forms: it sends no value and ignores
 | Disabled | `[data-disabled]`, or `:disabled` in a `<fieldset disabled>` | `[data-disabled]` |
 | Invalid | `[data-invalid]` | `[data-invalid]` |
 
-A native input has no `data-state`: the browser already knows its state, including after `form.reset()`, which a copy in a `data-*` attribute would miss. Style `:checked` and `:indeterminate`, or `:has(.jarl-checkbox:checked)` on a container.
+To style a container from the state of a native checkbox, use `:has(.jarl-checkbox:checked)`.
 
-The mixed state is the exception: it has no HTML attribute, so `:indeterminate` only matches once the page is hydrated. `Checkbox` also renders `data-indeterminate` from the prop, so the server-rendered HTML already shows it. Style both, as the theme does: see [Styling the mixed state](#styling-the-mixed-state).
+For the mixed state, style both `:indeterminate` and `[data-indeterminate]`, so it also shows in server-rendered HTML: see [Styling the mixed state](#styling-the-mixed-state).
 
 The `jarl-checkbox-label` lays out the box and the text in a row, with the box centered on the first line. The text wraps next to the box, links included. The children are one text: when you pass several elements, such as an icon and a title, the space between them is yours to set. The label follows the state of its checkbox: gray when disabled, red when invalid, and with the focus ring around the whole label. It takes its color and font from its parent. On hover over the box or the label, an unchecked box shows a preview of the mark at half opacity.
 
@@ -499,7 +499,7 @@ The mark is the `::before` of the box, drawn with `mask`, so it takes the color 
 
 ### Your own styles
 
-Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the `jarl-checkbox` and `jarl-checkbox-label` classes, the states in the table above and `:focus-visible`. Without any CSS, `Checkbox` is the browser's own checkbox. See [Data attributes](#data-attributes).
+To write all the CSS yourself, leave out `@jarl-ui/theme` and style the `jarl-checkbox` and `jarl-checkbox-label` classes, the states in the table above and `:focus-visible`. Without any CSS, `Checkbox` is the browser's own checkbox. See [Data attributes](#data-attributes).
 
 ### Styling the mixed state
 
@@ -522,11 +522,11 @@ Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and styl
 }
 ```
 
-An app that renders only on the client does not need `[data-indeterminate]`: the property is set before the first paint. It does no harm either. With `useCheckbox({ nativeInput: false })` there is no property at all: style `[data-state="indeterminate"]`.
+An app that renders only on the client does not need `[data-indeterminate]`: the property is set before the first paint. With `useCheckbox({ nativeInput: false })` there is no property at all: style `[data-state="indeterminate"]`.
 
 ## Accessibility
 
-`Checkbox` follows the [WAI-ARIA Authoring Practices Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The component and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Checkbox` follows the [WAI-ARIA Authoring Practices Checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA.
 
 ### Keyboard interactions
 
@@ -551,11 +551,11 @@ Native inputs get this from the browser. With `useCheckbox({ nativeInput: false 
 
 ### Visual accessibility
 
-Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
+These values are for the theme's default colors: check the contrast again when you change them.
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.3 Contrast (Minimum) | The red text of an invalid label and the gray text of a disabled one are at least 4.5:1, in light and dark mode. WCAG exempts disabled controls, but the theme keeps them legible with `--jarl-color-text-disabled` instead of fading them with opacity. |
+| 1.4.3 Contrast (Minimum) | The red text of an invalid label and the gray text of a disabled one are at least 4.5:1, in light and dark mode. |
 | 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. So are the border, the fill and the mark of a disabled checkbox. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away). |
 | 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
@@ -592,7 +592,7 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
   </Dialog>
   ```
 
-- There is no checkbox group component yet: group checkboxes with a `<fieldset>` and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
+- There is no checkbox group component: group checkboxes with a `<fieldset>` and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
 
 ## API reference
 
@@ -633,7 +633,7 @@ Returned props:
 
 ### Data attributes
 
-`@jarl-ui/react/checkbox` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
+The classes, attributes and states you can select in your CSS:
 
 | Selector | When |
 | --- | --- |

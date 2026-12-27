@@ -66,11 +66,11 @@ Or only the tokens and the Dialog styles (see [Theme](/docs/theme#import)):
 
 - `Dialog` renders no element. It holds the state the other parts share, and takes the options of `useDialog`.
 - `DialogTrigger` renders a `<button>` that opens and closes the dialog.
-- `DialogContent` renders the dialog: a `<div>` shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Its backdrop is its `::backdrop`, so there is no backdrop part.
+- `DialogContent` renders the dialog: a `<div>` shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Style its backdrop with `::backdrop`.
 - `DialogTitle` renders an `<h2>` that names the dialog, and `DialogDescription` a `<p>` that describes it. The dialog points to them only while they are rendered.
 - `DialogClose` renders a `<button>` that closes the dialog. There can be several. Outside `DialogContent` it only works with `modal={false}`: behind a modal dialog the page is inert.
 
-There are no header, body or footer parts: lay out the content with your own elements. The theme has a `jarl-dialog-footer` class for a row of actions.
+Lay out the content with your own elements. The theme has a `jarl-dialog-footer` class for a row of actions.
 
 `DialogTrigger`, `DialogTitle`, `DialogDescription` and `DialogClose` take a `render` prop to render another element. See [Render another element](#render-another-element).
 
@@ -244,7 +244,7 @@ Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a
 - An element: it gets the part's props merged into its own. Its handlers run first, the class names are joined and both refs are set. The examples on this page pass a themed `Button` this way.
 - A function: it gets the props, `ref` included, to spread where you want.
 
-Either way, the part's `ref` points at the element rendered, so it is typed `Ref<HTMLElement>` rather than the default element's type.
+Either way, the part's `ref` points at the element rendered, so its type is `Ref<HTMLElement>`.
 
 ```tsx
 // Another heading level, where the page outline needs it
@@ -304,7 +304,7 @@ const DeleteButton = () => {
 
 ## Theming
 
-`Dialog` has no props for its look. `@jarl-ui/theme` styles the `jarl-dialog` classes, the backdrop of a modal dialog (`[data-modal]::backdrop`) and two attributes you pass:
+`@jarl-ui/theme` styles the `jarl-dialog` classes, the backdrop of a modal dialog (`[data-modal]::backdrop`) and two attributes you pass:
 
 | Attribute | Values | Default |
 | --- | --- | --- |
@@ -341,13 +341,13 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins. See [C
 
 ### Your own styles
 
-Nothing in `@jarl-ui/react` depends on the theme. Style the contract yourself: the classes, `::backdrop`, `[data-modal]`, `[data-state]` and the transition attributes. See [Data attributes](#data-attributes).
+To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes, `::backdrop`, `[data-modal]`, `[data-state]` and the transition attributes. See [Data attributes](#data-attributes).
 
 A closed dialog is a hidden popover. If your CSS sets `display` on it, set it only while it is open (`:popover-open`), or the closed dialog shows in the page.
 
 ## Accessibility
 
-`Dialog` follows the [WAI-ARIA Authoring Practices Dialog (Modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and, with `role="alertdialog"`, the [Alert Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/). It is covered by automated [axe-core](https://github.com/dequelabs/axe-core) and keyboard tests, modal, non-modal, alert and nested.
+`Dialog` follows the [WAI-ARIA Authoring Practices Dialog (Modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and, with `role="alertdialog"`, the [Alert Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/).
 
 ### Keyboard interactions
 
@@ -385,7 +385,7 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.3 Contrast (Minimum) | The text of the dialog is at least 4.5:1 against its background in light and dark mode, checked by Jarl's CI. |
+| 1.4.3 Contrast (Minimum) | The text of the dialog is at least 4.5:1 against its background in light and dark mode. |
 | 2.3.3 Animation from Interactions | With reduced motion, the `scale` animation only fades. |
 | Forced colors (Windows High Contrast) | The border of the dialog uses `CanvasText`. |
 
@@ -424,7 +424,7 @@ Renders a `<button>`, or the element in `render`. Takes the props of [`Button`](
 
 <ApiTable entry="dialog" type="DialogTriggerProps" />
 
-`ref` is forwarded to the `<button>`, or to the element in `render`, and `className` goes to it too: the trigger has no class of its own, since it is usually your own themed button. Every other prop of a native `<button>` is forwarded, except `aria-haspopup`, `aria-expanded` and `aria-controls`, which the dialog sets.
+`ref` is forwarded to the `<button>`, or to the element in `render`, and `className` goes to it too. The trigger has no class of its own. Every other prop of a native `<button>` is forwarded, except `aria-haspopup`, `aria-expanded` and `aria-controls`, which the dialog sets.
 
 ### DialogContent
 

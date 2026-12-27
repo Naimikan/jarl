@@ -42,13 +42,13 @@ In Next.js, put the statement and both imports in the same stylesheet, such as `
 With that order, utilities apply as on any other element:
 
 ```tsx
-<Button className="rounded-full px-6">Save</Button>
+<Input className="rounded-full px-6" />
 ```
 
 To change a value the theme keeps in a CSS variable, set the variable with an arbitrary property:
 
 ```tsx
-<Button className="[--jarl-button-radius:9999px]">Save</Button>
+<DialogContent className="[--jarl-dialog-width:40rem]">…</DialogContent>
 ```
 
 ### Dark mode
@@ -95,16 +95,16 @@ CSS outside any layer always wins over the theme, wherever it is imported. Plain
 
 From the smallest change to the largest:
 
-1. **Component variables.** Each component reads CSS variables at the element. Set them on the component or on a class of yours. A variable set on an ancestor reaches the component only when the theme does not set it on the element itself: Button sets its colors on the button, so [select the buttons](/docs/components/button#customizing-the-theme) to change those. Sizes and spacing reach it from a container:
+1. **Component variables.** Each component reads CSS variables at the element. Set them on the component or on a class of yours. A variable set on an ancestor reaches the component only when the theme does not set it on the element itself: the colors of a button with `data-color` or `data-variant`, for example, are set on the button, so [select the buttons](/docs/components/button#customizing-the-theme) to change them. Sizes and spacing can be set on a container:
 
    ```css
-   .toolbar {
-     --jarl-button-radius: 9999px;
-     --jarl-button-px: 1rem;
+   .filters {
+     --jarl-input-radius: 0;
+     --jarl-checkbox-size: 1.25rem;
    }
    ```
 
-   The variables of each component are listed on its page: [Button](/docs/components/button#css-variables), [Checkbox](/docs/components/checkbox#css-variables), [Dialog](/docs/components/dialog#css-variables), [Input](/docs/components/input#css-variables), [Tooltip](/docs/components/tooltip#css-variables).
+   "CSS variables", on the page of each component, lists its own.
 
 2. **Tokens.** Redefine a semantic color on `:root`, and every component that plays that role changes with it. Redefine a palette shade, and everything that uses the shade changes. [Color tokens](/docs/theme/tokens) explains which one to pick:
 
@@ -118,8 +118,8 @@ From the smallest change to the largest:
 3. **Your own rules.** Select the theme's classes and the `data-*` attributes it styles, those the components render and those you pass, with any specificity, since your CSS is outside the layer:
 
    ```css
-   .jarl-button[data-variant='outline'] {
-     border-style: dashed;
+   .jarl-dialog[data-placement='bottom'] {
+     text-align: center;
    }
 
    .jarl-checkbox-label:has(.jarl-checkbox[data-disabled]) {
@@ -127,4 +127,4 @@ From the smallest change to the largest:
    }
    ```
 
-The theme checks the contrast of its own colors. When you change colors, check the contrast of yours: the [color explorer](/docs/theme#colors) shows the ratio of each shade with `white` and `black`.
+When you change colors, check their contrast: the [color explorer](/docs/theme#colors) shows the ratio of each shade with `white` and `black`.

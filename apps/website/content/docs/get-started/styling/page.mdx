@@ -1,28 +1,27 @@
 # Styling
 
-Jarl components have no props for their appearance. You style their HTML with CSS: the official theme, your
-own stylesheet, or both.
+Style Jarl components with CSS: use the official theme, your own stylesheet, or both.
 
 ## What you can select
 
-The components render plain HTML with three things for your CSS:
+The components render plain HTML that your CSS can select by:
 
-- **Classes.** `jarl-button` on `Button`, and one on most parts of a larger component, such as `jarl-dialog` and
+- **Class.** Most elements have one, named after the component or the part, such as `jarl-checkbox` or
   `jarl-dialog-title`. Your `className` is added after it. The triggers of Dialog and Tooltip have no class:
-  render a `Button` with them, or pass your own.
-- **Their state.** What the browser already tells CSS stays native: `:hover`, `:focus-visible`, `:checked`. The
-  rest is a `data-*` attribute, such as `data-invalid` or `data-state="open"`. A disabled component has
+  pass your own, or your button in `render`.
+- **State.** Use the browser's selectors where there is one: `:hover`, `:focus-visible`, `:checked`. Other states
+  are `data-*` attributes, such as `data-invalid` or `data-state="open"`. A disabled component has
   `data-disabled`, also when it can still take the focus. Inside a `<fieldset disabled>` it does not, so select
   `:disabled` too.
 - **Your own attributes.** Any other `data-*` attribute you pass reaches the element.
 
-A disabled button, for example, renders this:
+An invalid field, for example, renders this:
 
 ```html
-<button class="jarl-button" type="button" disabled data-disabled="true">Save</button>
+<input class="jarl-input" type="email" aria-invalid="true" data-invalid="true" />
 ```
 
-The page of each component lists its classes and attributes: see the [data attributes of Button](/docs/components/button#data-attributes).
+"Data attributes", on the page of each component, lists its classes and states.
 
 ## With the theme
 
@@ -30,7 +29,7 @@ The page of each component lists its classes and attributes: see the [data attri
 
 ```tsx
 <Button data-color="blue">Save</Button>
-<Button data-variant="outline">Cancel</Button>
+<DialogContent data-placement="top">…</DialogContent>
 ```
 
 The theme's helpers write the same attributes with types and autocomplete: `buttonTheme`, `dialogTheme` and
@@ -38,9 +37,11 @@ The theme's helpers write the same attributes with types and autocomplete: `butt
 
 ```tsx
 import { Button } from '@jarl-ui/react/button';
-import { buttonTheme } from '@jarl-ui/theme';
+import { DialogContent } from '@jarl-ui/react/dialog';
+import { buttonTheme, dialogTheme } from '@jarl-ui/theme';
 
 <Button {...buttonTheme({ color: 'blue' })}>Save</Button>
+<DialogContent {...dialogTheme({ placement: 'top' })}>…</DialogContent>
 ```
 
 To adjust the theme, set its CSS variables:
@@ -48,6 +49,10 @@ To adjust the theme, set its CSS variables:
 ```css
 .jarl-button {
   --jarl-button-radius: 999px;
+}
+
+.jarl-dialog {
+  --jarl-dialog-width: 40rem;
 }
 ```
 
@@ -57,20 +62,28 @@ extra specificity. See [Theme](/docs/theme) for the colors and the dark mode, an
 
 ## With your own CSS
 
-Nothing in `@jarl-ui/react` needs the theme. Leave it out and style the same classes and attributes:
+The components work without the theme. Leave it out and style the same classes and attributes. For a text field:
 
 ```css
-.jarl-button {
-  padding: 0.5rem 1rem;
+.jarl-input {
+  padding: 0.5rem 0.75rem;
   font: inherit;
-  color: white;
-  background: rebeccapurple;
-  /* Not seen, except with the forced colors of Windows, which remove the background. */
-  border: 1px solid transparent;
+  color: black;
+  background: white;
+  border: 1px solid #767676;
 
   &:focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
+  }
+
+  &[data-invalid] {
+    border-color: #b3261e;
+
+    /* Forced colors, such as the contrast themes of Windows, replace the red. */
+    @media (forced-colors: active) {
+      border-style: dashed;
+    }
   }
 
   &:is(:disabled, [data-disabled]) {
@@ -83,18 +96,17 @@ Nothing in `@jarl-ui/react` needs the theme. Leave it out and style the same cla
   }
 
   &[data-size='large'] {
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem 1rem;
   }
 }
 ```
 
-`data-size` is not part of Jarl: it is a variant this stylesheet makes up, and `<Button data-size="large">` uses
-it. Without the theme, the contrast and the focus ring are yours to check.
+`data-size` is a variant that this stylesheet defines: `<Input data-size="large" />` uses it. In your own CSS,
+check the contrast and that the focus is visible.
 
-## What the components leave out
+## Coming from another library
 
-The components handle behavior, state and accessibility. If you come from a library with these props, this is
-what to use:
+If you come from another library, you may look for some of these:
 
 | Instead of | Use |
 | --- | --- |
