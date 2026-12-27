@@ -49,8 +49,9 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **Style the state, do not copy it.** Components expose it as `data-*` attributes (`data-disabled`,
   `data-invalid`, `data-state`) or leave it to the native selector (`:checked` on a `Checkbox` or a `Switch`).
 - **`Switch` is for a setting that applies at once.** When a submit button sends the change, use `Checkbox`.
-  To put an icon in it, render it without children in a `SwitchControl`, with a `SwitchThumb` after it, and
-  put the `<label>` around the control.
+  Pass its text as children, which puts it in a `<label>`, or write the `<label>` yourself, as in the settings
+  example below: with only `aria-labelledby`, pressing the text does nothing. To put an icon in it, render it
+  without children in a `SwitchControl`, with a `SwitchThumb` after it, and put the `<label>` around the control.
 - **`Input`, `Checkbox` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
@@ -90,7 +91,9 @@ In your own CSS, use the semantic colors, which follow the mode:
 | `--jarl-color-focus`            | The focus ring                                                           |
 
 In dark mode, `surface-hover` is the same color as `surface-floating`. For an item of a menu under the pointer
-or with the focus, use a tint: `color-mix(in srgb, currentColor 8%, transparent)`.
+or with the focus, use a tint: `color-mix(in srgb, currentColor 8%, transparent)`. On that tint,
+`--jarl-color-danger` is hard to read in light mode: for the text of an action that loses something, such as Delete, use
+`light-dark(var(--jarl-palette-red-600), var(--jarl-palette-red-300))`.
 
 A palette color, such as `--jarl-palette-gray-500`, is the same in both modes: on its own, it is hard to read
 in one of them. When no semantic color fits, pick a shade for each mode with `light-dark()`. For secondary
@@ -203,6 +206,69 @@ export const Guests = () => {
     </>
   );
 };
+```
+
+A list of settings, with the text on one side and the switch on the other. The `<label>` makes the whole row
+change the switch, and the ids keep the description out of its name. `jarl-switch-row` is a class of the theme:
+without it, lay out the row yourself. Keep the values above anything that unmounts the list, such as a tab:
+
+```tsx
+import { useId } from 'react';
+
+import { Switch } from '@jarl-ui/react/switch';
+
+interface SettingProps {
+  checked: boolean;
+  description: string;
+  onCheckedChange: (checked: boolean) => void;
+  title: string;
+}
+
+const Setting = ({ checked, description, onCheckedChange, title }: SettingProps) => {
+  const titleId = useId();
+  const descriptionId = useId();
+
+  return (
+    <label className="jarl-switch-row">
+      <span>
+        <strong id={titleId}>{title}</strong>
+        <br />
+        <span id={descriptionId}>{description}</span>
+      </span>
+      <Switch
+        aria-describedby={descriptionId}
+        aria-labelledby={titleId}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+      />
+    </label>
+  );
+};
+
+interface EmailSettingsProps {
+  mentions: boolean;
+  news: boolean;
+  onMentionsChange: (checked: boolean) => void;
+  onNewsChange: (checked: boolean) => void;
+}
+
+export const EmailSettings = (props: EmailSettingsProps) => (
+  <fieldset>
+    <legend>Email</legend>
+    <Setting
+      checked={props.mentions}
+      description="When someone mentions you."
+      onCheckedChange={props.onMentionsChange}
+      title="Mentions"
+    />
+    <Setting
+      checked={props.news}
+      description="Once a month."
+      onCheckedChange={props.onNewsChange}
+      title="News"
+    />
+  </fieldset>
+);
 ```
 
 A confirmation, with the focus on the action that loses nothing:
@@ -447,10 +513,10 @@ Check these before you finish:
 - An `invalid` field has an error in text, linked with `aria-describedby`.
 - A dialog has a `DialogTitle`, or an `aria-label` on `DialogContent`, and a visible way to close it. With
   `role="alertdialog"` it also has a `DialogDescription`.
-- After a dialog closes, or a form gives way to a message, the focus is on something that is still there.
+- After a dialog closes, or a form and a message replace each other, the focus is on something that is still there.
 - Every state of what you build shows in forced colors.
 - Nothing essential is only in a tooltip: it does not open on touch screens.
-- A group of checkboxes is in a `<fieldset>` with a `<legend>`.
+- A group of checkboxes or switches is in a `<fieldset>` with a `<legend>`.
 - A button that is disabled while it has the focus also has `focusable`, or the focus is lost.
 - A menu, a list of options or a popover built on `useAnchored` has the roles and the arrow keys it needs: the
   hook opens, places and closes it, and handles the focus, but not the movement between items.
