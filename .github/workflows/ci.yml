@@ -34,8 +34,8 @@ jobs:
       - name: Run Biome
         run: pnpm exec biome ci .
 
-  checks:
-    name: Build, typecheck and test
+  packages:
+    name: Packages, stories and examples
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -53,15 +53,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # For the browser tests of @jarl-ui/react, the playground's story tests (every story, in light and dark
-      # mode, with axe) and the website's tests (every page of the build: width, axe and focus). The
-      # catalog keeps them all on one version. The first ones run in Firefox and WebKit too.
+      # For the browser tests of @jarl-ui/react, which run in Firefox and WebKit too, and the playground's
+      # story tests (every story, in light and dark mode, with axe). The catalog keeps them all on one version.
       - name: Install the browsers
         run: pnpm --filter @jarl-ui/playground exec playwright install --with-deps chromium firefox webkit
 
       # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
+      # The website's build, typecheck and tests are in the `website` job.
       - name: Build, typecheck and test
-        run: pnpm turbo run build typecheck test test:browser
+        run: pnpm turbo run build typecheck test --filter=!@jarl-ui/website
 
       # On their own: they check delays, and the rest would take the CPU from them.
       - name: Test in Firefox and WebKit
@@ -79,6 +79,54 @@ jobs:
       # does not pull in the rest. Limits in .size-limit.mjs.
       - name: Check bundle sizes
         run: pnpm size
+
+  # The tests open every page of the build. They are the slowest ones, limited by the CPU, so each part has a
+  # runner of its own.
+  website:
+    name: Website tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @jarl-ui/website exec playwright install --with-deps chromium
+
+      # Turbo builds the website first, which includes its typecheck.
+      - name: Build and test the website
+        run: pnpm turbo run test:browser -- --shard=${{ matrix.shard }}/3
+
+  # The ruleset of `main` requires this name. `always()`, because a skipped job counts as passed.
+  checks:
+    name: Build, typecheck and test
+    if: always()
+    needs: [packages, website]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job passed
+        env:
+          PACKAGES: ${{ needs.packages.result }}
+          WEBSITE: ${{ needs.website.result }}
+        run: |
+          echo "Packages: $PACKAGES. Website: $WEBSITE."
+          [ "$PACKAGES" = success ] && [ "$WEBSITE" = success ]
 
   workflows:
     name: Audit workflows
