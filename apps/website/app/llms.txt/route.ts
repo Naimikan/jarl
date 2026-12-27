@@ -1,4 +1,4 @@
-import { NAVIGATION, REPOSITORY_URL, SITE_URL } from '@/constants';
+import { getSectionPages, NAVIGATION, REPOSITORY_URL, SITE_URL } from '@/constants';
 import { getMarkdownPages } from '@/lib/markdown';
 import { DEFAULT_DESCRIPTION } from '@/lib/metadata';
 import { JARL_VERSION } from '@/lib/version';
@@ -10,8 +10,7 @@ export const GET = () => {
   const pages = new Map(getMarkdownPages().map((page) => [page.href, page]));
 
   const sections = NAVIGATION.map((section) => {
-    const items = section.items ?? section.groups.flatMap((group) => group.items);
-    const links = items.map(({ href }) => {
+    const links = getSectionPages(section).map(({ href }) => {
       const page = pages.get(href);
 
       return page && `- [${page.title}](${page.url}): ${page.description}`;

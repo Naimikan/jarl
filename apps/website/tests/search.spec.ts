@@ -20,6 +20,14 @@ test('each result is one link, in a named group', async ({ page }) => {
   }
 });
 
+test('the Components page is in the group of its section', async ({ page }) => {
+  await openPage(page, '');
+  await searchFor(page, 'components');
+
+  const group = page.getByRole('group', { exact: true, name: 'Components' });
+  await expect(group.locator('a[href$="/docs/components/"]')).toBeVisible();
+});
+
 test('the arrow keys move through the results and Enter opens one', async ({ page }) => {
   await openPage(page, '');
   const options = await searchFor(page, 'button');

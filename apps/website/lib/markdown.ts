@@ -11,7 +11,7 @@ import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
-import { NAVIGATION_PAGES, SITE_URL } from '@/constants';
+import { getComponentGroup, NAVIGATION_PAGES, SITE_URL } from '@/constants';
 
 import { getApiProps } from './api';
 import { BASE_COLORS, PALETTES } from './colors';
@@ -88,6 +88,13 @@ const colorOverview = () => {
   ].join('\n\n');
 };
 
+const componentCards = ({ group }: Record<string, string | undefined>) =>
+  getComponentGroup(group ?? '')
+    .items.map(
+      ({ description, href, title }) => `- [${title}](${toMarkdownUrl(href)}): ${description}`,
+    )
+    .join('\n');
+
 /** What stands for each component the pages use. One that is missing here fails the build. */
 const COMPONENTS: Record<
   string,
@@ -99,6 +106,7 @@ const COMPONENTS: Record<
   ApiTable: apiTable,
   ColorExplorer: (_, href) => `(An interactive explorer, only on [the page](${toPageUrl(href)}).)`,
   ColorOverview: colorOverview,
+  ComponentCards: componentCards,
   // Its code, without the preview.
   Example: 'children',
   Guideline: { before: ({ kind }) => (kind === 'do' ? '**Do:** ' : "**Don't:** ") },
