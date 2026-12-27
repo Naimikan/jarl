@@ -1,10 +1,10 @@
-.settings {
+.export-options {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.setting-card {
+.export-option {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;

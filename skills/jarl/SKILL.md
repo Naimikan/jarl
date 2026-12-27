@@ -1,6 +1,6 @@
 ---
 name: jarl
-description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, text or number field, dialog, tooltip, popover or another floating element.
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, switch, text or number field, dialog, tooltip, popover or another floating element.
 ---
 
 # Jarl
@@ -29,6 +29,7 @@ have it: say so, and use a native element or your own CSS.
 | `@jarl-ui/react/checkbox`     | `Checkbox`, `useCheckbox`                                                                                  |
 | `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
+| `@jarl-ui/react/switch`       | `Switch`, `SwitchControl`, `SwitchThumb`, `useSwitch`                                                      |
 | `@jarl-ui/react/dialog`       | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, `useDialog` |
 | `@jarl-ui/react/tooltip`      | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `useTooltip`                                                |
 | `@jarl-ui/react/floating`     | `useFloating`, `useAnchored`                                                                               |
@@ -46,8 +47,11 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **A link is an `<a>`**, or the router's link, with the `jarl-button` class when it has to look like a
   button. Do not put it inside a `Button` or navigate from `onClick`.
 - **Style the state, do not copy it.** Components expose it as `data-*` attributes (`data-disabled`,
-  `data-invalid`, `data-state`) or leave it to the native selector (`:checked` on a `Checkbox`).
-- **`Input` and `Checkbox` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
+  `data-invalid`, `data-state`) or leave it to the native selector (`:checked` on a `Checkbox` or a `Switch`).
+- **`Switch` is for a setting that applies at once.** When a submit button sends the change, use `Checkbox`.
+  To put an icon in it, render it without children in a `SwitchControl`, with a `SwitchThumb` after it, and
+  put the `<label>` around the control.
+- **`Input`, `Checkbox` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
@@ -100,18 +104,18 @@ text, such as a hint:
 
 In forced colors, such as the contrast themes of Windows, the browser replaces your backgrounds and removes the
 shadows. The theme covers Jarl's components. In what you build, a state that is only a fill, such as the selected
-tab or a switch that is on, cannot be seen there. Give the control a border, which can be transparent because
+tab or chip, cannot be seen there. Give the control a border, which can be transparent because
 forced colors show it, and the state system colors:
 
 ```css
 .tab,
-.switch {
+.chip {
   border: 1px solid transparent;
 }
 
 @media (forced-colors: active) {
   .tab[aria-selected="true"],
-  .switch:checked {
+  .chip:has(:checked) {
     color: HighlightText;
     background-color: Highlight;
     forced-color-adjust: none;

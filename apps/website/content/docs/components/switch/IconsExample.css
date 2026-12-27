@@ -1,0 +1,8 @@
+.sound-switch {
+  --jarl-switch-size: 1.75rem;
+
+  .jarl-switch:not(:checked) ~ .jarl-switch-thumb .sound-on,
+  .jarl-switch:checked ~ .jarl-switch-thumb .sound-off {
+    display: none;
+  }
+}

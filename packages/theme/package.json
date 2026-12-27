@@ -44,6 +44,7 @@
     "./dialog.css": "./dist/dialog.css",
     "./input.css": "./dist/input.css",
     "./input-number.css": "./dist/input-number.css",
+    "./switch.css": "./dist/switch.css",
     "./tooltip.css": "./dist/tooltip.css"
   },
   "scripts": {
@@ -53,7 +54,7 @@
     "generate:palette": "node --experimental-strip-types scripts/generate-palette.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo",
-    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css dialog.css input.css input-number.css tooltip.css"
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css dialog.css input.css input-number.css switch.css tooltip.css"
   },
   "devDependencies": {
     "@jarl-ui/typescript-config": "workspace:*",

@@ -3,6 +3,7 @@ import { Checkbox } from '@jarl-ui/react/checkbox';
 import { CardExample } from './CardExample';
 import { ControlledExample } from './ControlledExample';
 import { HookExample } from './HookExample';
+import { InvalidExample } from './InvalidExample';
 import { SelectAllExample } from './SelectAllExample';
 
 import './CardExample.css';
@@ -15,7 +16,7 @@ Lets the user turn an option on or off, or pick several options from a list. `Ch
 
 On top of the native input, it has a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl-ui/theme` or from your own CSS.
 
-Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, a switch is the usual control. For one choice among several, use radio buttons.
+Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, use a [Switch](/docs/components/switch). For one choice among several, use radio buttons.
 
 ## Import
 
@@ -261,15 +262,32 @@ Prefer it when users need to discover the option, for example next to a hint tha
 
 `invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`.
 
-<Example preview={<div><Checkbox aria-describedby="terms-error" invalid>I accept the terms</Checkbox><p id="terms-error">Accept the terms to continue.</p></div>}>
+<Example preview={<InvalidExample />}>
 
 ```tsx
-<div>
-  <Checkbox aria-describedby="terms-error" invalid>
-    I accept the terms
-  </Checkbox>
-  <p id="terms-error">Accept the terms to continue.</p>
-</div>
+'use client';
+
+import { useState } from 'react';
+
+import { Checkbox } from '@jarl-ui/react/checkbox';
+
+export const InvalidExample = () => {
+  const [accepted, setAccepted] = useState(false);
+
+  return (
+    <div>
+      <Checkbox
+        aria-describedby={accepted ? undefined : 'accepted-error'}
+        checked={accepted}
+        invalid={!accepted}
+        onCheckedChange={setAccepted}
+      >
+        I accept the terms
+      </Checkbox>
+      {!accepted && <p id="accepted-error">Accept the terms to continue.</p>}
+    </div>
+  );
+};
 ```
 
 </Example>
@@ -360,7 +378,7 @@ The whole text of the label becomes the accessible name, so keep it short. A lin
 
 ### Custom element
 
-When the checkbox cannot be an `<input>`, for example a settings card that saves as soon as it changes, apply the behavior with `useCheckbox` and spread the returned props on your element. The hook cannot see which element you render, so tell it with `nativeInput`:
+When the checkbox cannot be an `<input>`, for example a card in a list where people pick several, apply the behavior with `useCheckbox` and spread the returned props on your element. The hook cannot see which element you render, so tell it with `nativeInput`:
 
 - `true` (default): a native `<input type="checkbox">`. The browser keeps the state and handles the keyboard; the hook adds `type`, the disabled, focusable and invalid semantics, and sets `indeterminate`.
 - `false`: any other element. The hook adds `role="checkbox"`, `aria-checked`, `data-state` and `tabIndex`, keeps the checked state (controlled or not) and toggles it on click and on Space.
@@ -374,25 +392,25 @@ import { useId, useState } from 'react';
 
 import { useCheckbox } from '@jarl-ui/react/checkbox';
 
-interface SettingCardProps {
+interface ExportOptionProps {
   description: string;
   title: string;
 }
 
-const SettingCard = ({ description, title }: SettingCardProps) => {
-  const [enabled, setEnabled] = useState(false);
+const ExportOption = ({ description, title }: ExportOptionProps) => {
+  const [selected, setSelected] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
   const checkboxProps = useCheckbox({
     'aria-describedby': descriptionId,
     'aria-labelledby': titleId,
-    checked: enabled,
+    checked: selected,
     nativeInput: false,
-    onCheckedChange: setEnabled,
+    onCheckedChange: setSelected,
   });
 
   return (
-    <div className="setting-card" {...checkboxProps}>
+    <div className="export-option" {...checkboxProps}>
       <span aria-hidden="true" className="jarl-checkbox" data-state={checkboxProps['data-state']} />
       <span>
         <strong id={titleId}>{title}</strong>
@@ -403,21 +421,21 @@ const SettingCard = ({ description, title }: SettingCardProps) => {
 };
 
 export const HookExample = () => (
-  <div className="settings">
-    <SettingCard description="When someone mentions you." title="Email alerts" />
-    <SettingCard description="A summary every Monday." title="Weekly digest" />
+  <div className="export-options">
+    <ExportOption description="One PDF for each." title="Invoices" />
+    <ExportOption description="A CSV file." title="Contacts" />
   </div>
 );
 ```
 
 ```css
-.settings {
+.export-options {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.setting-card {
+.export-option {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
@@ -479,7 +497,7 @@ The theme reads CSS variables at the element, so you can adjust it without overr
 /* A larger box and a brand color */
 .jarl-checkbox {
   --jarl-checkbox-size: 1.25rem;
-  --jarl-checkbox-checked-bg: #5b21b6;
+  --jarl-checkbox-checked-bg: light-dark(#5b21b6, #c4b5fd);
 }
 
 /* No preview of the mark on hover */

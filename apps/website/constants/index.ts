@@ -57,6 +57,7 @@ export const NAVIGATION: NavigationSection[] = [
           { title: 'Checkbox', href: '/docs/components/checkbox' },
           { title: 'Input', href: '/docs/components/input' },
           { title: 'InputNumber', href: '/docs/components/input-number' },
+          { title: 'Switch', href: '/docs/components/switch' },
         ],
       },
       {

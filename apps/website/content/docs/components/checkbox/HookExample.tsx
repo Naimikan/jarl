@@ -4,25 +4,25 @@ import { useId, useState } from 'react';
 
 import { useCheckbox } from '@jarl-ui/react/checkbox';
 
-interface SettingCardProps {
+interface ExportOptionProps {
   description: string;
   title: string;
 }
 
-const SettingCard = ({ description, title }: SettingCardProps) => {
-  const [enabled, setEnabled] = useState(false);
+const ExportOption = ({ description, title }: ExportOptionProps) => {
+  const [selected, setSelected] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
   const checkboxProps = useCheckbox({
     'aria-describedby': descriptionId,
     'aria-labelledby': titleId,
-    checked: enabled,
+    checked: selected,
     nativeInput: false,
-    onCheckedChange: setEnabled,
+    onCheckedChange: setSelected,
   });
 
   return (
-    <div className="setting-card" {...checkboxProps}>
+    <div className="export-option" {...checkboxProps}>
       <span aria-hidden="true" className="jarl-checkbox" data-state={checkboxProps['data-state']} />
       <span>
         <strong id={titleId}>{title}</strong>
@@ -33,8 +33,8 @@ const SettingCard = ({ description, title }: SettingCardProps) => {
 };
 
 export const HookExample = () => (
-  <div className="settings">
-    <SettingCard description="When someone mentions you." title="Email alerts" />
-    <SettingCard description="A summary every Monday." title="Weekly digest" />
+  <div className="export-options">
+    <ExportOption description="One PDF for each." title="Invoices" />
+    <ExportOption description="A CSV file." title="Contacts" />
   </div>
 );

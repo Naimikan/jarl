@@ -7,6 +7,7 @@ import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent } from '@/components/tooltip';
 import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
@@ -119,6 +120,10 @@ const NonNativeButton = () => (
 
 const NonNativeCheckbox = (props: { checked?: boolean; indeterminate?: boolean }) => (
   <div className="jarl-checkbox" {...useCheckbox({ nativeInput: false, ...props })} />
+);
+
+const NonNativeSwitch = (props: { checked?: boolean }) => (
+  <div className="jarl-switch" {...useSwitch({ nativeInput: false, ...props })} />
 );
 
 const TextArea = (props: { disabled?: boolean; invalid?: boolean }) => (
@@ -513,6 +518,96 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input-number', inputNumberContract())).toEqual([]);
+    });
+  });
+
+  describe('Switch', () => {
+    const switchContract = () =>
+      renderStates({
+        off: <Switch aria-label="Wi-Fi" />,
+        on: <Switch aria-label="Wi-Fi" defaultChecked />,
+        disabled: <Switch aria-label="Wi-Fi" disabled />,
+        invalid: <Switch aria-label="Wi-Fi" invalid />,
+        'non-native off': <NonNativeSwitch />,
+        'non-native on': <NonNativeSwitch checked />,
+        'with a label': <Switch>Wi-Fi</Switch>,
+        'with content in the thumb': (
+          <SwitchControl>
+            <Switch aria-label="Wi-Fi" />
+            <SwitchThumb>A</SwitchThumb>
+          </SwitchControl>
+        ),
+      });
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(switchContract()).toMatchInlineSnapshot(`
+        {
+          "disabled": {
+            "className": "jarl-switch",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "invalid": {
+            "className": "jarl-switch",
+            "data": {
+              "data-invalid": "true",
+            },
+          },
+          "non-native off": {
+            "className": "jarl-switch",
+            "data": {
+              "data-state": "unchecked",
+            },
+          },
+          "non-native on": {
+            "className": "jarl-switch",
+            "data": {
+              "data-state": "checked",
+            },
+          },
+          "off": {
+            "className": "jarl-switch",
+            "data": {},
+          },
+          "on": {
+            "className": "jarl-switch",
+            "data": {},
+          },
+          "with a label": {
+            "children": [
+              {
+                "className": "jarl-switch",
+                "data": {},
+              },
+              {
+                "className": "",
+                "data": {},
+              },
+            ],
+            "className": "jarl-switch-label",
+            "data": {},
+          },
+          "with content in the thumb": {
+            "children": [
+              {
+                "className": "jarl-switch",
+                "data": {},
+              },
+              {
+                "className": "jarl-switch-thumb",
+                "data": {},
+              },
+            ],
+            "className": "jarl-switch-control",
+            "data": {},
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('switch', switchContract())).toEqual([]);
     });
   });
 

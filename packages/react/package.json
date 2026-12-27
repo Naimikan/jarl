@@ -59,6 +59,10 @@
       "types": "./dist/components/input-number/index.d.ts",
       "default": "./dist/components/input-number/index.js"
     },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "default": "./dist/components/switch/index.js"
+    },
     "./tooltip": {
       "types": "./dist/components/tooltip/index.d.ts",
       "default": "./dist/components/tooltip/index.js"

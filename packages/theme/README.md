@@ -44,7 +44,8 @@ Or only the tokens and the components you use. The component files read the colo
 ```
 
 Each component the theme styles has its own file: `button.css`, `checkbox.css`, `dialog.css`,
-`input.css`, `input-number.css` (InputNumber also needs `input.css`) and `tooltip.css`.
+`input.css`, `input-number.css` (InputNumber also needs `input.css`), `switch.css` and
+`tooltip.css`.
 `@jarl-ui/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
 your own component styles.
 

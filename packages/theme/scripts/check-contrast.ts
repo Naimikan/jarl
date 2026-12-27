@@ -2,7 +2,7 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
- * Dialog, Input, InputNumber and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
+ * Dialog, Input, InputNumber, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`) and the background of what
  * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.
@@ -20,6 +20,7 @@ const checkboxCss = readStyles('checkbox');
 const dialogCss = readStyles('dialog');
 const inputCss = readStyles('input');
 const inputNumberCss = readStyles('input-number');
+const switchCss = readStyles('switch');
 const tooltipCss = readStyles('tooltip');
 
 const TEXT = 4.5;
@@ -406,6 +407,85 @@ for (const scheme of ['light', 'dark'] as const) {
     scheme,
     TEXT,
   );
+}
+
+// Switch: the track, the thumb on it and what the thumb holds, which can be a letter.
+const switchColors = readBlock(':root {', switchCss, '--jarl-switch-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  const t = (token: string) => {
+    const value = switchColors[`--jarl-switch-${token}`]?.[scheme];
+
+    if (!value) {
+      throw new Error(`Missing --jarl-switch-${token} in the switch styles`);
+    }
+
+    return value;
+  };
+  const expectState = (
+    state: string,
+    { content, edge, thumb, track }: Record<'content' | 'edge' | 'thumb' | 'track', string>,
+    contentMinimum = TEXT,
+  ) => {
+    const at = `switch (${scheme}) ${state}`;
+
+    expectOnBackdrops(`${at} edge of the track`, t(edge), scheme, BORDER);
+    expectContrast(`${at} thumb on the track`, t(thumb), t(track), BORDER);
+    expectContrast(`${at} content of the thumb`, t(content), t(thumb), contentMinimum);
+  };
+
+  expectState('off', {
+    content: 'thumb-color',
+    edge: 'border-color',
+    thumb: 'thumb-bg',
+    track: 'bg',
+  });
+  expectState('off, hover', {
+    content: 'thumb-color',
+    edge: 'hover-border-color',
+    thumb: 'hover-border-color',
+    track: 'hover-bg',
+  });
+  expectState('off, invalid', {
+    content: 'thumb-color',
+    edge: 'invalid-color',
+    thumb: 'invalid-color',
+    track: 'bg',
+  });
+  // WCAG asks for no contrast in a disabled control: its content is held to the minimum of an icon.
+  expectState(
+    'off, disabled',
+    {
+      content: 'thumb-color',
+      edge: 'disabled-color',
+      thumb: 'disabled-color',
+      track: 'disabled-bg',
+    },
+    BORDER,
+  );
+
+  for (const [state, track, minimum] of [
+    ['on', 'checked-bg', TEXT],
+    ['on, hover', 'checked-hover-bg', TEXT],
+    ['on, invalid', 'invalid-color', TEXT],
+    ['on, disabled', 'disabled-color', BORDER],
+  ] as const) {
+    expectState(
+      state,
+      {
+        content: state === 'on, hover' ? 'checked-bg' : track,
+        edge: track,
+        thumb: 'checked-thumb-bg',
+        track,
+      },
+      minimum,
+    );
+  }
+
+  expectOnBackdrops(`switch (${scheme}) focus ring`, t('focus-outline-color'), scheme, BORDER);
+  for (const token of ['label-disabled-color', 'label-invalid-color']) {
+    expectOnBackdrops(`switch (${scheme}) ${token}`, t(token), scheme, TEXT);
+  }
 }
 
 // Dialog: its text on its own background.

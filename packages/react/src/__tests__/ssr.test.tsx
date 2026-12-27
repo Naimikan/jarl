@@ -20,12 +20,15 @@ import {
   InputNumberIncrement,
   useInputNumber,
 } from '@/components/input-number';
+import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@/components/tooltip';
 import { useAnchored, useFloating } from '@/utilities/floating';
 
 const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save</div>;
 
 const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Accept</div>;
+
+const NonNativeSwitch = () => <div {...useSwitch({ nativeInput: false })}>Wi-Fi</div>;
 
 const TextArea = () => <textarea aria-label="Comment" {...useInput<HTMLTextAreaElement>({})} />;
 
@@ -92,6 +95,22 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
     'jarl-checkbox',
   ],
   ['useCheckbox on a non-native element', <NonNativeCheckbox key="c" />, 'role="checkbox"'],
+  [
+    'Switch',
+    <Switch defaultChecked key="s">
+      Wi-Fi
+    </Switch>,
+    'role="switch"',
+  ],
+  [
+    'Switch with content in its thumb',
+    <SwitchControl key="s">
+      <Switch aria-label="Dark mode" />
+      <SwitchThumb>A</SwitchThumb>
+    </SwitchControl>,
+    'jarl-switch-thumb',
+  ],
+  ['useSwitch on a non-native element', <NonNativeSwitch key="s" />, 'role="switch"'],
   ['Input', <Input key="i" name="name" />, 'jarl-input'],
   ['InputNumber', <InputNumber aria-label="Amount" key="i" name="amount" />, 'role="spinbutton"'],
   [
