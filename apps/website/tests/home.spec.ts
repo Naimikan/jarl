@@ -29,6 +29,61 @@ for (const width of [375, 800, 1280, 1920]) {
   });
 }
 
+for (const width of [1025, 1440, 1920]) {
+  test(`the title is one line at ${width}px, and wraps when its text is spaced out`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '');
+    const title = page.getByRole('heading', { level: 1 });
+    const linesOf = () =>
+      title.evaluate((element) =>
+        Math.round(element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight)),
+      );
+
+    expect(await linesOf()).toBe(1);
+
+    // Playwright hides the scrollbar, which takes up to 17px from the title.
+    await title.evaluate((element) => {
+      element.style.marginInlineEnd = '17px';
+    });
+    expect(await linesOf()).toBe(1);
+
+    // The spacing of WCAG 1.4.12.
+    await title.evaluate((element) => {
+      element.style.letterSpacing = '0.12em';
+      element.style.wordSpacing = '0.16em';
+    });
+    expect(await linesOf()).toBeGreaterThan(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  });
+}
+
+test('the three forms start at the same height, even when a caption wraps', async ({ page }) => {
+  await page.setViewportSize({ width: 1040, height: 900 });
+  await openPage(page, '');
+  const tops = await page
+    .locator('.style-demo form')
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+
+  expect(tops).toHaveLength(3);
+  expect(new Set(tops).size).toBe(1);
+});
+
+test('the links of the texts are underlined', async ({ page }) => {
+  await openPage(page, '');
+  const links = page.locator('.home__text a');
+
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  }
+});
+
 test('the three forms have the same HTML', async ({ page }) => {
   await openPage(page, '');
   const forms = await page.locator('.style-demo form').evaluateAll((elements) =>
@@ -39,6 +94,44 @@ test('the three forms have the same HTML', async ({ page }) => {
   expect(forms).toHaveLength(3);
   expect(new Set(forms).size).toBe(1);
 });
+
+for (const width of [1025, 1920]) {
+  test(`the code is the last row of the panel with the forms at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '');
+    const forms = await page.locator('.style-demo').boundingBox();
+    const code = await page.locator('.home__jsx').boundingBox();
+
+    expect(code?.x).toBe(forms?.x);
+    expect(code?.width).toBe(forms?.width);
+    expect(code?.y).toBeCloseTo((forms?.y ?? 0) + (forms?.height ?? 0), 0);
+  });
+
+  test(`the labels of the sizes do not touch at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '');
+    const labels = await page.locator('.home-sizes__row').evaluateAll((rows) =>
+      rows.map((row) => {
+        const boxes = [...row.children].map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+
+          return range.getBoundingClientRect();
+        });
+
+        return {
+          left: Math.min(...boxes.map(({ left }) => left)),
+          right: Math.max(...boxes.map(({ right }) => right)),
+        };
+      }),
+    );
+
+    expect(labels).toHaveLength(3);
+    for (const [index, { left }] of labels.entries()) {
+      expect(left).toBeGreaterThan(index === 0 ? 0 : (labels[index - 1]?.right ?? 0) + 16);
+    }
+  });
+}
 
 test('narrow screens show one form at a time', async ({ page }) => {
   await page.setViewportSize({ height: 800, width: 375 });
@@ -116,7 +209,7 @@ test.describe('without JavaScript', () => {
   });
 });
 
-for (const width of [320, 1100, 1280]) {
+for (const width of [320, 1025, 1280]) {
   test(`an invalid value does not move the page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ height: 800, width });
     await openPage(page, '');
@@ -165,4 +258,49 @@ test('the form with no CSS has the styles of the browser', async ({ page }) => {
   });
 
   expect(differences).toEqual([]);
+});
+
+test('a value over the limit changes the line of the field in "Your CSS"', async ({ page }) => {
+  await openPage(page, '');
+  const form = page.locator('[data-mode="own"]');
+  const group = form.locator('.jarl-input-group');
+  await expect(group).toHaveCSS('border-bottom-style', 'solid');
+
+  await form.getByRole('spinbutton').fill('50');
+  await expect(group).toHaveCSS('border-bottom-style', 'dashed');
+});
+
+test('each form is read after its caption', async ({ page }) => {
+  await openPage(page, '');
+  const first = await page
+    .locator('.style-demo__item')
+    .evaluateAll((elements) => elements.map((element) => element.firstElementChild?.localName));
+
+  expect(first).toEqual(['figcaption', 'figcaption', 'figcaption']);
+});
+
+test('the buttons of "Your CSS" can be read in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openPage(page, '');
+
+  for (const button of await page.locator('[data-mode="own"] .jarl-button').all()) {
+    const readColors = () =>
+      button.evaluate((element) => {
+        const { backgroundColor, color } = getComputedStyle(element);
+
+        return { backgroundColor, color };
+      });
+    const { backgroundColor, color } = await readColors();
+    expect(color).not.toBe(backgroundColor);
+
+    await button.hover();
+    expect(await readColors()).toEqual({ backgroundColor, color });
+  }
+
+  const stepper = page.locator('[data-mode="own"]');
+  await stepper.getByRole('spinbutton').fill('10');
+  const colorOf = (name: string) =>
+    stepper.getByRole('button', { name }).evaluate((element) => getComputedStyle(element).color);
+  await expect(stepper.getByRole('button', { name: 'One seat more' })).toBeDisabled();
+  expect(await colorOf('One seat more')).not.toBe(await colorOf('One seat less'));
 });

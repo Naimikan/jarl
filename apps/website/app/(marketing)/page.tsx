@@ -24,8 +24,10 @@ export default function IndexPage() {
   return (
     <main className="home" id="content">
       <section className="home__intro home__container">
-        <h1 className="home__title">Headless React components, with an optional theme.</h1>
-        <div>
+        <h1 className="home__title">
+          Headless React components, <span className="home__accent">with an optional theme.</span>
+        </h1>
+        <div className="home__start">
           <p className="home__lead">
             Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
             Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
@@ -44,33 +46,33 @@ export default function IndexPage() {
         </div>
       </section>
 
-      <section aria-labelledby="home-styles" className="home__styles">
-        <div className="home__container">
-          <h2 className="visually-hidden" id="home-styles">
-            The same form with three stylesheets
-          </h2>
-          <StyleDemo />
+      <section aria-labelledby="home-styles" className="home__container">
+        <h2 className="visually-hidden" id="home-styles">
+          The same form with three stylesheets
+        </h2>
+        <StyleDemo />
+      </section>
+
+      <section className="home__container">
+        <div className="home__jsx">
+          <div className="home__text">
+            <h2>One piece of JSX for the three</h2>
+            <p>
+              The three forms render these components, with the same HTML. Labels and layout are
+              left out here. The theme is one stylesheet in the <code>jarl</code> cascade layer, so
+              your own CSS wins without extra specificity.
+            </p>
+            <p>
+              <Link href="/docs/get-started/styling">How to style the components</Link>
+            </p>
+          </div>
+          <div className="home__box home__code">
+            <FormCode components={CODE_COMPONENTS} />
+          </div>
         </div>
       </section>
 
-      <section className="home__section home__container">
-        <div className="home__text">
-          <h2>One piece of JSX for the three</h2>
-          <p>
-            The three forms render these components, with the same HTML. Labels and layout are left
-            out here. The theme is one stylesheet in the <code>jarl</code> cascade layer, so your
-            own CSS wins without extra specificity.
-          </p>
-          <p>
-            <Link href="/docs/get-started/styling">How to style the components</Link>
-          </p>
-        </div>
-        <div className="home__box home__code">
-          <FormCode components={CODE_COMPONENTS} />
-        </div>
-      </section>
-
-      <section className="home__section home__container">
+      <section className="home__section home__states home__container">
         <div className="home__text">
           <h2>Your CSS can read every state</h2>
           <p>
@@ -89,7 +91,7 @@ export default function IndexPage() {
         </div>
       </section>
 
-      <section className="home__section home__container">
+      <section className="home__section home__sizes home__container">
         <div className="home__text">
           <h2>You ship what you import</h2>
           <p>
