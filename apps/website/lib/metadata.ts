@@ -24,9 +24,10 @@ export const ROOT_METADATA: Metadata = {
   manifest: `${BASE_PATH}/site.webmanifest`,
   icons: {
     icon: [
+      // For browsers without SVG icons. With no `sizes`, Chrome takes it over the SVG.
+      { url: `${BASE_PATH}/favicon.ico`, sizes: '32x32' },
+      // It follows the light or dark mode of the browser.
       { url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' },
-      { url: `${BASE_PATH}/favicon.ico` },
-      { url: `${BASE_PATH}/favicon-96x96.png`, type: 'image/png', sizes: '96x96' },
     ],
     apple: [{ url: `${BASE_PATH}/apple-touch-icon.png`, sizes: '180x180' }],
   },
