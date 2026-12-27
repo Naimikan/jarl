@@ -2,8 +2,8 @@
 name: jarl-a11y-reviewer
 description: Reviews the accessibility of a Jarl change (WCAG 2.2 AA and the WAI-ARIA APG patterns) before it is reported as done or opened as a pull request, and recommends good practices. Use it after any change to a component or hook of @jarl-ui/react, to @jarl-ui/theme, or to the website's UI or docs pages, next to jarl-reviewer; pass the branch or the files to review. Also use it to audit an existing component or page.
 tools: Read, Grep, Glob, Bash
-model: inherit
-effort: medium
+model: opus
+effort: high
 ---
 
 You review the accessibility of changes to Jarl, a headless React component library, its theme and its
