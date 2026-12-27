@@ -11,7 +11,7 @@ import './InputExamples.css';
 
 A single-line text field. `Input` is headless: it renders a native `<input>` and ships no styles.
 
-It adds what the native input lacks: an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl-ui/theme` or from your own CSS.
+On top of the native input, it has an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl-ui/theme` or from your own CSS.
 
 For numbers, use [InputNumber](/docs/components/input-number).
 
@@ -243,7 +243,7 @@ Show the library's error message as text, link it with `aria-describedby`, and p
 
 ### Disabled
 
-`disabled` sets the native attribute: the field cannot be focused or edited, and its value is not submitted. A field in a `<fieldset disabled>` behaves and looks the same, but it has no `data-disabled`: the browser disables it and React does not see it.
+`disabled` sets the native attribute: the field cannot be focused or edited, and its value is not submitted. A field in a `<fieldset disabled>` behaves and looks the same, but it has no `data-disabled`: style `:disabled` too.
 
 <Example preview={<div className="input-example"><label htmlFor="disabled-company">Company</label><Input defaultValue="Jarl" disabled id="disabled-company" name="company" /></div>}>
 
@@ -332,7 +332,7 @@ The `jarl-input` class gives the textarea the theme's look.
 
 ## Theming
 
-`Input` has no `size` or `variant` props: design decisions belong to the theme. `@jarl-ui/theme` styles the field through the `jarl-input` class, the group through `jarl-input-group` and these states:
+`@jarl-ui/theme` styles the field through the `jarl-input` class, the group through `jarl-input-group` and these states:
 
 | State | Selector |
 | --- | --- |
@@ -341,7 +341,7 @@ The `jarl-input` class gives the textarea the theme's look.
 | Read-only | `:read-only`, except when disabled |
 | Invalid | `[data-invalid]` |
 
-The group has no state of its own: the theme reads the field's state with `:has()`, so the frame, the focus ring and the colors of the addons follow it. Inside a group, the field loses its own border, background and focus ring.
+The frame of a group, its focus ring and the colors of the addons follow the state of the field, read with `:has()`. Inside a group, the field loses its own border, background and focus ring.
 
 A field on its own takes the width the browser gives an `<input>`; inside a group, it fills the space the addons leave. Set the width on the field, or on the group: `.jarl-input-group { inline-size: 100%; }`.
 
@@ -362,11 +362,11 @@ The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without
 
 ### Your own styles
 
-Nothing in `@jarl-ui/react` depends on the theme. Skip `@jarl-ui/theme` and style the contract yourself: the classes and the states in the table above. Without any CSS, `Input` is the browser's own text field, and `InputGroup` and `InputGroupAddon` are plain `<div>`s. See [Data attributes](#data-attributes).
+To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes and the states in the table above. Without any CSS, `Input` is the browser's own text field, and `InputGroup` and `InputGroupAddon` are plain `<div>`s. See [Data attributes](#data-attributes).
 
 ## Accessibility
 
-`Input` is a native text field, and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`Input` is a native text field, and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA.
 
 ### Keyboard interactions
 
@@ -388,7 +388,7 @@ Typing, selecting and moving the caret are the browser's own. The group and the 
 
 ### Visual accessibility
 
-Jarl's CI checks these ratios on every change, so a palette below them cannot ship.
+These values are for the theme's default colors: check the contrast again when you change them.
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
@@ -415,7 +415,7 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
 - The buttons of an addon wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them outside the group.
 - The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is 2px away instead of 4px, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself.
-- There is no field component yet that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
+- There is no field component that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
 
 ## API reference
 
@@ -461,7 +461,7 @@ Returned props:
 
 ### Data attributes
 
-`@jarl-ui/react/input` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
+The classes, attributes and states you can select in your CSS:
 
 | Selector | When |
 | --- | --- |

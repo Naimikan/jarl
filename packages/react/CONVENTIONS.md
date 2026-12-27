@@ -23,7 +23,7 @@ Button is the reference implementation. Every new component follows the same rul
 3. Start from the closest native element that can meet the APG pattern, and add only what it lacks: do
    not reimplement what the browser already does. When the native control falls short (`InputNumber` is a
    text `<input role="spinbutton">`, since `type="number"` cannot show a formatted value), the docs say
-   why. Keyboard logic only runs when the hook is told the element is not native (`nativeButton: false`);
+   when to use it instead of the native one. Keyboard logic only runs when the hook is told the element is not native (`nativeButton: false`);
    it is never guessed from the tag.
 4. State is exposed as `data-*` attributes (`data-disabled`, `data-active`, `data-state`...), driven by
    React state. Never `setAttribute` on the DOM. Exception: a state the native element already exposes
@@ -96,6 +96,12 @@ in this order. Leave out a section only when it has nothing to say (a single-par
 
 Writing rules:
 
+- Write for someone who wants to use Jarl: what it does and what to do with it. Why Jarl was designed that
+  way, what it chose not to have, what CI checks and how this repository works stay out ("design decisions
+  belong to the theme", "this is on purpose"). Say what to use, not which prop is missing. A limitation the
+  user will run into goes in "Known limitations".
+- `Button` is the reference for this repository, not for the reader. Outside its own page, name it only when the
+  text is about it, and take the examples from different components.
 - Headings are plain words (no backticks or symbols): the table of contents builds its links from them.
 - Every example is an `<Example preview={...}>` with the fenced code block inside it (blank lines around
   the fence). It renders Preview and Code tabs and a copy button. Previews that need state live next to

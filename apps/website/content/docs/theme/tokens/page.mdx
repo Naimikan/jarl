@@ -11,25 +11,25 @@ import {
 
 # Color tokens
 
-This page covers the colors of the theme and its one [shadow](#shadow). The theme names its colors at three levels: two of tokens, the palette and the semantic colors, and the variables of each component. Each level reads the one above it:
+The theme names its colors at three levels: the palette, the semantic colors and the variables of each component. Each level reads the one above it:
 
 | Level | Name | Says | Example |
 | --- | --- | --- | --- |
 | Palette | `--jarl-palette-<palette>-<shade>` | Which color | `--jarl-palette-gray-950` |
 | Semantic | `--jarl-color-<role>` | What the color is for | `--jarl-color-text` |
-| Component | `--jarl-<component>-<part>` | Where one component uses it | `--jarl-button-color` |
+| Component | `--jarl-<component>-<part>` | Where one component uses it | `--jarl-input-color` |
 
 ```css
 --jarl-palette-gray-950: #17191c;
 --jarl-color-text: light-dark(var(--jarl-palette-gray-950), var(--jarl-palette-gray-100));
---jarl-button-color: var(--jarl-color-text);
+--jarl-input-color: var(--jarl-color-text);
 ```
 
 The level you change decides how far the change reaches:
 
 - Change `--jarl-palette-gray-950` and every role that uses that gray changes, and with it every component that plays those roles.
 - Change `--jarl-color-text` and the text of every component changes, whatever gray it was.
-- Change `--jarl-button-color` and only the text of buttons changes.
+- Change `--jarl-input-color` and only the text of the fields changes.
 
 ## Semantic colors
 
@@ -54,9 +54,20 @@ The components take their colors from these. Each one has a value for light mode
 | `--jarl-color-danger` | red 500 | red 300 | Errors and invalid values. |
 | `--jarl-color-backdrop` | black at 40% | black at 60% | The layer behind a modal dialog. |
 
-Jarl's CI checks the pairs that meet in the components: `text` on each `surface` except `surface-disabled`, `text-disabled` on `surface`, `surface-floating` and `surface-disabled`, `on-inverse` on each `inverse`, `danger` on `surface` and `surface-floating` (4.5:1), and `border-control`, `focus` and `inverse` on `surface` and `surface-floating`, `border-disabled` on `surface`, `surface-floating` and `surface-disabled`, and `on-inverse` on `border-disabled` (3:1). It also checks the palette itself: every shade must have its contrast against `white` in every color.
+These pairs have enough contrast in both modes. When you change one of the colors, check its pairs again:
 
-The color variants of Button (`data-color="blue"`...) are the exception: a color is not a role, so they read the palette directly.
+| Color | On | Contrast |
+| --- | --- | --- |
+| `text` | Every `surface` | 4.5:1 |
+| `text-disabled` | `surface`, `surface-floating`, `surface-disabled` | 4.5:1 |
+| `on-inverse` | `inverse`, `inverse-hover`, `inverse-active` | 4.5:1 |
+| `danger` | `surface`, `surface-floating` | 4.5:1 |
+| `inverse` | `surface`, `surface-floating` | 4.5:1 |
+| `border-control`, `focus` | `surface`, `surface-floating` | 3:1 |
+| `border-disabled` | `surface`, `surface-floating`, `surface-disabled` | 3:1 |
+| `on-inverse` | `border-disabled`, `danger` | 3:1 |
+
+Buttons with a `data-color` take their text, fill and border colors from the palette.
 
 ## Shadow
 
@@ -116,7 +127,7 @@ Change the semantic color of the role. Every component that plays it changes, an
   previewLabel="The same controls in light mode, with the same orange text. The focus ring is orange too."
 >
 
-Change a palette shade to restyle one role. Other roles use the same shade: in light mode, a new color for the text reaches the focus ring too. The color variants of Button also read the palette.
+Change a palette shade to restyle one role. Other roles use the same shade: in light mode, a new color for the text reaches the focus ring too.
 
 ```css
 /* Also the focus ring */
@@ -168,7 +179,7 @@ Give it a single value unless it works in both modes. A dark text on its own sta
 
 ### Restyle one region
 
-Set semantic colors on `:root`. The theme defines the component variables there, from the semantic colors, so that is where their values are taken. The same goes for the palette, except in the color variants of Button, which read it at the button.
+Set semantic colors on `:root`. The theme defines the component variables there, from the semantic colors, so that is where their values are taken. The same goes for the palette, except for buttons with a `data-color`, which read it on the button itself.
 
 <Guidelines>
 <Guideline
@@ -259,6 +270,6 @@ Use a semantic color for a role it does not have because its value looks right. 
 
 <Guideline kind="do">
 
-Check the contrast of the pairs listed above when you change a semantic color. The theme only checks its own values.
+When you change a semantic color, check its contrast with the colors it is used on, listed in [Semantic colors](#semantic-colors).
 
 </Guideline>

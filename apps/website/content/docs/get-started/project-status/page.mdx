@@ -3,7 +3,7 @@ import { JARL_VERSION } from '@/lib/version';
 
 # Project status
 
-What is published, the browsers it needs, what is tested, and when Jarl is not the right choice yet.
+Versions, bundle size, browser support and accessibility testing, and what to know before you choose Jarl.
 
 ## Versions
 
@@ -43,16 +43,14 @@ minor version.
 ## Bundle size
 
 What each entry point adds to your bundle, compressed with brotli: the JavaScript minified and without
-React, the CSS as published. The sizes are measured from the built packages every time this site is built. CI fails a pull request that
-takes an entry point over its limit.
+React, the CSS as published.
 
 ### `@jarl-ui/react`
 
 <PackageSizes package="@jarl-ui/react" />
 
-Each component has its own entry point, and the root entry is tree-shakeable: CI checks that importing
-`Button` from `@jarl-ui/react` stays within the limit of `@jarl-ui/react/button`, and that importing only
-`useFloating` from `@jarl-ui/react/floating` stays under a limit that `useAnchored` would exceed.
+You can also import any component from `@jarl-ui/react`: it is tree-shakeable, so your bundler leaves out what
+you do not use.
 
 ### `@jarl-ui/theme`
 
@@ -60,8 +58,7 @@ Each component has its own entry point, and the root entry is tree-shakeable: CI
 
 ## Browser support
 
-Jarl uses what the browser already does instead of rebuilding it in JavaScript. Most components work in
-any browser React 19 supports. Some rely on newer platform features:
+Most components work in any browser React 19 supports. Some rely on newer platform features:
 
 | Part | Relies on | Chrome and Edge | Firefox | Safari (macOS and iOS) |
 | --- | --- | --- | --- | --- |
@@ -76,36 +73,17 @@ In an older browser, a floating element or a dialog is not hidden: it shows in t
 
 ## Accessibility
 
-Button, Checkbox, Dialog, Input, InputNumber and Tooltip follow the WAI-ARIA Authoring Practices pattern for their widget type.
-What is checked on every change:
+Each component follows the WAI-ARIA Authoring Practices pattern for its widget type, when there is one.
+Automated tests cover:
 
-- **axe-core:** Button, Checkbox, Dialog, Input, InputNumber, Tooltip, `useFloating` and `useAnchored` have
-  tests that run axe-core on their supported states.
-- **Keyboard:** tests cover Enter and Space on Button and Checkbox, the arrow, Page and Home/End keys
-  on InputNumber and, for Dialog, Tooltip and the floating hooks, where focus moves on open and close, Tab
-  order and Escape.
-- **Contrast:** every text and border color of `@jarl-ui/theme` meets WCAG 2.2 AA in light and dark mode.
+- **axe-core:** the supported states of every component, and of `useFloating` and `useAnchored`.
+- **Keyboard:** how the components respond to it, and where the focus goes when something opens or closes.
+- **Contrast:** the text and control border colors of `@jarl-ui/theme`, which meet WCAG 2.2 AA in light and dark mode.
 
-What is not checked:
-
-- No test uses a screen reader. They run in a simulated DOM and in Chromium, Firefox and WebKit, on a
-  computer: not on a phone, nor in Safari itself.
-- None of this is a WCAG conformance audit. The accessibility of an application still depends on how
-  it uses the components: an accessible name for an icon button, for example, is yours to provide.
-
-## Tests and CI
-
-Every pull request runs these checks in
-[GitHub Actions](https://github.com/Naimikan/jarl/blob/main/.github/workflows/ci.yml):
-
-- Lint and formatting.
-- Build and typecheck of both packages, and the tests of `@jarl-ui/react`, including server rendering
-  and the contract between the class names it renders and the ones `@jarl-ui/theme` styles.
-- Contrast of the theme colors.
-- The published packages: their entry points and types resolve under `bundler` and `node16` (ESM)
-  module resolution.
-- Bundle size of each entry point, and that importing one component from the root entry leaves the
-  rest out.
+The tests do not use a screen reader, a phone or Safari itself, and they are not a WCAG conformance audit. The
+accessibility of your application also depends on how you use the components: "Left to you", on the page of most
+of them, lists what to provide, such as the accessible name of an icon button. For a tooltip, see
+[Using it accessibly](/docs/components/tooltip#using-it-accessibly).
 
 ## When not to use Jarl
 
@@ -113,7 +91,7 @@ Jarl may not fit your project yet if:
 
 - You need React 18 or earlier: `@jarl-ui/react` needs React 19.2 or later.
 - You support browsers older than the ones in [Browser support](#browser-support).
-- You need a component Jarl does not have yet: [Accessibility](#accessibility) names every one there is.
+- You need a component that is not in the menu of this site, which lists every one there is.
 - You need a stable API today: until 1.0, minor versions can include breaking changes.
 
 ## License and contributing

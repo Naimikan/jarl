@@ -7,8 +7,8 @@ for (const [from, to, heading] of [
   ['#browser-support', 'project-status/#browser-support', 'Browser support'],
   [
     '#what-the-components-leave-out',
-    'styling/#what-the-components-leave-out',
-    'What the components leave out',
+    'styling/#coming-from-another-library',
+    'Coming from another library',
   ],
   ['#use-the-docs-with-an-ai-agent', 'work-with-ai/', 'Work with AI'],
   ['#load-the-theme', 'quick-start/#load-the-theme', 'Load the theme'],

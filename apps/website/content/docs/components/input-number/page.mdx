@@ -12,7 +12,7 @@ A field for a number. `InputNumber` is headless: it renders a native text `<inpu
 
 The arrow keys change the value by `step`, Page Up and Page Down by a larger step, and Home and End jump to `min` and `max`. The value can be shown formatted (a currency, a percentage) while the field does not have focus, and a hidden input submits the plain number. `InputNumberIncrement` and `InputNumberDecrement` are optional stepper buttons, placed in an `InputGroup` where you want them.
 
-It is not `<input type="number">`. The native number input is the closest element, and Jarl starts from native elements, but it falls short here: it cannot show a formatted value, it changes the value when the page scrolls over it, browsers treat invalid text differently (some empty the value, some keep the text), and its spin buttons cannot be styled or labelled. `InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) on a text input instead, which keeps what the native field does well (typing, selection, the label) and adds the rest.
+Use it instead of `<input type="number">` when you need a formatted value, buttons you can style and label, or the same handling of invalid text in every browser. Scrolling the page over the field does not change its value, unless you turn on [`enableWheelChange`](#mouse-wheel).
 
 ## Import
 
@@ -423,11 +423,11 @@ export const HookExample = () => {
 
 </Example>
 
-These buttons are in the tab order, unlike `InputNumberIncrement` and `InputNumberDecrement`. That is a choice of this example: they are a second way to change the value, which the arrow keys already cover. They take `focusable` for that reason: without it, a button that reaches its limit while focused is disabled and loses the focus.
+Unlike `InputNumberIncrement` and `InputNumberDecrement`, these buttons are in the tab order. Pass them `focusable`, so a button that reaches its limit while focused keeps the focus.
 
 ## Theming
 
-`InputNumber` has no `size` or `variant` props. `@jarl-ui/theme` styles the field like an [Input](/docs/components/input#theming), with the same classes and states, plus:
+`@jarl-ui/theme` styles the field like an [Input](/docs/components/input#theming), with the same classes and states, plus:
 
 | Part | Selector |
 | --- | --- |
@@ -452,11 +452,11 @@ The variables of [Input](/docs/components/input#css-variables) apply to the fiel
 
 ### Your own styles
 
-Nothing in `@jarl-ui/react` depends on the theme. Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron. Style the classes and states in [Data attributes](#data-attributes).
+To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes and states in [Data attributes](#data-attributes). Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron.
 
 ## Accessibility
 
-`InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA. The components and the hook are covered by automated [axe-core](https://github.com/dequelabs/axe-core) tests in every supported state.
+`InputNumber` follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA.
 
 ### Keyboard interactions
 
@@ -485,7 +485,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 
 ### Visual accessibility
 
-The field has the contrast of [Input](/docs/components/input#visual-accessibility). Jarl's CI also checks the stepper buttons:
+The field has the contrast of [Input](/docs/components/input#visual-accessibility). For the stepper buttons:
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
@@ -558,7 +558,7 @@ Returned values:
 
 ### Data attributes
 
-`@jarl-ui/react/input-number` ships no CSS. This is the contract that `@jarl-ui/theme`, or your own CSS, styles:
+The classes, attributes and states you can select in your CSS:
 
 | Selector | When |
 | --- | --- |

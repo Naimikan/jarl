@@ -11,7 +11,7 @@ type Mode = 'none' | 'theme' | 'own';
 
 const MODES: { description: string; label: string; mode: Mode; title: ReactNode }[] = [
   {
-    description: 'What the browser draws. Only the spacing of the form is ours.',
+    description: 'The styles of the browser, with some spacing added.',
     label: 'No CSS',
     mode: 'none',
     title: 'No CSS',

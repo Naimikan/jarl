@@ -76,10 +76,9 @@ export default function IndexPage() {
         <div className="home__text">
           <h2>Your CSS can read every state</h2>
           <p>
-            A disabled, invalid or open element says so with a <code>data-*</code> attribute. What
-            the browser already tells CSS stays native, like <code>:checked</code>. Variants are
-            attributes too: you pass <code>data-variant</code> and the theme, or your CSS, styles
-            it.
+            Select a disabled, invalid or open element by its <code>data-*</code> attribute, and a
+            checked one with <code>:checked</code>. Variants are attributes too: pass{' '}
+            <code>data-variant</code> and style it with the theme or your own CSS.
           </p>
           <p>
             At 1, the button that takes a seat away is disabled. Add one and watch the attributes
