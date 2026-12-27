@@ -58,13 +58,13 @@ export const StyleDemo = () => {
           data-selected={selected === mode || undefined}
           key={mode}
         >
-          <div className="style-demo__preview" data-mode={mode}>
-            <DemoForm />
-          </div>
           <figcaption className="style-demo__caption">
             <strong>{title}</strong>
             {description}
           </figcaption>
+          <div className="style-demo__preview" data-mode={mode}>
+            <DemoForm />
+          </div>
         </figure>
       ))}
     </div>

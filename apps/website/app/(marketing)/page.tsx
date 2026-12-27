@@ -24,8 +24,10 @@ export default function IndexPage() {
   return (
     <main className="home" id="content">
       <section className="home__intro home__container">
-        <h1 className="home__title">Headless React components, with an optional theme.</h1>
-        <div>
+        <h1 className="home__title">
+          Headless React components, <span className="home__accent">with an optional theme.</span>
+        </h1>
+        <div className="home__start">
           <p className="home__lead">
             Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
             Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
@@ -44,13 +46,11 @@ export default function IndexPage() {
         </div>
       </section>
 
-      <section aria-labelledby="home-styles" className="home__styles">
-        <div className="home__container">
-          <h2 className="visually-hidden" id="home-styles">
-            The same form with three stylesheets
-          </h2>
-          <StyleDemo />
-        </div>
+      <section aria-labelledby="home-styles" className="home__container">
+        <h2 className="visually-hidden" id="home-styles">
+          The same form with three stylesheets
+        </h2>
+        <StyleDemo />
       </section>
 
       <section className="home__section home__container">

@@ -1,3 +1,4 @@
+.home__lead code,
 .home__text code {
   white-space: nowrap;
 }
@@ -28,23 +29,36 @@
 
 .home__intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 4.5rem;
-  align-items: start;
-  padding-block: 5rem 3.5rem;
+  gap: 1.75rem;
+  padding-block: 4.5rem 3rem;
 }
 
 .home__title {
   margin: 0;
-  font-size: clamp(2.25rem, 1.25rem + 3.5vw, 3.75rem);
-  font-weight: 600;
+  /* One line, from the narrowest screen with this layout to the full width of the container. `vw` counts the
+     scrollbar and the container does not, so there is room for it. */
+  font-size: min(3.85vw, 3.65rem);
+  font-weight: 500;
   line-height: 1.12;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
+.home__accent {
+  color: var(--site-accent);
+}
+
+.home__start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 4rem;
+  align-items: center;
+}
+
 .home__lead {
-  margin: 0 0 1.5rem;
+  grid-row: span 2;
+  max-width: 40rem;
+  margin: 0;
   font-size: 1.125rem;
   line-height: 1.65;
   color: var(--site-text-muted);
@@ -54,13 +68,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-end: 1.25rem;
-}
-
-.home__styles {
-  padding-block: 2.5rem;
-  background-color: var(--site-bg-subtle);
-  border-block: 1px solid var(--site-border-subtle);
 }
 
 .home__section {
@@ -68,16 +75,16 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 4.5rem;
   align-items: center;
-  padding-block-start: 5rem;
+  padding-block-start: 6rem;
 }
 
 .home__text {
   h2 {
     margin: 0 0 0.75rem;
-    font-size: 1.875rem;
-    font-weight: 600;
+    font-size: 1.625rem;
+    font-weight: 500;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
@@ -101,8 +108,8 @@
 
 .home__box {
   overflow: hidden;
-  border: 1px solid var(--site-border);
-  border-radius: 0.25rem;
+  border: 1px solid var(--site-border-subtle);
+  border-radius: 0.5rem;
 }
 
 .home__code {
@@ -123,15 +130,15 @@
 
 .style-demo {
   display: grid;
+  grid-template-rows: auto 1fr;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  overflow: hidden;
+  background-color: var(--site-bg);
+  border: 1px solid var(--site-border);
+  border-radius: 0.75rem;
 }
 
 .style-demo__modes {
-  /* The ghost buttons sit on a gray page: tint one step darker so hover and press show. */
-  --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
-  --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
-
   display: none;
   min-inline-size: 0;
   padding: 0;
@@ -139,7 +146,7 @@
   background-color: var(--site-bg);
   border: 1px solid var(--site-border);
   border-block-end: 0;
-  border-radius: 0.25rem 0.25rem 0 0;
+  border-radius: 0.5rem 0.5rem 0 0;
 }
 
 .style-demo__mode {
@@ -170,31 +177,37 @@
 }
 
 .style-demo__item {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  /* The captions are as tall as the longest one, so the three forms start at the same height. */
+  grid-template-rows: subgrid;
+  grid-row: span 2;
   margin: 0;
+
+  & + & {
+    border-inline-start: 1px solid var(--site-border-subtle);
+  }
 }
 
 .style-demo__preview {
   display: grid;
-  flex: 1;
   grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  padding: 2rem;
-  background-color: var(--site-bg);
-  border: 1px solid var(--site-border);
-  border-radius: 0.25rem;
+  grid-row: 2;
+  place-items: start center;
+  padding: 2.5rem 2rem;
 }
 
 .style-demo__caption {
-  padding-block-start: 0.875rem;
-  font-size: 0.9375rem;
+  grid-row: 1;
+  padding: 1rem 1.5rem;
+  font-size: 0.875rem;
   color: var(--site-text-muted);
+  background-color: var(--site-bg-subtle);
+  border-block-end: 1px solid var(--site-border-subtle);
 
   strong {
     display: block;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--site-text-strong);
   }
 }
@@ -243,18 +256,30 @@
 }
 
 .style-demo__preview[data-mode="own"] {
-  font: 600 0.875rem / 1.5 var(--site-font-mono);
-  color: CanvasText;
+  --own-ink: light-dark(var(--jarl-palette-green-600), var(--jarl-palette-green-300));
+  --own-ink-hover: light-dark(var(--jarl-palette-green-700), var(--jarl-palette-green-200));
+  --own-tint: light-dark(var(--jarl-palette-green-50), var(--jarl-palette-green-900));
+  --own-tint-hover: light-dark(var(--jarl-palette-green-100), var(--jarl-palette-green-800));
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--own-ink);
+  }
 
   .jarl-input,
-  .jarl-button {
+  .jarl-input-group {
     min-width: 0;
-    padding: 0.5rem 0.75rem;
     font: inherit;
-    color: CanvasText;
-    background: Canvas;
-    border: 2px solid;
-    border-radius: 0;
+    color: var(--site-text-strong);
+    background-color: var(--own-tint);
+    border: 0;
+    border-block-end: 2px solid var(--own-ink);
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+
+  .jarl-input {
+    padding: 0.5rem 0.875rem;
   }
 
   .jarl-input-group,
@@ -264,29 +289,62 @@
 
   .jarl-input-group > .jarl-input {
     flex: 1;
+    background: none;
+    border: 0;
+  }
+
+  .jarl-input-group:has([data-invalid]) {
+    border-block-end-style: dashed;
   }
 
   .jarl-input-number-decrement,
   .jarl-input-number-increment {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    margin-inline-start: -2px;
-    color: CanvasText;
-    background: Canvas;
-    border: 2px solid;
+    width: 2.5rem;
+    color: var(--own-ink);
+    background: none;
+    border: 0;
+
+    &:last-child {
+      border-start-end-radius: 0.5rem;
+    }
+
+    &:hover {
+      background-color: var(--own-tint-hover);
+    }
 
     &:disabled {
-      color: GrayText;
+      background: none;
+      opacity: 0.45;
     }
   }
 
   .jarl-button {
-    box-shadow: 4px 4px 0 currentColor;
+    padding: 0.375rem 1.25rem;
+    font: inherit;
+    font-weight: 500;
+    color: light-dark(var(--jarl-palette-white), var(--jarl-palette-black));
+    background-color: var(--own-ink);
+    /* Forced colors paint it: the button has no other edge there. */
+    border: 2px solid transparent;
+    border-radius: 2rem;
+
+    &:hover {
+      background-color: var(--own-ink-hover);
+    }
 
     &:active {
-      box-shadow: none;
-      translate: 4px 4px;
+      translate: 0 1px;
+    }
+  }
+
+  .jarl-button[data-variant="outline"] {
+    color: var(--own-ink);
+    background-color: var(--own-tint);
+
+    &:hover {
+      background-color: var(--own-tint-hover);
     }
   }
 
@@ -294,35 +352,46 @@
     display: flex;
     gap: 0.625rem;
     align-items: center;
+    font-size: 1rem;
+    font-weight: 400;
+    color: inherit;
   }
 
   .jarl-checkbox {
     flex: none;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: 1.25rem;
+    height: 1.25rem;
     margin: 0;
     appearance: none;
-    border: 2px solid CanvasText;
+    border: 2px solid var(--own-ink);
+    border-radius: 0.375rem;
 
     &:checked {
       padding: 3px;
-      /* Forced colors remove the background, which is the mark. These are system colors already. */
-      forced-color-adjust: none;
-      background: CanvasText content-box;
+      background: var(--own-ink) content-box;
     }
-  }
-
-  .jarl-input[data-invalid] {
-    border-style: dashed;
   }
 
   :is(input, button):focus-visible {
     /* Over the stepper buttons, which touch their field. */
     position: relative;
     z-index: 1;
-    /* A system color: the checked checkbox opts out of the forced ones. */
-    outline: 2px solid CanvasText;
-    outline-offset: 3px;
+    outline: 2px solid var(--own-ink);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :is(.jarl-input-number-decrement, .jarl-input-number-increment):disabled {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .jarl-checkbox {
+      --own-ink: CanvasText;
+
+      /* Forced colors remove the background, which is the mark. */
+      forced-color-adjust: none;
+    }
   }
 }
 
@@ -383,9 +452,10 @@
     grid-row: 1;
     grid-column: 2;
     width: calc(var(--share) * 100%);
-    height: 0.5rem;
+    height: 0.375rem;
     content: "";
     background-color: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-400));
+    border-radius: 1rem;
 
     @media (forced-colors: active) {
       background-color: CanvasText;
@@ -395,7 +465,6 @@
   dt {
     grid-row: 1;
     grid-column: 1;
-    font-weight: 500;
     color: var(--site-text-strong);
   }
 
@@ -413,12 +482,29 @@
 @media (max-width: 64rem) {
   .home__intro,
   .home__section {
-    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  .home__start,
+  .home__section {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home__intro {
     padding-block: 3rem;
+  }
+
+  .home__title {
+    font-size: clamp(2.25rem, 1.25rem + 3vw, 3.5rem);
+  }
+
+  .home__start {
+    row-gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .home__lead {
+    grid-row: auto;
   }
 
   .home__section {
@@ -427,7 +513,8 @@
 
   .style-demo {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    overflow: visible;
+    border: 0;
   }
 
   .style-demo__modes {
@@ -436,8 +523,13 @@
 
   /* All in the same place, so the page below does not move from one to another. */
   .style-demo__item {
+    grid-template-rows: 1fr auto;
     grid-row: 2;
     grid-column: 1;
+
+    & + & {
+      border-inline-start: 0;
+    }
 
     &:not([data-selected]) {
       visibility: hidden;
@@ -445,18 +537,23 @@
   }
 
   .style-demo__preview {
+    grid-row: 1;
     padding: 1.75rem 1.25rem;
-    border-radius: 0 0 0.25rem 0.25rem;
+    border: 1px solid var(--site-border);
+    border-radius: 0 0 0.5rem 0.5rem;
+  }
+
+  .style-demo__caption {
+    grid-row: 2;
+    padding: 0.875rem 0 0;
+    background: none;
+    border: 0;
   }
 }
 
 @media (max-width: 48rem) {
   .home__container {
     padding-inline: 1rem;
-  }
-
-  .home__styles {
-    padding-block: 1.75rem;
   }
 
   .state-demo {
