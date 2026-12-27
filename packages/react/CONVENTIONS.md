@@ -116,7 +116,10 @@ same order, titled with the hook's name (`# useFloating`).
 
 Add the page to `NAVIGATION` in `apps/website/constants/index.ts`: a component in its group of the
 Components section (Actions, Forms, Overlays...), a utility in Utilities. The sidebar, the previous and
-next links, the sitemap and the static pages all come from that list. Give the story the same place
+next links, the sitemap and the static pages all come from that list. A component also needs its card on the
+Components page: a `description` in that list, one line on what it is for, and a preview in
+`apps/website/components/ui/ComponentCards.tsx`. A new group needs its heading and its `<ComponentCards />` in
+`content/docs/components/page.mdx`. Give the story the same place
 (`title: 'Components/Forms/Checkbox'`, `'Utilities/useFloating'`); the story of a component's hook goes
 next to the component (`'Components/Overlays/useDialog'`).
 

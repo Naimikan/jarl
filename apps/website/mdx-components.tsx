@@ -6,6 +6,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 import { ApiTable } from '@/components/ui/ApiTable';
 import { Callout } from '@/components/ui/Callout';
 import { CodeBlock } from '@/components/ui/CodeBlock';
+import { ComponentCards } from '@/components/ui/ComponentCards';
 import { Example } from '@/components/ui/Example';
 import { Guideline, Guidelines } from '@/components/ui/Guideline';
 import { PackageSizes } from '@/components/ui/PackageSizes';
@@ -68,6 +69,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     td: (props: ComponentPropsWithoutRef<'td'>) => <td role="cell" {...props} />,
     /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
     ApiTable,
+    ComponentCards,
     Example,
     Guideline,
     Guidelines,

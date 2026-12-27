@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 
+import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { EditPageLink } from '@/components/layout/EditPageLink';
 import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
@@ -59,6 +60,7 @@ export default async function DocPage({ params }: PageProps) {
     <>
       <main className="docs-main" data-pagefind-body id="content">
         <CompactTableOfContents contents={toc} />
+        <Breadcrumb href={href} />
         <Content
           components={{ PageActions: () => <PageActions markdown={toMarkdownPath(href)} /> }}
         />

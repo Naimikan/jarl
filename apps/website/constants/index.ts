@@ -10,6 +10,8 @@ export const REPOSITORY_URL = 'https://github.com/Naimikan/jarl';
 export interface NavigationItem {
   /** Shows the title as code, for a page named after a hook (`useFloating`). */
   code?: boolean;
+  /** One line on what a component is for, on the Components page. */
+  description?: string;
   href: string;
   /** The title of the previous and next links, when `title` needs its section to make sense. */
   pageTitle?: string;
@@ -22,10 +24,10 @@ export interface NavigationGroup {
   label: string;
 }
 
-/** A section lists its pages, or groups of pages, never both. */
+/** A section lists its pages, or groups of pages after a page about all of them, never both. */
 export type NavigationSection =
-  | { groups?: never; items: NavigationItem[]; label: string }
-  | { groups: NavigationGroup[]; items?: never; label: string };
+  | { groups?: never; items: NavigationItem[]; label: string; overview?: never }
+  | { groups: NavigationGroup[]; items?: never; label: string; overview: NavigationItem };
 
 /** The sidebar, in order. Previous and next links, the sitemap and the static pages follow it. */
 export const NAVIGATION: NavigationSection[] = [
@@ -49,22 +51,56 @@ export const NAVIGATION: NavigationSection[] = [
   },
   {
     label: 'Components',
+    overview: { title: 'Overview', pageTitle: 'Components', href: '/docs/components' },
     groups: [
-      { label: 'Actions', items: [{ title: 'Button', href: '/docs/components/button' }] },
+      {
+        label: 'Actions',
+        items: [
+          {
+            title: 'Button',
+            href: '/docs/components/button',
+            description: 'Runs an action, such as saving or opening a dialog.',
+          },
+        ],
+      },
       {
         label: 'Forms',
         items: [
-          { title: 'Checkbox', href: '/docs/components/checkbox' },
-          { title: 'Input', href: '/docs/components/input' },
-          { title: 'InputNumber', href: '/docs/components/input-number' },
-          { title: 'Switch', href: '/docs/components/switch' },
+          {
+            title: 'Checkbox',
+            href: '/docs/components/checkbox',
+            description: 'Turns an option on or off, or picks several from a list.',
+          },
+          {
+            title: 'Input',
+            href: '/docs/components/input',
+            description: 'Takes a line of text, with an icon or a unit beside it.',
+          },
+          {
+            title: 'InputNumber',
+            href: '/docs/components/input-number',
+            description: 'Takes a number, with steps, limits and formatting.',
+          },
+          {
+            title: 'Switch',
+            href: '/docs/components/switch',
+            description: 'Turns a setting on or off right away.',
+          },
         ],
       },
       {
         label: 'Overlays',
         items: [
-          { title: 'Dialog', href: '/docs/components/dialog' },
-          { title: 'Tooltip', href: '/docs/components/tooltip' },
+          {
+            title: 'Dialog',
+            href: '/docs/components/dialog',
+            description: 'Shows a form, a confirmation or details above the page.',
+          },
+          {
+            title: 'Tooltip',
+            href: '/docs/components/tooltip',
+            description: 'Shows a short message about a control on hover or focus.',
+          },
         ],
       },
     ],
@@ -78,10 +114,25 @@ export const NAVIGATION: NavigationSection[] = [
   },
 ];
 
+/** The pages of a section, in order. */
+export const getSectionPages = (section: NavigationSection): NavigationItem[] =>
+  section.items ?? [section.overview, ...section.groups.flatMap((group) => group.items)];
+
 /** Every page of the sidebar, in order. */
-export const NAVIGATION_PAGES: NavigationItem[] = NAVIGATION.flatMap(
-  (section) => section.items ?? section.groups.flatMap((group) => group.items),
-);
+export const NAVIGATION_PAGES: NavigationItem[] = NAVIGATION.flatMap(getSectionPages);
+
+/** A group of pages by its label, such as Forms. A label that is not in `NAVIGATION` fails the build. */
+export const getComponentGroup = (label: string): NavigationGroup => {
+  const group = NAVIGATION.flatMap((section) => section.groups ?? []).find(
+    (candidate) => candidate.label === label,
+  );
+
+  if (!group) {
+    throw new Error(`No group of NAVIGATION is called "${label}"`);
+  }
+
+  return group;
+};
 
 /** Where `/docs` and the header's Docs link go. */
 export const DOCS_HOME_HREF: string = NAVIGATION_PAGES[0].href;

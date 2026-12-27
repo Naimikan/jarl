@@ -72,6 +72,10 @@ const groupOf = (path: string): string => {
   const page = path.split('#')[0].replace(/\/$/, '');
 
   for (const section of NAVIGATION) {
+    if (page === section.overview?.href) {
+      return section.label;
+    }
+
     const groups = section.groups ?? [{ label: section.label, items: section.items }];
 
     for (const group of groups) {
