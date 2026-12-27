@@ -102,6 +102,13 @@ stacking), even though the docs advise against them.
   story tests only see the states a story shows, so focus indicators and states without a story go
   unnoticed. Check each finding against the code, fix the real ones, and list in the pull request the ones
   you discard and why.
+- Run `jarl-browser-tester` in parallel with the reviewers when a component, an interactive hook or the
+  theme's component styles change. It is optional: no hook asks for it.
+- Before designing a new component or public hook, ask the user for their ideas, then run `jarl-researcher`
+  once. It reports the evidence and the options; the main session designs the API and shows it to the user,
+  who approves it.
+- The main session writes the code. Subagents research, review and test, with the model and effort of their
+  own file: do not pass another model when calling them.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
   The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
   the first three, but their `userEvent` simulates the keyboard and the pointer. The browser tests of

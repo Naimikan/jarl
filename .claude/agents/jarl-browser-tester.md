@@ -2,7 +2,7 @@
 name: jarl-browser-tester
 description: Tries to break a Jarl change in real browsers, in the states no test covers (forced colors, touch, 320px, nested overlays, scroll containers, long text). Use it once, next to the reviewers, when a change to a component, an interactive hook or the theme's component styles is finished; not for docs, types, tests or tooling. Pass the branch or the component, and what changed.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: opus
 effort: medium
 ---
 
