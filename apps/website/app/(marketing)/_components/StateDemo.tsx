@@ -11,15 +11,14 @@ import {
 
 interface ElementState {
   attributes: [name: string, value: string][];
-  label?: string;
   tag: string;
 }
 
 /** They do not change, so they are not marked. */
-const LIMITS = ['aria-valuemin', 'aria-valuemax'];
+const FIXED_ATTRIBUTES = ['aria-label', 'aria-valuemin', 'aria-valuemax'];
 
-const STATE_ATTRIBUTES = [
-  ...LIMITS,
+const ATTRIBUTES = [
+  ...FIXED_ATTRIBUTES,
   'aria-valuenow',
   'aria-invalid',
   'data-invalid',
@@ -27,8 +26,8 @@ const STATE_ATTRIBUTES = [
   'data-disabled',
 ];
 
-/** What the server renders, before the attributes can be read. `tests/home.spec.ts` compares the two. */
-const INITIAL_STATE: ElementState[] = [
+/** What the server renders: a button waits for its field to know if it can be used. */
+const SERVER_STATE: ElementState[] = [
   {
     attributes: [
       ['aria-valuemin', '1'],
@@ -37,32 +36,32 @@ const INITIAL_STATE: ElementState[] = [
     ],
     tag: 'input',
   },
-  {
-    attributes: [
-      ['disabled', ''],
-      ['data-disabled', 'true'],
-    ],
-    label: 'One seat less',
-    tag: 'button',
-  },
-  { attributes: [], label: 'One seat more', tag: 'button' },
+  ...['One seat less', 'One seat more'].map(
+    (label): ElementState => ({
+      attributes: [
+        ['aria-label', label],
+        ['disabled', ''],
+        ['data-disabled', 'true'],
+      ],
+      tag: 'button',
+    }),
+  ),
 ];
 
 const readState = (group: HTMLElement): ElementState[] =>
   [...group.querySelectorAll('input, button')].map((element) => ({
-    attributes: STATE_ATTRIBUTES.flatMap((name) => {
+    attributes: ATTRIBUTES.flatMap((name) => {
       const value = element.getAttribute(name);
 
       return value === null ? [] : [[name, value] satisfies [string, string]];
     }),
-    label: element.getAttribute('aria-label') ?? undefined,
     tag: element.localName,
   }));
 
 /** A field next to the attributes it has at each moment, read from the page. */
 export const StateDemo = () => {
   const groupRef = useRef<HTMLDivElement>(null);
-  const [elements, setElements] = useState(INITIAL_STATE);
+  const [elements, setElements] = useState(SERVER_STATE);
 
   useEffect(() => {
     const group = groupRef.current;
@@ -71,8 +70,11 @@ export const StateDemo = () => {
       return;
     }
 
-    const observer = new MutationObserver(() => setElements(readState(group)));
-    observer.observe(group, { attributeFilter: STATE_ATTRIBUTES, subtree: true });
+    const update = () => setElements(readState(group));
+    const observer = new MutationObserver(update);
+    observer.observe(group, { attributeFilter: ATTRIBUTES, subtree: true });
+    // The buttons may have changed already, on hydration.
+    update();
 
     return () => observer.disconnect();
   }, []);
@@ -90,20 +92,19 @@ export const StateDemo = () => {
         </InputGroup>
       </div>
       <pre className="state-demo__code">
-        {elements.map(({ attributes, label, tag }) => (
-          <code className="state-demo__element" key={label ?? tag}>
+        {elements.map(({ attributes, tag }) => (
+          <code className="state-demo__element" key={`${tag} ${attributes[0]}`}>
             {`<${tag}`}
-            {label && ` aria-label="${label}"`}
-            {attributes.map(([name, value]) => (
-              <span className="state-demo__attribute" key={name}>
-                {'\n  '}
-                {LIMITS.includes(name) ? (
-                  `${name}="${value}"`
-                ) : (
-                  <mark>{value ? `${name}="${value}"` : name}</mark>
-                )}
-              </span>
-            ))}
+            {attributes.map(([name, value]) => {
+              const text = value ? `${name}="${value}"` : name;
+
+              return (
+                <span className="state-demo__attribute" key={name}>
+                  {'\n  '}
+                  {FIXED_ATTRIBUTES.includes(name) ? text : <mark>{text}</mark>}
+                </span>
+              );
+            })}
             {'>'}
           </code>
         ))}

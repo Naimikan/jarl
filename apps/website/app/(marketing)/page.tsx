@@ -44,8 +44,11 @@ export default function IndexPage() {
         </div>
       </section>
 
-      <section aria-label="The same form with three stylesheets" className="home__styles">
+      <section aria-labelledby="home-styles" className="home__styles">
         <div className="home__container">
+          <h2 className="visually-hidden" id="home-styles">
+            The same form with three stylesheets
+          </h2>
           <StyleDemo />
         </div>
       </section>
@@ -69,11 +72,12 @@ export default function IndexPage() {
 
       <section className="home__section home__container">
         <div className="home__text">
-          <h2>Every state is an attribute</h2>
+          <h2>Your CSS can read every state</h2>
           <p>
-            Your CSS reads the state from the element: <code>data-disabled</code>,{' '}
-            <code>data-invalid</code>, <code>:checked</code>. Variants work the same way: you pass a{' '}
-            <code>data-*</code> attribute and the theme, or your CSS, styles it.
+            A disabled, invalid or open element says so with a <code>data-*</code> attribute. What
+            the browser already tells CSS stays native, like <code>:checked</code>. Variants are
+            attributes too: you pass <code>data-variant</code> and the theme, or your CSS, styles
+            it.
           </p>
           <p>
             At 1, the button that takes a seat away is disabled. Add one and watch the attributes
@@ -90,7 +94,7 @@ export default function IndexPage() {
           <h2>You ship what you import</h2>
           <p>
             No runtime dependencies besides React, and each component has its own entry point. These
-            sizes are minified and compressed with brotli, without React.
+            sizes are the JavaScript, minified and compressed with brotli, without React.
           </p>
           <p>
             <Link href="/docs/get-started/project-status#bundle-size">

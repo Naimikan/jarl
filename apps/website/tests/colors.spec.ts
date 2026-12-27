@@ -235,6 +235,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       testPressedExamples(theme);
 
+      test('the custom checkbox of the home has a visible focus ring', async ({ page }) => {
+        await openPage(page, '');
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+
+        const checkbox = page.locator('[data-mode="own"]').getByRole('checkbox');
+        await checkbox.focus();
+        expect(await contrastNear(checkbox, 4)).toBeGreaterThan(3);
+      });
+
       // Wide enough for the table of contents.
       test.describe('marks', () => {
         test.use({ viewport: { height: 800, width: 1440 } });

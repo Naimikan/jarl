@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { openPage } from './pages';
 
@@ -63,43 +63,106 @@ test('narrow screens show one form at a time', async ({ page }) => {
   }
 });
 
+/** The attributes of each element of the state demo, and the ones it shows. */
+const readStateDemo = async (page: Page) => {
+  const demo = page.locator('.state-demo');
+  const real = await demo.locator('input, button').evaluateAll((elements) =>
+    elements.map((element) =>
+      [
+        element.localName,
+        ...[...element.attributes]
+          .filter(({ name }) => /^(aria-(label|value|invalid)|data-|disabled)/.test(name))
+          .map(({ name, value }) => (value ? `${name}="${value}"` : name))
+          .sort(),
+      ].join(' '),
+    ),
+  );
+  const shown = (await demo.locator('code').allTextContents()).map((text) => {
+    const [tag, ...attributes] = text.match(/[\w-]+(="[^"]*")?/g) ?? [];
+
+    return [tag, ...attributes.sort()].join(' ');
+  });
+
+  return { real, shown };
+};
+
+const expectRealAttributes = (page: Page) =>
+  expect(async () => {
+    const { real, shown } = await readStateDemo(page);
+    expect(real).toHaveLength(3);
+    expect(shown).toEqual(real);
+  }).toPass({ timeout: 5000 });
+
 test('the attributes shown are the ones of the elements', async ({ page }) => {
   await openPage(page, '');
-  const demo = page.locator('.state-demo');
-  const field = demo.getByRole('spinbutton');
+  const shown = page.locator('.state-demo code');
 
-  const expectSameAttributes = async () => {
-    const expected = await demo.locator('input, button').evaluateAll((elements) =>
-      elements.map((element) => {
-        const attributes = [...element.attributes]
-          .filter(({ name }) => /^(aria-(label|value|invalid)|data-|disabled)/.test(name))
-          .map(({ name, value }) => (value ? `${name}="${value}"` : name));
+  await expect(shown.nth(2)).not.toContainText('disabled');
+  await expect(shown.nth(1)).toContainText('data-disabled="true"');
+  await expectRealAttributes(page);
 
-        return [element.localName, ...attributes.sort()].join(' ');
-      }),
-    );
+  await page.locator('.state-demo').getByRole('button', { name: 'One seat more' }).click();
+  await expect(shown.first()).toContainText('aria-valuenow="2"');
+  await expect(shown.nth(1)).not.toContainText('disabled');
+  await expectRealAttributes(page);
+});
 
-    await expect
-      .poll(async () =>
-        (await demo.locator('code').allTextContents()).map((text) => {
-          const [tag, ...attributes] = text.match(/[\w-]+(="[^"]*")?/g) ?? [];
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
 
-          return [tag, ...attributes.sort()].join(' ');
-        }),
-      )
-      .toEqual(expected);
-  };
+  test('the attributes shown are the ones the server rendered', async ({ page }) => {
+    await openPage(page, '');
+    await expectRealAttributes(page);
+  });
+});
 
-  // As the server rendered it.
-  await expectSameAttributes();
-  await expect(demo.locator('code').nth(1)).toContainText('data-disabled="true"');
+for (const width of [320, 1100, 1280]) {
+  test(`an invalid value does not move the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width });
+    await openPage(page, '');
+    const demo = page.locator('.state-demo');
+    const height = await demo.evaluate((element) => element.clientHeight);
 
-  await demo.getByRole('button', { name: 'One seat more' }).click();
-  await expect(demo.locator('code').first()).toContainText('aria-valuenow="2"');
-  await expect(demo.locator('code').nth(1)).not.toContainText('disabled');
-  await expectSameAttributes();
+    await demo.getByRole('spinbutton').fill('50');
+    await expect(demo.locator('code').first()).toContainText('data-invalid="true"');
+    await expectRealAttributes(page);
+    expect(await demo.evaluate((element) => element.clientHeight)).toBe(height);
+  });
+}
 
-  await field.fill('50');
-  await expect(demo.locator('code').first()).toContainText('data-invalid="true"');
-  await expectSameAttributes();
+test('the form with no CSS has the styles of the browser', async ({ page }) => {
+  await openPage(page, '');
+  const differences = await page.locator('[data-mode="none"]').evaluate((preview) => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const plain = frame.contentDocument;
+
+    if (!plain) {
+      throw new Error('The frame has no document');
+    }
+
+    plain.documentElement.style.colorScheme = getComputedStyle(preview).colorScheme;
+
+    return [...preview.querySelectorAll('input, button.jarl-button')].flatMap((element) => {
+      const copy = plain.createElement(element.localName);
+      copy.setAttribute('type', element.getAttribute('type') ?? '');
+      plain.body.append(copy);
+      const styles = getComputedStyle(element);
+      const expected = getComputedStyle(copy);
+
+      return [
+        'font',
+        'padding',
+        'border',
+        'border-radius',
+        'color',
+        'background-color',
+        'appearance',
+      ]
+        .filter((name) => styles.getPropertyValue(name) !== expected.getPropertyValue(name))
+        .map((name) => `${element.className} ${name}: ${styles.getPropertyValue(name)}`);
+    });
+  });
+
+  expect(differences).toEqual([]);
 });

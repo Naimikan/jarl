@@ -108,16 +108,16 @@
 .home__code {
   figure[data-rehype-pretty-code-figure] {
     margin: 0;
-  }
 
-  pre {
-    overflow-x: auto;
-    font-size: 0.8125rem;
-    border-radius: 0;
-  }
+    pre {
+      overflow-x: auto;
+      font-size: 0.8125rem;
+      border-radius: 0;
 
-  span[data-line] {
-    padding-inline: 1.25rem;
+      span[data-line] {
+        padding-inline: 1.25rem;
+      }
+    }
   }
 }
 
@@ -220,11 +220,6 @@
   gap: 0.5rem;
 }
 
-.style-demo__preview[data-mode="theme"] .demo-form__field > label {
-  font-weight: 500;
-  color: var(--site-text-strong);
-}
-
 /* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. Kept at the lowest
    specificity so the CSS of the third form wins. The pseudo-elements too: the theme draws the touch area of
    a checkbox with one. */
@@ -240,6 +235,11 @@
 .style-demo__preview[data-mode="none"] {
   font: initial;
   color: initial;
+
+  /* Over the `font: inherit` of globals.css. */
+  :is(input, button) {
+    font: revert;
+  }
 }
 
 .style-demo__preview[data-mode="own"] {
@@ -312,8 +312,16 @@
     }
   }
 
+  .jarl-input[data-invalid] {
+    border-style: dashed;
+  }
+
   :is(input, button):focus-visible {
-    outline: 2px solid var(--site-accent);
+    /* Over the stepper buttons, which touch their field. */
+    position: relative;
+    z-index: 1;
+    /* A system color: the checked checkbox opts out of the forced ones. */
+    outline: 2px solid CanvasText;
     outline-offset: 3px;
   }
 }
@@ -331,8 +339,9 @@
 }
 
 .state-demo__code {
-  /* The room of the longest state, so the box does not grow with a click. */
-  min-height: 16.5rem;
+  /* The 12 lines of the longest state (a value over the limit), so the page below does not move. The pixel is
+     the border on phones. */
+  min-height: calc(12 * 1.7em + 4rem + 1px);
   padding: 1.25rem;
   margin: 0;
   font-family: var(--site-font-mono);
