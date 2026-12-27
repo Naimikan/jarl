@@ -15,8 +15,9 @@ release branches: every PR targets `main`.
 3. **Merging to `main` updates the release PR.** [release.yml](.github/workflows/release.yml) collects
    the pending changesets into one PR, "chore: release packages", that bumps the versions and writes the
    changelogs. Several PRs go into the same release until that PR is merged.
-4. **Merging the release PR publishes**, once publishing is turned on (step 5 of the one-time setup
-   below). The same workflow builds and packs both packages in one job, then publishes the tarballs to
+4. **Merging the release PR publishes**, while publishing is turned on (step 5 of the one-time setup
+   below). GitHub holds the checks of that PR, because a workflow opened it: press "Approve workflows to
+   run" in it, and merge when they pass. The same workflow builds and packs both packages in one job, then publishes the tarballs to
    npm (`latest`) with provenance from another, pushes the `@jarl-ui/react@x.y.z` and `@jarl-ui/theme@x.y.z`
    tags and deploys the website. The Releases page reads the changelogs and dates each version from its
    tag. Only the publish job can get an npm token, and it runs no builds or install scripts.
@@ -93,17 +94,19 @@ These steps happen outside the repository and only once.
      uploads the site and does not use a `gh-pages` branch). With another source the deploy job fails.
    - Settings → Rules: a ruleset on `main` that requires a pull request and the "Lint", "Build,
      typecheck and test" and "Audit workflows" checks, blocks force pushes and deletion, and lets
-     admins bypass it only through a pull request. The release PR is opened with the workflow's own
-     token, and GitHub runs no workflows for it, so its checks never report: an admin merges it with
-     that bypass.
+     admins bypass it only through a pull request. The release PR does not need the bypass: its checks
+     run once someone approves them.
    - Settings → Advanced Security: Dependabot alerts and security updates, secret scanning and push
      protection, and private vulnerability reporting ([SECURITY.md](SECURITY.md) links to it).
-5. **Trusted publisher, and turn publishing on.** Do this the day the second release goes out, with the
-   release PR ready to merge: npm drops a new trusted publisher that has not published within 2 days.
+5. **Trusted publisher, and turn publishing on.** Done on 2026-12-27 for both packages, with 0.1.1.
+
+   For another package, do it with the release PR ready to merge: npm drops a new trusted publisher that
+   has not published within 2 days.
 
    On npmjs.com, in the settings of each package (`@jarl-ui/react` and `@jarl-ui/theme`), add one: GitHub
-   Actions, user `Naimikan`, repository `jarl`, workflow `release.yml`, no environment. Under "Allowed actions", also allow publishing directly: by
-   default npm only lets the workflow stage a version for someone to approve. npm does not check these
+   Actions, user `Naimikan`, repository `jarl`, workflow `release.yml`, no environment. Under "Allowed
+   actions", check "Allow `npm publish`", which npm does not recommend: without it the workflow can only
+   stage a version for someone to approve, and ours publishes directly. npm does not check these
    values when you save them, only when the workflow publishes.
 
    Then, in Settings → Secrets and variables → Actions → Variables, create `NPM_PUBLISH` with the value
@@ -117,6 +120,9 @@ These steps happen outside the repository and only once.
 
 ## When a release goes wrong
 
+- **The workflow passed, but npm does not have the version:** wait. The two packages do not appear at the
+  same time, and a version can be `latest` some minutes before its file can be downloaded (9 minutes in all
+  for the theme in 0.1.1). Do not run the workflow again.
 - **It failed halfway**, with one package published and the other not: publish the other one, with the
   same version. In CI, re-run the failed job, which skips what is already on npm; by hand, repeat its
   `npm publish` from step 2.
