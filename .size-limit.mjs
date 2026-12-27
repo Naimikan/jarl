@@ -21,6 +21,7 @@ export default [
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1 kB'),
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.35 kB'),
+  react('@jarl-ui/react/switch', 'components/switch/index.js', '1.25 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.6 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
@@ -32,11 +33,11 @@ export default [
     import:
       '{ Button, Checkbox, Input, InputGroup, InputGroupAddon, InputNumber, InputNumberDecrement, InputNumberIncrement }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '14 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '14.3 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '6.7 kB',
+    limit: '7.9 kB',
     rolldown: false,
   },
   {
@@ -73,6 +74,12 @@ export default [
     name: '@jarl-ui/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
     limit: '1 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl-ui/theme/switch.css',
+    path: 'packages/theme/dist/switch.css',
+    limit: '1.9 kB',
     rolldown: false,
   },
   {
