@@ -93,9 +93,11 @@ const MARKS: {
   {
     edge: 'bottom',
     name: 'the pressed mode of the home demo',
+    // The modes are only on narrow screens.
+    open: (page) => page.setViewportSize({ height: 800, width: 375 }),
     path: '',
-    selected: '.demo__mode[aria-pressed="true"]',
-    unselected: '.demo__mode[aria-pressed="false"]',
+    selected: '.style-demo__mode[aria-pressed="true"]',
+    unselected: '.style-demo__mode[aria-pressed="false"]',
   },
   {
     edge: 'start',

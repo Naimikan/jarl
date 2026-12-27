@@ -1,0 +1,16 @@
+```tsx
+<Input id="name" defaultValue="Longship" />
+
+<InputGroup>
+  <InputNumber id="seats" defaultValue={4} min={1} max={10} />
+  <InputGroupAddon>
+    <InputNumberDecrement aria-label="One seat less" />
+    <InputNumberIncrement aria-label="One seat more" />
+  </InputGroupAddon>
+</InputGroup>
+
+<Checkbox defaultChecked>Email me when someone joins</Checkbox>
+
+<Button data-color="blue" type="submit">Save</Button>
+<Button data-variant="outline">Cancel</Button>
+```

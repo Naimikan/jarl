@@ -1,14 +1,11 @@
+.home__text code {
+  white-space: nowrap;
+}
+
 .home {
-  display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 4rem;
-  align-content: start;
   width: 100%;
-  /* As wide as the header, so both start at the same place. */
-  max-width: 90rem;
-  padding: 5rem 1.5rem 4rem;
-  margin-inline: auto;
+  padding-block-end: 5.5rem;
 
   /* Inline code, as in the docs prose (Prose.css). */
   :not(pre) > code {
@@ -21,21 +18,33 @@
   }
 }
 
-.home__title {
-  margin: 0 0 1.25rem;
-  font-size: clamp(2.25rem, 1.75rem + 2vw, 3rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+.home__container {
+  width: 100%;
+  /* As wide as the header, so both start at the same place. */
+  max-width: 90rem;
+  padding-inline: 1.5rem;
+  margin-inline: auto;
 }
 
-.home__title-accent {
-  color: var(--site-accent);
+.home__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 4.5rem;
+  align-items: start;
+  padding-block: 5rem 3.5rem;
+}
+
+.home__title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.25rem + 3.5vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .home__lead {
-  max-width: 36rem;
-  margin: 0 0 2rem;
+  margin: 0 0 1.5rem;
   font-size: 1.125rem;
   line-height: 1.65;
   color: var(--site-text-muted);
@@ -45,48 +54,102 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block-end: 1.5rem;
+  margin-block-end: 1.25rem;
 }
 
-.demo {
-  align-self: center;
+.home__styles {
+  padding-block: 2.5rem;
+  background-color: var(--site-bg-subtle);
+  border-block: 1px solid var(--site-border-subtle);
+}
+
+.home__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 4.5rem;
+  align-items: center;
+  padding-block-start: 5rem;
+}
+
+.home__text {
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 60ch;
+    margin: 0 0 1rem;
+    line-height: 1.65;
+    color: var(--site-text-muted);
+  }
+
+  p:last-child {
+    margin-block-end: 0;
+  }
+
+  a {
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.home__box {
   overflow: hidden;
   border: 1px solid var(--site-border);
   border-radius: 0.25rem;
 }
 
-.demo__toolbar {
-  /* The ghost buttons sit on a gray bar: tint one step darker so hover and press show. */
+.home__code {
+  figure[data-rehype-pretty-code-figure] {
+    margin: 0;
+  }
+
+  pre {
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    border-radius: 0;
+  }
+
+  span[data-line] {
+    padding-inline: 1.25rem;
+  }
+}
+
+.style-demo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.style-demo__modes {
+  /* The ghost buttons sit on a gray page: tint one step darker so hover and press show. */
   --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
   --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
 
-  padding-inline: 0.5rem;
-  background-color: var(--site-bg-subtle);
-  border-block-end: 1px solid var(--site-border-subtle);
-}
-
-.demo__modes {
-  display: flex;
-  /* The demo cuts off what does not fit: at 320px, or with larger text. */
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  display: none;
   min-inline-size: 0;
   padding: 0;
   margin: 0;
-  border: 0;
+  background-color: var(--site-bg);
+  border: 1px solid var(--site-border);
+  border-block-end: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
 }
 
-.demo__mode {
+.style-demo__mode {
   --jarl-button-radius: 0;
   --jarl-button-ink: var(--site-text-muted);
 
+  flex: 1;
   padding-block: 0.625rem;
   font-size: 0.875rem;
   box-shadow: inset 0 -2px 0 transparent;
-
-  @media (max-width: 22.5rem) {
-    --jarl-button-px: 0.5rem;
-  }
 
   &[aria-pressed="true"] {
     --jarl-button-ink: var(--site-text-strong);
@@ -106,121 +169,307 @@
   }
 }
 
-.demo__preview {
+.style-demo__item {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.style-demo__preview {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 2rem;
+  background-color: var(--site-bg);
+  border: 1px solid var(--site-border);
+  border-radius: 0.25rem;
+}
+
+.style-demo__caption {
+  padding-block-start: 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--site-text-muted);
+
+  strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--site-text-strong);
+  }
+}
+
+.demo-form {
+  display: grid;
+  /* Without it a field is as wide as the browser draws it, and does not fit at 320px. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  width: 100%;
+  max-width: 21.25rem;
+}
+
+.demo-form__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+
+.demo-form__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: center;
-  min-height: 9rem;
-  padding: 2.5rem 1.5rem;
+  gap: 0.5rem;
+}
 
-  &[data-mode="unstyled"] {
-    background-image: radial-gradient(
-      circle,
-      light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-800)) 1px,
-      transparent 1.5px
-    );
-    background-position: center;
-    background-size: 1rem 1rem;
-  }
+.style-demo__preview[data-mode="theme"] .demo-form__field > label {
+  font-weight: 500;
+  color: var(--site-text-strong);
 }
 
 /* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. Kept at the lowest
-   specificity so the Custom mode's own CSS, applied on top, wins. */
-:where(.demo__preview:is([data-mode="unstyled"], [data-mode="custom"])) .jarl-button {
+   specificity so the CSS of the third form wins. The pseudo-elements too: the theme draws the touch area of
+   a checkbox with one. */
+:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"])) :where([class*="jarl-"]),
+:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"]))
+  :where([class*="jarl-"])::before,
+:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"]))
+  :where([class*="jarl-"])::after {
   all: revert;
 }
 
-.demo__code {
-  display: grid;
-  /* Without it the column takes the width of the longest line and the panel overflows on phones. */
-  grid-template-columns: minmax(0, 1fr);
-  border-block-start: 1px solid var(--site-border-subtle);
+/* The font and the color of the browser, instead of the ones of this site. */
+.style-demo__preview[data-mode="none"] {
+  font: initial;
+  color: initial;
+}
 
-  > * {
+.style-demo__preview[data-mode="own"] {
+  font: 600 0.875rem / 1.5 var(--site-font-mono);
+  color: CanvasText;
+
+  .jarl-input,
+  .jarl-button {
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    color: CanvasText;
+    background: Canvas;
+    border: 2px solid;
+    border-radius: 0;
+  }
+
+  .jarl-input-group,
+  .jarl-input-group-addon {
     display: flex;
-    flex-direction: column;
-    grid-area: 1 / 1;
   }
 
-  /* Out of view, of the tab order and of the accessibility tree. */
-  > :not([data-active]) {
-    visibility: hidden;
+  .jarl-input-group > .jarl-input {
+    flex: 1;
   }
 
-  figure[data-rehype-pretty-code-figure] {
+  .jarl-input-number-decrement,
+  .jarl-input-number-increment {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-inline-start: -2px;
+    color: CanvasText;
+    background: Canvas;
+    border: 2px solid;
+
+    &:disabled {
+      color: GrayText;
+    }
+  }
+
+  .jarl-button {
+    box-shadow: 4px 4px 0 currentColor;
+
+    &:active {
+      box-shadow: none;
+      translate: 4px 4px;
+    }
+  }
+
+  .jarl-checkbox-label {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+  }
+
+  .jarl-checkbox {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
     margin: 0;
+    appearance: none;
+    border: 2px solid CanvasText;
 
-    /* The last block of a panel fills the rest of the box. */
-    &:last-child {
-      flex: 1;
+    &:checked {
+      padding: 3px;
+      /* Forced colors remove the background, which is the mark. These are system colors already. */
+      forced-color-adjust: none;
+      background: CanvasText content-box;
     }
+  }
 
-    /* A second block under the JSX: the HTML it renders, or the stylesheet it needs. */
-    & + figure {
-      border-block-start: 1px dashed var(--site-border-subtle);
-    }
-
-    pre {
-      box-sizing: border-box;
-      height: 100%;
-      overflow-x: auto;
-      font-size: 0.8125rem;
-      border-radius: 0;
-
-      span[data-line] {
-        padding-inline: 1.25rem;
-      }
-    }
+  :is(input, button):focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 3px;
   }
 }
 
-.home__packages {
+.state-demo {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-column: 1 / -1;
-  gap: 2.5rem;
-  padding-block-start: 3rem;
-  margin-block-start: 5rem;
-  border-block-start: 1px solid var(--site-border-subtle);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
 
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-  }
+.state-demo__field {
+  display: grid;
+  gap: 0.375rem;
+  place-content: center;
+  padding: 2rem 1.5rem;
+}
 
-  p {
-    margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    color: var(--site-text-muted);
-  }
+.state-demo__code {
+  /* The room of the longest state, so the box does not grow with a click. */
+  min-height: 16.5rem;
+  padding: 1.25rem;
+  margin: 0;
+  font-family: var(--site-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background-color: var(--site-bg-subtle);
+  border-inline-start: 1px solid var(--site-border-subtle);
+}
 
-  a {
-    color: var(--site-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+.state-demo__element {
+  display: block;
+  font: inherit;
+
+  & + & {
+    margin-block-start: 0.75rem;
   }
 }
 
-@media (max-width: 56rem) {
-  .home {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 3rem;
-    padding-block-start: 3rem;
+.state-demo__attribute mark {
+  color: inherit;
+  background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
+}
+
+.home-sizes {
+  margin: 0;
+}
+
+.home-sizes__row {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 4.5rem;
+  gap: 1rem;
+  align-items: center;
+  padding-block: 0.875rem;
+  border-block-end: 1px solid var(--site-border-subtle);
+
+  &::before {
+    grid-row: 1;
+    grid-column: 2;
+    width: calc(var(--share) * 100%);
+    height: 0.5rem;
+    content: "";
+    background-color: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-400));
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 
-  .home__packages {
+  dt {
+    grid-row: 1;
+    grid-column: 1;
+    font-weight: 500;
+    color: var(--site-text-strong);
+  }
+
+  dd {
+    grid-row: 1;
+    grid-column: 3;
+    margin: 0;
+    font-family: var(--site-font-mono);
+    font-size: 0.875rem;
+    color: var(--site-text-strong);
+    text-align: end;
+  }
+}
+
+@media (max-width: 64rem) {
+  .home__intro,
+  .home__section {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    margin-block-start: 0;
+    gap: 2rem;
+  }
+
+  .home__intro {
+    padding-block: 3rem;
+  }
+
+  .home__section {
+    padding-block-start: 3.5rem;
+  }
+
+  .style-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .style-demo__modes {
+    display: flex;
+  }
+
+  /* All in the same place, so the page below does not move from one to another. */
+  .style-demo__item {
+    grid-row: 2;
+    grid-column: 1;
+
+    &:not([data-selected]) {
+      visibility: hidden;
+    }
+  }
+
+  .style-demo__preview {
+    padding: 1.75rem 1.25rem;
+    border-radius: 0 0 0.25rem 0.25rem;
   }
 }
 
 @media (max-width: 48rem) {
-  .home {
+  .home__container {
     padding-inline: 1rem;
+  }
+
+  .home__styles {
+    padding-block: 1.75rem;
+  }
+
+  .state-demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .state-demo__code {
+    border-block-start: 1px solid var(--site-border-subtle);
+    border-inline-start: 0;
+  }
+
+  .home-sizes__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.625rem;
+
+    &::before {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    dd {
+      grid-column: 2;
+    }
   }
 }
