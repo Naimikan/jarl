@@ -330,3 +330,43 @@ describe('A row with a switch, in a browser', () => {
     },
   );
 });
+
+describe('The thumb of a control, in a browser', () => {
+  const thumbOf = (element: Element) => getComputedStyle(element, '::before').content;
+
+  it('is the one of the switch until the control has a SwitchThumb', () => {
+    render(
+      <>
+        <style>{inject('themeStyles').switch}</style>
+        <SwitchControl>
+          <Switch aria-label="Without" />
+        </SwitchControl>
+        <SwitchControl>
+          <Switch aria-label="With" />
+          <SwitchThumb />
+        </SwitchControl>
+      </>,
+    );
+
+    expect(thumbOf(switchOf('Without'))).toBe('""');
+    expect(thumbOf(switchOf('With'))).toBe('none');
+  });
+
+  it('fits an image of any size', () => {
+    const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>')}`;
+    render(
+      <>
+        <style>{inject('themeStyles').switch}</style>
+        <SwitchControl>
+          <Switch aria-label="Work account" />
+          <SwitchThumb>
+            <img alt="" data-testid="image" src={image} />
+          </SwitchThumb>
+        </SwitchControl>
+      </>,
+    );
+    const { height, width } = page.getByTestId('image').element().getBoundingClientRect();
+
+    expect([width, height]).toEqual([16, 16]);
+  });
+});

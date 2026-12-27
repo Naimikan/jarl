@@ -17,7 +17,9 @@ export const InvalidExample = () => {
       >
         I accept the terms
       </Checkbox>
-      {!accepted && <p id="accepted-error">Accept the terms to continue.</p>}
+      <div role="alert">
+        {!accepted && <p id="accepted-error">Accept the terms to continue.</p>}
+      </div>
     </div>
   );
 };

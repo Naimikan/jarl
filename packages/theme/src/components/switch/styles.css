@@ -9,6 +9,12 @@
     vertical-align: middle;
   }
 
+  /* Without backgrounds, as browsers print by default, on and off look the same on paper. */
+  .jarl-switch,
+  .jarl-switch-thumb {
+    print-color-adjust: exact;
+  }
+
   .jarl-switch {
     display: inline-block;
     margin: 0;
@@ -67,7 +73,7 @@
     content: "";
   }
 
-  .jarl-switch-control > .jarl-switch::before {
+  .jarl-switch:has(~ .jarl-switch-thumb)::before {
     content: none;
   }
 
@@ -87,6 +93,12 @@
     > svg {
       inline-size: 78%;
       block-size: 78%;
+    }
+
+    > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
     }
   }
 

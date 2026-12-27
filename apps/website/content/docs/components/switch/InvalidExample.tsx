@@ -17,7 +17,7 @@ export const InvalidExample = () => {
       >
         Location sharing
       </Switch>
-      {!sharing && <p id="sharing-error">Turn it on to use the map.</p>}
+      <div role="alert">{!sharing && <p id="sharing-error">Turn it on to use the map.</p>}</div>
     </div>
   );
 };

@@ -141,9 +141,9 @@ export interface UseSwitchProps<E extends HTMLElement = HTMLElement> extends Swi
  */
 export type UseSwitchReturn<E extends HTMLElement, P extends UseSwitchProps<E>> = Omit<
   UseCheckboxReturn<E, P>,
-  'aria-checked' | 'data-indeterminate' | 'data-state' | 'role'
+  'aria-checked' | 'data-indeterminate' | 'data-state' | 'role' | 'type'
 > & {
   role: 'switch';
   'aria-checked'?: boolean;
   'data-state'?: 'checked' | 'unchecked';
-};
+} & (P extends { nativeInput: false } ? unknown : { type?: 'checkbox' });

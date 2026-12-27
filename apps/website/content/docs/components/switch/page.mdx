@@ -11,6 +11,7 @@ import { SaveExample } from './SaveExample';
 import './AppearanceExample.css';
 import './HookExample.css';
 import './IconsExample.css';
+import './ListExample.css';
 
 # Switch
 
@@ -134,19 +135,39 @@ export const ControlledExample = () => {
 
 ### List of settings
 
-In a list of settings the text usually goes on one side and the switch on the other. Put both in a `<label>` of your own with the `jarl-switch-row` class of the theme, and give the switch no children.
+In a list of settings the text usually goes on one side and the switch on the other. Put both in a `<label>` of your own with the `jarl-switch-row` class of the theme, and give the switch no children. A `<fieldset>` with a `<legend>` tells screen readers what the group is about.
 
-<Example preview={<div style={{ display: 'grid', gap: '0.75rem', inlineSize: 'min(100%, 16rem)' }}><label className="jarl-switch-row">Wi-Fi<Switch defaultChecked /></label><label className="jarl-switch-row">Bluetooth<Switch /></label></div>}>
+<Example preview={<fieldset className="connections"><legend>Connections</legend><label className="jarl-switch-row">Wi-Fi<Switch defaultChecked /></label><label className="jarl-switch-row">Bluetooth<Switch /></label></fieldset>}>
 
 ```tsx
-<label className="jarl-switch-row">
-  Wi-Fi
-  <Switch defaultChecked />
-</label>
-<label className="jarl-switch-row">
-  Bluetooth
-  <Switch />
-</label>
+<fieldset className="connections">
+  <legend>Connections</legend>
+  <label className="jarl-switch-row">
+    Wi-Fi
+    <Switch defaultChecked />
+  </label>
+  <label className="jarl-switch-row">
+    Bluetooth
+    <Switch />
+  </label>
+</fieldset>
+```
+
+```css
+.connections {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: min(100%, 16rem);
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-block-end: 0.75rem;
+    font-weight: 600;
+  }
+}
 ```
 
 </Example>
@@ -197,22 +218,25 @@ export const AppearanceExample = () => {
 
 </Example>
 
-The content is decoration. Say in the label what the switch is for, since nobody using a screen reader gets the icon.
+The content is decoration, and screen readers skip it. Say what the switch is for in a visible text: an icon alone can be read in several ways. Use `aria-label` only when a text next to the switch already says it.
 
 ### Content without React state
 
 When the switch keeps its own state, React does not render again on each change. Put the content of both states in the thumb and choose one with CSS: `:checked` is always right, also after the form is reset.
 
-<Example preview={<SwitchControl className="sound-switch"><Switch aria-label="Sound" defaultChecked /><SwitchThumb><IconVolume className="sound-on" /><IconVolumeOff className="sound-off" /></SwitchThumb></SwitchControl>}>
+<Example preview={<label className="jarl-switch-label sound-switch"><SwitchControl><Switch defaultChecked /><SwitchThumb><IconVolume className="sound-on" /><IconVolumeOff className="sound-off" /></SwitchThumb></SwitchControl><span>Sound</span></label>}>
 
 ```tsx
-<SwitchControl className="sound-switch">
-  <Switch aria-label="Sound" defaultChecked />
-  <SwitchThumb>
-    <IconVolume className="sound-on" />
-    <IconVolumeOff className="sound-off" />
-  </SwitchThumb>
-</SwitchControl>
+<label className="jarl-switch-label sound-switch">
+  <SwitchControl>
+    <Switch defaultChecked />
+    <SwitchThumb>
+      <IconVolume className="sound-on" />
+      <IconVolumeOff className="sound-off" />
+    </SwitchThumb>
+  </SwitchControl>
+  <span>Sound</span>
+</label>
 ```
 
 ```css
@@ -301,6 +325,8 @@ If a second change must wait for the first one, pass `disabled` and `focusable` 
 
 `Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. Enter submits the form, and does not change the switch.
 
+`required` means that the switch has to be on, which is rarely what you want. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
+
 Form libraries can register it like any `<input type="checkbox">`, or control it with a boolean:
 
 ```tsx
@@ -332,7 +358,7 @@ Form libraries can register it like any `<input type="checkbox">`, or control it
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red. Say what is wrong in a text, link it with `aria-describedby`, and remove both once it is fixed.
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red. Say what is wrong in a text, link it with `aria-describedby`, and remove both once it is fixed. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
 <Example preview={<InvalidExample />}>
 
@@ -356,7 +382,7 @@ export const InvalidExample = () => {
       >
         Location sharing
       </Switch>
-      {!sharing && <p id="sharing-error">Turn it on to use the map.</p>}
+      <div role="alert">{!sharing && <p id="sharing-error">Turn it on to use the map.</p>}</div>
     </div>
   );
 };
@@ -450,7 +476,7 @@ An element like this one sends no value with a form and ignores `form.reset()`. 
 | Disabled | `[data-disabled]`, or `:disabled` in a `<fieldset disabled>` | `[data-disabled]` |
 | Invalid | `[data-invalid]` | `[data-invalid]` |
 
-The thumb follows the switch before it: `.jarl-switch:checked ~ .jarl-switch-thumb`. Without a `SwitchThumb`, the thumb is the `::before` of the switch. An `<svg>` right inside `SwitchThumb` takes 78% of the thumb, and icons and text get the color that contrasts with it in each state through `currentColor`.
+The thumb follows the switch before it: `.jarl-switch:checked ~ .jarl-switch-thumb`. Without a `SwitchThumb`, the thumb is the `::before` of the switch. An `<svg>` right inside `SwitchThumb` takes 78% of the thumb and an `<img>` fills it. Icons and text get the color that contrasts with it in each state through `currentColor`.
 
 The theme has two classes for a label:
 
@@ -494,7 +520,7 @@ Without `@jarl-ui/theme`, `Switch` looks like the browser's own checkbox. Style 
 | `Space` | Turns the switch on or off. |
 | `Enter` | Submits the form, if there is one, as in any native input. It does not change the switch. |
 
-With `useSwitch({ nativeInput: false })` Space changes the switch on key up, only if the key went down on the same element, and does not scroll the page. Enter does nothing.
+With `useSwitch({ nativeInput: false })` Space changes the switch on key up, only if the key went down on the same element, and does not scroll the page. Enter does nothing, except on a `<button>`, where the browser clicks it.
 
 ### Roles and attributes
 
@@ -509,6 +535,7 @@ With `useSwitch({ nativeInput: false })` Space changes the switch on key up, onl
 ### Visual accessibility
 
 These values are for the theme's default colors, on `--jarl-color-surface` or on `--jarl-color-surface-floating`, the background of a dialog.
+On a gray card, the red text of an invalid label can go below 4.5:1: set `--jarl-switch-label-invalid-color` there.
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
@@ -518,6 +545,7 @@ These values are for the theme's default colors, on `--jarl-color-surface` or on
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-switch-label` (4px away), or around the switch (2px away). |
 | 2.5.8 Target Size (Minimum) | The switch is 40 by 22 pixels, and receives clicks in an area at least 24 pixels high. The label is part of the target too. |
 | Forced colors (Windows High Contrast) | The switch, its thumb and the focus ring use system colors: `Highlight` when it is on and `GrayText` when it is disabled. |
+| Print | The fill and the thumb are printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The thumb does not slide with `prefers-reduced-motion: reduce`. |
 
 ### Left to you

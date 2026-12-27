@@ -260,7 +260,7 @@ Prefer it when users need to discover the option, for example next to a hint tha
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`.
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
 <Example preview={<InvalidExample />}>
 
@@ -284,7 +284,7 @@ export const InvalidExample = () => {
       >
         I accept the terms
       </Checkbox>
-      {!accepted && <p id="accepted-error">Accept the terms to continue.</p>}
+      <div role="alert">{!accepted && <p id="accepted-error">Accept the terms to continue.</p>}</div>
     </div>
   );
 };

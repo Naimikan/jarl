@@ -25,14 +25,22 @@ for (const [path, role, error] of [
   ['checkbox', 'checkbox', 'Accept the terms to continue.'],
   ['switch', 'switch', 'Turn it on to use the map.'],
 ] as const) {
-  test(`the invalid example of ${path} stops being invalid once it is fixed`, async ({ page }) => {
+  test(`the invalid example of ${path} announces its error, and only while there is one`, async ({
+    page,
+  }) => {
     await openPage(page, `docs/components/${path}/`);
     const message = page.locator('p').getByText(error, { exact: true });
     const control = page.getByRole(role, { description: error });
 
     await expect(control).toHaveAttribute('aria-invalid', 'true');
     await control.click();
+    const region = page.locator('.example__preview [role="alert"]:empty').and(page.locator('div'));
+    await expect(region).toHaveCount(1);
     await expect(message).toBeHidden();
     await expect(page.locator('.example__preview [aria-invalid]')).toHaveCount(0);
+
+    // The region was in the page before the error, or a screen reader would not read it.
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('alert').getByText(error, { exact: true })).toBeVisible();
   });
 }

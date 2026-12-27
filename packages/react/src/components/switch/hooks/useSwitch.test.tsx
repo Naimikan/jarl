@@ -18,6 +18,17 @@ const DivSwitch = ({
   </div>
 );
 
+// Also a type test: `type` must be the one of the button.
+const ButtonSwitch = () => {
+  const switchProps = useSwitch({ nativeInput: false });
+
+  return (
+    <button type="button" {...switchProps}>
+      Wi-Fi
+    </button>
+  );
+};
+
 const getSwitch = () => screen.getByRole('switch');
 
 const pressSpace = (element: HTMLElement) => {
@@ -58,6 +69,15 @@ describe('useSwitch', () => {
 
       fireEvent.keyUp(getSwitch(), { key: ' ' });
       expect(onCheckedChange.mock.calls.map(([checked]) => checked)).toEqual([true, false]);
+    });
+
+    it('works on a <button>, which keeps its type', () => {
+      render(<ButtonSwitch />);
+
+      fireEvent.click(getSwitch());
+
+      expect(getSwitch().getAttribute('type')).toBe('button');
+      expect(getSwitch().getAttribute('aria-checked')).toBe('true');
     });
 
     it('changes once while Space is held down', () => {
