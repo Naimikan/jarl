@@ -22,7 +22,7 @@ A disabled button, for example, renders this:
 <button class="jarl-button" type="button" disabled data-disabled="true">Save</button>
 ```
 
-The page of each component lists its classes and attributes: see [those of Button](/docs/components/button#data-attributes).
+The page of each component lists its classes and attributes: see the [data attributes of Button](/docs/components/button#data-attributes).
 
 ## With the theme
 
@@ -65,15 +65,21 @@ Nothing in `@jarl-ui/react` needs the theme. Leave it out and style the same cla
   font: inherit;
   color: white;
   background: rebeccapurple;
-  border: 0;
+  /* Not seen, except with the forced colors of Windows, which remove the background. */
+  border: 1px solid transparent;
 
   &:focus-visible {
-    outline: 2px solid rebeccapurple;
+    outline: 2px solid CanvasText;
     outline-offset: 2px;
   }
 
   &:is(:disabled, [data-disabled]) {
-    opacity: 0.5;
+    color: #595959;
+    background: #e0e0e0;
+
+    @media (forced-colors: active) {
+      color: GrayText;
+    }
   }
 
   &[data-size='large'] {
