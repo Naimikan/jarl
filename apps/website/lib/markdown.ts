@@ -91,13 +91,18 @@ const colorOverview = () => {
 /** What stands for each component the pages use. One that is missing here fails the build. */
 const COMPONENTS: Record<
   string,
-  'children' | ((props: Record<string, string | undefined>, href: string) => string)
+  | 'children'
+  /** The children, after a text. */
+  | { before: (props: Record<string, string | undefined>) => string }
+  | ((props: Record<string, string | undefined>, href: string) => string)
 > = {
   ApiTable: apiTable,
   ColorExplorer: (_, href) => `(An interactive explorer, only on [the page](${toPageUrl(href)}).)`,
   ColorOverview: colorOverview,
   // Its code, without the preview.
   Example: 'children',
+  Guideline: { before: ({ kind }) => (kind === 'do' ? '**Do:** ' : "**Don't:** ") },
+  Guidelines: 'children',
   PackageManagerTabs: 'children',
   PackageSizes: packageSizes,
 };
@@ -165,7 +170,7 @@ const toMarkdown = (source: string, href: string) => {
 
       const { start, end } = rangeOf(node);
 
-      if (replacement !== 'children') {
+      if (typeof replacement === 'function') {
         edits.push({ start, end, text: replacement(readProps(node), href) });
         return;
       }
@@ -177,7 +182,8 @@ const toMarkdown = (source: string, href: string) => {
         throw new Error(`<${node.name}> in ${href} has no children`);
       }
 
-      edits.push({ start, end: rangeOf(first).start, text: '' });
+      const text = replacement === 'children' ? '' : replacement.before(readProps(node));
+      edits.push({ start, end: rangeOf(first).start, text });
       edits.push({ start: rangeOf(last).end, end, text: '' });
     }
 

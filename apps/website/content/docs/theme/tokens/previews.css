@@ -1,0 +1,67 @@
+.token-preview {
+  display: grid;
+  gap: 0.75rem;
+  place-content: center;
+  place-items: center;
+  /* In px, so enlarged text keeps the room. */
+  padding: 16px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--jarl-color-text);
+  background-color: var(--jarl-color-surface);
+}
+
+.token-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.token-preview__focused {
+  outline: 2px solid var(--jarl-button-focus-outline-color);
+  outline-offset: 4px;
+}
+
+.token-preview__card {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--jarl-color-border);
+  border-radius: 0.375rem;
+}
+
+.token-preview__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.token-preview__sidebar {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px dashed var(--jarl-color-border-control);
+  border-radius: 0.375rem;
+}
+
+/* The colors are what the previews are about, so they stay. The theme replaces some by itself. */
+@media (forced-colors: active) {
+  .token-preview {
+    forced-color-adjust: none;
+
+    .jarl-button {
+      border-color: var(--jarl-button-border-color);
+    }
+
+    .jarl-checkbox {
+      border-color: var(--jarl-checkbox-border-color);
+
+      &::before {
+        background-color: var(--jarl-checkbox-indicator-color);
+      }
+
+      &:checked {
+        background-color: var(--jarl-checkbox-checked-bg);
+        border-color: var(--jarl-checkbox-checked-bg);
+      }
+    }
+  }
+}

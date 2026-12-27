@@ -1,0 +1,84 @@
+.guidelines {
+  container-type: inline-size;
+}
+
+.guidelines__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.25rem;
+
+  @container (min-width: 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    /* The label, the preview, the text and the code of both start at the same height. */
+    .guideline {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-row: span 4;
+    }
+  }
+}
+
+.guideline {
+  --guideline-color: light-dark(var(--jarl-palette-green-600), var(--jarl-palette-green-300));
+  --guideline-bg: light-dark(var(--jarl-palette-green-50), var(--jarl-palette-green-900));
+  --guideline-border: light-dark(var(--jarl-palette-green-200), var(--jarl-palette-green-700));
+
+  margin-block-end: 1.5rem;
+
+  &[data-kind="dont"] {
+    --guideline-color: light-dark(var(--jarl-palette-red-600), var(--jarl-palette-red-300));
+    --guideline-bg: light-dark(var(--jarl-palette-red-50), var(--jarl-palette-red-950));
+    --guideline-border: light-dark(var(--jarl-palette-red-200), var(--jarl-palette-red-700));
+  }
+}
+
+.prose .guideline {
+  p {
+    margin-block: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .guideline__label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.5rem 0.875rem;
+    margin: 0;
+    font-weight: 600;
+    color: var(--guideline-color);
+    background-color: var(--guideline-bg);
+    border: 1px solid var(--guideline-border);
+    border-radius: 0.25rem;
+
+    &:has(+ .guideline__preview) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+}
+
+.guideline__preview {
+  overflow: hidden;
+  border: 1px solid var(--guideline-border);
+  border-block-start: 0;
+  border-end-start-radius: 0.25rem;
+  border-end-end-radius: 0.25rem;
+}
+
+.guideline__scene {
+  display: flex;
+  flex-wrap: wrap;
+  min-block-size: 11.5rem;
+
+  /* Two scenes go one above the other when enlarged text leaves no room. */
+  > * {
+    flex: 1 1 8rem;
+  }
+}
