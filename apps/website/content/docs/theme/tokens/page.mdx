@@ -1,3 +1,14 @@
+import {
+  BorrowedRole,
+  BothModes,
+  ColorOnContainer,
+  ComponentVariable,
+  OneMode,
+  OwnRole,
+  PaletteShade,
+  SemanticColor,
+} from './previews';
+
 # Color tokens
 
 This page covers the colors of the theme and its one [shadow](#shadow). The theme names its colors at three levels: two of tokens, the palette and the semantic colors, and the variables of each component. Each level reads the one above it:
@@ -79,61 +90,122 @@ To remove it everywhere, set it to `none` on `:root`.
 
 ## Do's and don'ts
 
-**Do** change a semantic color when you mean every component that plays that role:
+### Restyle a role
+
+<Guidelines>
+<Guideline
+  kind="do"
+  preview={<SemanticColor />}
+  previewLabel="In light mode, a solid button, a plain one and an unchecked checkbox. The text of the plain button and of the checkbox is orange. The focus ring is still gray."
+>
+
+Change the semantic color of the role. Every component that plays it changes, and the other roles stay the same.
 
 ```css
 :root {
-  --jarl-color-surface: light-dark(#fffdf8, #12100c);
+  --jarl-color-text:
+    light-dark(#a3480f, #ff9963);
 }
 ```
 
-**Don't** change a palette shade to restyle one role. Other roles and the color variants of Button use the same shade:
+</Guideline>
+
+<Guideline
+  kind="dont"
+  preview={<PaletteShade />}
+  previewLabel="The same controls in light mode, with the same orange text. The focus ring is orange too."
+>
+
+Change a palette shade to restyle one role. Other roles use the same shade: in light mode, a new color for the text reaches the focus ring too. The color variants of Button also read the palette.
 
 ```css
-/* Changes the text, the focus ring and the hover border of checkboxes, among others,
-   because all of them are gray 950 in light mode. */
+/* Also the focus ring */
 :root {
-  --jarl-palette-gray-950: #3a2f1f;
+  --jarl-palette-gray-950: #a3480f;
 }
 ```
 
-**Do** give a semantic color both modes with `light-dark()`:
+</Guideline>
+</Guidelines>
+
+### Cover both color modes
+
+<Guidelines>
+<Guideline
+  kind="do"
+  preview={<BothModes />}
+  previewLabel="A card in light mode and another in dark mode. The text of both is easy to read."
+>
+
+Give a semantic color both modes with `light-dark()`.
 
 ```css
 :root {
-  --jarl-color-border: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --jarl-color-text:
+    light-dark(#1f2937, #e5e7eb);
 }
 ```
 
-**Don't** give it a single value unless it works in both modes. A dark text on its own stays dark in dark mode:
+</Guideline>
+
+<Guideline
+  kind="dont"
+  preview={<OneMode />}
+  previewLabel="The same two cards. In dark mode, the text is so dark that it can hardly be seen."
+>
+
+Give it a single value unless it works in both modes. A dark text on its own stays dark in dark mode.
 
 ```css
 :root {
-  --jarl-color-text: #1f2937; /* unreadable on the dark surface */
+  /* Unreadable in dark mode */
+  --jarl-color-text: #1f2937;
 }
 ```
 
-**Do** set semantic colors on `:root`. The theme defines the component variables on `:root`, from the semantic colors, so that is where their values are taken. The same goes for the palette, except in the color variants of Button, which read it at the button:
+</Guideline>
+</Guidelines>
+
+### Restyle one region
+
+Set semantic colors on `:root`. The theme defines the component variables there, from the semantic colors, so that is where their values are taken. The same goes for the palette, except in the color variants of Button, which read it at the button.
+
+<Guidelines>
+<Guideline
+  kind="do"
+  preview={<ComponentVariable />}
+  previewLabel="A sidebar with two checked checkboxes, both blue."
+>
+
+Set the component variables on the region, or select the components.
 
 ```css
-:root {
-  --jarl-color-danger: light-dark(#b42318, #fda29b);
-}
-```
-
-**Don't** set a semantic color on a container to restyle one region: the components inside keep the values from `:root`. Set the component variables there instead, or select the components:
-
-```css
-/* Does not reach the checkboxes in .sidebar */
 .sidebar {
-  --jarl-color-inverse: var(--jarl-palette-blue-500);
-}
-
-/* Reaches them */
-.sidebar {
-  --jarl-checkbox-checked-bg: var(--jarl-palette-blue-500);
+  --jarl-checkbox-checked-bg:
+    var(--jarl-palette-blue-500);
 }
 ```
+
+</Guideline>
+
+<Guideline
+  kind="dont"
+  preview={<ColorOnContainer />}
+  previewLabel="The same sidebar. The checkboxes are not blue: they keep the color of the theme."
+>
+
+Set a semantic color on a container. The components inside keep the values from `:root`.
+
+```css
+/* Does not reach the checkboxes */
+.sidebar {
+  --jarl-color-inverse:
+    var(--jarl-palette-blue-500);
+}
+```
+
+</Guideline>
+</Guidelines>
 
 For a region in the other mode, set `color-scheme` on it: `light-dark()` follows the `color-scheme` of each element.
 
@@ -143,16 +215,50 @@ For a region in the other mode, set `color-scheme` on it: `light-dark()` follows
 }
 ```
 
-**Do** use the semantic colors in your own components, so they follow the same changes and both modes:
+### Style your own components
+
+<Guidelines>
+<Guideline
+  kind="do"
+  preview={<OwnRole />}
+  previewLabel="A card and a button with an orange focus ring. The title of the card has the color of the text."
+>
+
+Use the semantic color of each role, so your components follow the same changes and both modes.
 
 ```css
 .card {
   color: var(--jarl-color-text);
-  background-color: var(--jarl-color-surface);
-  border: 1px solid var(--jarl-color-border);
+  background: var(--jarl-color-surface);
+  border: 1px solid
+    var(--jarl-color-border);
 }
 ```
 
-**Don't** use a semantic color for a role it does not have because its value looks right. `--jarl-color-focus` is the same gray as `--jarl-color-text` today, but a heading styled with it changes when someone restyles the focus ring.
+</Guideline>
 
-**Do** check the contrast of the pairs listed above when you change a semantic color. The theme only checks its own values.
+<Guideline
+  kind="dont"
+  preview={<BorrowedRole />}
+  previewLabel="The same card and button. The title of the card is orange too, like the focus ring."
+>
+
+Use a semantic color for a role it does not have because its value looks right. This title changes when someone restyles the focus ring.
+
+```css
+.card h2 {
+  /* The text's gray, today */
+  color: var(--jarl-color-focus);
+}
+```
+
+</Guideline>
+</Guidelines>
+
+### Check the contrast
+
+<Guideline kind="do">
+
+Check the contrast of the pairs listed above when you change a semantic color. The theme only checks its own values.
+
+</Guideline>
