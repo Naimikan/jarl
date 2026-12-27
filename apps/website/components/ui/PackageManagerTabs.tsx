@@ -78,9 +78,11 @@ const choose = (manager: Manager) => {
 export interface PackageManagerTabsProps {
   /** One fenced code block per package manager, in this order: pnpm, npm, yarn, bun. */
   children: ReactNode;
+  /** The name of the copy button. `bin/rehype-copy-labels.mjs` passes it, from the heading above. */
+  copyLabel?: string;
 }
 
-export const PackageManagerTabs = ({ children }: PackageManagerTabsProps) => {
+export const PackageManagerTabs = ({ children, copyLabel }: PackageManagerTabsProps) => {
   const selected = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const id = useId();
   const tabRefs = useRef<Partial<Record<Manager, HTMLButtonElement | null>>>({});
@@ -133,6 +135,7 @@ export const PackageManagerTabs = ({ children }: PackageManagerTabsProps) => {
         </div>
         <CopyButton
           getText={() => panelRefs.current[selected]?.querySelector('pre')?.textContent ?? ''}
+          label={copyLabel}
         />
       </div>
 
