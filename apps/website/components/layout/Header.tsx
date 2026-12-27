@@ -1,9 +1,9 @@
 import { IconBrandGithub } from '@tabler/icons-react';
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { Search } from '@/components/search/Search';
-import { BASE_PATH, REPOSITORY_URL } from '@/constants';
+import { LogoMark } from '@/components/ui/LogoMark';
+import { REPOSITORY_URL } from '@/constants';
 
 import { NavLinks } from './HeaderNavLinks';
 import { MobileNav } from './MobileNav';
@@ -17,14 +17,7 @@ export const Header = () => (
       <MobileNav />
 
       <Link className="header__brand" href="/">
-        <Image
-          alt=""
-          height={40}
-          priority
-          // 80px for 2x screens; `jarl.png` (630px) stays for social cards.
-          src={`${BASE_PATH}/jarl-80.webp`}
-          width={40}
-        />
+        <LogoMark size={36} />
         <span className="header__brand-text">
           <span className="header__name">Jarl</span>
           <span className="header__tagline">Just another React library</span>

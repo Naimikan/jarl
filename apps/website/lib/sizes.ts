@@ -62,7 +62,7 @@ export const getPackageSizes = (): PackageSize[] | null => {
 };
 
 /** `672 B`, `4.4 kB`: kilobytes of 1000 bytes, with one decimal, as the limits in `.size-limit.mjs`. */
-const formatSize = (bytes: number) =>
+export const formatSize = (bytes: number) =>
   bytes < 1000 ? `${bytes} B` : `${(bytes / 1000).toFixed(1)} kB`;
 
 /**

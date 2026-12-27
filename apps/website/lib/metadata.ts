@@ -10,7 +10,7 @@ export const DEFAULT_DESCRIPTION =
   'Headless React components that take care of behavior, keyboard support and ARIA, with an optional theme.';
 
 // Resolved against `metadataBase`, which already carries the base path.
-const IMAGE = { url: '/jarl.png', width: 630, height: 630, alt: 'Jarl logo' };
+const IMAGE = { url: '/social.png', width: 630, height: 630, alt: 'Jarl logo' };
 
 /** Defaults for every page. Pages that should be indexed add their own with `pageMetadata`. */
 export const ROOT_METADATA: Metadata = {
@@ -24,6 +24,7 @@ export const ROOT_METADATA: Metadata = {
   manifest: `${BASE_PATH}/site.webmanifest`,
   icons: {
     icon: [
+      { url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' },
       { url: `${BASE_PATH}/favicon.ico` },
       { url: `${BASE_PATH}/favicon-96x96.png`, type: 'image/png', sizes: '96x96' },
     ],

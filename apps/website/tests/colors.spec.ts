@@ -93,9 +93,11 @@ const MARKS: {
   {
     edge: 'bottom',
     name: 'the pressed mode of the home demo',
+    // The modes are only on narrow screens.
+    open: (page) => page.setViewportSize({ height: 800, width: 375 }),
     path: '',
-    selected: '.demo__mode[aria-pressed="true"]',
-    unselected: '.demo__mode[aria-pressed="false"]',
+    selected: '.style-demo__mode[aria-pressed="true"]',
+    unselected: '.style-demo__mode[aria-pressed="false"]',
   },
   {
     edge: 'start',
@@ -232,6 +234,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
 
       testPressedExamples(theme);
+
+      test('the custom checkbox of the home has a visible focus ring', async ({ page }) => {
+        await openPage(page, '');
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+
+        const checkbox = page.locator('[data-mode="own"]').getByRole('checkbox');
+        await checkbox.focus();
+        expect(await contrastNear(checkbox, 4)).toBeGreaterThan(3);
+      });
 
       // Wide enough for the table of contents.
       test.describe('marks', () => {

@@ -1,6 +1,6 @@
 import { IconArrowRight, IconBrandGithub } from '@tabler/icons-react';
 import Link from 'next/link';
-import { Fragment, isValidElement, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
 
@@ -8,104 +8,101 @@ import { InstallCommand } from '@/components/ui/InstallCommand';
 import { REPOSITORY_URL } from '@/constants';
 import { pageMetadata } from '@/lib/metadata';
 
-import { ButtonDemo } from './_components/ButtonDemo';
-import CustomCode from './_components/code/custom.mdx';
-import ThemedCode from './_components/code/themed.mdx';
-import UnstyledCode from './_components/code/unstyled.mdx';
+import FormCode from './_components/code/form.mdx';
+import { HomeSizes } from './_components/HomeSizes';
+import { StateDemo } from './_components/StateDemo';
+import { StyleDemo } from './_components/StyleDemo';
 
 import './home.css';
 
 export const metadata: Metadata = pageMetadata({ path: '/' });
 
 // Highlighted by the same MDX pipeline as the docs, without the prose wrapper or the code block bar.
-const DEMO_CODE: MDXComponents = { wrapper: Fragment, pre: (props) => <pre {...props} /> };
-
-const textOf = (node: ReactNode): string => {
-  if (typeof node === 'string' || typeof node === 'number') {
-    return String(node);
-  }
-
-  if (Array.isArray(node)) {
-    return node.map(textOf).join('');
-  }
-
-  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : '';
-};
-
-// The Custom mode applies the CSS its code block shows, taken from the highlighted block itself, so the
-// two cannot drift apart. Only a CSS block is applied; React hoists the style to the head.
-const CUSTOM_CODE: MDXComponents = {
-  ...DEMO_CODE,
-  pre: (props) => (
-    <>
-      <pre {...props} />
-      {(props as { 'data-language'?: string })['data-language'] === 'css' && (
-        <style href="home-demo-custom" precedence="default">
-          {`.demo__preview[data-mode="custom"] { ${textOf(props.children)} }`}
-        </style>
-      )}
-    </>
-  ),
-};
+const CODE_COMPONENTS: MDXComponents = { wrapper: Fragment, pre: (props) => <pre {...props} /> };
 
 export default function IndexPage() {
   return (
     <main className="home" id="content">
-      <section className="home__intro">
-        <h1 className="home__title">
-          Headless React components,{' '}
-          <span className="home__title-accent">with an optional theme.</span>
-        </h1>
-        <p className="home__lead">
-          Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
-          Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
-        </p>
-        <div className="home__actions">
-          <Link className="jarl-button" data-color="blue" href="/docs/get-started/quick-start">
-            Get started
-            <IconArrowRight aria-hidden size={16} />
-          </Link>
-          <a className="jarl-button" data-variant="ghost" href={REPOSITORY_URL}>
-            <IconBrandGithub aria-hidden size={16} />
-            GitHub
-          </a>
+      <section className="home__intro home__container">
+        <h1 className="home__title">Headless React components, with an optional theme.</h1>
+        <div>
+          <p className="home__lead">
+            Jarl components take care of behavior, keyboard support and ARIA, and render plain HTML.
+            Style them with your own CSS, or add <code>@jarl-ui/theme</code> for a ready-made look.
+          </p>
+          <div className="home__actions">
+            <Link className="jarl-button" data-color="blue" href="/docs/get-started/quick-start">
+              Get started
+              <IconArrowRight aria-hidden size={16} />
+            </Link>
+            <a className="jarl-button" data-variant="ghost" href={REPOSITORY_URL}>
+              <IconBrandGithub aria-hidden size={16} />
+              GitHub
+            </a>
+          </div>
+          <InstallCommand />
         </div>
-        <InstallCommand />
       </section>
 
-      <section aria-label="Example" className="home__demo demo">
-        <ButtonDemo
-          code={{
-            unstyled: <UnstyledCode components={DEMO_CODE} />,
-            themed: <ThemedCode components={DEMO_CODE} />,
-            custom: <CustomCode components={CUSTOM_CODE} />,
-          }}
-        />
+      <section aria-labelledby="home-styles" className="home__styles">
+        <div className="home__container">
+          <h2 className="visually-hidden" id="home-styles">
+            The same form with three stylesheets
+          </h2>
+          <StyleDemo />
+        </div>
       </section>
 
-      <section className="home__packages">
-        <div>
-          <h2>@jarl-ui/react</h2>
+      <section className="home__section home__container">
+        <div className="home__text">
+          <h2>One piece of JSX for the three</h2>
           <p>
-            Components and hooks that follow the WAI-ARIA patterns. Button, Checkbox, Dialog and
-            Tooltip ship no styles and expose every state as a <code>data-*</code> attribute you can
-            target from CSS.
+            The three forms render these components, with the same HTML. Labels and layout are left
+            out here. The theme is one stylesheet in the <code>jarl</code> cascade layer, so your
+            own CSS wins without extra specificity.
+          </p>
+          <p>
+            <Link href="/docs/get-started/styling">How to style the components</Link>
           </p>
         </div>
-        <div>
-          <h2>@jarl-ui/theme</h2>
+        <div className="home__box home__code">
+          <FormCode components={CODE_COMPONENTS} />
+        </div>
+      </section>
+
+      <section className="home__section home__container">
+        <div className="home__text">
+          <h2>Your CSS can read every state</h2>
           <p>
-            Design tokens and component styles in plain CSS, for light and dark mode, inside a
-            cascade layer your own CSS overrides.
+            A disabled, invalid or open element says so with a <code>data-*</code> attribute. What
+            the browser already tells CSS stays native, like <code>:checked</code>. Variants are
+            attributes too: you pass <code>data-variant</code> and the theme, or your CSS, styles
+            it.
+          </p>
+          <p>
+            At 1, the button that takes a seat away is disabled. Add one and watch the attributes
+            change.
           </p>
         </div>
-        <div>
-          <h2>Documentation</h2>
+        <div className="home__box">
+          <StateDemo />
+        </div>
+      </section>
+
+      <section className="home__section home__container">
+        <div className="home__text">
+          <h2>You ship what you import</h2>
           <p>
-            Setup, styling and a page for each component, with examples you can copy. Start with{' '}
-            <Link href="/docs/get-started/quick-start">Quick start</Link>.
+            No runtime dependencies besides React, and each component has its own entry point. These
+            sizes are the JavaScript, minified and compressed with brotli, without React.
+          </p>
+          <p>
+            <Link href="/docs/get-started/project-status#bundle-size">
+              The size of each component
+            </Link>
           </p>
         </div>
+        <HomeSizes />
       </section>
     </main>
   );
