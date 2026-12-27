@@ -15,6 +15,10 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}/jarl/`,
     // No smooth scroll or transitions to wait for.
     contextOptions: { reducedMotion: 'reduce' },
+    // CI uploads it. With screenshots and snapshots, the focus tests take three times as long.
+    trace: process.env.CI
+      ? { mode: 'retain-on-failure', screenshots: false, snapshots: false }
+      : 'off',
   },
   webServer: [
     {
