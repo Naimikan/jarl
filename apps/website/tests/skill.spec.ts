@@ -102,6 +102,20 @@ test.describe('the skill for AI agents', () => {
     expect(offered).toEqual(['skills/jarl/SKILL.md']);
   });
 
+  test('is in the package on npm', () => {
+    const root = `${WEBSITE}../..`;
+    const cwd = `${root}/packages/react`;
+    const run = (command: string, args: string[], options: { cwd: string }) =>
+      execFileSync(command, args, { ...options, encoding: 'utf8', stdio: 'pipe' });
+
+    const packed = run('npm', ['pack', '--dry-run', '--ignore-scripts', '--json'], { cwd });
+    const paths = [...packed.matchAll(/"path": "(skills\/[^"]+)"/g)].map(([, path]) => path);
+    const files = run('git', ['ls-files', 'skills'], { cwd: root }).trim().split('\n');
+
+    expect(paths.sort()).toEqual(files.sort());
+    expect(readFileSync(`${cwd}/skills/jarl/SKILL.md`, 'utf8')).toBe(SKILL);
+  });
+
   test('links pages that exist', async ({ request }) => {
     const urls = SKILL.match(/https:\/\/[^\s)]+/g) ?? [];
     expect(urls.length).toBeGreaterThan(0);

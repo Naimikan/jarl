@@ -47,7 +47,9 @@ Some components rely on newer browser features, such as the Popover API: see
 
 Components, examples and accessibility notes: **[naimikan.github.io/jarl](https://naimikan.github.io/jarl/)**.
 
-For AI agents, the same pages in Markdown: [llms.txt](https://naimikan.github.io/jarl/llms.txt).
+For AI agents, this package has a [skill](https://github.com/Naimikan/jarl/blob/main/skills/jarl/SKILL.md) in
+`skills/jarl`: see [Work with AI](https://naimikan.github.io/jarl/docs/get-started/work-with-ai/) to set up yours.
+The docs are also in Markdown: [llms.txt](https://naimikan.github.io/jarl/llms.txt).
 
 ## License
 

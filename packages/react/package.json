@@ -26,7 +26,8 @@
   "license": "MIT",
   "author": "Naimikan",
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "sideEffects": false,
   "exports": {
@@ -65,13 +66,13 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node -e \"fs.rmSync('skills', { force: true, recursive: true }); fs.cpSync('../../skills', 'skills', { recursive: true })\"",
     "dev": "vite build --watch",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:other-browsers": "vitest run --mode other-browsers --project 'browser*'",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
-    "clean": "rm -rf dist coverage .turbo",
+    "clean": "rm -rf dist skills coverage .turbo",
     "check:package": "publint --strict && attw --pack . --profile esm-only"
   },
   "devDependencies": {

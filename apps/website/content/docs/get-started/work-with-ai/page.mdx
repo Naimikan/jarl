@@ -24,6 +24,22 @@ sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
 
 Commit the files it adds, `skills-lock.json` included, so everyone on your team has the skill.
 
+### From the npm package
+
+Versions of `@jarl-ui/react` after 0.1.0 have the skill inside, so it always matches the version you have
+installed. The same installer links it from `node_modules`, with the skills of your other dependencies:
+
+```bash
+npx skills sync
+```
+
+The link follows the package when you update Jarl. Git ignores it, so everyone on your team runs the command
+once. Commit the changes it makes to `skills-lock.json` and `.gitignore`. If your CI runs it too, run it again
+after each update: there it fails when the version in `skills-lock.json` is not the installed one.
+
+If you already added the skill with `npx skills add`, run `npx skills remove jarl` first, because
+that copy stays in place otherwise.
+
 ### Without the installer
 
 Save the file yourself in the folder your agent reads:
@@ -50,13 +66,13 @@ use the instructions file.
 
 ### Update the skill
 
-The skill describes the `main` branch, so update it when you update Jarl:
+The skill that `npx skills add` installs describes the `main` branch, so update it when you update Jarl:
 
 ```bash
 npx skills update jarl
 ```
 
-If you saved the file yourself, save it again.
+If you saved the file yourself, save it again. The one from the npm package updates with it.
 
 ## Add Jarl to your instructions file
 
