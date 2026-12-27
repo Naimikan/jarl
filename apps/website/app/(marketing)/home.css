@@ -5,7 +5,8 @@
   column-gap: 4rem;
   align-content: start;
   width: 100%;
-  max-width: 72rem;
+  /* As wide as the header, so both start at the same place. */
+  max-width: 90rem;
   padding: 5rem 1.5rem 4rem;
   margin-inline: auto;
 
@@ -33,6 +34,7 @@
 }
 
 .home__lead {
+  max-width: 36rem;
   margin: 0 0 2rem;
   font-size: 1.125rem;
   line-height: 1.65;
@@ -214,5 +216,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     margin-block-start: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .home {
+    padding-inline: 1rem;
   }
 }

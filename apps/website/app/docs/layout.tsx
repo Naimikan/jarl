@@ -12,6 +12,7 @@ export interface LayoutProps {
 export default function DocsLayout({ children }: LayoutProps) {
   return (
     <div className="docs-layout">
+      <div aria-hidden className="docs-layout__sidebar-background" />
       <Sidebar />
       {children}
       <Footer />

@@ -1,4 +1,7 @@
 .docs-layout {
+  --docs-sidebar-width: 16rem;
+
+  position: relative;
   display: grid;
   flex: 1;
   /* The sticky side columns span the footer row, so it never pushes them under the header. */
@@ -6,12 +9,27 @@
     "sidebar main toc"
     "sidebar footer toc";
   grid-template-rows: 1fr auto;
-  grid-template-columns: 16rem minmax(0, 1fr) 14rem;
+  grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr) 14rem;
   column-gap: 3rem;
   width: 100%;
   max-width: 90rem;
   padding-inline: 1.5rem;
   margin-inline: auto;
+  isolation: isolate;
+}
+
+/* The background of the sidebar, up to the edge of the window. An element of its own: the sidebar scrolls
+   and would clip it, and under a pseudo-element axe skips the contrast of the whole page. What overflows
+   on the start side never makes the page scroll. */
+.docs-layout__sidebar-background {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -100vw;
+  z-index: -1;
+  /* 1px more, so the sidebar does not cover the border. */
+  width: calc(100vw + 1.5rem + var(--docs-sidebar-width) + 1px);
+  background-color: var(--site-bg-subtle);
+  border-inline-end: 1px solid var(--site-border-subtle);
 }
 
 .docs-layout > .sidebar {
@@ -43,10 +61,12 @@
 
 @media (max-width: 80rem) {
   .docs-layout {
+    --docs-sidebar-width: 15rem;
+
     grid-template-areas:
       "sidebar main"
       "sidebar footer";
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
   }
 }
 
@@ -56,6 +76,10 @@
       "main"
       "footer";
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-layout__sidebar-background {
+    display: none;
   }
 }
 

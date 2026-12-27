@@ -28,7 +28,7 @@ export const findOverflow = () => {
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 export const expectNoViolations = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const { incomplete, violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
 
   expect(
     violations.map(({ help, id, nodes }) => ({
@@ -37,4 +37,19 @@ export const expectNoViolations = async (page: Page) => {
       targets: nodes.map((node) => node.target.join(' ')),
     })),
   ).toEqual([]);
+
+  // Under a large pseudo-element with a background, axe skips the contrast of all the text and reports no
+  // violation. The header has one on purpose, for its blur.
+  const unchecked = incomplete
+    .filter(({ id }) => id === 'color-contrast')
+    .flatMap(({ nodes }) => nodes)
+    .filter(({ any }) => any.some(({ data }) => data?.messageKey === 'pseudoContent'))
+    .map(({ target }) => target.join(' '));
+  const outsideHeader = await page.evaluate(
+    (selectors) =>
+      selectors.filter((selector) => !document.querySelector(selector)?.closest('.header')),
+    unchecked,
+  );
+
+  expect(outsideHeader, 'text whose contrast axe could not check').toEqual([]);
 };

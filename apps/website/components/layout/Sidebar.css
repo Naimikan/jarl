@@ -8,7 +8,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 2.5rem;
+  scrollbar-color: light-dark(var(--jarl-palette-gray-400), var(--jarl-palette-gray-500))
+    var(--site-bg-subtle);
   scrollbar-width: thin;
+  background-color: var(--site-bg-subtle);
 }
 
 @media (max-width: 64rem) {
