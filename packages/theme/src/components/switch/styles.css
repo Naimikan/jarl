@@ -12,6 +12,7 @@
   /* Without backgrounds, as browsers print by default, on and off look the same on paper. */
   .jarl-switch,
   .jarl-switch-thumb {
+    -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
