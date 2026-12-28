@@ -1,5 +1,63 @@
 # @jarl-ui/react
 
+## 0.1.2
+
+### Patch Changes
+
+- [#220](https://github.com/Naimikan/jarl/pull/220) [`824a962`](https://github.com/Naimikan/jarl/commit/824a96249319208b36915c357eaeb88678eda03e) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Announce a button with `disabled` and `focusable` as disabled when it also has `aria-disabled={false}`. The same goes for a disabled non-native element with `useButton`, `focusable` or not, and for the stepper buttons of `InputNumber` at their limit.
+
+- [#227](https://github.com/Naimikan/jarl/pull/227) [`c1a7969`](https://github.com/Naimikan/jarl/commit/c1a7969cd1d8cd98328025510a1ea6328e80aa00) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Type the `role` that `useButton` returns as the one you pass. With `role: 'menuitem' as const`, the result was `never` and did not compile. When your props can carry any `role`, the returned one is no longer typed as `'button'`: code that relied on that type, such as a variable annotated with `UseButtonReturn<UseButtonProps>`, may need the wider one.
+
+- [#225](https://github.com/Naimikan/jarl/pull/225) [`1b248bf`](https://github.com/Naimikan/jarl/commit/1b248bf745f98e8a2fb75e6ec8b49d87da4006a0) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Keep the button role of a `useButton` with `nativeButton: false` when it gets `role={undefined}`. Any other `role` you pass still wins.
+
+- [#222](https://github.com/Naimikan/jarl/pull/222) [`c88663a`](https://github.com/Naimikan/jarl/commit/c88663a991a4a38d45f26d5108e801bf580ea5f9) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Announce the real state of a non-native element that uses `useCheckbox`, even when it also gets an `aria-checked`. Set the state with `checked` or `indeterminate`.
+
+- [#221](https://github.com/Naimikan/jarl/pull/221) [`bf4a6c0`](https://github.com/Naimikan/jarl/commit/bf4a6c09af1b1493057743dd3cbbfa33b5b7d9e7) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Announce a checkbox with `disabled` and `focusable` as disabled when it also has `aria-disabled={false}`. The same goes for a disabled non-native element with `useCheckbox`, `focusable` or not.
+
+- [#223](https://github.com/Naimikan/jarl/pull/223) [`c483d0c`](https://github.com/Naimikan/jarl/commit/c483d0cbdaf50c76761971a938c65fc7c0f0bf6a) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Announce an `invalid` checkbox as invalid when it also gets `aria-invalid={undefined}`. Any other `aria-invalid` you pass still wins.
+
+- [#227](https://github.com/Naimikan/jarl/pull/227) [`c1a7969`](https://github.com/Naimikan/jarl/commit/c1a7969cd1d8cd98328025510a1ea6328e80aa00) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Type the `role` that `useCheckbox` returns as the one you pass. With `role: 'menuitemcheckbox' as const`, the result was `never` and did not compile. When your props can carry any `role`, the returned one is no longer typed as `'checkbox'`: code that relied on that type, such as a variable annotated with `UseCheckboxReturn<HTMLDivElement, UseCheckboxProps<HTMLDivElement>>`, may need the wider one.
+
+- [#224](https://github.com/Naimikan/jarl/pull/224) [`8a0979c`](https://github.com/Naimikan/jarl/commit/8a0979ceb256c2aa28024a17da5a6e817d653b0d) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Fall back to its own `tabIndex` with `tabIndex={undefined}`, so a `useCheckbox` with `nativeInput: false` can be reached with Tab and `focusable={false}` still leaves the tab order. `useCheckbox` also keeps its role with `role={undefined}`. Any other value you pass still wins.
+
+- [#221](https://github.com/Naimikan/jarl/pull/221) [`bf4a6c0`](https://github.com/Naimikan/jarl/commit/bf4a6c09af1b1493057743dd3cbbfa33b5b7d9e7) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Announce a field with `disabled` and `focusable` as disabled when it also has `aria-disabled={false}`. It also applies to `InputNumber`.
+
+- [#223](https://github.com/Naimikan/jarl/pull/223) [`c483d0c`](https://github.com/Naimikan/jarl/commit/c483d0cbdaf50c76761971a938c65fc7c0f0bf6a) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Announce an `invalid` field as invalid when it also gets `aria-invalid={undefined}`. Any other `aria-invalid` you pass still wins.
+
+- [#223](https://github.com/Naimikan/jarl/pull/223) [`c483d0c`](https://github.com/Naimikan/jarl/commit/c483d0cbdaf50c76761971a938c65fc7c0f0bf6a) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Announce an invalid field as invalid when it also gets `aria-invalid={undefined}`: with `invalid`, out of `min` and `max`, or with a text that is not a number. Any other `aria-invalid` you pass still wins.
+
+- [#225](https://github.com/Naimikan/jarl/pull/225) [`1b248bf`](https://github.com/Naimikan/jarl/commit/1b248bf745f98e8a2fb75e6ec8b49d87da4006a0) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep its own `inputMode`, `autoComplete` and `spellCheck` when they are `undefined`, so a phone still shows the numeric keyboard. Any other value you pass still wins.
+
+- [#224](https://github.com/Naimikan/jarl/pull/224) [`8a0979c`](https://github.com/Naimikan/jarl/commit/8a0979ceb256c2aa28024a17da5a6e817d653b0d) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Leave the tab order with `focusable={false}` when it also gets `tabIndex={undefined}`. Any other `tabIndex` you pass still wins.
+
+- [#224](https://github.com/Naimikan/jarl/pull/224) [`8a0979c`](https://github.com/Naimikan/jarl/commit/8a0979ceb256c2aa28024a17da5a6e817d653b0d) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Leave the tab order with `focusable={false}` when it also gets `tabIndex={undefined}`. Any other `tabIndex` you pass still wins.
+
+- [#215](https://github.com/Naimikan/jarl/pull/215) [`56711d4`](https://github.com/Naimikan/jarl/commit/56711d42eb25fa15b7ae76e961bd734e481eaf30) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Keep `data-disabled` when the part that renders it is disabled and `focusable`, as in `<DialogTrigger disabled focusable render={<Button />} />` or an `InputNumberIncrement` at its limit. It was announced as disabled, but did not look so.
+
+- [#216](https://github.com/Naimikan/jarl/pull/216) [`08f9421`](https://github.com/Naimikan/jarl/commit/08f94212fa5c2472947e1ce7f9318e06fb2f152f) Thanks [@Naimikan](https://github.com/Naimikan)! - Dialog: Do not run `onClick`, the key handlers and the ones that start a press of the element in the `render` of a disabled `DialogTrigger` or `DialogClose`, as in `render={<Button onClick={save} />}`. It also applies to the stepper buttons of `InputNumber`.
+
+- [#217](https://github.com/Naimikan/jarl/pull/217) [`cd55cea`](https://github.com/Naimikan/jarl/commit/cd55cea605aa949fe026f8c2c07736f0651f5c96) Thanks [@Naimikan](https://github.com/Naimikan)! - Dialog: Keep the `type` of the element in the `render` of `DialogTrigger` and `DialogClose`, and its `role` and `tabIndex` with `nativeButton={false}`, as in `render={<div role="menuitem" tabIndex={-1}>Rename</div>}`. The defaults of the part replaced them. With `render`, put the text and every prop on your element.
+
+- [#216](https://github.com/Naimikan/jarl/pull/216) [`08f9421`](https://github.com/Naimikan/jarl/commit/08f94212fa5c2472947e1ce7f9318e06fb2f152f) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Keep `aria-disabled` with `focusable`, and `tabIndex` with `focusable={false}`, on a `Button` in a `render` function, as in `<DialogTrigger disabled render={(props) => <Button {...props} focusable />} />`. It looked disabled, but was announced as enabled. A non-native element with `useButton` in the `render` of a disabled part is no longer in the tab order.
+
+- [#217](https://github.com/Naimikan/jarl/pull/217) [`cd55cea`](https://github.com/Naimikan/jarl/commit/cd55cea605aa949fe026f8c2c07736f0651f5c96) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep the `aria-label`, `tabIndex`, `type` and content of the element in the `render` of `InputNumberIncrement` and `InputNumberDecrement`, as in `render={<Button aria-label="One more">+</Button>}`. The label, the tab stop and the icon of the stepper replaced them. An element with only an icon now needs its own `aria-label`.
+
+- [#208](https://github.com/Naimikan/jarl/pull/208) [`72a8849`](https://github.com/Naimikan/jarl/commit/72a8849002f7a55cf1e69866f8dbc8fdcb6b90ff) Thanks [@Naimikan](https://github.com/Naimikan)! - Teach AI agents, in the skill, to build a row of settings with `Switch` that also changes when you press its text, and to pick a red that can be read in a menu.
+
+- [#219](https://github.com/Naimikan/jarl/pull/219) [`43056ce`](https://github.com/Naimikan/jarl/commit/43056ce5b9928e75688344a8ffc4238018d893b2) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Do not step on a click from the keyboard or a screen reader, or when a finger is lifted, on a stepper button with `aria-disabled="true"`.
+
+- [#218](https://github.com/Naimikan/jarl/pull/218) [`a7012a4`](https://github.com/Naimikan/jarl/commit/a7012a4ce088fd71fca29fce725b9871385b85ad) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Stop stepping when a stepper button is disabled while it is held, with its own `disabled`, the one of the element in its `render` or a `<fieldset>`.
+
+- [#222](https://github.com/Naimikan/jarl/pull/222) [`c88663a`](https://github.com/Naimikan/jarl/commit/c88663a991a4a38d45f26d5108e801bf580ea5f9) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Announce the real state of a non-native element that uses `useSwitch`, even when it also gets an `aria-checked`. Set the state with `checked`.
+
+- [#221](https://github.com/Naimikan/jarl/pull/221) [`bf4a6c0`](https://github.com/Naimikan/jarl/commit/bf4a6c09af1b1493057743dd3cbbfa33b5b7d9e7) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Announce a switch with `disabled` and `focusable` as disabled when it also has `aria-disabled={false}`. The same goes for a disabled non-native element with `useSwitch`, `focusable` or not.
+
+- [#223](https://github.com/Naimikan/jarl/pull/223) [`c483d0c`](https://github.com/Naimikan/jarl/commit/c483d0cbdaf50c76761971a938c65fc7c0f0bf6a) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Announce an `invalid` switch as invalid when it also gets `aria-invalid={undefined}`. Any other `aria-invalid` you pass still wins.
+
+- [#224](https://github.com/Naimikan/jarl/pull/224) [`8a0979c`](https://github.com/Naimikan/jarl/commit/8a0979ceb256c2aa28024a17da5a6e817d653b0d) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Fall back to its own `tabIndex` with `tabIndex={undefined}`, so a `useSwitch` with `nativeInput: false` can be reached with Tab and `focusable={false}` still leaves the tab order. Any other `tabIndex` you pass still wins.
+
+- [#226](https://github.com/Naimikan/jarl/pull/226) [`02c957d`](https://github.com/Naimikan/jarl/commit/02c957df2ec1c4b5e43d86992fd1886ddd25875e) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Keep the content of `SwitchThumb` out of the name of the switch with `aria-hidden={undefined}`. Any other value you pass still wins.
+
 ## 0.1.1
 
 ### Patch Changes
