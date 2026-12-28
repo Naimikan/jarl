@@ -1227,6 +1227,15 @@ describe('InputNumber', () => {
     expect(getField().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 
+  it.each([
+    ['takes its own tabIndex with tabIndex={undefined}', undefined, '-1'],
+    ['keeps the tabIndex it is given over its own', 0, '0'],
+  ])('%s', (_name, tabIndex, expected) => {
+    render(<InputNumber aria-label="Quantity" focusable={false} tabIndex={tabIndex} />);
+
+    expect(getField().getAttribute('tabindex')).toBe(expected);
+  });
+
   it('is announced as disabled with aria-disabled={false}', () => {
     render(<InputNumber aria-disabled={false} aria-label="Quantity" disabled focusable />);
 

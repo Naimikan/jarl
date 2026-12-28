@@ -7,7 +7,9 @@ import { InputGroupAddon } from '../components/InputGroupAddon';
 import { useInput } from './useInput';
 import type { UseInputProps } from '../types/Input.types';
 
-const TextArea = (props: UseInputProps<HTMLTextAreaElement> & { 'aria-label': string }) => {
+const TextArea = (
+  props: UseInputProps<HTMLTextAreaElement> & { 'aria-label': string; tabIndex?: number },
+) => {
   const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
 
   return <textarea {...inputProps} />;
@@ -97,6 +99,18 @@ describe('useInput', () => {
     render(<TextArea {...undefinedAriaInvalid} aria-label="Comment" invalid />);
 
     expect(getTextArea().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('stays out of the tab order with focusable={false} and tabIndex={undefined}', () => {
+    render(<TextArea aria-label="Comment" focusable={false} tabIndex={undefined} />);
+
+    expect(getTextArea().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('keeps the tabIndex it is given over its own', () => {
+    render(<TextArea aria-label="Comment" focusable={false} tabIndex={0} />);
+
+    expect(getTextArea().getAttribute('tabindex')).toBe('0');
   });
 
   it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {

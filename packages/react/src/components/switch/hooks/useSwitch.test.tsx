@@ -5,14 +5,14 @@ import type { ReactNode } from 'react';
 import { useSwitch } from './useSwitch';
 import type { UseSwitchProps } from '../types/Switch.types';
 
-const NativeSwitch = (props: UseSwitchProps<HTMLInputElement>) => (
+const NativeSwitch = (props: UseSwitchProps<HTMLInputElement> & { tabIndex?: number }) => (
   <input aria-label="Wi-Fi" {...useSwitch<HTMLInputElement, typeof props>(props)} />
 );
 
 const DivSwitch = ({
   children = 'Wi-Fi',
   ...props
-}: UseSwitchProps<HTMLDivElement> & { children?: ReactNode }) => (
+}: UseSwitchProps<HTMLDivElement> & { children?: ReactNode; tabIndex?: number }) => (
   <div {...useSwitch<HTMLDivElement, typeof props>({ nativeInput: false, ...props })}>
     {children}
   </div>
@@ -56,6 +56,31 @@ describe('useSwitch', () => {
     render(element);
 
     expect(getSwitch().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('takes its own tabIndex with tabIndex={undefined}', () => {
+    const { rerender } = render(<DivSwitch tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('0');
+
+    rerender(<DivSwitch focusable={false} tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('stays out of the tab order with focusable={false} and tabIndex={undefined}, on a native input', () => {
+    render(<NativeSwitch focusable={false} tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it.each([
+    ['a native', <NativeSwitch focusable={false} key="native" tabIndex={0} />, '0'],
+    ['a non-native', <DivSwitch key="div" tabIndex={-1} />, '-1'],
+  ])('keeps the tabIndex it is given over its own, on %s element', (_name, element, tabIndex) => {
+    render(element);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe(tabIndex);
   });
 
   it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
