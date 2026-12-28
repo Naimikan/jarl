@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { type ComponentPropsWithRef, createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/components/button/components/Button';
+import { useButton } from '@/components/button/hooks/useButton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
 import { Dialog } from './Dialog';
@@ -69,6 +71,10 @@ const OpenerGoesAway = () => {
 };
 
 const content = () => screen.getByTestId('content');
+
+const Card = (props: ComponentPropsWithRef<'div'>) => (
+  <div {...useButton({ nativeButton: false, ...props })} />
+);
 
 describe('Dialog', () => {
   it('renders each part with its element and class', () => {
@@ -301,6 +307,136 @@ describe('Dialog', () => {
 
     expect(onClick).toHaveBeenCalledOnce();
     expect(content().dataset.state).toBe('closed');
+  });
+
+  it.each([true, undefined])(
+    'does not activate the element in render while disabled, but keeps its hover, focus and end of a press (focusable: %s)',
+    (focusable) => {
+      const activation = vi.fn();
+      const onFocus = vi.fn();
+      const onPointerEnter = vi.fn();
+      const onPointerUp = vi.fn();
+      const onBlur = vi.fn();
+      const button = (
+        <Button
+          onBlur={onBlur}
+          onClick={activation}
+          onDoubleClick={activation}
+          onFocus={onFocus}
+          onKeyDown={activation}
+          onKeyUp={activation}
+          onMouseDown={activation}
+          onPointerDown={activation}
+          onPointerEnter={onPointerEnter}
+          onPointerUp={onPointerUp}
+          onTouchStart={activation}
+        />
+      );
+      render(
+        <Dialog defaultOpen>
+          <DialogTrigger disabled focusable={focusable} render={button}>
+            Open
+          </DialogTrigger>
+          <DialogContent aria-label="Settings">
+            <DialogClose disabled focusable={focusable} render={button}>
+              Close
+            </DialogClose>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      for (const text of ['Open', 'Close']) {
+        const element = screen.getByText(text);
+
+        fireEvent.pointerEnter(element);
+        fireEvent.pointerDown(element);
+        fireEvent.pointerUp(element);
+        fireEvent.mouseDown(element);
+        fireEvent.touchStart(element);
+        fireEvent.click(element);
+        fireEvent.doubleClick(element);
+        fireEvent.keyDown(element, { key: 'Enter' });
+        fireEvent.keyUp(element, { key: 'Enter' });
+        fireEvent.focus(element);
+        fireEvent.blur(element);
+      }
+
+      expect(activation).not.toHaveBeenCalled();
+      expect(onFocus).toHaveBeenCalledTimes(2);
+      expect(onPointerEnter).toHaveBeenCalledTimes(2);
+      expect(onPointerUp).toHaveBeenCalledTimes(2);
+      expect(onBlur).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each([
+    ['an element', <Card key="card" />],
+    ['a function', (props: object) => <Card {...props} />],
+  ])('keeps a non-native disabled button out of the tab order: %s', (_name, card) => {
+    const example = (focusable?: boolean) => (
+      <Dialog>
+        <DialogTrigger disabled focusable={focusable} nativeButton={false} render={card}>
+          Open
+        </DialogTrigger>
+      </Dialog>
+    );
+    const { rerender } = render(example());
+
+    expect(screen.getByText('Open').hasAttribute('tabindex')).toBe(false);
+
+    rerender(example(true));
+    expect(screen.getByText('Open').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('does not activate a non-native element in render while disabled', () => {
+    const onClick = vi.fn();
+    render(
+      <Dialog>
+        <DialogTrigger disabled focusable nativeButton={false} render={<Card onClick={onClick} />}>
+          Open
+        </DialogTrigger>
+      </Dialog>,
+    );
+
+    fireEvent.click(screen.getByText('Open'));
+    fireEvent.keyDown(screen.getByText('Open'), { key: 'Enter' });
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('does not activate the element in render of a tooltip in between while disabled', () => {
+    const onClick = vi.fn();
+    render(
+      <Dialog>
+        <Tooltip>
+          <DialogTrigger
+            disabled
+            focusable
+            render={<TooltipTrigger render={<Button onClick={onClick} />} />}
+          >
+            Open
+          </DialogTrigger>
+          <TooltipContent>Not now</TooltipContent>
+        </Tooltip>
+      </Dialog>,
+    );
+
+    fireEvent.click(screen.getByText('Open'));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('is announced as disabled with a focusable Button in a render function', () => {
+    render(
+      <Dialog>
+        <DialogTrigger disabled render={(props) => <Button {...props} focusable />}>
+          Open
+        </DialogTrigger>
+      </Dialog>,
+    );
+    const trigger = screen.getByText('Open') as HTMLButtonElement;
+
+    expect(trigger.disabled).toBe(false);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.getAttribute('data-disabled')).toBe('true');
   });
 
   it('looks disabled with disabled, focusable and a Button in render', () => {
