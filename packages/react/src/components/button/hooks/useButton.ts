@@ -157,6 +157,6 @@ export const useButton = <P extends UseButtonProps>(
     onClick: handleClick,
     ...keyboardHandlers,
     onBlur: nativeButton ? onBlur : handleBlur,
-    // TypeScript cannot follow the press handlers of a generic `P`.
+    // TypeScript cannot follow the press handlers and the role of a generic `P`.
   } as UseButtonReturn<P>;
 };

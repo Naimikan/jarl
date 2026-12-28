@@ -11,6 +11,8 @@ import type {
   SyntheticEvent,
 } from 'react';
 
+import type { GivenRole } from '@/utils/types/types';
+
 interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
   /**
    * Whether the checkbox is checked (controlled). Pair it with `onCheckedChange` (or `onChange` on a
@@ -153,8 +155,8 @@ export type UseCheckboxReturn<E extends HTMLElement, P extends UseCheckboxProps<
   | 'indeterminate'
   | 'onCheckedChange'
   | 'nativeInput'
+  | 'role'
 > & {
-  role?: 'checkbox';
   'aria-checked'?: boolean | 'mixed';
   'aria-invalid': true | undefined;
   'aria-disabled': boolean | undefined;
@@ -173,4 +175,4 @@ export type UseCheckboxReturn<E extends HTMLElement, P extends UseCheckboxProps<
   onKeyDown: KeyboardEventHandler<E> | undefined;
   onKeyUp: KeyboardEventHandler<E> | undefined;
   onBlur: FocusEventHandler<E> | undefined;
-};
+} & GivenRole<P, 'checkbox'>;

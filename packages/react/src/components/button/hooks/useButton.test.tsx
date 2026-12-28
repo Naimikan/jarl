@@ -1,6 +1,6 @@
 import { createEvent, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { type ComponentProps, type PointerEvent, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { useButton } from './useButton';
 import type { UseButtonProps } from '../types/Button.types';
@@ -16,6 +16,14 @@ const NativeButton = (props: NativeProps) => {
 
 const NonNativeButton = (props: NonNativeProps) => {
   const buttonProps = useButton({ nativeButton: false, ...props });
+
+  return <div {...buttonProps} />;
+};
+
+const GenericButton = <P extends UseButtonProps>(props: P) => {
+  const buttonProps = useButton(props);
+
+  expectTypeOf(buttonProps.role).toExtend<string | undefined>();
 
   return <div {...buttonProps} />;
 };
@@ -284,6 +292,41 @@ describe('useButton', () => {
 
     // @ts-expect-error It may be undefined.
     expect(() => result.current.onPointerDown({} as PointerEvent<HTMLElement>)).toThrow();
+  });
+
+  it('types the role it is given, and its own without one', () => {
+    const { result: given } = renderHook(() =>
+      useButton({ nativeButton: false, role: 'menuitem' as const }),
+    );
+    const { result: own } = renderHook(() => useButton({ nativeButton: false }));
+    const { result: optional } = renderHook(() =>
+      useButton({ nativeButton: false, ...({} as { role?: 'menuitem' }) }),
+    );
+
+    render(<div {...given.current} />);
+
+    expect(screen.getByRole('menuitem')).toBeTruthy();
+    expect(own.current.role).toBe('button');
+    expect(optional.current.role).toBe('button');
+    expectTypeOf(given.current.role).toEqualTypeOf<'menuitem'>();
+    expectTypeOf(own.current.role).toEqualTypeOf<'button' | undefined>();
+    expectTypeOf(optional.current.role).toEqualTypeOf<'button' | 'menuitem' | undefined>();
+  });
+
+  it('types the role of props where only some have one', () => {
+    const props = { kind: 'item', role: 'menuitem' } as
+      | { kind: 'item'; role: 'menuitem' }
+      | { kind: 'own' };
+    const { result } = renderHook(() => useButton({ nativeButton: false, ...props }));
+
+    expect(result.current.role).toBe('menuitem');
+    expectTypeOf(result.current.role).toEqualTypeOf<'button' | 'menuitem' | undefined>();
+  });
+
+  it('compiles in a component with generic props', () => {
+    render(<GenericButton nativeButton={false} role="menuitem" />);
+
+    expect(screen.getByRole('menuitem')).toBeTruthy();
   });
 
   it('keeps the tabIndex it is given over its own', () => {

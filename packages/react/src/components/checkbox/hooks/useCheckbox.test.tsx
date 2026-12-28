@@ -1,6 +1,6 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { type ComponentProps, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { useCheckbox } from './useCheckbox';
 import type { UseCheckboxProps } from '../types/Checkbox.types';
@@ -18,6 +18,14 @@ const NativeCheckbox = (props: NativeProps) => {
 
 const NonNativeCheckbox = (props: NonNativeProps) => {
   const checkboxProps = useCheckbox({ nativeInput: false, ...props });
+
+  return <div {...checkboxProps} />;
+};
+
+const GenericCheckbox = <P extends UseCheckboxProps<HTMLDivElement>>(props: P) => {
+  const checkboxProps = useCheckbox<HTMLDivElement, P>(props);
+
+  expectTypeOf(checkboxProps.role).toExtend<string | undefined>();
 
   return <div {...checkboxProps} />;
 };
@@ -370,6 +378,43 @@ describe('useCheckbox', () => {
 
   it('keeps the role it is given over its own', () => {
     render(<NonNativeCheckbox role="menuitemcheckbox" />);
+
+    expect(screen.getByRole('menuitemcheckbox')).toBeTruthy();
+  });
+
+  it('types the role it is given, and its own without one', () => {
+    const { result: given } = renderHook(() =>
+      useCheckbox({ nativeInput: false, role: 'menuitemcheckbox' as const }),
+    );
+    const { result: own } = renderHook(() => useCheckbox({ nativeInput: false }));
+    const { result: optional } = renderHook(() =>
+      useCheckbox({ nativeInput: false, ...({} as { role?: 'menuitemcheckbox' }) }),
+    );
+
+    render(<div {...given.current} />);
+
+    expect(screen.getByRole('menuitemcheckbox')).toBeTruthy();
+    expect(own.current.role).toBe('checkbox');
+    expect(optional.current.role).toBe('checkbox');
+    expectTypeOf(given.current.role).toEqualTypeOf<'menuitemcheckbox'>();
+    expectTypeOf(own.current.role).toEqualTypeOf<'checkbox' | undefined>();
+    expectTypeOf(optional.current.role).toEqualTypeOf<
+      'checkbox' | 'menuitemcheckbox' | undefined
+    >();
+  });
+
+  it('types the role of props where only some have one', () => {
+    const props = { kind: 'item', role: 'menuitemcheckbox' } as
+      | { kind: 'item'; role: 'menuitemcheckbox' }
+      | { kind: 'own' };
+    const { result } = renderHook(() => useCheckbox({ nativeInput: false, ...props }));
+
+    expect(result.current.role).toBe('menuitemcheckbox');
+    expectTypeOf(result.current.role).toEqualTypeOf<'checkbox' | 'menuitemcheckbox' | undefined>();
+  });
+
+  it('compiles in a component with generic props', () => {
+    render(<GenericCheckbox nativeInput={false} role="menuitemcheckbox" />);
 
     expect(screen.getByRole('menuitemcheckbox')).toBeTruthy();
   });

@@ -6,6 +6,8 @@ import type {
   MouseEventHandler,
 } from 'react';
 
+import type { GivenRole } from '@/utils/types/types';
+
 interface ButtonBaseProps<E extends HTMLElement = HTMLElement> {
   /**
    * Disables the button: clicks and keyboard activation are ignored, `onPointerDown`, `onMouseDown`,
@@ -102,9 +104,9 @@ export type UseButtonReturn<P extends UseButtonProps> = Omit<
   | 'focusable'
   | 'type'
   | 'nativeButton'
+  | 'role'
   | PressHandler
 > & { [K in Extract<keyof P, PressHandler>]?: P[K] | undefined } & {
-  role?: 'button';
   'aria-disabled': boolean | undefined;
   disabled: boolean | undefined;
   tabIndex: number | undefined;
@@ -115,4 +117,4 @@ export type UseButtonReturn<P extends UseButtonProps> = Omit<
   onKeyDown: KeyboardEventHandler<HTMLElement> | undefined;
   onKeyUp: KeyboardEventHandler<HTMLElement> | undefined;
   onBlur: FocusEventHandler<HTMLElement> | undefined;
-};
+} & GivenRole<P, 'button'>;
