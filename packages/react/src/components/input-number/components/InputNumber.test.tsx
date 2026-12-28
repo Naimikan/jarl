@@ -125,6 +125,38 @@ describe('InputNumber', () => {
     expect(getField().inputMode).toBe('text');
   });
 
+  it('takes its own autoComplete, inputMode and spellCheck when they are undefined', () => {
+    render(
+      <InputNumber
+        aria-label="Quantity"
+        autoComplete={undefined}
+        inputMode={undefined}
+        locale="en-US"
+        spellCheck={undefined}
+      />,
+    );
+
+    expect(getField().getAttribute('autocomplete')).toBe('off');
+    expect(getField().getAttribute('inputmode')).toBe('numeric');
+    expect(getField().getAttribute('spellcheck')).toBe('false');
+  });
+
+  it('keeps the autoComplete, inputMode and spellCheck it is given over its own', () => {
+    render(
+      <InputNumber
+        aria-label="Quantity"
+        autoComplete="postal-code"
+        inputMode="text"
+        locale="en-US"
+        spellCheck
+      />,
+    );
+
+    expect(getField().getAttribute('autocomplete')).toBe('postal-code');
+    expect(getField().getAttribute('inputmode')).toBe('text');
+    expect(getField().getAttribute('spellcheck')).toBe('true');
+  });
+
   describe('typing', () => {
     it('keeps the caret in place when it drops a character', () => {
       render(<InputNumber aria-label="Quantity" defaultValue={34} locale="en-US" />);

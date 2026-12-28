@@ -42,7 +42,10 @@ export const useButton = <P extends UseButtonProps>(
     ...rest
   } = props;
 
-  const given = rest as Partial<UseFocusableReturn> & { 'data-disabled'?: true };
+  const given = rest as Partial<UseFocusableReturn> & {
+    'data-disabled'?: true;
+    role?: string;
+  };
 
   const [active, setActive] = useState(false);
   const spacePressed = useRef(false);
@@ -130,9 +133,9 @@ export const useButton = <P extends UseButtonProps>(
       : { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp };
 
   return {
-    ...(!nativeButton && { role: 'button' as const }),
     ...focusableProps,
     ...rest,
+    ...(!nativeButton && { role: given.role ?? ('button' as const) }),
     // A part with this button in a `render` function gives it the ones it does not set as undefined.
     'aria-disabled': given['aria-disabled'] ?? focusableProps['aria-disabled'],
     tabIndex:

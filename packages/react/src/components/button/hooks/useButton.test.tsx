@@ -36,6 +36,9 @@ const LoadingButton = () => {
   );
 };
 
+// Spread, because the linter takes a literal `role={undefined}` for a mistake.
+const undefinedRole = { role: undefined };
+
 describe('useButton', () => {
   describe('with a native <button> (default)', () => {
     it('adds type="button" and respects an explicit type', () => {
@@ -82,6 +85,18 @@ describe('useButton', () => {
 
       expect(button.tagName).toBe('DIV');
       expect(button.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('takes its own role with role={undefined}', () => {
+      render(<NonNativeButton {...undefinedRole}>Click</NonNativeButton>);
+
+      expect(screen.getByText('Click').getAttribute('role')).toBe('button');
+    });
+
+    it('keeps the role it is given over its own', () => {
+      render(<NonNativeButton role="menuitem">Click</NonNativeButton>);
+
+      expect(screen.getByText('Click').getAttribute('role')).toBe('menuitem');
     });
 
     it('does not add a type attribute', () => {

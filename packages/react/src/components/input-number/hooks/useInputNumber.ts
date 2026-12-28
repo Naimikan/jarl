@@ -639,10 +639,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
 
   return {
     inputProps: {
-      autoComplete: 'off',
-      inputMode: decimal ? 'decimal' : 'numeric',
-      spellCheck: false,
       ...fieldProps,
+      autoComplete: rest.autoComplete ?? 'off',
+      inputMode: rest.inputMode ?? (decimal ? 'decimal' : 'numeric'),
+      spellCheck: rest.spellCheck ?? false,
       ...(invalidText && {
         pattern: NEVER_MATCHES,
         // Not while typing. Without the attribute, Chromium exposes the field as invalid, from `pattern`.

@@ -20,7 +20,7 @@ export default [
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.05 kB'),
-  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.45 kB'),
+  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.5 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.25 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.65 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
