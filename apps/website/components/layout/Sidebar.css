@@ -9,9 +9,9 @@
   overscroll-behavior: contain;
   scroll-padding-block: 2.5rem;
   scrollbar-color: light-dark(var(--jarl-palette-gray-400), var(--jarl-palette-gray-500))
-    var(--site-bg-subtle);
+    var(--docs-sidebar-bg);
   scrollbar-width: thin;
-  background-color: var(--site-bg-subtle);
+  background-color: var(--docs-sidebar-bg);
 }
 
 @media (max-width: 64rem) {

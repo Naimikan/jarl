@@ -1,5 +1,6 @@
 .docs-layout {
   --docs-sidebar-width: 16rem;
+  --docs-sidebar-bg: light-dark(var(--site-bg-subtle), var(--site-bg));
 
   position: relative;
   display: grid;
@@ -28,7 +29,7 @@
   z-index: -1;
   /* 1px more, so the sidebar does not cover the border. */
   width: calc(100vw + 1.5rem + var(--docs-sidebar-width) + 1px);
-  background-color: var(--site-bg-subtle);
+  background-color: var(--docs-sidebar-bg);
   border-inline-end: 1px solid var(--site-border-subtle);
 }
 
