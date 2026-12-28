@@ -598,7 +598,7 @@ Returned props:
 | Prop | Present when | Description |
 | --- | --- | --- |
 | `role="switch"` | Always | It wins over a `role` of yours. |
-| `aria-checked`, `data-state` | `nativeInput` is `false` | The state. |
+| `aria-checked`, `data-state` | `nativeInput` is `false` | The state. It replaces your `aria-checked`: use `checked`. |
 | `type="checkbox"`, `checked`, `defaultChecked`, `onChange` | `nativeInput` is `true` | The native input props. |
 | `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when disabled and not focusable. |
 | `aria-disabled` | Disabled and focusable, or disabled on a non-native element, or when you pass it | `true` in the first two cases, even if you pass `false`. Yours alone does not block the switch: use `disabled` with `focusable`. |

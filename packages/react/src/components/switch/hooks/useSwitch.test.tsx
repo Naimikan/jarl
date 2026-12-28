@@ -139,5 +139,15 @@ describe('useSwitch', () => {
         expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
       },
     );
+
+    it.each([
+      ['on', true],
+      ['off', false],
+    ])('is announced as %s with the opposite aria-checked', (_name, checked) => {
+      render(<DivSwitch aria-checked={!checked} checked={checked} />);
+
+      expect(getSwitch().getAttribute('aria-checked')).toBe(String(checked));
+      expect(getSwitch().getAttribute('data-state')).toBe(checked ? 'checked' : 'unchecked');
+    });
   });
 });
