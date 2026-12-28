@@ -56,7 +56,23 @@ jobs:
       # For the browser tests of @jarl-ui/react, which run in Firefox and WebKit too, and the playground's
       # story tests (every story, in light and dark mode, with axe). The catalog keeps them all on one version.
       - name: Install the browsers
-        run: pnpm --filter @jarl-ui/playground exec playwright install --with-deps chromium firefox webkit
+        run: pnpm --filter @jarl-ui/playground exec playwright install chromium firefox webkit
+
+      # Azure's Ubuntu mirror, the runner's first choice, sometimes takes over ten minutes. The second try goes
+      # without it. `timeout` runs as root because a signal from the runner's user would not reach apt.
+      - name: Install the system libraries of the browsers
+        run: |
+          install_libraries() {
+            sudo env "PATH=$PATH" timeout --kill-after=10s "$1" \
+              apps/playground/node_modules/.bin/playwright install-deps chromium firefox webkit
+          }
+          install_libraries 3m || {
+            echo "::warning::The system libraries failed or took too long. Trying without the Azure mirror."
+            sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt || true
+            # apt runs dpkg in a session of its own, so it can outlive the timeout and still hold its lock.
+            sudo timeout 2m sh -c 'until dpkg --configure -a; do sleep 5; done'
+            install_libraries 5m
+          }
 
       # Turbo orders the tasks: typecheck and the package checks wait for the builds they read.
       # The website's build, typecheck and tests are in the `website` job.
@@ -105,8 +121,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Without `--with-deps`: the runner has Chrome, so the libraries of Chromium are already there.
       - name: Install Chromium
-        run: pnpm --filter @jarl-ui/website exec playwright install --with-deps chromium
+        run: pnpm --filter @jarl-ui/website exec playwright install chromium
 
       # Turbo builds the website first, which includes its typecheck.
       - name: Build and test the website
