@@ -67,13 +67,16 @@ export const useInputNumberStepper = (
     state: 'none',
   });
 
+  const viewRef = useRef<Window | null>(null);
+
   const stop = useCallback(() => {
     clearTimeout(timers.current.timeout);
     clearInterval(timers.current.interval);
     timers.current = {};
     press.current.endedAt = Date.now();
-    window.removeEventListener('pointerup', stop);
-    window.removeEventListener('pointercancel', stop);
+    viewRef.current?.removeEventListener('pointerup', stop, true);
+    viewRef.current?.removeEventListener('pointercancel', stop, true);
+    viewRef.current = null;
   }, []);
 
   useEffect(() => stop, [stop]);
@@ -118,8 +121,11 @@ export const useInputNumberStepper = (
     timers.current.timeout = setTimeout(() => {
       timers.current.interval = setInterval(() => repeat(button), HOLD_INTERVAL);
     }, HOLD_DELAY);
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
+    // The window of the button, which may be in an iframe. Capture: the press also ends when a handler on
+    // the way stops the event.
+    viewRef.current = button.ownerDocument.defaultView ?? window;
+    viewRef.current.addEventListener('pointerup', stop, true);
+    viewRef.current.addEventListener('pointercancel', stop, true);
   };
 
   // A press keeps the focus in the field.

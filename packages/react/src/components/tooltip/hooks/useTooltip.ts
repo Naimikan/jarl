@@ -4,6 +4,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -151,6 +152,21 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
     ...(openOption === undefined ? {} : { open: openOption }),
   });
   const { open } = anchored;
+
+  const wasDisabledRef = useRef(disabled);
+
+  // It closes by itself. With `open`, the consumer has to know, or it would open again once enabled, maybe
+  // with nobody on the trigger.
+  const onDisabledChange = useEffectEvent(() => {
+    if (disabled && !wasDisabledRef.current && openProp) {
+      onOpenChange?.(false, { reason: 'programmatic' });
+    }
+
+    wasDisabledRef.current = disabled;
+  });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it goes with each change of `disabled`.
+  useEffect(() => onDisabledChange(), [disabled]);
 
   // Rendered by the press itself, as in a dialog that only renders its content while open: the listeners
   // below are late. The `detail` of a click from the keyboard is 0.

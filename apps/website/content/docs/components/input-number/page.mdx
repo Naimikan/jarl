@@ -501,7 +501,7 @@ To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes 
 | `Enter` | Rounds a typed value to the `format`, brings it within `min` and `max`, and then submits the form, as in any text field. A text that is not a number is marked as invalid instead, and stops the form. |
 | `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
 
-Your `onKeyDown` runs first, on Enter with the value still as typed: call `event.preventDefault()` to cancel a step, or what Enter does. With `Shift`, `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Shift+Home` selects, `Cmd+ArrowUp` moves the caret on macOS). No key changes the value while the field is disabled or read-only.
+Your `onKeyDown` runs first, on Enter with the value still as typed: call `event.preventDefault()` to cancel a step, or what Enter does. With `Shift`, `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Shift+Home` selects, `Cmd+ArrowUp` moves the caret on macOS). While the field is disabled or read-only no key changes the value, except Enter, which still corrects a number typed before.
 
 ### Roles and attributes
 
@@ -529,7 +529,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 ### Left to you
 
 - A label for every field, and labels for the stepper buttons: in the language of the page when it is not English, and naming what they change when there is more than one field nearby.
-- The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus or on Enter, with no message. To show one, compare the value `onValueChange` gives with the one before it: it was out of the limits. The reason, `'blur'` or `'keyboard'`, is not enough, since a value [rounded to the format](#format) has it too.
+- The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus or on Enter, with no message. To show one, compare the value `onValueChange` gives with the one before it: it was out of the limits. The reason, `'blur'` or `'keyboard'`, is not enough, since a value [rounded to the format](#format) has it too. A field that you disable or make read-only while the user types is corrected as well, and the user cannot change it back: if you save the value at that moment, save again when `onValueChange` gives the corrected one.
 - The decimals the field takes, in the same text, when it has a `format`: the rest are rounded with no message.
 - A review step where a wrong number matters, such as a payment: Enter submits the corrected value with the same key press.
 - A message for a text the field does not take. One that is not a number stays in the field and stops the form with the browser's own message, but until then only its look says so (see [Typing and limits](#typing-and-limits)). In a form with `noValidate`, the message and stopping the form are yours: the number is submitted empty. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
