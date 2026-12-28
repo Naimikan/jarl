@@ -76,4 +76,17 @@ describe('useInput', () => {
 
     expect(ref.current).toBeNull();
   });
+
+  it('is announced as disabled with aria-disabled={false}', () => {
+    render(<TextArea aria-disabled={false} aria-label="Comment" disabled focusable />);
+
+    expect(getTextArea().getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('keeps the aria-disabled it is given while enabled', () => {
+    render(<TextArea aria-disabled aria-label="Comment" />);
+
+    expect(getTextArea().getAttribute('aria-disabled')).toBe('true');
+    expect(getTextArea().hasAttribute('data-disabled')).toBe(false);
+  });
 });

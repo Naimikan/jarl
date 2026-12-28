@@ -1197,4 +1197,10 @@ describe('InputNumber', () => {
     expect(getField().getAttribute('aria-invalid')).toBe('true');
     expect(getField().hasAttribute('data-invalid')).toBe(true);
   });
+
+  it('is announced as disabled with aria-disabled={false}', () => {
+    render(<InputNumber aria-disabled={false} aria-label="Quantity" disabled focusable />);
+
+    expect(getField().getAttribute('aria-disabled')).toBe('true');
+  });
 });

@@ -146,6 +146,16 @@ describe('Switch', () => {
     expect(getSwitch().getAttribute('aria-invalid')).toBe('true');
     expect(getSwitch().getAttribute('data-invalid')).toBe('true');
   });
+
+  it('is announced as disabled with aria-disabled={false}', () => {
+    render(
+      <Switch aria-disabled={false} disabled focusable>
+        Wi-Fi
+      </Switch>,
+    );
+
+    expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
+  });
 });
 
 describe.each([

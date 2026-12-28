@@ -109,7 +109,7 @@ export type SwitchControlProps = ComponentPropsWithRef<'span'>;
 export type SwitchThumbProps = ComponentPropsWithRef<'span'>;
 
 /**
- * Options of `useSwitch`. Any other prop you pass is returned untouched, so you can spread the whole
+ * Options of `useSwitch`. Any other prop you pass is returned too, so you can spread the whole
  * result on your element.
  */
 export interface UseSwitchProps<E extends HTMLElement = HTMLElement> extends SwitchBaseProps<E> {

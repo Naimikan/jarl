@@ -67,7 +67,7 @@ export type InputProps = InputBaseProps<HTMLInputElement> &
   };
 
 /**
- * Options of `useInput`. Any other prop you pass is returned untouched, so you can spread the whole
+ * Options of `useInput`. Any other prop you pass is returned too, so you can spread the whole
  * result on your `<input>` or `<textarea>`.
  */
 export type UseInputProps<E extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement> =
