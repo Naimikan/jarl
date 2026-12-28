@@ -22,6 +22,9 @@ const CLICK_DELAY = 300;
 
 const getServerControl = () => null;
 
+// A `<fieldset>` or the element in `render` can disable the button too, and only the DOM knows.
+const isDisabled = (element: HTMLElement) => element.matches(':disabled, [aria-disabled="true"]');
+
 interface UseInputNumberStepperReturn {
   enabled: boolean;
   handleClick: (event: MouseEvent<HTMLElement>) => void;
@@ -54,6 +57,7 @@ export const useInputNumberStepper = (
   const enabled = !disabled && control !== null && control[can];
 
   const latestControl = useLatest(control);
+  const latestEnabled = useLatest(enabled);
   const timers = useRef<{
     interval?: ReturnType<typeof setInterval>;
     timeout?: ReturnType<typeof setTimeout>;
@@ -76,9 +80,9 @@ export const useInputNumberStepper = (
 
   const stepOnce = () => latestControl.current?.[direction]();
 
-  // A button disabled at the limit gets no `pointerup`, so each repeat checks the limit itself.
-  const repeat = () => {
-    if (latestControl.current?.[can]) {
+  // The button can be disabled, or replaced by another element, while the press is still held.
+  const repeat = (button: HTMLElement) => {
+    if (latestEnabled.current && button.isConnected && !isDisabled(button)) {
       press.current.state = 'stepped';
       stepOnce();
     } else {
@@ -87,13 +91,10 @@ export const useInputNumberStepper = (
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
-    // A `<fieldset>` or the element in `render` can disable the button too, and a press on its icon
-    // still sends this event.
-    if (
-      event.button !== 0 ||
-      !enabled ||
-      event.currentTarget.matches(':disabled, [aria-disabled="true"]')
-    ) {
+    const button = event.currentTarget;
+
+    // A press on the icon of a disabled button still sends this event.
+    if (event.button !== 0 || !enabled || isDisabled(button)) {
       return;
     }
 
@@ -115,7 +116,7 @@ export const useInputNumberStepper = (
     }
 
     timers.current.timeout = setTimeout(() => {
-      timers.current.interval = setInterval(repeat, HOLD_INTERVAL);
+      timers.current.interval = setInterval(() => repeat(button), HOLD_INTERVAL);
     }, HOLD_DELAY);
     window.addEventListener('pointerup', stop);
     window.addEventListener('pointercancel', stop);
