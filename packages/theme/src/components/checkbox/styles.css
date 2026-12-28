@@ -34,7 +34,7 @@
     /* The mark: an icon used as a mask, so it takes the indicator color. */
     &::before {
       inline-size: calc(var(--jarl-checkbox-size, 1rem) * 0.75);
-      block-size: calc(var(--jarl-checkbox-size, 1rem) * 0.75);
+      aspect-ratio: 1;
       content: "";
       background-color: var(--jarl-checkbox-indicator-color);
       opacity: 0;
@@ -43,6 +43,15 @@
       transition:
         opacity 120ms ease,
         transform 120ms ease;
+
+      /* A gap of whole pixels: browsers draw a mark that starts at half a pixel off center. */
+      @supports (width: round(1px, 1px)) {
+        inline-size: calc(
+          var(--jarl-checkbox-size, 1rem) -
+          2 *
+          round(var(--jarl-checkbox-size, 1rem) * 0.125, 1px)
+        );
+      }
     }
 
     /* A 24px click target (WCAG 2.5.8) without changing the box size. */

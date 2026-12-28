@@ -52,7 +52,7 @@ export default [
   {
     name: '@jarl-ui/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
-    limit: '1.8 kB',
+    limit: '1.9 kB',
     rolldown: false,
   },
   {
