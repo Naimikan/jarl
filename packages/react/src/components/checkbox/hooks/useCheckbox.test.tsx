@@ -44,8 +44,9 @@ const pressSpace = (element: HTMLElement) => {
   fireEvent.keyUp(element, { key: ' ' });
 };
 
-// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+// Spread, because the linter takes a literal `undefined` in these attributes for a mistake.
 const undefinedAriaInvalid = { 'aria-invalid': undefined };
+const undefinedRole = { role: undefined };
 
 describe('useCheckbox', () => {
   describe('with a native <input> (default)', () => {
@@ -334,6 +335,43 @@ describe('useCheckbox', () => {
     render(checkbox);
 
     expect(getCheckbox().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('takes its own tabIndex with tabIndex={undefined}', () => {
+    const { rerender } = render(<NonNativeCheckbox tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('0');
+
+    rerender(<NonNativeCheckbox focusable={false} tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('stays out of the tab order with focusable={false} and tabIndex={undefined}, on a native input', () => {
+    render(<NativeCheckbox focusable={false} tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox focusable={false} key="native" tabIndex={0} />, '0'],
+    ['a non-native', <NonNativeCheckbox key="div" tabIndex={-1} />, '-1'],
+  ])('keeps the tabIndex it is given over its own, on %s element', (_name, element, tabIndex) => {
+    render(element);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe(tabIndex);
+  });
+
+  it('keeps role="checkbox" on a non-native element with role={undefined}', () => {
+    render(<NonNativeCheckbox {...undefinedRole} />);
+
+    expect(getCheckbox().getAttribute('role')).toBe('checkbox');
+  });
+
+  it('keeps the role it is given over its own', () => {
+    render(<NonNativeCheckbox role="menuitemcheckbox" />);
+
+    expect(screen.getByRole('menuitemcheckbox')).toBeTruthy();
   });
 
   it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {

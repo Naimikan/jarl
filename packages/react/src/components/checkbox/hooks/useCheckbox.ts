@@ -52,7 +52,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onChange,
     ...rest
   } = props;
-  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true };
+  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true; role?: 'checkbox' };
 
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
   const isControlled = checked !== undefined;
@@ -200,11 +200,12 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
       : ('unchecked' as const);
 
   return {
-    ...(!nativeInput && { role: 'checkbox' as const }),
     ...focusableProps,
     ...rest,
+    ...(!nativeInput && { role: given.role ?? ('checkbox' as const) }),
     'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
+    tabIndex: given.tabIndex ?? focusableProps.tabIndex,
     ...(nativeInput && {
       type: 'checkbox' as const,
       checked,

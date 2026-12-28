@@ -106,8 +106,10 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
 
   it('keeps your aria-invalid out of the limits', () => {
     render(<InputNumber aria-invalid={false} aria-label="Quantity" defaultValue={20} max={10} />);
+    const field = screen.getByRole('spinbutton');
 
-    expect(screen.getByRole('spinbutton').getAttribute('aria-invalid')).toBe('false');
+    expect(field.getAttribute('aria-invalid')).toBe('false');
+    expect(field.getAttribute('data-invalid')).toBe('true');
   });
 
   it('keeps the focus on a stepper button in the tab order at its limit, with focusable', () => {

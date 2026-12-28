@@ -66,6 +66,7 @@ export const useInput = <
     ...rest,
     'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
+    tabIndex: given.tabIndex ?? focusableProps.tabIndex,
     // A disabled field that stays focusable has no `disabled` attribute: `readOnly` keeps it from
     // being edited.
     readOnly: readOnly || (disabled && focusableProps.disabled !== true) || undefined,
