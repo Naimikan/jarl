@@ -44,6 +44,9 @@ const pressSpace = (element: HTMLElement) => {
   fireEvent.keyUp(element, { key: ' ' });
 };
 
+// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+
 describe('useCheckbox', () => {
   describe('with a native <input> (default)', () => {
     it('adds type="checkbox" and no role, aria-checked or data-state', () => {
@@ -322,6 +325,21 @@ describe('useCheckbox', () => {
     render(<NonNativeCheckbox aria-invalid="grammar">Pro plan</NonNativeCheckbox>);
 
     expect(getCheckbox().getAttribute('aria-invalid')).toBe('grammar');
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox {...undefinedAriaInvalid} invalid key="native" />],
+    ['a non-native', <NonNativeCheckbox {...undefinedAriaInvalid} invalid key="div" />],
+  ])('is announced as invalid with aria-invalid={undefined}, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<NativeCheckbox aria-invalid={ariaInvalid} invalid />);
+
+    expect(getCheckbox().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 
   it.each([

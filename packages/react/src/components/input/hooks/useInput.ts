@@ -40,7 +40,7 @@ export const useInput = <
     onValueChange,
     ...rest
   } = props;
-  const given = rest as Partial<UseFocusableReturn>;
+  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true };
 
   const group = useContext(InputGroupContext);
   const fieldRef = group?.fieldRef;
@@ -63,8 +63,8 @@ export const useInput = <
 
   return {
     ...focusableProps,
-    'aria-invalid': invalid || undefined,
     ...rest,
+    'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
     // A disabled field that stays focusable has no `disabled` attribute: `readOnly` keeps it from
     // being edited.

@@ -53,6 +53,9 @@ const Wheel = (props: InputNumberProps) => (
   <InputNumber aria-label="Quantity" defaultValue={5} enableWheelChange locale="en-US" {...props} />
 );
 
+// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+
 describe('InputNumber', () => {
   it('renders a text input with the spinbutton role and the base classes', () => {
     render(<InputNumber aria-label="Quantity" className="custom" locale="en-US" />);
@@ -395,6 +398,17 @@ describe('InputNumber', () => {
 
       type('-');
 
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('is announced as invalid with aria-invalid={undefined}, once the field loses focus', () => {
+      render(<InputNumber {...undefinedAriaInvalid} aria-label="Quantity" locale="en-US" />);
+
+      fireEvent.focus(getField());
+      type('1.2.3');
+      expect(getField().getAttribute('aria-invalid')).toBe('false');
+
+      fireEvent.blur(getField());
       expect(getField().getAttribute('aria-invalid')).toBe('true');
     });
 
@@ -1196,6 +1210,21 @@ describe('InputNumber', () => {
     expect(getField().getAttribute('aria-disabled')).toBe('true');
     expect(getField().getAttribute('aria-invalid')).toBe('true');
     expect(getField().hasAttribute('data-invalid')).toBe(true);
+  });
+
+  it.each([
+    ['invalid', { invalid: true }],
+    ['out of its limits', { defaultValue: 20, max: 10 }],
+  ])('is announced as invalid with aria-invalid={undefined}, when %s', (_name, props) => {
+    render(<InputNumber {...undefinedAriaInvalid} aria-label="Quantity" {...props} />);
+
+    expect(getField().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<InputNumber aria-invalid={ariaInvalid} aria-label="Quantity" invalid />);
+
+    expect(getField().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 
   it('is announced as disabled with aria-disabled={false}', () => {

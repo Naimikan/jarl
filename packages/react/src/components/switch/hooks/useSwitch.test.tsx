@@ -36,6 +36,9 @@ const pressSpace = (element: HTMLElement) => {
   fireEvent.keyUp(element, { key: ' ' });
 };
 
+// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+
 describe('useSwitch', () => {
   it('leaves the state of a native input to the browser: no aria-checked nor data-state', () => {
     render(<NativeSwitch defaultChecked />);
@@ -44,6 +47,21 @@ describe('useSwitch', () => {
     expect(getSwitch()).toHaveProperty('checked', true);
     expect(getSwitch().hasAttribute('aria-checked')).toBe(false);
     expect(getSwitch().hasAttribute('data-state')).toBe(false);
+  });
+
+  it.each([
+    ['a native', <NativeSwitch {...undefinedAriaInvalid} invalid key="native" />],
+    ['a non-native', <DivSwitch {...undefinedAriaInvalid} invalid key="div" />],
+  ])('is announced as invalid with aria-invalid={undefined}, on %s element', (_name, element) => {
+    render(element);
+
+    expect(getSwitch().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<NativeSwitch aria-invalid={ariaInvalid} invalid />);
+
+    expect(getSwitch().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 
   describe('on another element (nativeInput: false)', () => {
