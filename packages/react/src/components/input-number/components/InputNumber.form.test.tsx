@@ -25,6 +25,24 @@ const ControllerLike = () => {
   );
 };
 
+const Booking = () => {
+  const [guests, setGuests] = useState<number | null>(2);
+
+  return (
+    <form data-testid="form">
+      <InputNumber
+        aria-label="Guests"
+        locale="en-US"
+        max={12}
+        name="guests"
+        onValueChange={setGuests}
+        step={0.5}
+        value={guests}
+      />
+    </form>
+  );
+};
+
 describe('InputNumber in forms', () => {
   it('submits the plain number through a hidden input, not the formatted text', () => {
     render(
@@ -110,6 +128,51 @@ describe('InputNumber in forms', () => {
     expect(getField().value).toBe('2');
     expect(new FormData(getForm()).get('guests')).toBe('2');
     expect(onValueChange).toHaveBeenLastCalledWith(2, expect.objectContaining({ reason: 'reset' }));
+  });
+
+  it('keeps a controlled value on form.reset(), also with a defaultValue, but not a text that is no number', async () => {
+    const onValueChange = vi.fn();
+    const field = (value: number | null) => (
+      <form data-testid="form">
+        <InputNumber
+          aria-label="Guests"
+          defaultValue={2}
+          name="guests"
+          onValueChange={onValueChange}
+          value={value}
+        />
+      </form>
+    );
+    const { rerender } = render(field(5));
+
+    await resetForm();
+    expect(getField().value).toBe('5');
+    expect(new FormData(getForm()).get('guests')).toBe('5');
+
+    rerender(field(null));
+    fireEvent.change(getField(), { target: { value: '-' } });
+    expect(getField().value).toBe('-');
+
+    await resetForm();
+    expect(getField().value).toBe('');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  // React resets the form when its action ends, and the user may be typing by then.
+  it.each([
+    ['over the maximum', '200', '12'],
+    ['with a decimal separator at the end', '1.', '1'],
+  ])('does not touch a controlled number that is being typed: %s', async (_, text, final) => {
+    render(<Booking />);
+    fireEvent.focus(getField());
+    fireEvent.change(getField(), { target: { value: text } });
+
+    await resetForm();
+    expect(getField().value).toBe(text);
+
+    fireEvent.blur(getField());
+    expect(Number(getField().value)).toBe(Number(final));
+    expect(new FormData(getForm()).get('guests')).toBe(final);
   });
 
   it('follows the reset of the form named in form, outside it', async () => {

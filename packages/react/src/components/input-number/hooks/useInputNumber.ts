@@ -518,9 +518,17 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     decrement: () => stepBy(-step, 'decrement'),
     increment: () => stepBy(step, 'increment'),
     reset: (event: Event) => {
+      // React resets the form after each action too, and the user may be typing by then.
+      if (isControlled && value !== null) {
+        return;
+      }
+
       setEditText(null);
       endComposition();
-      commit(defaultValue, 'reset', event);
+
+      if (!isControlled) {
+        commit(defaultValue, 'reset', event);
+      }
     },
     wheel: (event: WheelEvent) => {
       // Ctrl with the wheel, or a pinch on a trackpad, zooms the page.
