@@ -200,7 +200,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
       : ('unchecked' as const);
 
   return {
-    ...(!nativeInput && { role: 'checkbox' as const, 'aria-checked': ariaChecked }),
+    ...(!nativeInput && { role: 'checkbox' as const }),
     ...focusableProps,
     'aria-invalid': invalid || undefined,
     ...rest,
@@ -217,7 +217,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     'data-invalid': invalid || undefined,
     // `indeterminate` has no HTML attribute: this one shows the mixed state before hydration.
     ...(nativeInput && { 'data-indeterminate': indeterminate || undefined }),
-    ...(!nativeInput && { 'data-state': dataState }),
+    ...(!nativeInput && { 'aria-checked': ariaChecked, 'data-state': dataState }),
     ref: mergedRef,
     onClick: handleClick,
     ...keyboardHandlers,

@@ -346,4 +346,18 @@ describe('useCheckbox', () => {
     expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
     expect(getCheckbox().hasAttribute('data-disabled')).toBe(false);
   });
+
+  it.each([
+    ['checked', { checked: true, 'aria-checked': false }, 'true', 'checked'],
+    ['unchecked', { checked: false, 'aria-checked': true }, 'false', 'unchecked'],
+    ['mixed', { indeterminate: true, 'aria-checked': true }, 'mixed', 'indeterminate'],
+  ] as const)(
+    'is announced as %s with another aria-checked, on a non-native element',
+    (_name, props, ariaChecked, state) => {
+      render(<NonNativeCheckbox {...props} />);
+
+      expect(getCheckbox().getAttribute('aria-checked')).toBe(ariaChecked);
+      expect(getCheckbox().getAttribute('data-state')).toBe(state);
+    },
+  );
 });
