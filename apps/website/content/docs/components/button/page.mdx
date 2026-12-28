@@ -467,7 +467,7 @@ Returned props:
 | `aria-disabled` | Disabled and focusable, or disabled on a non-native element | `true` while disabled. |
 | `disabled` | Native button | `true` when disabled and not `focusable`. |
 | `type` | `nativeButton` is `true` | `"button"` unless you pass another one. |
-| `data-disabled` | Disabled | See [Data attributes](#data-attributes). |
+| `data-disabled` | Disabled, or when you pass it | See [Data attributes](#data-attributes). |
 | `data-active` | Non-native element, while Enter or Space is held | See [Data attributes](#data-attributes). |
 | `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
 | `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick` | Disabled | `undefined`: they replace yours. |
@@ -479,7 +479,7 @@ The classes, attributes and states you can select in your CSS:
 | Selector | When |
 | --- | --- |
 | `.jarl-button` | Always, on the root element. Your `className` is appended after it. |
-| `[data-disabled]` | The button is disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
+| `[data-disabled]` | The button is disabled, also when it is `focusable`, or the part that has it in `render` is. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-active]` | Pressed with the keyboard. Only on non-native elements using `useButton`; native buttons use `:active`. |
 | `[data-color]`, `[data-variant]` | Not set by the component. Passed by you and styled by `@jarl-ui/theme` (see [Theming](#theming)). |
 
