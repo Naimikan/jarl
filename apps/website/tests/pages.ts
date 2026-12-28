@@ -30,6 +30,12 @@ export const openPage = async (page: Page, path: string) => {
   expect(response?.status()).toBe(path === UNKNOWN_PAGE ? 404 : 200);
 };
 
+/** Opens the home with its form in a mode: "No CSS", "Theme" or "Your CSS". The other two are hidden. */
+export const openHomeMode = async (page: Page, mode: string) => {
+  await openPage(page, '');
+  await page.getByRole('button', { exact: true, name: mode }).click();
+};
+
 /** The name of a page in the title of a test. */
 export const pageName = (path: string) => path || 'home';
 

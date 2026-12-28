@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { expectNoViolations } from './checks';
-import { openPage, PAGES, pageName, searchFor } from './pages';
+import { openHomeMode, openPage, PAGES, pageName, searchFor } from './pages';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   // Tables, the navigation and the header are laid out in another way on a phone.
@@ -12,6 +12,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       for (const path of PAGES) {
         test(`${pageName(path)} has no axe violations`, async ({ page }) => {
           await openPage(page, path);
+
+          await expectNoViolations(page);
+        });
+      }
+
+      for (const mode of ['No CSS', 'Your CSS']) {
+        test(`the form of the home with "${mode}" has no axe violations`, async ({ page }) => {
+          await openHomeMode(page, mode);
 
           await expectNoViolations(page);
         });

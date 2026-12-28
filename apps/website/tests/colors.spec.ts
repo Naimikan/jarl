@@ -93,8 +93,6 @@ const MARKS: {
   {
     edge: 'bottom',
     name: 'the pressed mode of the home demo',
-    // The modes are only on narrow screens.
-    open: (page) => page.setViewportSize({ height: 800, width: 375 }),
     path: '',
     selected: '.style-demo__mode[aria-pressed="true"]',
     unselected: '.style-demo__mode[aria-pressed="false"]',
@@ -241,6 +239,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
           document.documentElement.dataset.theme = value;
         }, theme);
 
+        // With the keyboard: after a click, the checkbox would show no ring.
+        await page.getByRole('button', { exact: true, name: 'Your CSS' }).press('Enter');
         const checkbox = page.locator('[data-mode="own"]').getByRole('checkbox');
         await checkbox.focus();
         expect(await contrastNear(checkbox, 4)).toBeGreaterThan(3);

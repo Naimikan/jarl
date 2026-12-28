@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { openPage } from './pages';
+import { openHomeMode, openPage } from './pages';
 
 test('the install command is copied in one line, and says so', async ({ context, page }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -30,7 +30,7 @@ for (const width of [375, 800, 1280, 1920]) {
 }
 
 for (const width of [1025, 1440, 1920]) {
-  test(`the title is one line at ${width}px, and wraps when its text is spaced out`, async ({
+  test(`the title is two lines at ${width}px, and wraps when its text is spaced out`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -41,20 +41,20 @@ for (const width of [1025, 1440, 1920]) {
         Math.round(element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight)),
       );
 
-    expect(await linesOf()).toBe(1);
+    expect(await linesOf()).toBe(2);
 
     // Playwright hides the scrollbar, which takes up to 17px from the title.
     await title.evaluate((element) => {
       element.style.marginInlineEnd = '17px';
     });
-    expect(await linesOf()).toBe(1);
+    expect(await linesOf()).toBe(2);
 
     // The spacing of WCAG 1.4.12.
     await title.evaluate((element) => {
       element.style.letterSpacing = '0.12em';
       element.style.wordSpacing = '0.16em';
     });
-    expect(await linesOf()).toBeGreaterThan(1);
+    expect(await linesOf()).toBeGreaterThan(2);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -63,22 +63,11 @@ for (const width of [1025, 1440, 1920]) {
   });
 }
 
-test('the three forms start at the same height, even when a caption wraps', async ({ page }) => {
-  await page.setViewportSize({ width: 1040, height: 900 });
-  await openPage(page, '');
-  const tops = await page
-    .locator('.style-demo form')
-    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
-
-  expect(tops).toHaveLength(3);
-  expect(new Set(tops).size).toBe(1);
-});
-
 test('the links of the texts are underlined', async ({ page }) => {
   await openPage(page, '');
-  const links = page.locator('.home__text a');
+  const links = page.locator('.home__fact a');
 
-  await expect(links).toHaveCount(2);
+  await expect(links).toHaveCount(3);
   for (const link of await links.all()) {
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
   }
@@ -95,133 +84,72 @@ test('the three forms have the same HTML', async ({ page }) => {
   expect(new Set(forms).size).toBe(1);
 });
 
-for (const width of [1025, 1920]) {
-  test(`the code is the last row of the panel with the forms at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const width of [375, 1280]) {
+  test(`one form is shown at a time at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width });
     await openPage(page, '');
-    const forms = await page.locator('.style-demo').boundingBox();
-    const code = await page.locator('.home__jsx').boundingBox();
+    const captions = page.locator('.style-demo figcaption strong').filter({ visible: true });
+    await expect(captions).toHaveText(['@jarl-ui/theme']);
 
-    expect(code?.x).toBe(forms?.x);
-    expect(code?.width).toBe(forms?.width);
-    expect(code?.y).toBeCloseTo((forms?.y ?? 0) + (forms?.height ?? 0), 0);
-  });
+    const heightOf = () => page.locator('.style-demo').evaluate((element) => element.clientHeight);
+    const height = await heightOf();
 
-  test(`the labels of the sizes do not touch at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openPage(page, '');
-    const labels = await page.locator('.home-sizes__row').evaluateAll((rows) =>
-      rows.map((row) => {
-        const boxes = [...row.children].map((element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-
-          return range.getBoundingClientRect();
-        });
-
-        return {
-          left: Math.min(...boxes.map(({ left }) => left)),
-          right: Math.max(...boxes.map(({ right }) => right)),
-        };
-      }),
-    );
-
-    expect(labels).toHaveLength(3);
-    for (const [index, { left }] of labels.entries()) {
-      expect(left).toBeGreaterThan(index === 0 ? 0 : (labels[index - 1]?.right ?? 0) + 16);
+    for (const [name, caption] of [
+      ['No CSS', 'No CSS'],
+      ['Your CSS', 'Your CSS'],
+      ['Theme', '@jarl-ui/theme'],
+    ] as const) {
+      const button = page.getByRole('button', { exact: true, name });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(captions).toHaveText([caption]);
+      // The page below stays where it is.
+      expect(Math.abs((await heightOf()) - height)).toBeLessThanOrEqual(1);
     }
   });
 }
 
-test('narrow screens show one form at a time', async ({ page }) => {
-  await page.setViewportSize({ height: 800, width: 375 });
+test('the form has a heading that says what it is for', async ({ page }) => {
   await openPage(page, '');
-  const captions = page.locator('.style-demo figcaption strong').filter({ visible: true });
-  await expect(captions).toHaveText(['@jarl-ui/theme']);
 
-  const heightOf = () => page.locator('.style-demo').evaluate((element) => element.clientHeight);
-  const height = await heightOf();
-
-  for (const [name, caption] of [
-    ['No CSS', 'No CSS'],
-    ['Your CSS', 'Your CSS'],
-    ['Theme', '@jarl-ui/theme'],
-  ] as const) {
-    const button = page.getByRole('button', { exact: true, name });
-    await button.click();
-    await expect(button).toHaveAttribute('aria-pressed', 'true');
-    await expect(captions).toHaveText([caption]);
-    // The page below stays where it is.
-    expect(Math.abs((await heightOf()) - height)).toBeLessThanOrEqual(1);
-  }
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'The same form with three stylesheets' }),
+  ).toBeAttached();
 });
 
-/** The attributes of each element of the state demo, and the ones it shows. */
-const readStateDemo = async (page: Page) => {
-  const demo = page.locator('.state-demo');
-  const real = await demo.locator('input, button').evaluateAll((elements) =>
-    elements.map((element) =>
-      [
-        element.localName,
-        ...[...element.attributes]
-          .filter(({ name }) => /^(aria-(label|value|invalid)|data-|disabled)/.test(name))
-          .map(({ name, value }) => (value ? `${name}="${value}"` : name))
-          .sort(),
-      ].join(' '),
-    ),
-  );
-  const shown = (await demo.locator('code').allTextContents()).map((text) => {
-    const [tag, ...attributes] = text.match(/[\w-]+(="[^"]*")?/g) ?? [];
-
-    return [tag, ...attributes.sort()].join(' ');
-  });
-
-  return { real, shown };
-};
-
-const expectRealAttributes = (page: Page) =>
-  expect(async () => {
-    const { real, shown } = await readStateDemo(page);
-    expect(real).toHaveLength(3);
-    expect(shown).toEqual(real);
-  }).toPass({ timeout: 5000 });
-
-test('the attributes shown are the ones of the elements', async ({ page }) => {
+test('the form fits in its panel at 320px', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 });
   await openPage(page, '');
-  const shown = page.locator('.state-demo code');
+  const cut = await page
+    .locator('.style-demo__preview')
+    .evaluateAll((previews) =>
+      previews
+        .filter(({ clientWidth, scrollWidth }) => scrollWidth > clientWidth)
+        .map((preview) => preview.getAttribute('data-mode')),
+    );
 
-  await expect(shown.nth(2)).not.toContainText('disabled');
-  await expect(shown.nth(1)).toContainText('data-disabled="true"');
-  await expectRealAttributes(page);
-
-  await page.locator('.state-demo').getByRole('button', { name: 'One seat more' }).click();
-  await expect(shown.first()).toContainText('aria-valuenow="2"');
-  await expect(shown.nth(1)).not.toContainText('disabled');
-  await expectRealAttributes(page);
+  expect(cut).toEqual([]);
 });
 
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
+test('the panel does not cut the corners of the focus ring of its buttons', async ({ page }) => {
+  await openPage(page, '');
+  const panel = page.locator('.style-demo');
+  const radiusOf = (name: string, corner: string) =>
+    page
+      .getByRole('button', { exact: true, name })
+      .evaluate(
+        (element, property) => getComputedStyle(element).getPropertyValue(property),
+        corner,
+      );
+  const inner = await panel.evaluate((element) => {
+    const { borderTopLeftRadius, borderTopWidth } = getComputedStyle(element);
 
-  test('the attributes shown are the ones the server rendered', async ({ page }) => {
-    await openPage(page, '');
-    await expectRealAttributes(page);
+    return `${Number.parseFloat(borderTopLeftRadius) - Number.parseFloat(borderTopWidth)}px`;
   });
+
+  expect(await radiusOf('No CSS', 'border-top-left-radius')).toBe(inner);
+  expect(await radiusOf('Your CSS', 'border-top-right-radius')).toBe(inner);
 });
-
-for (const width of [320, 1025, 1280]) {
-  test(`an invalid value does not move the page at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ height: 800, width });
-    await openPage(page, '');
-    const demo = page.locator('.state-demo');
-    const height = await demo.evaluate((element) => element.clientHeight);
-
-    await demo.getByRole('spinbutton').fill('50');
-    await expect(demo.locator('code').first()).toContainText('data-invalid="true"');
-    await expectRealAttributes(page);
-    expect(await demo.evaluate((element) => element.clientHeight)).toBe(height);
-  });
-}
 
 test('the form with no CSS has the styles of the browser', async ({ page }) => {
   await openPage(page, '');
@@ -261,7 +189,7 @@ test('the form with no CSS has the styles of the browser', async ({ page }) => {
 });
 
 test('a value over the limit changes the line of the field in "Your CSS"', async ({ page }) => {
-  await openPage(page, '');
+  await openHomeMode(page, 'Your CSS');
   const form = page.locator('[data-mode="own"]');
   const group = form.locator('.jarl-input-group');
   await expect(group).toHaveCSS('border-bottom-style', 'solid');
@@ -281,7 +209,7 @@ test('each form is read after its caption', async ({ page }) => {
 
 test('the buttons of "Your CSS" can be read in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await openPage(page, '');
+  await openHomeMode(page, 'Your CSS');
 
   for (const button of await page.locator('[data-mode="own"] .jarl-button').all()) {
     const readColors = () =>
@@ -303,4 +231,14 @@ test('the buttons of "Your CSS" can be read in forced colors', async ({ page }) 
     stepper.getByRole('button', { name }).evaluate((element) => getComputedStyle(element).color);
   await expect(stepper.getByRole('button', { name: 'One seat more' })).toBeDisabled();
   expect(await colorOf('One seat more')).not.toBe(await colorOf('One seat less'));
+});
+
+test('the size on the home is the one of the whole package', async ({ page }) => {
+  await openPage(page, '');
+  const text = await page.getByRole('main').getByText('All the components together').textContent();
+  const size = text?.match(/[\d.]+ kB/)?.[0];
+  expect(size).toBeDefined();
+
+  await page.getByRole('link', { name: 'The size of each component' }).click();
+  await expect(page.getByRole('cell', { exact: true, name: size })).toBeVisible();
 });

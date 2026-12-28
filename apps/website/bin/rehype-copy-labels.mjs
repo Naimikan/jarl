@@ -29,11 +29,8 @@ export default function rehypeCopyLabels() {
       }
 
       if (node.tagName === 'pre' || COMPONENTS.includes(node.name)) {
-        // The code samples of the home page are MDX too, with no headings.
-        if (heading) {
-          const title = `${heading}${kind}`;
-          sections.set(title, [...(sections.get(title) ?? []), node]);
-        }
+        const title = `${heading}${kind}`;
+        sections.set(title, [...(sections.get(title) ?? []), node]);
         return;
       }
 
