@@ -1,6 +1,8 @@
 @layer jarl {
   .jarl-checkbox {
     position: relative;
+    /* So the click target, larger than the control, does not make a container scroll. */
+    contain: layout;
     box-sizing: border-box;
     display: inline-grid;
     flex-shrink: 0;
@@ -8,7 +10,7 @@
     inline-size: var(--jarl-checkbox-size, 1rem);
     block-size: var(--jarl-checkbox-size, 1rem);
     margin: 0;
-    vertical-align: -0.125em;
+    vertical-align: calc(-0.125em - var(--jarl-checkbox-size, 1rem) * 0.125);
     appearance: none;
     cursor: pointer;
     touch-action: manipulation;
@@ -195,6 +197,8 @@
 
   .jarl-checkbox-label {
     display: inline-flex;
+    /* `contain` leaves the checkbox without a baseline, so the label sits on its bottom edge. */
+    vertical-align: calc(var(--jarl-checkbox-size, 1rem) * -0.125);
     max-inline-size: 100%;
     overflow-wrap: break-word;
     border-radius: 0.25rem;

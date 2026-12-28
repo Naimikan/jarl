@@ -511,7 +511,7 @@ The theme reads CSS variables at the element, so you can adjust it without overr
 }
 ```
 
-To put the text before the box, or below it, change the layout of the label: `.jarl-checkbox-label { flex-direction: row-reverse; }`.
+To put the text before the box, or below it, change the layout of the label: `.jarl-checkbox-label { flex-direction: row-reverse; }`. With the text first, add `vertical-align: baseline` when the label is in a line with other text, or it sits 2px low.
 
 The mark is the `::before` of the box, drawn with `mask`, so it takes the color of `--jarl-checkbox-indicator-color`. The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without raising specificity. Check contrast when you change colors: the accessibility guarantees below only hold for the built-in palette. See [CSS variables](#css-variables) for the full list.
 
@@ -589,6 +589,7 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
 - A label for every checkbox: children, or your own `<label>` when you render it without them.
 - A `<fieldset>` with a `<legend>` for groups.
 - Spacing (WCAG 2.5.8): the click areas of two checkboxes should not overlap, so keep at least 24 pixels between the centers of their boxes.
+- Room for the focus ring in a container that scrolls, which cuts off what sticks out: a padding of at least 6 pixels, or 4 when the checkbox has no label. It also keeps the whole click area.
 - An error message for invalid checkboxes, linked with `aria-describedby`.
 
 ## Known limitations

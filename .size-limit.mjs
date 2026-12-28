@@ -52,7 +52,7 @@ export default [
   {
     name: '@jarl-ui/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
-    limit: '2.05 kB',
+    limit: '2.15 kB',
     rolldown: false,
   },
   {
@@ -82,7 +82,7 @@ export default [
   {
     name: '@jarl-ui/theme/radio.css',
     path: 'packages/theme/dist/radio.css',
-    limit: '2 kB',
+    limit: '2.1 kB',
     rolldown: false,
   },
   {
