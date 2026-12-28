@@ -175,6 +175,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
 - [ ] The component in `ssr.test.tsx`, `theme-contract.test.tsx` and `props-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
+- [ ] The component in the gallery of `theme-load-order.browser.test.tsx` (`src/__tests__`), next to and inside the components it is used with, and on the same element as them through `render`, with their variants
 - [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] Every other place that lists or names components, such as the READMEs, `skills/jarl/SKILL.md` and "Browser support" in Project status. After a rename, nothing still uses the old name
