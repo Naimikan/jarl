@@ -1,5 +1,11 @@
 # @jarl-ui/react
 
+## 0.1.5
+
+### Patch Changes
+
+- [#242](https://github.com/Naimikan/jarl/pull/242) [`7856434`](https://github.com/Naimikan/jarl/commit/7856434d7a2228aab39c9a2be2514aa278848d93) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep the state of a controlled field when its form is reset, which React also does after a form action. The number was lost, or replaced by `defaultValue`. With `value`, `onValueChange` is no longer called with the reason `'reset'`: if you relied on it, change the state in the button that resets the form.
+
 ## 0.1.4
 
 ### Patch Changes
