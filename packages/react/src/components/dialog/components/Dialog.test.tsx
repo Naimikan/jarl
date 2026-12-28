@@ -76,6 +76,9 @@ const Card = (props: ComponentPropsWithRef<'div'>) => (
   <div {...useButton({ nativeButton: false, ...props })} />
 );
 
+// Spread, because the linter takes a literal `role={undefined}` for a mistake.
+const undefinedRole = { role: undefined };
+
 describe('Dialog', () => {
   it('renders each part with its element and class', () => {
     render(<Example />);
@@ -289,6 +292,18 @@ describe('Dialog', () => {
 
     fireEvent.keyDown(trigger, { key: 'Enter' });
     expect(content().dataset.state).toBe('open');
+  });
+
+  it('gives the button role to a non-native trigger with role={undefined}', () => {
+    render(
+      <Dialog>
+        <DialogTrigger {...undefinedRole} nativeButton={false} render={<div />}>
+          Open
+        </DialogTrigger>
+      </Dialog>,
+    );
+
+    expect(screen.getByText('Open').getAttribute('role')).toBe('button');
   });
 
   it('runs the consumer handler first, and does not open when it prevents the default', () => {

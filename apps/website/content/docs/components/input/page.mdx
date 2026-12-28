@@ -452,7 +452,7 @@ Returned props:
 | `disabled` | Disabled and not `focusable` | The native attribute. |
 | `aria-disabled` | Disabled and `focusable`, or when you pass it | `true` in the first case, even if you pass `false`. Yours alone does not block the field: use `disabled` with `focusable`. |
 | `readOnly` | `readOnly`, or disabled and `focusable` | `true`. |
-| `tabIndex` | `focusable={false}` | `-1`. |
+| `tabIndex` | `focusable={false}` | `-1`. Yours wins if you pass it. |
 | `aria-invalid` | `invalid` | `true`. Yours wins if you pass it. |
 | `data-disabled`, `data-invalid` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref: yours, and the one `InputGroup` uses to focus the field. |
