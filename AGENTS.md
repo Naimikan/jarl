@@ -74,6 +74,8 @@ only CI does it for you.
   variables (`--jarl-button-color: var(--jarl-color-text)`); only variants named after a color
   (`data-color="blue"`) read the palette. A new role is a new semantic color, added with its contrast
   pairs in `check:contrast`.
+- The same state looks the same in every component: its semantic colors, focus ring, border, radius and
+  motion come from the components that already have it. A difference needs a reason, given in the pull request.
 - The palette in `src/tokens.ts` is generated: change its seeds or contrast targets, in `scripts/`, never
   the hex values. It starts from `blue-500` (`#3260ff`, the brand color, which never changes), and each
   shade has the same contrast against `white` in every palette, so a color variant uses the same shades in
@@ -113,8 +115,11 @@ stacking), even though the docs advise against them.
 - Before designing a new component or public hook, ask the user for their ideas, then run `jarl-researcher`
   once. It reports the evidence and the options; the main session designs the API and shows it to the user,
   who approves it.
-- The main session writes the code. Subagents research, review and test, with the model and effort of their
-  own file: do not pass another model when calling them.
+- For a new component with styles, a visual change of the theme or a page or section of the website, run
+  `jarl-designer` twice: for a brief before the mockups, and for a critique of them before the user sees
+  them. It recommends and the user decides. Small visual fixes do not need it.
+- The main session writes the code. Subagents research, advise on design, review and test, with the model and
+  effort of their own file: do not pass another model when calling them.
 - A bug fix starts with a test that fails because of the bug, in the simplest kind of test that can see it.
   The happy-dom tests see no CSS, layout, top layer or real touch. The story tests run in Chromium and see
   the first three, but their `userEvent` simulates the keyboard and the pointer. The browser tests of
