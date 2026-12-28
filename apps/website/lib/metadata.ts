@@ -10,7 +10,12 @@ export const DEFAULT_DESCRIPTION =
   'Headless React components that take care of behavior, keyboard support and ARIA, with an optional theme.';
 
 // Resolved against `metadataBase`, which already carries the base path.
-const IMAGE = { url: '/social.png', width: 630, height: 630, alt: 'Jarl logo' };
+const IMAGE = {
+  url: '/social-card.png',
+  width: 1200,
+  height: 627,
+  alt: 'Jarl: accessible React components, any CSS. The same form with no CSS, with the Jarl theme and with your CSS.',
+};
 
 /** Defaults for every page. Pages that should be indexed add their own with `pageMetadata`. */
 export const ROOT_METADATA: Metadata = {
@@ -76,6 +81,6 @@ export const pageMetadata = ({
       description,
       images: [IMAGE],
     },
-    twitter: { card: 'summary', title: fullTitle, description, images: [IMAGE] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [IMAGE] },
   };
 };
