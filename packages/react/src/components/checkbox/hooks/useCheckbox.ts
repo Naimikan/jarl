@@ -52,7 +52,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onChange,
     ...rest
   } = props;
-  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true; role?: 'checkbox' };
+  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true; role?: string };
 
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
   const isControlled = checked !== undefined;
@@ -223,5 +223,6 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onClick: handleClick,
     ...keyboardHandlers,
     onBlur: nativeInput ? onBlur : handleBlur,
-  };
+    // TypeScript cannot follow the role of a generic `P`.
+  } satisfies Omit<UseCheckboxReturn<E, UseCheckboxProps<E>>, 'role'> as UseCheckboxReturn<E, P>;
 };
