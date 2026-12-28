@@ -19,6 +19,9 @@ const OwnKeyDown = ({ onKeyDown }: Pick<UseInputProps<HTMLTextAreaElement>, 'onK
 
 const getTextArea = () => screen.getByRole('textbox') as HTMLTextAreaElement;
 
+// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+
 describe('useInput', () => {
   it('returns the props it does not handle untouched', () => {
     render(<TextArea aria-label="Comment" />);
@@ -88,5 +91,17 @@ describe('useInput', () => {
 
     expect(getTextArea().getAttribute('aria-disabled')).toBe('true');
     expect(getTextArea().hasAttribute('data-disabled')).toBe(false);
+  });
+
+  it('is announced as invalid with aria-invalid={undefined}', () => {
+    render(<TextArea {...undefinedAriaInvalid} aria-label="Comment" invalid />);
+
+    expect(getTextArea().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<TextArea aria-invalid={ariaInvalid} aria-label="Comment" invalid />);
+
+    expect(getTextArea().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 });
