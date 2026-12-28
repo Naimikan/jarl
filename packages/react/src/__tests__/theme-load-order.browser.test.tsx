@@ -26,6 +26,8 @@ import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 
+import { type Device, simulate } from './theme.test-utils';
+
 // An app loads the CSS files of the components in any order, and a bundler may change it. Between two rules
 // with the same specificity the last file wins, so each file is loaded last once: then every rule that can
 // win does.
@@ -50,22 +52,6 @@ const DEVICES = {
   'forced colors': { hover: 'hover', pointer: 'fine', 'forced-colors': 'active' },
   'reduced motion': { hover: 'hover', pointer: 'fine', 'prefers-reduced-motion': 'reduce' },
 };
-
-type Device = Record<string, string>;
-
-const DEFAULTS: Device = { 'forced-colors': 'none', 'prefers-reduced-motion': 'no-preference' };
-
-// An attribute has the specificity of a pseudo-class, so the same rules win.
-const simulate = (css: string, device: Device) =>
-  css
-    .replace(/:(hover|active|focus-visible)\b/g, '[data-simulate-$1]')
-    // Set by the component, so the gallery cannot.
-    .replaceAll('[data-active]', '[data-simulate-active]')
-    .replace(
-      /\((hover|pointer|forced-colors|prefers-reduced-motion): ([\w-]+)\)/g,
-      (_, name, value) =>
-        ({ ...DEFAULTS, ...device })[name] === value ? '(min-width: 0px)' : '(max-width: 0px)',
-    );
 
 // Every token with a value of its own: two rules that pick a different one never look the same.
 const TOKENS = [

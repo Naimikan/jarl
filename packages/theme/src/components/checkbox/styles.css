@@ -162,6 +162,34 @@
         opacity: var(--jarl-checkbox-hover-indicator-opacity, 0.5);
         transform: scale(1);
       }
+
+      &[data-invalid]:not(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      )::before {
+        background-color: var(--jarl-checkbox-invalid-color);
+      }
+
+      /* From the fill, so a color of the consumer keeps its hue. */
+      &:is(
+        :checked,
+        :indeterminate,
+        [data-indeterminate],
+        [data-state="checked"],
+        [data-state="indeterminate"]
+      ):not([data-invalid]) {
+        --_fill: color-mix(
+          in srgb,
+          var(--jarl-checkbox-checked-bg) 90%,
+          var(--jarl-checkbox-indicator-color)
+        );
+
+        background-color: var(--_fill);
+        border-color: var(--_fill);
+      }
     }
   }
 
@@ -169,6 +197,7 @@
     display: inline-flex;
     max-inline-size: 100%;
     overflow-wrap: break-word;
+    border-radius: 0.25rem;
     gap: var(--jarl-checkbox-label-gap, 0.5rem);
     align-items: flex-start;
     cursor: pointer;
@@ -238,6 +267,10 @@
   @media (forced-colors: active) {
     .jarl-checkbox {
       border-color: ButtonText;
+
+      &[data-invalid]:not(:disabled, [data-disabled]) {
+        border-style: dashed;
+      }
 
       &::before {
         forced-color-adjust: none;

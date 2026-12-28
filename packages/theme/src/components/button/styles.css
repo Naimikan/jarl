@@ -10,7 +10,7 @@
     min-inline-size: var(--jarl-button-min-size, max(1.5rem, 24px));
     max-inline-size: 100%;
     min-block-size: var(--jarl-button-min-size, max(1.5rem, 24px));
-    padding-block: var(--jarl-button-py, 0.375rem);
+    padding-block: var(--jarl-button-py, 0.4375rem);
     padding-inline: var(--jarl-button-px, 0.75rem);
     /* A <button> does not inherit the page font by default; an <a class="jarl-button"> does. Match them. */
     font: inherit;
@@ -29,6 +29,14 @@
     border-style: var(--jarl-button-border-style, solid);
     border-width: var(--jarl-button-border-width, 1px);
     border-radius: var(--jarl-button-radius, 0.25rem);
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     /* `display` above wins over the browser's `[hidden]`. */
     &[hidden]:not([hidden="until-found"]) {
@@ -43,7 +51,7 @@
     &:focus-visible {
       outline: var(--jarl-button-focus-outline-width, 2px)
         var(--jarl-button-focus-outline-style, solid) var(--jarl-button-focus-outline-color);
-      outline-offset: var(--jarl-button-focus-outline-offset, 4px);
+      outline-offset: var(--jarl-button-focus-outline-offset, 2px);
     }
 
     &:is(:disabled, [data-disabled]) {
@@ -78,8 +86,8 @@
     --jarl-button-border-color: var(--jarl-color-border-control);
     --jarl-button-color: var(--jarl-color-text);
     --jarl-button-disabled-color: var(--jarl-color-text-disabled);
-    --jarl-button-disabled-bg: var(--jarl-color-surface);
-    --jarl-button-disabled-border-color: var(--jarl-color-border);
+    --jarl-button-disabled-bg: var(--jarl-color-surface-disabled);
+    --jarl-button-disabled-border-color: var(--jarl-color-border-disabled);
     --jarl-button-hover-color: var(--jarl-color-text);
     --jarl-button-hover-bg: var(--jarl-color-surface-hover);
     --jarl-button-active-color: var(--jarl-color-text);
@@ -398,7 +406,8 @@
   .jarl-button[data-color],
   .jarl-button[data-variant="solid"] {
     --jarl-button-bg: var(--jarl-button-accent);
-    --jarl-button-border-color: var(--jarl-button-accent);
+    /* The fill shows under it, so it follows the fill in every state. */
+    --jarl-button-border-color: transparent;
     --jarl-button-color: var(--jarl-button-on-accent);
     --jarl-button-disabled-bg: var(--jarl-color-surface-disabled);
     --jarl-button-hover-bg: var(--jarl-button-accent-hover);
@@ -407,7 +416,17 @@
     --jarl-button-active-color: var(--jarl-button-on-accent);
   }
 
-  /* A disabled color button keeps its hue, in the same shades as the gray of a disabled neutral one. */
+  /* Browsers print no backgrounds by default, and the border would go with the fill. */
+  @media print {
+    .jarl-button:is([data-color], [data-variant="solid"]):not(
+      [data-variant="outline"],
+      [data-variant="ghost"]
+    ) {
+      --jarl-button-border-color: var(--jarl-button-accent);
+    }
+  }
+
+  /* A disabled color button keeps its hue, with a lighter border: a darker one looks enabled. */
   .jarl-button[data-color] {
     --jarl-button-disabled-color: var(--jarl-button-ink-disabled);
     --jarl-button-disabled-bg: var(--jarl-button-tint-disabled);

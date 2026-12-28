@@ -29,6 +29,11 @@
     }
   }
 
+  /* As the legend of a FieldGroup. The browser does not disable a control in the legend. */
+  .jarl-radio-group:disabled > legend:not(:has(:enabled)) {
+    color: var(--jarl-radio-label-disabled-color);
+  }
+
   .jarl-radio {
     position: relative;
     box-sizing: border-box;
@@ -160,6 +165,22 @@
         opacity: var(--jarl-radio-hover-indicator-opacity, 0.5);
         transform: scale(1);
       }
+
+      &[data-invalid]:not(:checked)::before {
+        background-color: var(--jarl-radio-invalid-color);
+      }
+
+      /* From the fill, so a color of the consumer keeps its hue. */
+      &:checked:not([data-invalid]) {
+        --_fill: color-mix(
+          in srgb,
+          var(--jarl-radio-checked-bg) 90%,
+          var(--jarl-radio-indicator-color)
+        );
+
+        background-color: var(--_fill);
+        border-color: var(--_fill);
+      }
     }
   }
 
@@ -167,6 +188,7 @@
     display: inline-flex;
     max-inline-size: 100%;
     overflow-wrap: break-word;
+    border-radius: 0.25rem;
     gap: var(--jarl-radio-label-gap, 0.5rem);
     align-items: flex-start;
     cursor: pointer;
@@ -235,6 +257,10 @@
     .jarl-radio {
       border-color: ButtonText;
 
+      &[data-invalid]:not(:disabled, [data-disabled]) {
+        border-style: dashed;
+      }
+
       &::before {
         forced-color-adjust: none;
         background-color: CanvasText;
@@ -264,6 +290,7 @@
       }
     }
 
+    .jarl-radio-group:disabled > legend:not(:has(:enabled)),
     .jarl-radio-label:has(> .jarl-radio:is(:disabled, [data-disabled])) {
       color: GrayText;
     }

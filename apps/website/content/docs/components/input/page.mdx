@@ -397,7 +397,7 @@ These values are for the theme's default colors: check the contrast again when y
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
 | 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
 | 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps, and so does the text of its buttons. |
-| Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border. |
+| Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border, unless it is disabled. The focus ring uses `Highlight`. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
 
 Contrast depends on what is behind the field: the numbers hold on `--jarl-color-surface` (white in light mode, black in dark mode) and on `--jarl-color-surface-floating`, the background of a dialog.
@@ -414,7 +414,7 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 - `Input` covers single-line text. Multi-line text is a `<textarea>` with `useInput` (see [Custom element](#custom-element)); numbers are [InputNumber](/docs/components/input-number).
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
 - The buttons of an addon wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them outside the group.
-- The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is 2px away instead of 4px, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
+- The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is always 2px away, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On touch screens it is as tall as the inside of the group, and at least 34px tall and wide instead of 44px; to change that minimum, set `--jarl-button-min-size` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
 
 ## API reference
 
@@ -479,7 +479,7 @@ Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to cus
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--jarl-input-height` | `2.5rem` | Minimum height of the field, or of the group. |
+| `--jarl-input-height` | `2.5rem`, or `max(2.75rem, 44px)` on touch | Minimum height of the field, or of the group. Setting it overrides both defaults. |
 | `--jarl-input-px`, `--jarl-input-py` | `0.75rem`, `0.375rem` | Padding of the field. `--jarl-input-px` is also the padding of the addons. |
 | `--jarl-input-radius` | `0.25rem` | Border radius. |
 | `--jarl-input-border-width`, `--jarl-input-border-style` | `1px`, `solid` | Border. |

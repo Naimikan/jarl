@@ -27,7 +27,7 @@ component starts from what the others do, and not from a blank page.
 | What | How |
 | --- | --- |
 | Rest | `surface` with a 1px `border-control`; text in `text` |
-| Hover | a control with a fill moves to the next step (`surface-hover`, `inverse-hover`); a form control takes its border to `text`. Only with `hover: hover` |
+| Hover | a control with a fill moves to the next step (`surface-hover`, `inverse-hover`); a form control takes its border to `text`, and a checked one moves its fill a step. Only with `hover: hover` |
 | Checked, solid | `inverse` with `on-inverse` on it |
 | Focus | a 2px solid ring in `focus`, outside the element; inside it only where a container clips it |
 | Invalid | `danger`, on the border, or on the fill when checked; dashed or another shape in forced colors |

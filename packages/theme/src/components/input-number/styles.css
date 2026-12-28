@@ -26,6 +26,13 @@
   :is(.jarl-input-number-increment, .jarl-input-number-decrement):where(:not(.jarl-button)) {
     color: var(--jarl-input-number-stepper-color);
     background-color: transparent;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     &:focus-visible {
       outline: var(--jarl-input-focus-outline-width, 2px)
@@ -117,6 +124,11 @@
       border-inline-start: var(--jarl-input-border-width, 1px) var(--jarl-input-border-style, solid)
         var(--jarl-input-number-stepper-border-color);
     }
+  }
+
+  /* The line goes with the frame, which is lighter when the field is disabled. */
+  .jarl-input-group:has(> .jarl-input:is(:disabled, [data-disabled])) {
+    --jarl-input-number-stepper-border-color: var(--jarl-input-disabled-border-color);
   }
 
   /* Both classes: over `font: inherit` in `input.css`, in any load order. */
