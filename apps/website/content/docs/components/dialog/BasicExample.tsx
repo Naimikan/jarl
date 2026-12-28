@@ -13,7 +13,7 @@ import { Button } from '@/components/wrappers/Button';
 
 export const BasicExample = () => (
   <Dialog>
-    <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
+    <DialogTrigger render={<Button>Edit profile</Button>} />
     <DialogContent>
       <DialogTitle>Edit profile</DialogTitle>
       <DialogDescription>The name is shown on your public page.</DialogDescription>
@@ -22,8 +22,8 @@ export const BasicExample = () => (
         <input defaultValue="Ada Lovelace" name="name" />
       </label>
       <div className="jarl-dialog-footer">
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-        <DialogClose render={<Button variant="solid" />}>Save</DialogClose>
+        <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+        <DialogClose render={<Button variant="solid">Save</Button>} />
       </div>
     </DialogContent>
   </Dialog>

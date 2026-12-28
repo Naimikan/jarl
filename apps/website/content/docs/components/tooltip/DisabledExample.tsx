@@ -6,7 +6,13 @@ import { Button } from '@/components/wrappers/Button';
 
 export const DisabledExample = () => (
   <Tooltip>
-    <TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+    <TooltipTrigger
+      render={
+        <Button disabled focusable>
+          Publish
+        </Button>
+      }
+    />
     <TooltipContent>It is already published</TooltipContent>
   </Tooltip>
 );

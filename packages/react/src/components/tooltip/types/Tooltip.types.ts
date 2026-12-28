@@ -133,8 +133,8 @@ export interface TooltipTriggerProps extends Omit<ComponentPropsWithRef<'button'
   /** The element rendered: the `<button>`, or the one in `render`. */
   ref?: Ref<HTMLElement>;
   /**
-   * The element to render instead of the `<button>`, such as a themed `Button` or a link. It has to take
-   * the focus. An element gets the trigger's props merged into its own; a function gets them to spread.
+   * The element to render instead of the `<button>`, such as a themed `Button` or a link, with its text
+   * and its props. It has to take the focus. A function gets the props of the part to spread.
    */
   render?: RenderProp<TooltipTriggerRenderProps>;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useButton } from '@/components/button/hooks/useButton';
+import { getButtonDefaults } from '@/hooks/getButtonDefaults';
 import { useRender } from '@/hooks/useRender';
 import { withClassName } from '@/utils/css/withClassName';
 import type { JarlComponent } from '@/utils/types/types';
@@ -24,6 +25,7 @@ export const DialogClose: JarlComponent<DialogCloseProps> = ({
 }) => {
   const { getCloseProps } = useDialogContext('DialogClose');
   const buttonProps = useButton({ ...getCloseProps({ ...props, ref }), nativeButton });
+  const { asked, defaults } = getButtonDefaults(props, buttonProps);
 
   return useRender<DialogPartRenderProps>(
     render,
@@ -32,8 +34,10 @@ export const DialogClose: JarlComponent<DialogCloseProps> = ({
       className: withClassName('jarl-dialog-close', className),
       // `false` would undo the `disabled` of the element in `render`.
       disabled: buttonProps.disabled || undefined,
+      ...asked,
     } as DialogPartRenderProps,
     (rendered) => <button {...rendered} type={buttonProps.type} />,
+    defaults as DialogPartRenderProps,
   );
 };
 

@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 
 import { useButton } from '@/components/button/hooks/useButton';
-import { useRender } from '@/hooks/useRender';
+import { getButtonDefaults } from '@/hooks/getButtonDefaults';
+import { getRenderedProp, useRender } from '@/hooks/useRender';
 import { withClassName } from '@/utils/css/withClassName';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
@@ -48,11 +49,12 @@ export const InputNumberStepper = ({
   part,
   ref,
   render,
-  tabIndex = -1,
+  tabIndex,
   ...props
 }: InputNumberStepperOwnProps): ReactNode => {
   const stepper = useInputNumberStepper(direction, part, disabled);
   const increment = direction === 'increment';
+  const hasContent = Boolean(children ?? getRenderedProp(render, 'children'));
 
   const buttonProps = useButton({
     ...props,
@@ -61,14 +63,15 @@ export const InputNumberStepper = ({
     onClick: composeEventHandlers(props.onClick, stepper.handleClick),
   });
 
+  const { asked, defaults } = getButtonDefaults(props, buttonProps);
+
   return useRender<InputNumberStepperRenderProps>(
     render,
     {
       ...buttonProps,
       'aria-controls': stepper.inputId,
-      // With `children`, the visible text names the button (WCAG 2.5.3 Label in Name).
-      'aria-label': ariaLabel ?? (children ? undefined : increment ? 'Increase' : 'Decrease'),
-      children: children ?? <Chevron up={increment} />,
+      'aria-label': ariaLabel,
+      children: hasContent ? (children ?? undefined) : <Chevron up={increment} />,
       className: withClassName(`jarl-input-number-${direction}`, className),
       // `false` would undo the `disabled` of the element in `render`.
       disabled: buttonProps.disabled || undefined,
@@ -83,8 +86,15 @@ export const InputNumberStepper = ({
         : undefined,
       onPointerLeave: composeEventHandlers(onPointerLeave, stepper.handlePointerLeave),
       ref,
+      ...asked,
       tabIndex,
     } as InputNumberStepperRenderProps,
     (rendered) => <button {...rendered} type={buttonProps.type} />,
+    {
+      ...defaults,
+      // With content, the visible text names the button (WCAG 2.5.3 Label in Name).
+      'aria-label': hasContent ? undefined : increment ? 'Increase' : 'Decrease',
+      tabIndex: -1,
+    } as InputNumberStepperRenderProps,
   );
 };

@@ -198,8 +198,8 @@ interface DialogButtonProps extends DialogPartRef {
 /** Props of `DialogTrigger`: those of `Button`, plus `render`. */
 export interface DialogTriggerProps extends Omit<ButtonProps, 'ref'>, DialogButtonProps {
   /**
-   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
-   * trigger's props merged into its own; a function gets them to spread.
+   * The element to render instead of the `<button>`, such as a themed `Button`, with its text and
+   * its props. A function gets the props of the part to spread.
    */
   render?: RenderProp<DialogPartRenderProps>;
 }
@@ -208,9 +208,8 @@ export type DialogContentProps = ComponentPropsWithRef<'div'>;
 
 export interface DialogTitleProps extends Omit<ComponentPropsWithRef<'h2'>, 'ref'>, DialogPartRef {
   /**
-   * The heading to render instead of the `<h2>`, such as `<h3 />` where the page outline needs
-   * another level. An element gets the title's props merged into its own; a function gets them to
-   * spread.
+   * The heading to render instead of the `<h2>`, with its text: `<h3>Address</h3>`, where the page
+   * outline needs another level. A function gets the props of the part to spread.
    */
   render?: RenderProp<DialogPartRenderProps>;
 }
@@ -219,9 +218,8 @@ export interface DialogDescriptionProps
   extends Omit<ComponentPropsWithRef<'p'>, 'ref'>,
     DialogPartRef {
   /**
-   * The element to render instead of the `<p>`, such as a `<div>` for a description with several
-   * paragraphs. An element gets the description's props merged into its own; a function gets them to
-   * spread.
+   * The element to render instead of the `<p>`, such as a `<div>` with several paragraphs. A
+   * function gets the props of the part to spread.
    */
   render?: RenderProp<DialogPartRenderProps>;
 }
@@ -229,8 +227,8 @@ export interface DialogDescriptionProps
 /** Props of `DialogClose`: those of `Button`, plus `render`. */
 export interface DialogCloseProps extends Omit<ButtonProps, 'ref'>, DialogButtonProps {
   /**
-   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
-   * close button's props merged into its own; a function gets them to spread.
+   * The element to render instead of the `<button>`, such as a themed `Button`, with its text and
+   * its props. A function gets the props of the part to spread.
    */
   render?: RenderProp<DialogPartRenderProps>;
 }

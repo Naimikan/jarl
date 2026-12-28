@@ -18,7 +18,7 @@ interface StoryProps extends TooltipProps {
 
 const StoryTooltip = ({ animation, arrow, message, ...props }: StoryProps) => (
   <Tooltip {...props}>
-    <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+    <TooltipTrigger render={<Button>Archive</Button>} />
     <TooltipContent {...tooltipTheme({ animation, arrow })}>{message}</TooltipContent>
   </Tooltip>
 );
@@ -103,9 +103,13 @@ export const WithArrow: Story = {
 export const IconOnly: Story = {
   render: ({ animation, arrow, message: _message, ...props }) => (
     <Tooltip {...props}>
-      <TooltipTrigger render={<Button aria-label="Archive" />}>
-        <ArchiveIcon />
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button aria-label="Archive">
+            <ArchiveIcon />
+          </Button>
+        }
+      />
       <TooltipContent {...tooltipTheme({ animation, arrow })}>Archive</TooltipContent>
     </Tooltip>
   ),
@@ -119,7 +123,13 @@ export const IconOnly: Story = {
 export const DisabledButton: Story = {
   render: ({ animation, arrow, message: _message, ...props }) => (
     <Tooltip {...props}>
-      <TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button disabled focusable>
+            Publish
+          </Button>
+        }
+      />
       <TooltipContent {...tooltipTheme({ animation, arrow })}>
         It is already published
       </TooltipContent>
@@ -168,7 +178,7 @@ export const Sides: Story = {
     <div style={{ display: 'grid', gap: 64, justifyItems: 'center', paddingBlock: 64 }}>
       {sides.map((side) => (
         <Tooltip key={side} open placement={side}>
-          <TooltipTrigger render={<Button />}>{side}</TooltipTrigger>
+          <TooltipTrigger render={<Button>{side}</Button>} />
           <TooltipContent {...tooltipTheme({ arrow: true })}>It is {side}</TooltipContent>
         </Tooltip>
       ))}
@@ -189,12 +199,12 @@ export const Sides: Story = {
 export const InsideDialog: Story = {
   render: ({ message, animation, arrow, ...props }) => (
     <Dialog>
-      <DialogTrigger render={<Button />}>Open the dialog</DialogTrigger>
+      <DialogTrigger render={<Button>Open the dialog</Button>} />
       <DialogContent>
         <DialogTitle>Project</DialogTitle>
         <div className="jarl-dialog-footer">
           <Tooltip {...props}>
-            <TooltipTrigger render={<Button data-variant="outline" />}>Archive</TooltipTrigger>
+            <TooltipTrigger render={<Button data-variant="outline">Archive</Button>} />
             <TooltipContent {...tooltipTheme({ animation, arrow })}>{message}</TooltipContent>
           </Tooltip>
         </div>
@@ -238,7 +248,7 @@ const PopoverDemo = (props: TooltipProps) => {
       </Button>
       <div {...getFloatingProps()} aria-label="Share" role="dialog">
         <Tooltip {...props}>
-          <TooltipTrigger render={<Button />}>Copy link</TooltipTrigger>
+          <TooltipTrigger render={<Button>Copy link</Button>} />
           <TooltipContent {...tooltipTheme({ arrow: true })}>
             Anyone with it can read
           </TooltipContent>
@@ -297,9 +307,7 @@ const CopyDemo = (props: TooltipProps) => {
         }}
         open={open || copied}
       >
-        <TooltipTrigger onClick={() => setCopied(true)} render={<Button />}>
-          Copy link
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button onClick={() => setCopied(true)}>Copy link</Button>} />
         <TooltipContent>{copied ? 'Link copied' : 'Anyone with it can read'}</TooltipContent>
       </Tooltip>
       <span role="status" style={{ position: 'absolute', clipPath: 'inset(50%)' }}>

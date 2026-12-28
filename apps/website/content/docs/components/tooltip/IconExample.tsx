@@ -8,9 +8,13 @@ import { Button } from '@/components/wrappers/Button';
 
 export const IconExample = () => (
   <Tooltip>
-    <TooltipTrigger render={<Button aria-label="Archive" />}>
-      <IconArchive aria-hidden size={18} />
-    </TooltipTrigger>
+    <TooltipTrigger
+      render={
+        <Button aria-label="Archive">
+          <IconArchive aria-hidden size={18} />
+        </Button>
+      }
+    />
     <TooltipContent>Archive</TooltipContent>
   </Tooltip>
 );

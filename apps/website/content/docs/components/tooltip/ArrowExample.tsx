@@ -12,7 +12,7 @@ export const ArrowExample = () => (
   <div className="tooltip-example__row">
     {placements.map((placement) => (
       <Tooltip key={placement} placement={placement}>
-        <TooltipTrigger render={<Button />}>{placement}</TooltipTrigger>
+        <TooltipTrigger render={<Button>{placement}</Button>} />
         <TooltipContent {...tooltipTheme({ arrow: true })}>Points at its button</TooltipContent>
       </Tooltip>
     ))}

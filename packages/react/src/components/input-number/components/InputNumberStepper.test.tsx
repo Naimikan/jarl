@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/button/components/Button';
 import { InputGroup } from '@/components/input/components/InputGroup';
 import { InputGroupAddon } from '@/components/input/components/InputGroupAddon';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
+import type { ButtonProps } from '@/components/button/types/Button.types';
 
 import { InputNumber } from './InputNumber';
 import { InputNumberDecrement } from './InputNumberDecrement';
@@ -11,6 +13,8 @@ import { InputNumberIncrement } from './InputNumberIncrement';
 
 const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
 const getButton = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+
+const AddOne = (props: ButtonProps) => <Button {...props}>Add one</Button>;
 
 const Stepper = (props: {
   defaultValue?: number;
@@ -388,6 +392,124 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
 
     fireEvent.click(button);
     expect(getField().value).toBe('2');
+  });
+
+  it('take the label, the tab stop and the content of the element in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        <InputNumberIncrement
+          render={
+            <Button aria-label="One more" tabIndex={0}>
+              +
+            </Button>
+          }
+        />
+      </InputGroup>,
+    );
+
+    const button = getButton('One more');
+
+    expect(button.tabIndex).toBe(0);
+    expect(button.textContent).toBe('+');
+
+    fireEvent.click(button);
+    expect(getField().value).toBe('2');
+  });
+
+  it('keep their icon with only a label in the element in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement render={<Button aria-label="One more" />} />
+      </InputGroup>,
+    );
+
+    expect(getButton('One more').querySelector('svg')).not.toBeNull();
+    expect(getButton('One more').tabIndex).toBe(-1);
+  });
+
+  it.each([null, false])(
+    'keep their icon and label with an element that has no content: %s',
+    (none) => {
+      render(
+        <InputGroup>
+          <InputNumber aria-label="Quantity" />
+          <InputNumberIncrement render={<Button>{none}</Button>} />
+        </InputGroup>,
+      );
+
+      expect(getButton('Increase').querySelector('svg')).not.toBeNull();
+    },
+  );
+
+  it('take the props of the element in render with a tooltip in between', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <Tooltip>
+          <InputNumberIncrement
+            render={
+              <TooltipTrigger
+                render={
+                  <Button aria-label="One more" tabIndex={0}>
+                    +
+                  </Button>
+                }
+              />
+            }
+          />
+          <TooltipContent>Up to ten</TooltipContent>
+        </Tooltip>
+      </InputGroup>,
+    );
+
+    expect(getButton('One more').tabIndex).toBe(0);
+    expect(getButton('One more').textContent).toBe('+');
+  });
+
+  it('take your label over the content of a component in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement aria-label="Add one guest" render={<AddOne />} />
+      </InputGroup>,
+    );
+
+    expect(getButton('Add one guest').textContent).toBe('Add one');
+  });
+
+  it('are named by the text of the element in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement render={<Button>Add one</Button>} />
+      </InputGroup>,
+    );
+
+    expect(getButton('Add one').hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('use their own label, tab stop and content over those of the element in render', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" />
+        <InputNumberIncrement
+          aria-label="Part"
+          render={
+            <Button aria-label="Element" tabIndex={0}>
+              element
+            </Button>
+          }
+          tabIndex={-1}
+        >
+          part
+        </InputNumberIncrement>
+      </InputGroup>,
+    );
+
+    expect(getButton('Part').tabIndex).toBe(-1);
+    expect(getButton('Part').textContent).toBe('part');
   });
 
   it('throw a clear error outside an InputGroup', () => {

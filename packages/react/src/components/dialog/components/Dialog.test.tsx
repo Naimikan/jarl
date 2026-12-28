@@ -403,6 +403,74 @@ describe('Dialog', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('keeps the type of the element in render', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogTrigger render={<Button type="submit">Open</Button>} />
+        <DialogContent aria-label="Settings">
+          <DialogClose render={<Button type="submit">Save</Button>} />
+          <DialogClose render={<Button>Cancel</Button>} />
+          <DialogClose render={<Button type="submit">Part</Button>} type="reset" />
+          <Tooltip>
+            <DialogClose
+              render={<TooltipTrigger render={<Button type="submit">Nested</Button>} />}
+            />
+            <TooltipContent>Saves the changes</TooltipContent>
+          </Tooltip>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const getType = (text: string) => (screen.getByText(text) as HTMLButtonElement).type;
+
+    expect(getType('Open')).toBe('submit');
+    expect(getType('Save')).toBe('submit');
+    expect(getType('Cancel')).toBe('button');
+    expect(getType('Part')).toBe('reset');
+    expect(getType('Nested')).toBe('submit');
+  });
+
+  it('keeps the role and the tab stop of a non-native element in render', () => {
+    const item = (
+      <div role="menuitem" tabIndex={-1}>
+        Rename
+      </div>
+    );
+    const { rerender } = render(
+      <Dialog>
+        <DialogTrigger nativeButton={false} render={item} />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole('menuitem').tabIndex).toBe(-1);
+
+    rerender(
+      <Dialog>
+        <DialogTrigger nativeButton={false} render={<div>Rename</div>} />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Rename' }).tabIndex).toBe(0);
+  });
+
+  it('takes a non-native element in render out of the tab order with focusable={false}', () => {
+    render(
+      <Dialog>
+        <DialogTrigger
+          focusable={false}
+          nativeButton={false}
+          render={
+            <div role="menuitem" tabIndex={0}>
+              Rename
+            </div>
+          }
+        />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole('menuitem').tabIndex).toBe(-1);
+  });
+
   it('does not activate the element in render of a tooltip in between while disabled', () => {
     const onClick = vi.fn();
     render(

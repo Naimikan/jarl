@@ -47,10 +47,11 @@ Button is the reference implementation. Every new component follows the same rul
     those values would become client references when imported from a Server Component.
 12. No polymorphic `as` prop. A component renders one fixed element by default. A part that composes
     with other elements (a `Trigger`, a `Close`, a `Title`) takes a `render` prop instead, through the
-    internal `useRender` hook: an element (`render={<Button />}`) gets the part's props merged into its
-    own, and a function (`render={(props) => <a {...props} />}`) gets the props to spread. Its type is
+    internal `useRender` hook: an element (`render={<Button>Edit</Button>}`) carries its own text and props
+    and gets the part's merged in, and a function (`render={(props) => <a {...props} />}`) gets the props to spread. Its type is
     `RenderProp`. The part's `ref` points at whatever element it renders, so it is typed
-    `Ref<HTMLElement>`, not the default element's type. Each part decides whether it takes `render`;
+    `Ref<HTMLElement>`, not the default element's type. A value the part sets without being asked
+    (`type="button"`, a label, an icon) goes in the `defaults` of `useRender`, so the element's own wins. Each part decides whether it takes `render`;
     `Button` and `Checkbox` do not. Another element for them goes through the hook with an explicit
     signal (`nativeButton: false`, `nativeInput: false`), and a link is just an `<a>` with the theme's
     class.

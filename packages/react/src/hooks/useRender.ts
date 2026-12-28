@@ -35,6 +35,26 @@ const NO_ACTIVATION = {
 };
 
 /**
+ * A prop of the element in `render`. When that element is a part with its own `render`, such as a
+ * `TooltipTrigger`, the element at the end counts too.
+ */
+export const getRenderedProp = (render: unknown, key: string): unknown => {
+  let element = render;
+
+  while (isValidElement<Record<string, unknown>>(element)) {
+    const value = element.props[key];
+
+    if (value !== undefined) {
+      return value;
+    }
+
+    element = element.props.render;
+  }
+
+  return undefined;
+};
+
+/**
  * Renders a part with the element the consumer passed in `render`, or with `fallback`.
  *
  * - An element (`render={<a href="/" />}`) is cloned with the part's props merged into its own: its
@@ -44,12 +64,24 @@ const NO_ACTIVATION = {
  *   none.
  *   While the part has `data-disabled`, the element's handlers that activate it do not run.
  * - A function (`render={(props) => <a {...props} />}`) gets the part's props, `ref` included.
+ *
+ * `defaults` are the values of the part that nobody asked for, such as `type="button"`: each one applies
+ * only when neither the part nor the element sets that prop.
  */
 export const useRender = <P extends RenderedProps>(
   render: RenderProp<P> | undefined,
-  props: P,
+  partProps: P,
   fallback: (props: P) => ReactElement,
+  defaults: Partial<P> = {},
 ): ReactElement => {
+  const props = { ...partProps };
+
+  for (const key of Object.keys(defaults) as Extract<keyof P, string>[]) {
+    if (props[key] === undefined && getRenderedProp(render, key) === undefined) {
+      props[key] = defaults[key] as P[typeof key];
+    }
+  }
+
   const element = isValidElement<ElementProps>(render) ? render : undefined;
   const elementRef = element?.props.ref;
   const ownRef = (props as ElementProps).ref;

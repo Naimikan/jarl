@@ -1,0 +1,135 @@
+# Composition
+
+Some parts, such as the button that opens a dialog, render an element that you can replace with your own through
+the `render` prop.
+
+## Use the part as it is
+
+Without `render`, the part renders its own element. It takes the text and the props:
+
+```tsx
+<DialogTrigger disabled>Edit</DialogTrigger>
+<DialogClose onClick={discard}>Discard</DialogClose>
+<InputNumberIncrement aria-label="One ticket more">+</InputNumberIncrement>
+```
+
+## Use your own element
+
+With `render`, the text and the props go on your element. The part adds what makes it work, such as opening the
+dialog and telling screen readers whether it is open:
+
+```tsx
+<DialogTrigger render={<Button disabled>Edit</Button>} />
+<DialogClose render={<Button onClick={discard}>Discard</Button>} />
+<DialogTitle render={<h3>Shipping address</h3>} />
+<TooltipTrigger render={<a href="/guide">Guide</a>} />
+```
+
+These parts take it:
+
+- `DialogTrigger`, `DialogClose`, `DialogTitle` and `DialogDescription`
+- `TooltipTrigger`
+- `InputNumberIncrement` and `InputNumberDecrement`
+
+Your element keeps its class and its `ref`. Its event handlers run before those of the part, and
+`event.preventDefault()` in them stops the part's. This button closes the dialog only when the form is valid:
+
+```tsx
+<DialogClose
+  render={
+    <Button
+      onClick={(event) => {
+        if (!formRef.current?.reportValidity()) {
+          event.preventDefault();
+        }
+      }}
+    >
+      Done
+    </Button>
+  }
+/>
+```
+
+Do not write a prop in both places. Handlers, classes, styles and refs are combined, but for most props the one on the
+part is used.
+
+## Use your own component
+
+A component works in `render` when it passes the props it gets, `ref` included, to its element:
+
+```tsx
+import { Button, type ButtonProps } from '@jarl-ui/react/button';
+
+interface SaveButtonProps extends ButtonProps {
+  saving?: boolean;
+}
+
+export const SaveButton = ({ disabled = false, saving = false, ...props }: SaveButtonProps) => (
+  <Button {...props} disabled={disabled || saving} />
+);
+```
+
+```tsx
+<DialogClose render={<SaveButton saving={saving}>Save</SaveButton>} />
+```
+
+If it leaves them out, it looks right but does nothing when pressed. A `type` that your component sets inside goes after
+`{...props}`: the part passes `type="button"` when it sees none on your element.
+
+The stepper buttons of `InputNumber` cannot see a text or an `aria-label` that your component sets inside, and would be
+announced as "Increase" or "Decrease". Pass the `aria-label` to the stepper, also with a function in `render`:
+
+```tsx
+<InputNumberIncrement aria-label="Add one guest" render={<AddOneButton />} />
+```
+
+## Several parts on one button
+
+Put one part in the `render` of the other, and your element in the last one:
+
+```tsx
+<Dialog>
+  <Tooltip>
+    <TooltipTrigger render={<DialogTrigger render={<Button>Edit</Button>} />} />
+    <TooltipContent>Name and description</TooltipContent>
+  </Tooltip>
+  <DialogContent>…</DialogContent>
+</Dialog>
+```
+
+## Elements that cannot be a button on their own
+
+Two cases need a prop on the part, because the element cannot do it. They apply to the parts that are buttons:
+`DialogTrigger`, `DialogClose`, `InputNumberIncrement` and `InputNumberDecrement`.
+
+**An element that is not a `<button>`** needs `nativeButton={false}`. The part adds the role and the
+keyboard, and the dialog parts add the tab stop:
+
+```tsx
+<DialogTrigger nativeButton={false} render={<div className="card">Edit profile</div>} />
+```
+
+**An element with no `disabled` that works**, such as that `<div>`, or a button from another library that only sets
+`aria-disabled`, would still open the dialog. Disable the part instead. With `focusable`, it can still take the
+focus. The `onClick` of your element does not run either:
+
+```tsx
+<DialogTrigger disabled focusable render={<OtherButton>Edit</OtherButton>} />
+```
+
+## Pass a function
+
+`render` also takes a function, for when you need to choose where the props go. It gets those of the part, `ref`
+included:
+
+```tsx
+<DialogTrigger
+  render={(props) => (
+    <span className="field">
+      <Button {...props}>Edit</Button>
+    </span>
+  )}
+/>
+```
+
+Pass your event handlers to the part here: next to the spread, they would replace the ones that open the dialog.

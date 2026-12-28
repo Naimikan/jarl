@@ -18,19 +18,27 @@ export const AlertDialogExample = () => {
 
   return (
     <Dialog initialFocus={cancelRef} role="alertdialog">
-      <DialogTrigger render={<Button color="red" variant="outline" />}>
-        Delete project
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button color="red" variant="outline">
+            Delete project
+          </Button>
+        }
+      />
       <DialogContent>
         <DialogTitle>Delete the project?</DialogTitle>
         <DialogDescription>
           Its files and its history are deleted. This cannot be undone.
         </DialogDescription>
         <div className="jarl-dialog-footer">
-          <DialogClose ref={cancelRef} render={<Button variant="ghost" />}>
-            Cancel
-          </DialogClose>
-          <DialogClose render={<Button color="red" />}>Delete</DialogClose>
+          <DialogClose
+            render={
+              <Button ref={cancelRef} variant="ghost">
+                Cancel
+              </Button>
+            }
+          />
+          <DialogClose render={<Button color="red">Delete</Button>} />
         </div>
       </DialogContent>
     </Dialog>
