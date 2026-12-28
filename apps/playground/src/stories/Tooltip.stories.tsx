@@ -5,6 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@jarl-ui/react/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@jarl-ui/react/dialog';
 import { useAnchored } from '@jarl-ui/react/floating';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
 import { Tooltip, TooltipContent, type TooltipProps, TooltipTrigger } from '@jarl-ui/react/tooltip';
 import { type TooltipAnimation, tooltipTheme } from '@jarl-ui/theme';
 
@@ -137,6 +138,31 @@ export const DisabledButton: Story = {
   ),
   play: async ({ canvasElement }) => {
     await focusTrigger(canvasElement, 'Publish');
+  },
+};
+
+/** The arrow keys open the message of the option they reach. */
+export const RadioOptions: Story = {
+  args: { placement: 'left' },
+  render: ({ animation, arrow, message: _message, ...props }) => (
+    <RadioGroup aria-label="Plan" defaultValue="free">
+      {[
+        { label: 'Free', message: 'Up to 3 projects', value: 'free' },
+        { label: 'Pro', message: 'Unlimited projects', value: 'pro' },
+      ].map(({ label, message, value }) => (
+        <Tooltip key={value} {...props}>
+          <TooltipTrigger render={<Radio value={value}>{label}</Radio>} />
+          <TooltipContent {...tooltipTheme({ animation, arrow })}>{message}</TooltipContent>
+        </Tooltip>
+      ))}
+    </RadioGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+
+    await userEvent.keyboard('{Shift}');
+    page.getByRole('radio', { name: 'Free' }).focus();
+    await expectVisible(await page.findByText('Up to 3 projects'));
   },
 };
 

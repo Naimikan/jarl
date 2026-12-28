@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 
+import { useArrowKeyMove } from '@/hooks/useArrowKeyMove';
 import { useLatest } from '@/hooks/useLatest';
 import { containsComposed, getComposedParent } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
@@ -542,6 +543,10 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const modes = Array.isArray(openOn) ? openOn : openOn ? [openOn] : [];
+  const isArrowKeyMove = useArrowKeyMove(
+    trigger,
+    modes.includes('click') && modes.includes('focus'),
+  );
   const hoverOnly = modes.length > 0 && modes.every((mode) => mode === 'hover');
 
   useEffect(() => {
@@ -696,7 +701,8 @@ export const useAnchored = (props: UseAnchoredProps = {}): UseAnchoredReturn => 
   const onClick = modes.includes('click')
     ? {
         onClick: (event: MouseEvent<HTMLElement>) => {
-          if (disabled) {
+          // The browser clicks the radio that an arrow key reaches, and its focus has already opened it.
+          if (disabled || isArrowKeyMove(event.currentTarget)) {
             return;
           }
 

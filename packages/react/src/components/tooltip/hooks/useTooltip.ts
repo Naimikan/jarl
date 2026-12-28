@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import { useArrowKeyMove } from '@/hooks/useArrowKeyMove';
 import { useAnchored } from '@/utilities/floating/hooks/useAnchored';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
@@ -117,6 +118,7 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [composeTriggerRef] = useState(() => createRefComposer(setTrigger));
   const [composeElementRef] = useState(() => createRefComposer(setElement));
+  const isArrowKeyMove = useArrowKeyMove(trigger);
   const pressRef = useRef<Event | undefined>(undefined);
   // The last press, anywhere, with no key after it: its focus may land here, from a label or a dialog.
   const pressedAtRef = useRef(Number.NEGATIVE_INFINITY);
@@ -272,15 +274,21 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
         ...triggerProps,
         'aria-describedby': disabled || repeatsName ? own : own ? `${own} ${id}` : id,
         onClick: (event: MouseEvent<HTMLElement>) => {
+          // The click that chooses the radio the arrow keys reach is not a press.
+          if (isArrowKeyMove(event.currentTarget)) {
+            return;
+          }
+
           pressRef.current = event.nativeEvent;
           anchored.setOpen(false);
           pressRef.current = undefined;
         },
         onFocus: (event: FocusEvent<HTMLElement>) => {
           // Not the focus of a press, which stays after the pointer leaves. A field always shows its own.
+          // Safari does not match `:focus-visible` on the radio that the arrow keys reach.
           if (
             performance.now() - pressedAtRef.current > PRESS_FOCUS &&
-            event.target.matches(':focus-visible')
+            (isArrowKeyMove(event.currentTarget) || event.target.matches(':focus-visible'))
           ) {
             openFromFocus?.(event);
           }

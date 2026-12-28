@@ -6,6 +6,7 @@ import { page, userEvent } from 'vitest/browser';
 import { centerOf, HAS_TOUCH, pressAt, settle, tapAt } from '@/__tests__/input.test-utils';
 import { Button } from '@/components/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/dialog';
+import { Radio, RadioGroup } from '@/components/radio';
 import { useAnchored } from '@/utilities/floating';
 
 import { Tooltip } from './Tooltip';
@@ -161,6 +162,43 @@ const FieldDialog = ({ lazy, ...props }: FieldDialogProps) => {
     </Dialog>
   );
 };
+
+const NativeRadio = ({ children, ...props }: ComponentPropsWithRef<'input'>) => (
+  <label>
+    <input {...props} name="plan" type="radio" />
+    {children}
+  </label>
+);
+
+/** Each option has a tooltip. */
+const Options = ({ native = false }: { native?: boolean }) => {
+  const Option = native ? NativeRadio : Radio;
+
+  return (
+    <div style={{ padding: 100 }}>
+      <RadioGroup aria-label="Plan" name="plan">
+        {['Free', 'Pro', 'Team'].map((name) => (
+          <Tooltip delay={0} key={name}>
+            <TooltipTrigger
+              render={
+                <Option
+                  value={name}
+                  {...(name === 'Team' && !native ? { disabled: true, focusable: true } : {})}
+                >
+                  {name}
+                </Option>
+              }
+            />
+            <TooltipContent style={{ margin: 8 }}>{`About ${name}`}</TooltipContent>
+          </Tooltip>
+        ))}
+      </RadioGroup>
+    </div>
+  );
+};
+
+const radio = (name: string) =>
+  page.getByRole('radio', { name, exact: true }).element() as HTMLInputElement;
 
 const field = () => page.getByRole('textbox', { name: 'Name', exact: true }).element();
 
@@ -400,6 +438,103 @@ describe('Tooltip in a browser', () => {
     await userEvent.pointer({ coords: { x: 700, y: 500 } });
     await settle();
     expect(isShown('As in your passport')).toBe(true);
+  });
+
+  describe('on the radios of a group', () => {
+    it.each([
+      ['Radio', false],
+      ['a native radio', true],
+    ])('opens on the one the arrow keys reach, and stays (%s)', async (_name, native) => {
+      render(<Options native={native} />);
+      await userEvent.tab();
+      await expectShown('About Free');
+
+      await userEvent.keyboard('{ArrowDown}');
+      expect(radio('Pro')).toHaveFocus();
+      expect(radio('Pro')).toBeChecked();
+      await expectShown('About Pro');
+      await expectHidden('About Free');
+      await settle();
+      expect(isShown('About Pro')).toBe(true);
+
+      await userEvent.keyboard('{ArrowUp}');
+      await expectShown('About Free');
+      await expectHidden('About Pro');
+    });
+
+    it('says why the one the arrow keys reach is disabled', async () => {
+      render(<Options />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown}');
+      await userEvent.keyboard('{ArrowDown}');
+      expect(radio('Team')).toHaveFocus();
+      expect(radio('Team')).not.toBeChecked();
+      await expectShown('About Team');
+      await settle();
+      expect(isShown('About Team')).toBe(true);
+    });
+
+    it('closes on Space, on a press and on a click with no key', async () => {
+      render(<Options />);
+      await userEvent.tab();
+      await expectShown('About Free');
+      await userEvent.keyboard('[Space]');
+      expect(radio('Free')).toBeChecked();
+      await expectHidden('About Free');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expectShown('About Pro');
+      await pressAt(centerOf(radio('Pro')));
+      await expectHidden('About Pro');
+
+      // As a screen reader clicks it, after the arrow key.
+      await userEvent.keyboard('{ArrowUp}');
+      await expectShown('About Free');
+      radio('Free').click();
+      await expectHidden('About Free');
+    });
+
+    it('closes on a click with no key after the window took the end of the arrow key', async () => {
+      render(<Options />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown>}');
+      await expectShown('About Pro');
+      window.dispatchEvent(new FocusEvent('blur'));
+      radio('Pro').click();
+      await expectHidden('About Pro');
+      await userEvent.keyboard('{/ArrowDown}');
+    });
+
+    it('does not open for a press', async () => {
+      render(<Options />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown}');
+      await expectShown('About Pro');
+      await (HAS_TOUCH ? tapAt(centerOf(radio('Free'))) : pressAt(centerOf(radio('Free'))));
+      await vi.waitFor(() => expect(radio('Free')).toBeChecked());
+      await settle();
+      expect(isShown('About Free')).toBe(false);
+    });
+  });
+
+  it('closes when an arrow key clicks the button that already had the focus', async () => {
+    render(
+      <div style={{ padding: 100 }}>
+        <button type="button">Before</button>
+        <Tooltip>
+          <TooltipTrigger
+            onKeyDown={(event) => event.key === 'ArrowDown' && event.currentTarget.click()}
+          >
+            Actions
+          </TooltipTrigger>
+          <TooltipContent style={{ margin: 8 }}>For this project</TooltipContent>
+        </Tooltip>
+      </div>,
+    );
+    await tab('Before', 'Actions');
+    await expectShown('For this project');
+    await userEvent.keyboard('{ArrowDown}');
+    await expectHidden('For this project');
   });
 
   describe('a trigger replaced by another element', () => {
