@@ -16,8 +16,16 @@ import type { SwitchThumbProps } from '../types/Switch.types';
  *
  * @see https://naimikan.github.io/jarl/docs/components/switch
  */
-export const SwitchThumb: JarlComponent<SwitchThumbProps> = ({ className, ...props }) => (
-  <span aria-hidden="true" className={withClassName('jarl-switch-thumb', className)} {...props} />
+export const SwitchThumb: JarlComponent<SwitchThumbProps> = ({
+  'aria-hidden': ariaHidden = 'true',
+  className,
+  ...props
+}) => (
+  <span
+    aria-hidden={ariaHidden}
+    className={withClassName('jarl-switch-thumb', className)}
+    {...props}
+  />
 );
 
 SwitchThumb.displayName = 'Jarl.SwitchThumb';

@@ -202,4 +202,25 @@ describe('Switch with content in its thumb', () => {
 
     expect(screen.getByRole('switch', { name: 'Dark mode' })).toBe(getSwitch());
   });
+
+  it('keeps the content out of the name with aria-hidden={undefined}', () => {
+    render(
+      <label>
+        Dark mode
+        <SwitchControl>
+          <Switch />
+          <SwitchThumb aria-hidden={undefined}>sun</SwitchThumb>
+        </SwitchControl>
+      </label>,
+    );
+
+    expect(screen.getByText('sun').getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'Dark mode' })).toBe(getSwitch());
+  });
+
+  it('keeps the aria-hidden it is given', () => {
+    render(<SwitchThumb aria-hidden={false}>sun</SwitchThumb>);
+
+    expect(screen.getByText('sun').getAttribute('aria-hidden')).toBe('false');
+  });
 });
