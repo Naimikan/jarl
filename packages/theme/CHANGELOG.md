@@ -1,5 +1,27 @@
 # @jarl-ui/theme
 
+## 0.1.5
+
+### Patch Changes
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Look like the form controls in the same states. A disabled button takes their border and, unless it is `outline` or `ghost`, their fill; one with `data-color` keeps its colors. The focus ring is 2px away instead of 4px, and the colors take 120ms to change, or none with reduced motion. With a text of 16px and a line height of 1.5, the button is 40px tall, like an Input. The border of a `solid` or color button follows its fill on hover and while pressed: it is transparent now, and one that you set with `--jarl-button-border-color` stays in every state. To get the old values back, set `--jarl-button-py` to `0.375rem`, `--jarl-button-focus-outline-offset` to `4px`, `--jarl-button-disabled-bg` to `var(--jarl-color-surface)` and `--jarl-button-disabled-border-color` to `var(--jarl-color-border)`.
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Change the fill of a checked box a little on hover, and `--jarl-checkbox-hover-border-color` no longer changes the border of a checked one. The mark previewed on hover is red when the box is invalid, the focus ring of the label is rounded, and in forced colors an invalid box has a dashed border.
+
+- [#248](https://github.com/Naimikan/jarl/pull/248) [`8e415b3`](https://github.com/Naimikan/jarl/commit/8e415b3c087e078b2de2b69be35f7df74d8c9cc5) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Stop the click target of a box at the end of a container from making it scroll, by up to 4px. In a flex or grid container with `align-items: baseline`, the bottom of the box is on that line now, so the checkbox is 2px higher. If your CSS puts the text of `.jarl-checkbox-label` first, in a line with other text, add `vertical-align: baseline` to it: without it the label sits 2px low.
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Give the line of the stepper buttons the border color of a disabled field when the field is disabled. If you set `--jarl-input-number-stepper-border-color` on a container, set it on `.jarl-input-group` to keep it in a disabled field. The colors of the buttons change in 120ms, or at once with reduced motion.
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Make the field and the group 44px tall on touch screens, like Button. A `Button` inside a group fills that height, at 34px, instead of making the group taller. In forced colors, the focus ring of a group has the system's focus color, and a disabled field no longer looks invalid.
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Change the fill of the chosen option a little on hover, and `--jarl-radio-hover-border-color` no longer changes the border of a chosen one. The dot previewed on hover is red when the option is invalid, the focus ring of the label is rounded, and in forced colors an invalid option has a dashed border. The `<legend>` of a disabled RadioGroup is gray, as in a FieldGroup.
+
+- [#248](https://github.com/Naimikan/jarl/pull/248) [`8e415b3`](https://github.com/Naimikan/jarl/commit/8e415b3c087e078b2de2b69be35f7df74d8c9cc5) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Stop the click target of a circle at the end of a container from making it scroll, by up to 4px. In a flex or grid container with `align-items: baseline`, the bottom of the circle is on that line now, so the radio is 4px higher. If your CSS puts the text of `.jarl-radio-label` first, in a line with other text, add `vertical-align: baseline` to it: without it the label sits 4px low.
+
+- [#246](https://github.com/Naimikan/jarl/pull/246) [`b779030`](https://github.com/Naimikan/jarl/commit/b7790307f451bbbcc186e67002bc4d540b2e0c6e) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Take the hover fill of a Button instead of the pressed one, change in 120ms like the other controls, leave 0.5rem before the text as in Checkbox and Radio, round the focus ring of the label, and give an invalid switch a dashed border in forced colors.
+
+- [#248](https://github.com/Naimikan/jarl/pull/248) [`8e415b3`](https://github.com/Naimikan/jarl/commit/8e415b3c087e078b2de2b69be35f7df74d8c9cc5) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Stop the click target of a switch at the end of a container from making it scroll, by 1px.
+
 ## 0.1.4
 
 ### Patch Changes
