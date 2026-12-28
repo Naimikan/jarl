@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { MANY_RELEASES_URL } from './many-releases';
-import { openPage, PAGES, pageName } from './pages';
+import { openHomeMode, openPage, PAGES, pageName } from './pages';
 
 const MAX_STOPS = 500;
 
@@ -204,6 +204,32 @@ for (const [mode, options] of Object.entries(MODES)) {
           expect(forward.stops).toBeGreaterThan(3);
           expect(forward.stops).toBeLessThan(MAX_STOPS);
           expect(backward.stops).toBe(forward.stops);
+        });
+      }
+
+      for (const homeMode of ['No CSS', 'Your CSS']) {
+        test(`the form of the home with "${homeMode}" shows the focus`, async ({ page }) => {
+          await openHomeMode(page, homeMode);
+          await page.evaluate(markOutlined);
+          const focused = page.locator('.style-demo form :focus');
+          const problems: string[] = [];
+          let stops = 0;
+
+          await page.getByRole('button', { exact: true, name: 'Your CSS' }).focus();
+          for (; stops < MAX_STOPS; stops++) {
+            await page.keyboard.press('Tab');
+            if ((await focused.count()) === 0) {
+              break;
+            }
+            const focus = await page.evaluate(readFocus);
+            if (focus?.problem) {
+              problems.push(focus.problem);
+            }
+          }
+
+          expect(problems).toEqual([]);
+          // The two fields, the checkbox and the two buttons.
+          expect(stops).toBe(5);
         });
       }
     });

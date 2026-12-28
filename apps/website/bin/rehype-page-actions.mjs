@@ -3,9 +3,8 @@ export default function rehypePageActions() {
   return (tree, file) => {
     const title = tree.children.findIndex((node) => node.tagName === 'h1');
 
-    // The code samples of the home page are MDX too, with no title.
     if (title === -1) {
-      return;
+      file.fail('A page needs a title.');
     }
 
     const lead = tree.children.findIndex(

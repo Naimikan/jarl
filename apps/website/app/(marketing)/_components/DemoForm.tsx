@@ -9,7 +9,7 @@ import {
   InputNumberIncrement,
 } from '@jarl-ui/react/input-number';
 
-/** The form that the home shows with each stylesheet. Its components are the ones in `code/form.mdx`. */
+/** The form that the home shows with each stylesheet. */
 export const DemoForm = () => {
   const id = useId();
 

@@ -28,11 +28,6 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '750 B', {
     import: '{ Button }',
   }),
-  // The home of the website shows it.
-  react('@jarl-ui/react: { the form of the home }', 'index.js', '6.25 kB', {
-    import:
-      '{ Button, Checkbox, Input, InputGroup, InputGroupAddon, InputNumber, InputNumberDecrement, InputNumberIncrement }',
-  }),
   react('@jarl-ui/react: everything', 'index.js', '14.3 kB'),
   {
     name: '@jarl-ui/theme/index.css',
