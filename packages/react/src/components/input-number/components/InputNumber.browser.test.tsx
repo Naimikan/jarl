@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { type CSSProperties, cloneElement, type ReactElement } from 'react';
 import { describe, expect, inject, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -192,4 +192,30 @@ describe('InputNumber with the theme, in any load order', () => {
     expect(getComputedStyle(field).fontVariantNumeric).toBe('normal');
     expect(getComputedStyle(page.getByTestId('addon').element()).padding).toBe('6px');
   });
+});
+
+// happy-dom does not match `:disabled` on a button inside a disabled `<fieldset>`.
+it('stops holding a stepper button when its fieldset is disabled', async () => {
+  const getForm = (disabled: boolean) => (
+    <fieldset disabled={disabled}>
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={0} />
+        <InputNumberIncrement />
+      </InputGroup>
+    </fieldset>
+  );
+  const { rerender } = render(getForm(false));
+  const field = page.getByRole('spinbutton').element() as HTMLInputElement;
+
+  fireEvent.pointerDown(page.getByRole('button', { name: 'Increase' }).element(), {
+    button: 0,
+    pointerType: 'mouse',
+  });
+  await expect.poll(() => Number(field.value)).toBeGreaterThan(2);
+
+  rerender(getForm(true));
+  const { value } = field;
+
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(field.value).toBe(value);
 });
