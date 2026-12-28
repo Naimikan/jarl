@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 
-import { useFocusable } from '@/hooks/useFocusable';
+import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
 import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.types';
@@ -52,6 +52,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onChange,
     ...rest
   } = props;
+  const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true; role?: 'checkbox' };
 
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
   const isControlled = checked !== undefined;
@@ -199,10 +200,12 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
       : ('unchecked' as const);
 
   return {
-    ...(!nativeInput && { role: 'checkbox' as const, 'aria-checked': ariaChecked }),
     ...focusableProps,
-    'aria-invalid': invalid || undefined,
     ...rest,
+    ...(!nativeInput && { role: given.role ?? ('checkbox' as const) }),
+    'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
+    'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
+    tabIndex: given.tabIndex ?? focusableProps.tabIndex,
     ...(nativeInput && {
       type: 'checkbox' as const,
       checked,
@@ -215,7 +218,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     'data-invalid': invalid || undefined,
     // `indeterminate` has no HTML attribute: this one shows the mixed state before hydration.
     ...(nativeInput && { 'data-indeterminate': indeterminate || undefined }),
-    ...(!nativeInput && { 'data-state': dataState }),
+    ...(!nativeInput && { 'aria-checked': ariaChecked, 'data-state': dataState }),
     ref: mergedRef,
     onClick: handleClick,
     ...keyboardHandlers,

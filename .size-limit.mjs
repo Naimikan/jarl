@@ -19,7 +19,7 @@ export default [
   react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
     import: '{ useFloating }',
   }),
-  react('@jarl-ui/react/input', 'components/input/index.js', '1 kB'),
+  react('@jarl-ui/react/input', 'components/input/index.js', '1.05 kB'),
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.65 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.25 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.75 kB'),

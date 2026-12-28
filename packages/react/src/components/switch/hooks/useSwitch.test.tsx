@@ -5,14 +5,14 @@ import type { ReactNode } from 'react';
 import { useSwitch } from './useSwitch';
 import type { UseSwitchProps } from '../types/Switch.types';
 
-const NativeSwitch = (props: UseSwitchProps<HTMLInputElement>) => (
+const NativeSwitch = (props: UseSwitchProps<HTMLInputElement> & { tabIndex?: number }) => (
   <input aria-label="Wi-Fi" {...useSwitch<HTMLInputElement, typeof props>(props)} />
 );
 
 const DivSwitch = ({
   children = 'Wi-Fi',
   ...props
-}: UseSwitchProps<HTMLDivElement> & { children?: ReactNode }) => (
+}: UseSwitchProps<HTMLDivElement> & { children?: ReactNode; tabIndex?: number }) => (
   <div {...useSwitch<HTMLDivElement, typeof props>({ nativeInput: false, ...props })}>
     {children}
   </div>
@@ -36,6 +36,9 @@ const pressSpace = (element: HTMLElement) => {
   fireEvent.keyUp(element, { key: ' ' });
 };
 
+// Spread, because the linter takes a literal `aria-invalid={undefined}` for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+
 describe('useSwitch', () => {
   it('leaves the state of a native input to the browser: no aria-checked nor data-state', () => {
     render(<NativeSwitch defaultChecked />);
@@ -44,6 +47,46 @@ describe('useSwitch', () => {
     expect(getSwitch()).toHaveProperty('checked', true);
     expect(getSwitch().hasAttribute('aria-checked')).toBe(false);
     expect(getSwitch().hasAttribute('data-state')).toBe(false);
+  });
+
+  it.each([
+    ['a native', <NativeSwitch {...undefinedAriaInvalid} invalid key="native" />],
+    ['a non-native', <DivSwitch {...undefinedAriaInvalid} invalid key="div" />],
+  ])('is announced as invalid with aria-invalid={undefined}, on %s element', (_name, element) => {
+    render(element);
+
+    expect(getSwitch().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('takes its own tabIndex with tabIndex={undefined}', () => {
+    const { rerender } = render(<DivSwitch tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('0');
+
+    rerender(<DivSwitch focusable={false} tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('stays out of the tab order with focusable={false} and tabIndex={undefined}, on a native input', () => {
+    render(<NativeSwitch focusable={false} tabIndex={undefined} />);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it.each([
+    ['a native', <NativeSwitch focusable={false} key="native" tabIndex={0} />, '0'],
+    ['a non-native', <DivSwitch key="div" tabIndex={-1} />, '-1'],
+  ])('keeps the tabIndex it is given over its own, on %s element', (_name, element, tabIndex) => {
+    render(element);
+
+    expect(getSwitch().getAttribute('tabindex')).toBe(tabIndex);
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<NativeSwitch aria-invalid={ariaInvalid} invalid />);
+
+    expect(getSwitch().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
   });
 
   describe('on another element (nativeInput: false)', () => {
@@ -126,6 +169,28 @@ describe('useSwitch', () => {
 
       expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
       expect(onCheckedChange).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['', false],
+      [' and focusable', true],
+    ])(
+      'is announced as disabled with aria-disabled={false}, when disabled%s',
+      (_name, focusable) => {
+        render(<DivSwitch aria-disabled={false} disabled focusable={focusable || undefined} />);
+
+        expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
+      },
+    );
+
+    it.each([
+      ['on', true],
+      ['off', false],
+    ])('is announced as %s with the opposite aria-checked', (_name, checked) => {
+      render(<DivSwitch aria-checked={!checked} checked={checked} />);
+
+      expect(getSwitch().getAttribute('aria-checked')).toBe(String(checked));
+      expect(getSwitch().getAttribute('data-state')).toBe(checked ? 'checked' : 'unchecked');
     });
   });
 });

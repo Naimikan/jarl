@@ -134,7 +134,7 @@ export const useButton = <P extends UseButtonProps>(
     ...focusableProps,
     ...rest,
     // A part with this button in a `render` function gives it the ones it does not set as undefined.
-    'aria-disabled': given['aria-disabled'] ?? focusableProps['aria-disabled'],
+    'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
     tabIndex:
       given.tabIndex ??
       // Disabled by the part, which leaves it out of the tab order.

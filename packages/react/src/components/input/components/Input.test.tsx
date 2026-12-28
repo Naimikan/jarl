@@ -178,4 +178,10 @@ describe('Input', () => {
     expect(html).toContain('data-disabled="true"');
     expect(html).toContain('readOnly=""');
   });
+
+  it('is announced as disabled with aria-disabled={false}', () => {
+    render(<Input aria-disabled={false} aria-label="Name" disabled focusable />);
+
+    expect(screen.getByRole('textbox').getAttribute('aria-disabled')).toBe('true');
+  });
 });

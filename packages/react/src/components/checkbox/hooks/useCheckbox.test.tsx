@@ -44,6 +44,10 @@ const pressSpace = (element: HTMLElement) => {
   fireEvent.keyUp(element, { key: ' ' });
 };
 
+// Spread, because the linter takes a literal `undefined` in these attributes for a mistake.
+const undefinedAriaInvalid = { 'aria-invalid': undefined };
+const undefinedRole = { role: undefined };
+
 describe('useCheckbox', () => {
   describe('with a native <input> (default)', () => {
     it('adds type="checkbox" and no role, aria-checked or data-state', () => {
@@ -323,4 +327,93 @@ describe('useCheckbox', () => {
 
     expect(getCheckbox().getAttribute('aria-invalid')).toBe('grammar');
   });
+
+  it.each([
+    ['a native', <NativeCheckbox {...undefinedAriaInvalid} invalid key="native" />],
+    ['a non-native', <NonNativeCheckbox {...undefinedAriaInvalid} invalid key="div" />],
+  ])('is announced as invalid with aria-invalid={undefined}, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('takes its own tabIndex with tabIndex={undefined}', () => {
+    const { rerender } = render(<NonNativeCheckbox tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('0');
+
+    rerender(<NonNativeCheckbox focusable={false} tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('stays out of the tab order with focusable={false} and tabIndex={undefined}, on a native input', () => {
+    render(<NativeCheckbox focusable={false} tabIndex={undefined} />);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe('-1');
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox focusable={false} key="native" tabIndex={0} />, '0'],
+    ['a non-native', <NonNativeCheckbox key="div" tabIndex={-1} />, '-1'],
+  ])('keeps the tabIndex it is given over its own, on %s element', (_name, element, tabIndex) => {
+    render(element);
+
+    expect(getCheckbox().getAttribute('tabindex')).toBe(tabIndex);
+  });
+
+  it('keeps role="checkbox" on a non-native element with role={undefined}', () => {
+    render(<NonNativeCheckbox {...undefinedRole} />);
+
+    expect(getCheckbox().getAttribute('role')).toBe('checkbox');
+  });
+
+  it('keeps the role it is given over its own', () => {
+    render(<NonNativeCheckbox role="menuitemcheckbox" />);
+
+    expect(screen.getByRole('menuitemcheckbox')).toBeTruthy();
+  });
+
+  it.each([false, 'grammar'] as const)('keeps aria-invalid={%j} over invalid', (ariaInvalid) => {
+    render(<NativeCheckbox aria-invalid={ariaInvalid} invalid />);
+
+    expect(getCheckbox().getAttribute('aria-invalid')).toBe(String(ariaInvalid));
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox aria-disabled={false} disabled focusable key="native" />],
+    ['a non-native', <NonNativeCheckbox aria-disabled={false} disabled focusable key="div" />],
+    [
+      'a non-native, not focusable',
+      <NonNativeCheckbox aria-disabled={false} disabled key="not-focusable" />,
+    ],
+  ])('is announced as disabled with aria-disabled={false}, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox aria-disabled key="native" />],
+    ['a non-native', <NonNativeCheckbox aria-disabled key="div" />],
+  ])('keeps the aria-disabled it is given while enabled, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
+    expect(getCheckbox().hasAttribute('data-disabled')).toBe(false);
+  });
+
+  it.each([
+    ['checked', { checked: true, 'aria-checked': false }, 'true', 'checked'],
+    ['unchecked', { checked: false, 'aria-checked': true }, 'false', 'unchecked'],
+    ['mixed', { indeterminate: true, 'aria-checked': true }, 'mixed', 'indeterminate'],
+  ] as const)(
+    'is announced as %s with another aria-checked, on a non-native element',
+    (_name, props, ariaChecked, state) => {
+      render(<NonNativeCheckbox {...props} />);
+
+      expect(getCheckbox().getAttribute('aria-checked')).toBe(ariaChecked);
+      expect(getCheckbox().getAttribute('data-state')).toBe(state);
+    },
+  );
 });

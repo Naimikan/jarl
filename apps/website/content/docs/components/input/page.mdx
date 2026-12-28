@@ -441,7 +441,7 @@ Renders a `<div>` with the `jarl-input-group-addon` class. It takes every prop o
 const inputProps = useInput(options);
 ```
 
-Takes the options below and returns the props to spread on your `<input>` or `<textarea>`. Any other option is returned untouched, so you can pass all your props through it.
+Takes the options below and returns the props to spread on your `<input>` or `<textarea>`. Any other option is returned too, so you can pass all your props through it.
 
 <ApiTable entry="input" label="Option" type="UseInputProps" />
 
@@ -450,7 +450,7 @@ Returned props:
 | Prop | Present when | Description |
 | --- | --- | --- |
 | `disabled` | Disabled and not `focusable` | The native attribute. |
-| `aria-disabled` | Disabled and `focusable` | `true`. |
+| `aria-disabled` | Disabled and `focusable`, or when you pass it | `true` in the first case, even if you pass `false`. Yours alone does not block the field: use `disabled` with `focusable`. |
 | `readOnly` | `readOnly`, or disabled and `focusable` | `true`. |
 | `tabIndex` | `focusable={false}` | `-1`. |
 | `aria-invalid` | `invalid` | `true`. Yours wins if you pass it. |

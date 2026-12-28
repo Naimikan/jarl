@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
 
 import { Button } from '@/components/button/components/Button';
 import { InputGroup } from '@/components/input/components/InputGroup';
@@ -131,6 +132,78 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     expect(getButton('Increase').disabled).toBe(true);
   });
 
+  it.each([
+    ['the part', (disabled: boolean) => <InputNumberIncrement disabled={disabled} />],
+    [
+      'a focusable part',
+      (disabled: boolean) => <InputNumberIncrement disabled={disabled} focusable />,
+    ],
+    [
+      'the Button in render',
+      (disabled: boolean) => <InputNumberIncrement render={<Button disabled={disabled} />} />,
+    ],
+    [
+      'a focusable Button in render',
+      (disabled: boolean) => (
+        <InputNumberIncrement render={<Button disabled={disabled} focusable />} />
+      ),
+    ],
+    ['the field', () => <InputNumberIncrement />],
+  ])('stop holding when %s is disabled', (name, getIncrement) => {
+    const getGroup = (disabled: boolean) => (
+      <InputGroup>
+        <InputNumber
+          aria-label="Quantity"
+          defaultValue={0}
+          disabled={disabled && name === 'the field'}
+        />
+        {getIncrement(disabled)}
+      </InputGroup>
+    );
+    const wait = (ticks: number) => {
+      for (let tick = 0; tick < ticks; tick++) {
+        act(() => {
+          vi.advanceTimersByTime(60);
+        });
+      }
+    };
+    const { rerender } = render(getGroup(false));
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    wait(3);
+    expect(getField().value).toBe('4');
+
+    rerender(getGroup(true));
+    wait(10);
+    expect(getField().value).toBe('4');
+
+    // The hold is over: it does not go on when the button is enabled again.
+    rerender(getGroup(false));
+    wait(10);
+    expect(getField().value).toBe('4');
+  });
+
+  it('stop holding when a disabled element replaces the one in render', () => {
+    const getGroup = (button: ReactElement<ButtonProps>) => (
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={0} />
+        <InputNumberIncrement render={button} />
+      </InputGroup>
+    );
+    const { rerender } = render(getGroup(<Button key="save" />));
+
+    fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'mouse' });
+    rerender(getGroup(<Button disabled key="saving" />));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(getField().value).toBe('1');
+  });
+
   it.each([false, true])(
     'keep the disabled of the element in render (focusable: %s)',
     (focusable) => {
@@ -151,6 +224,57 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
       expect(getField().value).toBe('1');
     },
   );
+
+  describe.each([
+    [
+      'the part',
+      (disabled: boolean) => <InputNumberIncrement aria-disabled={disabled || undefined} />,
+    ],
+    [
+      'the <button> in render',
+      (disabled: boolean) => (
+        <InputNumberIncrement
+          render={<button aria-disabled={disabled || undefined} type="button" />}
+        />
+      ),
+    ],
+    [
+      'the Button in render',
+      (disabled: boolean) => (
+        <InputNumberIncrement render={<Button aria-disabled={disabled || undefined} />} />
+      ),
+    ],
+  ])('with only aria-disabled on %s', (_name, getIncrement) => {
+    const getGroup = (disabled: boolean) => (
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        {getIncrement(disabled)}
+      </InputGroup>
+    );
+
+    it('do not step on a click without a press', () => {
+      render(getGroup(true));
+
+      fireEvent.click(getButton('Increase'));
+
+      expect(getField().value).toBe('1');
+    });
+
+    it('do not step when a finger is lifted after it is set, nor on the next click', () => {
+      const { rerender } = render(getGroup(false));
+
+      fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'touch' });
+      rerender(getGroup(true));
+      fireEvent.pointerUp(getButton('Increase'), { pointerType: 'touch' });
+      fireEvent.click(getButton('Increase'), { detail: 1 });
+      expect(getField().value).toBe('1');
+
+      // The press is over: a click with a detail and no press of its own does not step.
+      rerender(getGroup(false));
+      fireEvent.click(getButton('Increase'), { detail: 1 });
+      expect(getField().value).toBe('1');
+    });
+  });
 
   it('run the onClick of the element in render until the limit, with focusable', () => {
     const onClick = vi.fn();
@@ -197,6 +321,27 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     expect(getButton('Increase').disabled).toBe(false);
     expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
   });
+
+  it.each([
+    ['the part', <InputNumberIncrement aria-disabled={false} focusable key="part" />],
+    [
+      'the Button in render',
+      <InputNumberIncrement key="render" render={<Button aria-disabled={false} focusable />} />,
+    ],
+  ])(
+    'are announced as disabled at the limit, with aria-disabled={false} on %s',
+    (_name, button) => {
+      render(
+        <InputGroup>
+          <InputNumber aria-label="Quantity" defaultValue={10} max={10} />
+          {button}
+        </InputGroup>,
+      );
+
+      expect(getButton('Increase').disabled).toBe(false);
+      expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
+    },
+  );
 
   it('look disabled at the limit, with focusable and a Button in render', () => {
     render(

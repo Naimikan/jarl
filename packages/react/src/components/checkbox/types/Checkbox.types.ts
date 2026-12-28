@@ -105,7 +105,7 @@ export type CheckboxProps = CheckboxOwnProps &
   Omit<ComponentPropsWithRef<'input'>, keyof CheckboxBaseProps | keyof CheckboxOwnProps | 'type'>;
 
 /**
- * Options of `useCheckbox`. Any other prop you pass is returned untouched, so you can spread the whole
+ * Options of `useCheckbox`. Any other prop you pass is returned too, so you can spread the whole
  * result on your element.
  */
 export interface UseCheckboxProps<E extends HTMLElement = HTMLElement>
