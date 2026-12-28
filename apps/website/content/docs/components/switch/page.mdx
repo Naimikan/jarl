@@ -581,7 +581,7 @@ Renders a `<span>` with the `jarl-switch-control` class. It takes the props of a
 
 ### SwitchThumb
 
-Renders a `<span aria-hidden="true">` with the `jarl-switch-thumb` class. It takes the props of a `<span>`: `className` is appended after its class, and `ref` and the rest are forwarded.
+Renders a `<span aria-hidden="true">` with the `jarl-switch-thumb` class. It takes the props of a `<span>`: `className` is appended after its class, and `ref` and the rest are forwarded. Your `aria-hidden` wins if you pass it: with `false`, the content of the thumb becomes part of the name of a switch inside a `<label>`.
 
 ### useSwitch
 

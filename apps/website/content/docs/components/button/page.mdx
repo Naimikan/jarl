@@ -462,8 +462,8 @@ Returned props:
 
 | Prop | Present when | Description |
 | --- | --- | --- |
-| `role="button"` | `nativeButton` is `false` | Gives the element button semantics. |
-| `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when the element is disabled and not focusable. |
+| `role="button"` | `nativeButton` is `false` | Gives the element button semantics. Your `role` wins if you pass it. |
+| `tabIndex` | Non-native elements, or `focusable={false}` | `0` keeps the element in the tab order, `-1` removes it. Omitted when the element is disabled and not focusable, or when a disabled part has it in `render` and you pass no `focusable`. Yours wins if you pass it, but a native button that is disabled and not `focusable` cannot be reached with any `tabIndex`. |
 | `aria-disabled` | Disabled and focusable, or disabled on a non-native element, or when you pass it | `true` in the first two cases, even if you pass `false`. Yours alone does not block the button: use `disabled` with `focusable`. |
 | `disabled` | Native button | `true` when disabled and not `focusable`. |
 | `type` | `nativeButton` is `true` | `"button"` unless you pass another one. |

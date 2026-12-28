@@ -510,7 +510,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
 | Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number once the user leaves the field or presses Enter. Your own `aria-invalid` replaces the attribute in all these cases, but not `data-invalid`: use `invalid` to add an error. The error message is yours, linked with `aria-describedby`. |
 | Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. |
-| Virtual keyboard | `inputmode="decimal"` when the value can have decimals, `numeric` otherwise. |
+| Virtual keyboard | `inputmode="decimal"` when `step`, `min`, `max` or the `format` has decimals, `numeric` otherwise. In a percentage, the decimals are those of the number you edit (15 for 0.15). Your `inputMode` wins if you pass it. |
 
 ### Visual accessibility
 
@@ -554,7 +554,7 @@ Renders a text `<input>` with the `jarl-input` and `jarl-input-number` classes, 
 
 <ApiTable entry="input-number" type="InputNumberProps" />
 
-`className` is appended after `jarl-input jarl-input-number`, and `ref` and `id` go to the visible `<input>`. `name` goes to the hidden input, and `form` to both. Every other prop of a native `<input>` (`placeholder`, `required`, `aria-*`, `data-*`...) is forwarded to the visible `<input>`; `type`, `role`, `aria-valuenow`, `aria-valuemin` and `aria-valuemax` come from the component.
+`className` is appended after `jarl-input jarl-input-number`, and `ref` and `id` go to the visible `<input>`. `name` goes to the hidden input, and `form` to both. Every other prop of a native `<input>` (`placeholder`, `required`, `aria-*`, `data-*`...) is forwarded to the visible `<input>`; `type`, `role`, `aria-valuenow`, `aria-valuemin` and `aria-valuemax` come from the component. `autoComplete` is `off`, `spellCheck` is `false` and `inputMode` is `decimal` or `numeric` (see [Accessibility](#accessibility)): yours win if you pass them.
 
 ### InputNumberIncrement and InputNumberDecrement
 
