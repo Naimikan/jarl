@@ -18,6 +18,8 @@
 
   .jarl-switch {
     display: inline-block;
+    /* So the click target, larger than the switch, does not make a container scroll. */
+    contain: layout;
     margin: 0;
     appearance: none;
     cursor: pointer;
@@ -234,7 +236,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* Room for the click target, which would make a container that scrolls show its bar. */
+    /* Room for the click target, so those of two rows do not overlap. */
     min-block-size: var(--jarl-switch-min-target-size, max(1.5rem, 24px));
     /* Without it, a long word pushes the switch out of a narrow screen. */
     overflow-wrap: anywhere;
