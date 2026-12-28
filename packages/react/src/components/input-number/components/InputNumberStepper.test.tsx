@@ -222,6 +222,57 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     },
   );
 
+  describe.each([
+    [
+      'the part',
+      (disabled: boolean) => <InputNumberIncrement aria-disabled={disabled || undefined} />,
+    ],
+    [
+      'the <button> in render',
+      (disabled: boolean) => (
+        <InputNumberIncrement
+          render={<button aria-disabled={disabled || undefined} type="button" />}
+        />
+      ),
+    ],
+    [
+      'the Button in render',
+      (disabled: boolean) => (
+        <InputNumberIncrement render={<Button aria-disabled={disabled || undefined} />} />
+      ),
+    ],
+  ])('with only aria-disabled on %s', (_name, getIncrement) => {
+    const getGroup = (disabled: boolean) => (
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={1} />
+        {getIncrement(disabled)}
+      </InputGroup>
+    );
+
+    it('do not step on a click without a press', () => {
+      render(getGroup(true));
+
+      fireEvent.click(getButton('Increase'));
+
+      expect(getField().value).toBe('1');
+    });
+
+    it('do not step when a finger is lifted after it is set, nor on the next click', () => {
+      const { rerender } = render(getGroup(false));
+
+      fireEvent.pointerDown(getButton('Increase'), { button: 0, pointerType: 'touch' });
+      rerender(getGroup(true));
+      fireEvent.pointerUp(getButton('Increase'), { pointerType: 'touch' });
+      fireEvent.click(getButton('Increase'), { detail: 1 });
+      expect(getField().value).toBe('1');
+
+      // The press is over: a click with a detail and no press of its own does not step.
+      rerender(getGroup(false));
+      fireEvent.click(getButton('Increase'), { detail: 1 });
+      expect(getField().value).toBe('1');
+    });
+  });
+
   it('run the onClick of the element in render until the limit, with focusable', () => {
     const onClick = vi.fn();
     render(
