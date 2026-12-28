@@ -10,18 +10,22 @@
     padding: 0;
     margin: 0;
     font: inherit;
-    color: var(--jarl-input-number-stepper-color);
     appearance: none;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    background-color: transparent;
     border: none;
 
     /* `display` above wins over the browser's `[hidden]`. */
     &[hidden]:not([hidden="until-found"]) {
       display: none;
     }
+  }
+
+  /* A `Button` in `render` keeps its own colors, so its variants show. */
+  :is(.jarl-input-number-increment, .jarl-input-number-decrement):where(:not(.jarl-button)) {
+    color: var(--jarl-input-number-stepper-color);
+    background-color: transparent;
 
     &:focus-visible {
       outline: var(--jarl-input-focus-outline-width, 2px)
@@ -42,6 +46,20 @@
 
     &:not(:disabled, [data-disabled]):active {
       background-color: var(--jarl-input-number-stepper-active-bg);
+    }
+  }
+
+  /* Over the shape of a `Button`, in any load order. */
+  .jarl-button:is(.jarl-input-number-increment, .jarl-input-number-decrement) {
+    /* The group clips a ring outside the button. */
+    --jarl-button-focus-outline-offset: -2px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+
+    /* The ring is over the fill, which may have its color. */
+    &:not([data-disabled]) {
+      --jarl-button-focus-outline-color: var(--jarl-button-color);
     }
   }
 
@@ -81,7 +99,6 @@
       padding: 0;
 
       > :is(.jarl-input-number-increment, .jarl-input-number-decrement) {
-        /* The group clips a ring outside the button. */
         --jarl-button-focus-outline-offset: -2px;
       }
     }

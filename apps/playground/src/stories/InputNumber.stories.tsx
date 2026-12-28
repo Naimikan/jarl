@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Button } from '@jarl-ui/react/button';
 import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import {
   InputNumber,
@@ -48,6 +49,30 @@ export const WithStepper: Story = {
         <InputNumberIncrement />
       </InputGroupAddon>
     </InputGroup>
+  ),
+};
+
+/** The shape of the stepper buttons, with the colors of each `Button`. The increase buttons are at their limit. */
+export const StepperWithButton: Story = {
+  args: { defaultValue: 10, min: 0, max: 10 },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: '1rem' }}>
+      {[
+        <Button key="default" />,
+        <Button data-variant="ghost" key="ghost" />,
+        <Button data-color="blue" data-variant="outline" key="outline" />,
+        <Button data-color="blue" key="solid" />,
+        <Button data-variant="solid" key="neutral" />,
+      ].map((button) => (
+        <InputGroup key={button.key}>
+          <InputNumber {...args} aria-label={`Quantity, ${button.key}`} name={undefined} />
+          <InputGroupAddon>
+            <InputNumberDecrement render={button} />
+            <InputNumberIncrement render={button} />
+          </InputGroupAddon>
+        </InputGroup>
+      ))}
+    </div>
   ),
 };
 

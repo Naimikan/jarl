@@ -1,8 +1,9 @@
 import { render } from '@testing-library/react';
+import { type CSSProperties, cloneElement, type ReactElement } from 'react';
 import { describe, expect, inject, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { Button } from '@/components/button';
+import { Button, type ButtonProps } from '@/components/button';
 import { InputGroup, InputGroupAddon } from '@/components/input';
 
 import { InputNumber } from './InputNumber';
@@ -21,7 +22,7 @@ const ORDERS = [
   ['button', 'input', 'input-number', 'input'],
 ];
 
-describe('InputNumber with the theme, wherever input.css loads', () => {
+describe('InputNumber with the theme, in any load order', () => {
   it.each(ORDERS.map((order) => [order.join(', '), order] as const))(
     'keeps its digits the same width (%s)',
     (_, order) => {
@@ -72,34 +73,101 @@ describe('InputNumber with the theme, wherever input.css loads', () => {
     },
   );
 
-  // The group clips what goes past its frame, so the ring has to be inside the button.
-  it.each(
+  describe.each(
     [
       ...ORDERS,
       ['input-number', 'input', 'button'],
       ['button', 'input', 'input-number', 'button'],
     ].map((order) => [order.join(', '), order] as const),
-  )('draws the focus ring of a rendered stepper button inside it (%s)', async (_, order) => {
-    render(
-      <>
-        <ThemeStyles order={order} />
-        <InputGroup>
-          <InputNumber aria-label="Quantity" />
-          <InputGroupAddon>
-            <InputNumberIncrement render={<Button />} tabIndex={0} />
-          </InputGroupAddon>
-        </InputGroup>
-      </>,
-    );
+  )('a stepper button rendered as a Button (%s)', (_, order) => {
+    const renderStepper = (button: ReactElement<ButtonProps>) => {
+      render(
+        <>
+          <style>
+            {':root { --jarl-color-inverse: rgb(1, 1, 1); --jarl-color-on-inverse: rgb(2, 2, 2);'}
+            {'--jarl-color-focus: rgb(3, 3, 3); --jarl-color-surface-disabled: rgb(4, 4, 4);'}
+            {'--jarl-color-text: rgb(5, 5, 5);'}
+            {'--jarl-palette-white: rgb(6, 6, 6); --jarl-palette-black: rgb(7, 7, 7); }'}
+          </style>
+          <ThemeStyles order={order} />
+          <InputGroup>
+            <InputNumber aria-label="Quantity" defaultValue={1} max={1} />
+            <InputGroupAddon>
+              <InputNumberDecrement render={button} tabIndex={0} />
+              <InputNumberIncrement
+                render={cloneElement(button, { focusable: true })}
+                tabIndex={0}
+              />
+            </InputGroupAddon>
+          </InputGroup>
+        </>,
+      );
 
-    const button = page.getByRole('button', { name: 'Increase' }).element() as HTMLElement;
+      const get = (name: string) =>
+        page.getByRole('button', { name }).element() as HTMLButtonElement;
 
-    // The keyboard first, so the browser shows the ring. Safari leaves buttons out of the Tab order.
-    await userEvent.keyboard('{Tab}');
-    button.focus();
+      return { decrease: get('Decrease'), increase: get('Increase') };
+    };
 
-    expect(button.matches(':focus-visible')).toBe(true);
-    expect(getComputedStyle(button).outlineOffset).toBe('-2px');
+    it('has the shape of a stepper button', () => {
+      const { decrease } = renderStepper(<Button />);
+      const { borderRadius, borderWidth, padding } = getComputedStyle(decrease);
+
+      expect([borderRadius, borderWidth, padding]).toEqual(['0px', '0px', '0px']);
+    });
+
+    it('has the colors of its variant', () => {
+      const { decrease, increase } = renderStepper(<Button data-variant="solid" />);
+
+      expect(getComputedStyle(decrease).backgroundColor).toBe('rgb(1, 1, 1)');
+      expect(getComputedStyle(decrease).color).toBe('rgb(2, 2, 2)');
+      // At its limit.
+      expect(getComputedStyle(increase).backgroundColor).toBe('rgb(4, 4, 4)');
+    });
+
+    // The group clips what goes past its frame, and the color of the ring may be the one of the fill.
+    it.each([
+      ['solid', <Button data-variant="solid" key="solid" />],
+      // Solid too: that is what a color gives without a variant.
+      ['a color', <Button data-color="blue" key="blue" />],
+      ['no variant', <Button key="default" />],
+    ])('draws its focus ring inside, in the color of its icon: %s', async (_name, button) => {
+      const { decrease, increase } = renderStepper(button);
+
+      // The keyboard first, so the browser shows the ring. Safari leaves buttons out of the Tab order.
+      await userEvent.keyboard('{Tab}');
+      decrease.focus();
+      expect(decrease.matches(':focus-visible')).toBe(true);
+      expect(getComputedStyle(decrease).outlineOffset).toBe('-2px');
+      expect(getComputedStyle(decrease).outlineColor).toBe(getComputedStyle(decrease).color);
+      expect(getComputedStyle(decrease).outlineColor).not.toBe('rgb(3, 3, 3)');
+
+      // At its limit, on the gray fill of a disabled button.
+      increase.focus();
+      expect(getComputedStyle(increase).outlineOffset).toBe('-2px');
+      expect(getComputedStyle(increase).outlineColor).toBe('rgb(3, 3, 3)');
+    });
+
+    it('takes your variables of the focus ring', async () => {
+      const style = {
+        '--jarl-button-focus-outline-color': 'rgb(9, 9, 9)',
+        '--jarl-button-focus-outline-offset': '1px',
+      } as CSSProperties;
+      const { decrease } = renderStepper(<Button data-variant="solid" style={style} />);
+
+      await userEvent.keyboard('{Tab}');
+      decrease.focus();
+      expect(getComputedStyle(decrease).outlineColor).toBe('rgb(9, 9, 9)');
+      expect(getComputedStyle(decrease).outlineOffset).toBe('1px');
+    });
+
+    it('takes your own CSS', () => {
+      render(<style>{'.inset { border: 3px solid; border-radius: 5px; padding: 1px; }'}</style>);
+      const { decrease } = renderStepper(<Button className="inset" />);
+      const { borderRadius, borderWidth, padding } = getComputedStyle(decrease);
+
+      expect([borderRadius, borderWidth, padding]).toEqual(['5px', '3px', '1px']);
+    });
   });
 
   it('lets the CSS of the app, outside the layer, win', () => {
