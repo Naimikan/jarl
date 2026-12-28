@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import { Checkbox } from '@/components/checkbox';
 import { Input } from '@/components/input';
+import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 
 /*
@@ -20,11 +21,13 @@ interface SubjectProps {
 const Form = ({ changeOn, initial }: SubjectProps) => {
   const [terms, setTerms] = useState(initial);
   const [news, setNews] = useState(initial);
+  const [plan, setPlan] = useState(initial ? 'pro' : 'free');
   const [name, setName] = useState(initial ? 'Ada' : '');
 
   const change = () => {
     setTerms(!initial);
     setNews(!initial);
+    setPlan(initial ? 'free' : 'pro');
     setName(initial ? '' : 'Ada');
   };
 
@@ -44,6 +47,10 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
       <Switch checked={news} name="news" onCheckedChange={setNews}>
         News
       </Switch>
+      <RadioGroup aria-label="Plan" name="plan" onValueChange={setPlan} value={plan}>
+        <Radio value="free">Free</Radio>
+        <Radio value="pro">Pro</Radio>
+      </RadioGroup>
       <Input
         aria-label="Name"
         name="name"
@@ -58,6 +65,7 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
 
 const terms = () => page.getByRole('checkbox', { name: 'Terms' });
 const news = () => page.getByRole('switch', { name: 'News' });
+const pro = () => page.getByRole('radio', { name: 'Pro' });
 const nameInput = () => page.getByRole('textbox', { name: 'Name' });
 const resetForm = () => act(async () => document.querySelector('form')?.reset());
 
@@ -69,7 +77,7 @@ const sendForm = async () => {
 const expectValues = async (on: boolean) => {
   await expect.element(nameInput()).toHaveValue(on ? 'Ada' : '');
 
-  for (const field of [terms(), news()]) {
+  for (const field of [terms(), news(), pro()]) {
     await (on ? expect.element(field).toBeChecked() : expect.element(field).not.toBeChecked());
   }
 };
@@ -77,6 +85,7 @@ const expectValues = async (on: boolean) => {
 const changeAll = async (on: boolean) => {
   await terms().click();
   await news().click();
+  await page.getByRole('radio', { name: on ? 'Pro' : 'Free' }).click();
   await (on ? userEvent.fill(nameInput(), 'Ada') : userEvent.clear(nameInput()));
 };
 
@@ -101,7 +110,7 @@ describe.each([{ initial: false }, { initial: true }])(
       await changeAll(!initial);
       await sendForm();
       expect(page.getByRole('status').element().textContent).toBe(
-        initial ? 'name' : 'terms news name',
+        initial ? 'plan name' : 'terms news plan name',
       );
       await expectValues(!initial);
     });

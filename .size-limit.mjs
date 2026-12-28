@@ -22,6 +22,7 @@ export default [
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.3 kB'),
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.9 kB'),
+  react('@jarl-ui/react/radio', 'components/radio/index.js', '2.1 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.45 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.8 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
@@ -29,11 +30,11 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '810 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '15.4 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '15.9 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '8.8 kB',
+    limit: '9.6 kB',
     rolldown: false,
   },
   {
@@ -51,7 +52,7 @@ export default [
   {
     name: '@jarl-ui/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
-    limit: '1.7 kB',
+    limit: '1.8 kB',
     rolldown: false,
   },
   {
@@ -63,7 +64,7 @@ export default [
   {
     name: '@jarl-ui/theme/field.css',
     path: 'packages/theme/dist/field.css',
-    limit: '1.2 kB',
+    limit: '1.3 kB',
     rolldown: false,
   },
   {
@@ -79,9 +80,15 @@ export default [
     rolldown: false,
   },
   {
+    name: '@jarl-ui/theme/radio.css',
+    path: 'packages/theme/dist/radio.css',
+    limit: '1.75 kB',
+    rolldown: false,
+  },
+  {
     name: '@jarl-ui/theme/switch.css',
     path: 'packages/theme/dist/switch.css',
-    limit: '1.9 kB',
+    limit: '2 kB',
     rolldown: false,
   },
   {

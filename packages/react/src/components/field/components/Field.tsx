@@ -9,7 +9,7 @@ import type { FieldProps } from '../types/Field.types';
 
 /**
  * A control with its label, its help and its error, linked with no ids to write: a `<div>` with the
- * `jarl-field` class. `Input`, `InputNumber`, `Checkbox` and `Switch` connect by themselves, and any other
+ * `jarl-field` class. `Input`, `InputNumber`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves, and any other
  * control with `useField`. What is about the control, such as `invalid` or `required`, goes on it.
  *
  * @example

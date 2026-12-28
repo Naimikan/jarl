@@ -11,7 +11,13 @@
     }
 
     /* As wide as their text: a press beside a label would act on its control. */
-    > :is(.jarl-field-label, .jarl-checkbox-label, .jarl-switch-label, .jarl-switch-control) {
+    > :is(
+        .jarl-field-label,
+        .jarl-checkbox-label,
+        .jarl-radio-label,
+        .jarl-switch-label,
+        .jarl-switch-control
+      ) {
       align-self: flex-start;
     }
   }
@@ -22,14 +28,26 @@
   }
 
   /*
-   * The state of the control, and not of what else is in the Field: another button, or a dialog, which is
-   * inside it in the page. A Field in a dialog has a `popover` around its own control and label too.
+   * The state of the control, and not of what else is in the Field: another button, a dialog, which is
+   * inside it in the page, or a field in an option of a radio group. Those have a `popover` or another
+   * control around their own control and label. What is required is the group, and not each of its radios.
    */
+  .jarl-field:has(
+      [data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]):not(
+        :where([popover] *, [data-field-control] *)
+      )
+    )
+    .jarl-field-label:not(:where([popover] *, [data-field-control] *))::after,
   [popover]
-    .jarl-field:has([data-field-control]:is(:required, [aria-required="true"]))
-    .jarl-field-label::after,
-  .jarl-field:has([data-field-control]:is(:required, [aria-required="true"]):not([popover] *))
-    .jarl-field-label:not([popover] *)::after {
+    .jarl-field:has(
+      [data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]):not(
+        :where([data-field-control] *)
+      )
+    )
+    .jarl-field-label:not(:where([data-field-control] *))::after,
+  [data-field-control]
+    .jarl-field:has([data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]))
+    .jarl-field-label::after {
     margin-inline-start: 0.2em;
     content: "*";
     /* With no alternative text, which Firefox has since 128: the control already says that it is required. */
@@ -37,13 +55,22 @@
     content: "*" / "";
   }
 
-  [popover]
-    .jarl-field:has([data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]))
-    .jarl-field-label,
   .jarl-field:has(
-      [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not([popover] *)
+      [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not(
+        :where([popover] *, [data-field-control] *)
+      )
     )
-    .jarl-field-label:not([popover] *) {
+    .jarl-field-label:not(:where([popover] *, [data-field-control] *)),
+  [popover]
+    .jarl-field:has(
+      [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not(
+        :where([data-field-control] *)
+      )
+    )
+    .jarl-field-label:not(:where([data-field-control] *)),
+  [data-field-control]
+    .jarl-field:has([data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]))
+    .jarl-field-label {
     color: var(--jarl-field-label-disabled-color);
   }
 

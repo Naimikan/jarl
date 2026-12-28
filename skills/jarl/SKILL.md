@@ -1,6 +1,6 @@
 ---
 name: jarl
-description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, switch, text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, radio group, switch, text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
 ---
 
 # Jarl
@@ -30,6 +30,7 @@ have it: say so, and use a native element or your own CSS.
 | `@jarl-ui/react/field`        | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `useField`                                        |
 | `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
+| `@jarl-ui/react/radio`        | `RadioGroup`, `Radio`, `useRadio`                                                                          |
 | `@jarl-ui/react/switch`       | `Switch`, `SwitchControl`, `SwitchThumb`, `useSwitch`                                                      |
 | `@jarl-ui/react/dialog`       | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, `useDialog` |
 | `@jarl-ui/react/tooltip`      | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `useTooltip`                                                |
@@ -58,10 +59,13 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   Pass its text as children, which puts it in a `<label>`, or write the `<label>` yourself, as in the settings
   example below: with only `aria-labelledby`, pressing the text does nothing. To put an icon in it, render it
   without children in a `SwitchControl`, with a `SwitchThumb` after it, and put the `<label>` around the control.
-- **`Input`, `Checkbox` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
+- **`RadioGroup` holds the value, not each `Radio`.** `name`, `value` or `defaultValue`, `onValueChange`, `required`,
+  `invalid` and `disabled` go on the group, and `null` is no choice. It is one control inside a `Field`: the question
+  goes in `FieldLabel`. Without a `Field`, name it with `aria-label` or a `<legend>`.
+- **`Input`, `Checkbox`, `Radio` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
 - **`Field` links a label, a help text and an error with one control, and keeps no value.** `Input`, `InputNumber`,
-  `Checkbox` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
+  `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
   `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
   a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
@@ -177,6 +181,24 @@ export const EmailField = ({ error }: { error?: string }) => (
     <FieldLabel>Email</FieldLabel>
     <Input autoComplete="email" invalid={Boolean(error)} name="email" type="email" />
     <FieldDescription>We send the invoices here.</FieldDescription>
+    <FieldError>{error}</FieldError>
+  </Field>
+);
+```
+
+One choice from a list. The question is the `FieldLabel`, and the props of the choice go on the group:
+
+```tsx
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+export const SeatField = ({ error }: { error?: string }) => (
+  <Field>
+    <FieldLabel>Seat</FieldLabel>
+    <RadioGroup invalid={Boolean(error)} name="seat" required>
+      <Radio value="window">Window</Radio>
+      <Radio value="aisle">Aisle</Radio>
+    </RadioGroup>
     <FieldError>{error}</FieldError>
   </Field>
 );

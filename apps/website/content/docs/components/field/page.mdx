@@ -62,7 +62,7 @@ Or only the tokens and the Field styles, with the ones of the control inside (se
 - `FieldLabel` renders the `<label>` of the control.
 - `FieldDescription` renders a `<p>` with help. Screen readers read it with the control.
 - `FieldError` renders a `<div>` for the error. Keep it in the page, empty while there is no error: see [Errors](#errors).
-- `Input`, `InputNumber`, `Checkbox` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
+- `Input`, `InputNumber`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
 
 ## Examples
 
@@ -349,7 +349,7 @@ A `Checkbox` or a `Switch` with children already has its label, so leave out `Fi
 
 ### Several controls for one question
 
-A `Field` holds one control. For a group, use a `<fieldset>` with a `<legend>`, and link the error to it yourself. Its class gives it the look of a `FieldError`. If each control of the group needs a label or an error, put it in its own `Field`.
+A `Field` holds one control. A [RadioGroup](/docs/components/radio) counts as one, so for a choice of one option write the question in `FieldLabel`. For a group of other controls, such as checkboxes, use a `<fieldset>` with a `<legend>`, and link the error to it yourself. Its class gives it the look of a `FieldError`. If each control of the group needs a label or an error, put it in its own `Field`.
 
 <Example preview={<GroupExample />}>
 
@@ -504,6 +504,7 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, with a descr
 - What you open with [`useFloating`](/docs/utilities/floating), [`useAnchored`](/docs/utilities/anchored) or the hooks `useDialog` and `useTooltip`, without their components, connects to the `Field` around it, if it has a control. Render it outside the `Field`.
 - With `useField` on an element that is not a native control, such as a `<div role="slider">`, a press on the label does not move the focus: browsers only do that for native ones.
 - In a `Dialog` that is inside a `Field` that is inside another `Dialog`, the theme mixes the labels of both dialogs: one shows the asterisk or the gray of a control of the other.
+- With a `RadioGroup` inside an option of another one, or in a dialog opened from an option, the theme may show on the label of the outer option the asterisk or the gray of a control that is further inside.
 - Some screen readers may read a new error twice: once as it appears, and once as the description of the control that has the focus.
 
 ## API reference

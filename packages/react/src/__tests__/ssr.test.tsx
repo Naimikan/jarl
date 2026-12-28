@@ -21,6 +21,7 @@ import {
   InputNumberIncrement,
   useInputNumber,
 } from '@/components/input-number';
+import { Radio, RadioGroup, useRadio } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@/components/tooltip';
 import { useAnchored, useFloating } from '@/utilities/floating';
@@ -30,6 +31,8 @@ const NonNativeButton = () => <div {...useButton({ nativeButton: false })}>Save<
 const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Accept</div>;
 
 const NonNativeSwitch = () => <div {...useSwitch({ nativeInput: false })}>Wi-Fi</div>;
+
+const OwnRadio = () => <input aria-label="1 star" {...useRadio({ value: '1' })} />;
 
 const TextArea = () => <textarea aria-label="Comment" {...useInput<HTMLTextAreaElement>({})} />;
 
@@ -98,6 +101,14 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
     'jarl-checkbox',
   ],
   ['useCheckbox on a non-native element', <NonNativeCheckbox key="c" />, 'role="checkbox"'],
+  [
+    'RadioGroup with its value',
+    <RadioGroup aria-label="Plan" defaultValue="free" key="r" name="plan">
+      <Radio value="free">Free</Radio>
+    </RadioGroup>,
+    'checked=""',
+  ],
+  ['useRadio', <OwnRadio key="r" />, 'type="radio"'],
   [
     'Switch',
     <Switch defaultChecked key="s">

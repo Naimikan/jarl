@@ -2,7 +2,7 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
- * Dialog, Field, Input, InputNumber, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
+ * Dialog, Field, Input, InputNumber, Radio, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`) and the background of what
  * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.
@@ -21,6 +21,7 @@ const dialogCss = readStyles('dialog');
 const fieldCss = readStyles('field');
 const inputCss = readStyles('input');
 const inputNumberCss = readStyles('input-number');
+const radioCss = readStyles('radio');
 const switchCss = readStyles('switch');
 const tooltipCss = readStyles('tooltip');
 
@@ -345,69 +346,35 @@ for (const name of colorNames) {
   }
 }
 
-// Checkbox: every part of the box is non-text (1.4.11).
-const checkbox = readBlock(':root {', checkboxCss, '--jarl-checkbox-');
-
-for (const scheme of ['light', 'dark'] as const) {
+// Checkbox and Radio: every part of the box is non-text (1.4.11).
+for (const { name, colors, scheme } of (['light', 'dark'] as const).flatMap((each) => [
+  { name: 'checkbox', colors: readBlock(':root {', checkboxCss, '--jarl-checkbox-'), scheme: each },
+  { name: 'radio', colors: readBlock(':root {', radioCss, '--jarl-radio-'), scheme: each },
+])) {
   const t = (token: string) => {
-    const value = checkbox[token]?.[scheme];
+    const value = colors[`--jarl-${name}-${token}`]?.[scheme];
 
     if (!value) {
-      throw new Error(`Missing ${token} in the checkbox styles`);
+      throw new Error(`Missing ${token} in the ${name} styles`);
     }
 
     return value;
   };
-  const at = `checkbox (${scheme})`;
+  const at = `${name} (${scheme})`;
 
-  expectContrast(
-    `${at} border on box`,
-    t('--jarl-checkbox-border-color'),
-    t('--jarl-checkbox-bg'),
-    BORDER,
-  );
-  expectOnBackdrops(`${at} border`, t('--jarl-checkbox-border-color'), scheme, BORDER);
-  expectOnBackdrops(`${at} hover border`, t('--jarl-checkbox-hover-border-color'), scheme, BORDER);
-  expectOnBackdrops(`${at} checked fill`, t('--jarl-checkbox-checked-bg'), scheme, BORDER);
-  expectContrast(
-    `${at} mark on checked fill`,
-    t('--jarl-checkbox-indicator-color'),
-    t('--jarl-checkbox-checked-bg'),
-    BORDER,
-  );
-  expectOnBackdrops(`${at} invalid border`, t('--jarl-checkbox-invalid-color'), scheme, BORDER);
-  expectContrast(
-    `${at} mark on invalid fill`,
-    t('--jarl-checkbox-indicator-color'),
-    t('--jarl-checkbox-invalid-color'),
-    BORDER,
-  );
-  expectOnBackdrops(`${at} focus ring`, t('--jarl-checkbox-focus-outline-color'), scheme, BORDER);
-  expectOnBackdrops(`${at} disabled border`, t('--jarl-checkbox-disabled-color'), scheme, BORDER);
-  expectContrast(
-    `${at} disabled border on box`,
-    t('--jarl-checkbox-disabled-color'),
-    t('--jarl-checkbox-disabled-bg'),
-    BORDER,
-  );
-  expectContrast(
-    `${at} mark on disabled fill`,
-    t('--jarl-checkbox-indicator-color'),
-    t('--jarl-checkbox-disabled-color'),
-    BORDER,
-  );
-  expectOnBackdrops(
-    `${at} disabled label text`,
-    t('--jarl-checkbox-label-disabled-color'),
-    scheme,
-    TEXT,
-  );
-  expectOnBackdrops(
-    `${at} invalid label text`,
-    t('--jarl-checkbox-label-invalid-color'),
-    scheme,
-    TEXT,
-  );
+  expectContrast(`${at} border on box`, t('border-color'), t('bg'), BORDER);
+  expectOnBackdrops(`${at} border`, t('border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} hover border`, t('hover-border-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} checked fill`, t('checked-bg'), scheme, BORDER);
+  expectContrast(`${at} mark on checked fill`, t('indicator-color'), t('checked-bg'), BORDER);
+  expectOnBackdrops(`${at} invalid border`, t('invalid-color'), scheme, BORDER);
+  expectContrast(`${at} mark on invalid fill`, t('indicator-color'), t('invalid-color'), BORDER);
+  expectOnBackdrops(`${at} focus ring`, t('focus-outline-color'), scheme, BORDER);
+  expectOnBackdrops(`${at} disabled border`, t('disabled-color'), scheme, BORDER);
+  expectContrast(`${at} disabled border on box`, t('disabled-color'), t('disabled-bg'), BORDER);
+  expectContrast(`${at} mark on disabled fill`, t('indicator-color'), t('disabled-color'), BORDER);
+  expectOnBackdrops(`${at} disabled label text`, t('label-disabled-color'), scheme, TEXT);
+  expectOnBackdrops(`${at} invalid label text`, t('label-invalid-color'), scheme, TEXT);
 }
 
 // Switch: the track, the thumb on it and what the thumb holds, which can be a letter.

@@ -1,0 +1,261 @@
+@layer jarl {
+  .jarl-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jarl-radio-group-gap, 0.5rem);
+    align-items: flex-start;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+
+    /* As the label of a Field. A legend is out of the flex layout, so the gap does not reach it. */
+    > legend {
+      max-inline-size: 100%;
+      padding: 0;
+      margin-block-end: var(--jarl-radio-group-gap, 0.5rem);
+      font-weight: var(--jarl-field-label-weight, 600);
+      overflow-wrap: anywhere;
+    }
+
+    /* Not stretched, a Field would be as wide as its content, also when there is no room. */
+    > .jarl-field {
+      max-inline-size: 100%;
+    }
+
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+  }
+
+  .jarl-radio {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-content: center;
+    inline-size: var(--jarl-radio-size, 1rem);
+    block-size: var(--jarl-radio-size, 1rem);
+    margin: 0;
+    vertical-align: -0.125em;
+    appearance: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    /* Without backgrounds, as browsers print by default, checked and unchecked look the same on paper. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    background-color: var(--jarl-radio-bg);
+    border-color: var(--jarl-radio-border-color);
+    border-style: var(--jarl-radio-border-style, solid);
+    border-width: var(--jarl-radio-border-width, 1px);
+    border-radius: 50%;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+
+    &::before {
+      inline-size: calc(var(--jarl-radio-size, 1rem) * 0.4375);
+      block-size: calc(var(--jarl-radio-size, 1rem) * 0.4375);
+      content: "";
+      background-color: var(--jarl-radio-indicator-color);
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.6);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+
+    /* A 24px click target (WCAG 2.5.8) without changing the box size. */
+    &::after {
+      position: absolute;
+      inset: min(
+        0px,
+        calc(
+          (
+            var(--jarl-radio-size, 1rem) -
+            2 *
+            var(--jarl-radio-border-width, 1px) -
+            var(--jarl-radio-min-target-size, max(1.5rem, 24px))
+          ) /
+          2
+        )
+      );
+      content: "";
+    }
+
+    &:checked {
+      background-color: var(--jarl-radio-checked-bg);
+      border-color: var(--jarl-radio-checked-bg);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    &[data-invalid] {
+      border-color: var(--jarl-radio-invalid-color);
+
+      &:checked {
+        background-color: var(--jarl-radio-invalid-color);
+        border-color: var(--jarl-radio-invalid-color);
+      }
+    }
+
+    /* The attribute is for Safari, which does not match `:focus-visible` after an arrow key. */
+    &:is(:focus-visible, :where([data-focus-visible]:focus)) {
+      outline: var(--jarl-radio-focus-outline-width, 2px)
+        var(--jarl-radio-focus-outline-style, solid) var(--jarl-radio-focus-outline-color);
+      outline-offset: var(--jarl-radio-focus-outline-offset, 2px);
+    }
+
+    /* Last, so a disabled radio looks disabled even when it is also invalid. */
+    &:disabled,
+    &[data-disabled] {
+      cursor: not-allowed;
+      background-color: var(--jarl-radio-disabled-bg);
+      border-color: var(--jarl-radio-disabled-color);
+
+      &:checked {
+        background-color: var(--jarl-radio-disabled-color);
+        border-color: var(--jarl-radio-disabled-color);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &::before {
+        transition: none;
+      }
+    }
+  }
+
+  /* Not in forced colors: there only the mark tells the states apart, and this one looks the same. */
+  @media (hover: hover) and (forced-colors: none) {
+    :is(.jarl-radio:hover, .jarl-radio-label:hover > .jarl-radio):not(:disabled, [data-disabled]) {
+      &:not([data-invalid]) {
+        border-color: var(--jarl-radio-hover-border-color);
+      }
+
+      &:not(:checked)::before {
+        background-color: var(--jarl-radio-hover-indicator-color);
+        opacity: var(--jarl-radio-hover-indicator-opacity, 0.5);
+        transform: scale(1);
+      }
+    }
+  }
+
+  .jarl-radio-label {
+    display: inline-flex;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+    gap: var(--jarl-radio-label-gap, 0.5rem);
+    align-items: flex-start;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    /* So a word longer than the room wraps. `anywhere` would also squeeze the text in a table. */
+    > span:last-child {
+      min-inline-size: 0;
+    }
+
+    /* biome-ignore lint/style/noDescendingSpecificity: the disabled rules above set only colors. */
+    > .jarl-radio {
+      margin-block-start: calc((1lh - var(--jarl-radio-size, 1rem)) / 2);
+      font: inherit;
+      line-height: inherit;
+    }
+
+    /* `hidden` goes to the input: the text alone would toggle a radio nobody sees. */
+    &:has(> .jarl-radio[hidden]:where(:not([hidden="until-found"]))) {
+      display: none;
+    }
+
+    &:has(> .jarl-radio[data-invalid]) {
+      color: var(--jarl-radio-label-invalid-color);
+    }
+
+    &:has(> .jarl-radio:is(:focus-visible, :where([data-focus-visible]:focus))) {
+      outline: var(--jarl-radio-focus-outline-width, 2px)
+        var(--jarl-radio-focus-outline-style, solid) var(--jarl-radio-focus-outline-color);
+      outline-offset: var(--jarl-radio-label-focus-outline-offset, 4px);
+
+      > .jarl-radio {
+        outline: none;
+      }
+    }
+
+    &:has(> .jarl-radio:is(:disabled, [data-disabled])) {
+      color: var(--jarl-radio-label-disabled-color);
+      cursor: not-allowed;
+    }
+  }
+
+  /* Always defined, so the rules above need no fallback for these variables. */
+  :root {
+    --jarl-radio-bg: var(--jarl-color-surface);
+    --jarl-radio-border-color: var(--jarl-color-border-control);
+    --jarl-radio-hover-border-color: var(--jarl-color-text);
+    --jarl-radio-checked-bg: var(--jarl-color-inverse);
+    --jarl-radio-indicator-color: var(--jarl-color-on-inverse);
+    --jarl-radio-hover-indicator-color: var(--jarl-color-text);
+    --jarl-radio-invalid-color: var(--jarl-color-danger);
+    --jarl-radio-label-invalid-color: var(--jarl-color-danger);
+    --jarl-radio-disabled-bg: var(--jarl-color-surface-disabled);
+    --jarl-radio-disabled-color: var(--jarl-color-border-disabled);
+    --jarl-radio-label-disabled-color: var(--jarl-color-text-disabled);
+    --jarl-radio-focus-outline-color: var(--jarl-color-focus);
+  }
+
+  @media (forced-colors: active) {
+    .jarl-radio {
+      border-color: ButtonText;
+
+      &::before {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      &:checked {
+        background-color: Canvas;
+        border-color: ButtonText;
+      }
+
+      &:disabled,
+      &[data-disabled] {
+        &,
+        &:checked {
+          background-color: Canvas;
+          border-color: GrayText;
+        }
+
+        &::before {
+          background-color: GrayText;
+        }
+      }
+
+      /* biome-ignore lint/style/noDescendingSpecificity: the disabled rules above set no outline. */
+      &:is(:focus-visible, :where([data-focus-visible]:focus)) {
+        outline-color: Highlight;
+      }
+    }
+
+    .jarl-radio-label:has(> .jarl-radio:is(:disabled, [data-disabled])) {
+      color: GrayText;
+    }
+
+    .jarl-radio-label:has(> .jarl-radio:is(:focus-visible, :where([data-focus-visible]:focus))) {
+      outline-color: Highlight;
+    }
+  }
+}

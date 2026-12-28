@@ -37,7 +37,7 @@ export const useFieldParts = (): FieldContextValue => {
     if (process.env.NODE_ENV !== 'production' && repeated) {
       console.warn(
         repeated === 'control'
-          ? 'Jarl: a Field has two controls, and its label can only name one. Put each one in its own Field.'
+          ? 'Jarl: a Field has two controls, and its label can only name one. Put each one in its own Field, or its radios in a RadioGroup.'
           : `Jarl: a Field has two parts of the same kind (${repeated}). Put all the content in one.`,
       );
     }

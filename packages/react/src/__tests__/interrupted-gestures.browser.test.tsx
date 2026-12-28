@@ -10,6 +10,7 @@ import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/dialog';
 import { InputGroup } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+import { Radio } from '@/components/radio';
 import { Switch, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 
@@ -83,6 +84,15 @@ const PRESSABLES: Record<string, (props: Pressable) => ReactNode> = {
   ),
   Checkbox: ({ onPress, ...state }) => (
     <Checkbox aria-label="Accept" data-testid="target" {...state} onCheckedChange={onPress} />
+  ),
+  Radio: ({ onPress, ...state }) => (
+    <Radio
+      aria-label="Free"
+      data-testid="target"
+      value="free"
+      {...state}
+      onCheckedChange={onPress}
+    />
   ),
   Switch: ({ onPress, ...state }) => (
     <Switch aria-label="Wi-Fi" data-testid="target" {...state} onCheckedChange={onPress} />

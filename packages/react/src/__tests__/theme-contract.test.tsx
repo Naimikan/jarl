@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, inject, it } from 'vitest';
+import { describe, expect, inject, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
 import { Button, useButton } from '@/components/button';
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent } from '@/components/tooltip';
 import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
@@ -264,6 +265,75 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('checkbox', checkboxContract())).toEqual([]);
+    });
+  });
+
+  describe('Radio', () => {
+    const radioContract = () =>
+      renderStates(
+        {
+          group: (
+            <RadioGroup aria-label="Plan" invalid>
+              <Radio value="free">Free</Radio>
+            </RadioGroup>
+          ),
+          disabled: <Radio aria-label="Free" disabled value="free" />,
+          'reached with an arrow key in Safari': <Radio aria-label="Free" value="free" />,
+        },
+        (element) => {
+          if (element instanceof HTMLInputElement) {
+            element.focus();
+            vi.spyOn(element, 'matches').mockReturnValue(false);
+            fireEvent.click(element, { detail: 0 });
+          }
+        },
+      );
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(radioContract()).toMatchInlineSnapshot(`
+        {
+          "disabled": {
+            "className": "jarl-radio",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "group": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "className": "jarl-radio",
+                    "data": {
+                      "data-invalid": "true",
+                    },
+                  },
+                  {
+                    "className": "",
+                    "data": {},
+                  },
+                ],
+                "className": "jarl-radio-label",
+                "data": {},
+              },
+            ],
+            "className": "jarl-radio-group",
+            "data": {
+              "data-invalid": "true",
+            },
+          },
+          "reached with an arrow key in Safari": {
+            "className": "jarl-radio",
+            "data": {
+              "data-focus-visible": "true",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('radio', radioContract())).toEqual([]);
     });
   });
 
