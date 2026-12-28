@@ -29,7 +29,7 @@ export type InputNumberChangeReason =
   | 'wheel'
   /** The field lost focus and the value was rounded to the `format` or brought within the limits. */
   | 'blur'
-  /** The form was reset. */
+  /** The form was reset. Only without `value`. */
   | 'reset';
 
 export interface InputNumberChangeDetails {
@@ -125,8 +125,8 @@ export interface UseInputNumberProps {
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   /**
    * Called with the new number, or `null` when the field is empty or its text is not a number yet
-   * (`-`, `.`). Not called while `disabled` or `readOnly`, except when the form is reset or to correct a
-   * number typed before.
+   * (`-`, `.`). Not called while `disabled` or `readOnly`, except to correct a number typed before or, in a
+   * field without `value`, when the form is reset.
    */
   onValueChange?: (value: number | null, details: InputNumberChangeDetails) => void;
   /** The field can be focused and its value is submitted, but it cannot be changed. */
