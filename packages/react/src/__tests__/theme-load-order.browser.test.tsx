@@ -463,7 +463,7 @@ const compare = (
   });
 
 // The gallery is large, and CI is slow to render it.
-describe('The theme, in any load order', { timeout: 60_000 }, () => {
+describe('The theme, in any load order', { timeout: 120_000 }, () => {
   // The comparison only sees what the gallery shows: these three fail for a new component that is not there.
   describe('has in the gallery', () => {
     const renderGallery = async () => {
