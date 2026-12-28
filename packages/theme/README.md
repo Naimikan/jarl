@@ -33,21 +33,18 @@ Load the stylesheet once, at the root of your application:
 @import "@jarl-ui/theme/index.css";
 ```
 
-Or only the tokens and the components you use. The component files read the color tokens, so
-`tokens.css` goes with them:
+To ship only the styles of the components you use, load `tokens.css`, which has the tokens they read,
+and the file of each component instead. For `Switch`:
 
 ```css
 @import "@jarl-ui/theme/tokens.css";
-@import "@jarl-ui/theme/button.css";
-@import "@jarl-ui/theme/checkbox.css";
-@import "@jarl-ui/theme/dialog.css";
+@import "@jarl-ui/theme/switch.css";
 ```
 
-Each component the theme styles has its own file: `button.css`, `checkbox.css`, `dialog.css`,
-`input.css`, `input-number.css` (InputNumber also needs `input.css`), `switch.css` and
-`tooltip.css`.
-`@jarl-ui/theme/tokens.css` alone contains only the design tokens (CSS variables), if you write
-your own component styles.
+"Import", on the page of [each component](https://naimikan.github.io/jarl/docs/components/), says which
+files it needs. `index.css` already has them all: load it or the separate files, not both.
+
+If you write your own component styles and only want the tokens, load `tokens.css` alone.
 
 Components take the theme's options as `data-*` attributes. The helpers build them with types:
 

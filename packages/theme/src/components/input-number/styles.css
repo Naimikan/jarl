@@ -76,6 +76,16 @@
     border-style: var(--jarl-input-border-style, solid);
     border-width: 0;
 
+    /* Over the inset in `input.css`, in any load order. */
+    &:has(> .jarl-button) {
+      padding: 0;
+
+      > :is(.jarl-input-number-increment, .jarl-input-number-decrement) {
+        /* The group clips a ring outside the button. */
+        --jarl-button-focus-outline-offset: -2px;
+      }
+    }
+
     /* Before the field or after it: the hidden input of `InputNumber` sits between them. */
     &:has(~ .jarl-input) {
       border-inline-end-width: var(--jarl-input-border-width, 1px);
@@ -92,7 +102,8 @@
     }
   }
 
-  .jarl-input-number {
+  /* Both classes: over `font: inherit` in `input.css`, in any load order. */
+  .jarl-input.jarl-input-number {
     font-variant-numeric: tabular-nums;
   }
 
