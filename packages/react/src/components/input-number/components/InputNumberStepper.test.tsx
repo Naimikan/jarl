@@ -319,6 +319,27 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
   });
 
+  it.each([
+    ['the part', <InputNumberIncrement aria-disabled={false} focusable key="part" />],
+    [
+      'the Button in render',
+      <InputNumberIncrement key="render" render={<Button aria-disabled={false} focusable />} />,
+    ],
+  ])(
+    'are announced as disabled at the limit, with aria-disabled={false} on %s',
+    (_name, button) => {
+      render(
+        <InputGroup>
+          <InputNumber aria-label="Quantity" defaultValue={10} max={10} />
+          {button}
+        </InputGroup>,
+      );
+
+      expect(getButton('Increase').disabled).toBe(false);
+      expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
+    },
+  );
+
   it('look disabled at the limit, with focusable and a Button in render', () => {
     render(
       <InputGroup>
