@@ -30,8 +30,8 @@
     border-width: var(--jarl-switch-border-width, 1px);
     border-radius: var(--jarl-switch-radius, 999px);
     transition:
-      background-color 140ms ease,
-      border-color 140ms ease;
+      background-color 120ms ease,
+      border-color 120ms ease;
 
     /* A 24px click target (WCAG 2.5.8) without changing the size of the track. */
     &::after {
@@ -63,8 +63,8 @@
     background-color: var(--jarl-switch-thumb-bg);
     border-radius: var(--jarl-switch-thumb-radius, 999px);
     transition:
-      inset-inline-start 140ms ease,
-      background-color 140ms ease;
+      inset-inline-start 120ms ease,
+      background-color 120ms ease;
   }
 
   .jarl-switch::before {
@@ -141,7 +141,7 @@
     }
   }
 
-  /* In forced colors, what tells it apart is the error message. */
+  /* In forced colors, its dashed border tells it apart. */
   @media (forced-colors: none) {
     .jarl-switch[data-invalid] {
       border-color: var(--jarl-switch-invalid-color);
@@ -193,7 +193,7 @@
 
   .jarl-switch-label,
   .jarl-switch-row {
-    gap: var(--jarl-switch-label-gap, 0.625rem);
+    gap: var(--jarl-switch-label-gap, 0.5rem);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -204,6 +204,7 @@
     align-items: flex-start;
     max-inline-size: 100%;
     overflow-wrap: break-word;
+    border-radius: 0.25rem;
 
     /* So a word longer than the room wraps. `anywhere` would also squeeze the text in a table. */
     > span:last-child:not(.jarl-switch-control) {
@@ -279,7 +280,7 @@
     --jarl-switch-border-color: var(--jarl-color-border-control);
     --jarl-switch-thumb-bg: var(--jarl-color-border-control);
     --jarl-switch-thumb-color: var(--jarl-color-surface);
-    --jarl-switch-hover-bg: var(--jarl-color-surface-active);
+    --jarl-switch-hover-bg: var(--jarl-color-surface-hover);
     --jarl-switch-hover-border-color: var(--jarl-color-text);
     --jarl-switch-checked-bg: var(--jarl-color-inverse);
     --jarl-switch-checked-hover-bg: var(--jarl-color-inverse-hover);
@@ -298,6 +299,10 @@
     .jarl-switch {
       background-color: Canvas;
       border-color: ButtonText;
+
+      &[data-invalid]:not(:disabled, [data-disabled]) {
+        border-style: dashed;
+      }
 
       &:focus-visible {
         outline-color: Highlight;

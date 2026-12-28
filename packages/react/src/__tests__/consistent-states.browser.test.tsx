@@ -1,0 +1,265 @@
+import { render } from '@testing-library/react';
+import { describe, expect, inject, it } from 'vitest';
+import type { ReactNode } from 'react';
+
+import { Button } from '@/components/button';
+import { Checkbox } from '@/components/checkbox';
+import { FieldGroup, FieldLegend } from '@/components/field';
+import { Input, InputGroup, InputGroupAddon } from '@/components/input';
+import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { Radio, RadioGroup } from '@/components/radio';
+import { Switch } from '@/components/switch';
+
+import { type Device, simulate } from './theme.test-utils';
+
+// The same state has to look the same in every component. Each token has a color of its own here, so a
+// component that takes another role is told apart even where the palette gives both the same shade.
+
+const themeStyles = Object.values(inject('themeStyles')).join('');
+
+const TOKENS = [...new Set(themeStyles.match(/--jarl-(?:color|palette)-[\w-]+/g))];
+const colorFor = (token: string) => `rgb(${TOKENS.indexOf(token) + 1}, 0, 99)`;
+const colorOf = (role: string) => colorFor(`--jarl-color-${role}`);
+
+const MOUSE = { hover: 'hover', pointer: 'fine' };
+const TOUCH = { hover: 'none', pointer: 'coarse' };
+const FORCED = { ...MOUSE, 'forced-colors': 'active' };
+
+const show = (children: ReactNode, device: Device = MOUSE) => {
+  const { container } = render(
+    <>
+      <style>{`:root { ${TOKENS.map((name) => `${name}: ${colorFor(name)};`).join('')} }`}</style>
+      <style>{simulate(themeStyles, device)}</style>
+      <div style={{ font: '16px/1.5 sans-serif' }}>{children}</div>
+    </>,
+  );
+
+  return (selector: string, pseudo?: string) => {
+    const element = container.querySelector(selector) as Element;
+
+    expect(element, selector).not.toBeNull();
+
+    // A value halfway through its transition is not the one of the rule.
+    for (const animation of document.getAnimations()) {
+      animation.finish();
+    }
+
+    return getComputedStyle(element, pseudo);
+  };
+};
+
+const hovered = { 'data-simulate-hover': '' };
+const pressed = { ...hovered, 'data-simulate-active': '' };
+const focused = { 'data-simulate-focus-visible': '' };
+
+/** Every control with a box of its own. */
+const Controls = ({ invalid, ...props }: { disabled?: boolean; invalid?: boolean }) => (
+  <>
+    <Button {...props}>Save</Button>
+    <Input aria-label="Name" invalid={invalid} {...props} />
+    <Checkbox aria-label="Accept" invalid={invalid} {...props} />
+    <Radio aria-label="Free" invalid={invalid} value="free" {...props} />
+    <Switch aria-label="Wi-Fi" invalid={invalid} {...props} />
+  </>
+);
+
+const CONTROLS = ['.jarl-button', '.jarl-input', '.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
+const TOGGLES = ['.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
+
+describe('The theme, in the same state', () => {
+  it.each(CONTROLS)('disabled: %s has the fill and the border of a disabled control', (name) => {
+    const { backgroundColor, borderTopColor } = show(<Controls disabled />)(name);
+
+    expect(backgroundColor).toBe(colorOf('surface-disabled'));
+    expect(borderTopColor).toBe(colorOf('border-disabled'));
+  });
+
+  it.each(CONTROLS)('focused: the ring of %s is 2px away', (name) => {
+    const { outlineOffset, outlineWidth } = show(<Controls {...focused} />)(name);
+
+    expect(outlineOffset).toBe('2px');
+    expect(outlineWidth).toBe('2px');
+  });
+
+  it.each(CONTROLS)('%s takes 120ms to change', (name) => {
+    expect(show(<Controls />)(name).transitionDuration).toMatch(/^0\.12s(, 0\.12s)*$/);
+  });
+
+  it.each(CONTROLS)('%s changes at once with reduced motion', (name) => {
+    const styles = show(<Controls />, { ...MOUSE, 'prefers-reduced-motion': 'reduce' });
+
+    expect(styles(name).transitionProperty).toBe('none');
+  });
+
+  it('the buttons of a number field change as fast as the rest', () => {
+    const steppers = (
+      <InputGroup>
+        <InputNumber aria-label="Seats" />
+        <InputGroupAddon>
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+    );
+
+    expect(show(steppers)('.jarl-input-number-increment').transitionDuration).toMatch(/^0\.12s/);
+  });
+
+  it.each([
+    ['a mouse', MOUSE, 40],
+    ['touch', TOUCH, 44],
+  ])('in a row, with %s, everything has one height', (_, device, height) => {
+    const row = show(
+      <>
+        <Button>Save</Button>
+        <Input aria-label="Name" />
+        <InputGroup className="number">
+          <InputNumber aria-label="Seats" />
+          <InputGroupAddon>
+            <InputNumberDecrement />
+            <InputNumberIncrement render={<Button />} />
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup className="search">
+          <Input aria-label="Search" />
+          <InputGroupAddon>
+            <Button>Go</Button>
+          </InputGroupAddon>
+        </InputGroup>
+      </>,
+      device,
+    );
+
+    for (const name of ['.jarl-button', '.jarl-input', '.number', '.search']) {
+      expect.soft(row(name).height, name).toBe(`${height}px`);
+    }
+  });
+
+  it.each(['.jarl-checkbox', '.jarl-radio'])('checked and hovered: %s changes its fill', (name) => {
+    const styles = show(
+      <>
+        <Checkbox aria-label="Accept" defaultChecked {...hovered} />
+        <Radio aria-label="Free" defaultChecked value="free" {...hovered} />
+      </>,
+    )(name);
+
+    expect(styles.backgroundColor).not.toBe(colorOf('inverse'));
+    expect(styles.borderTopColor).toBe(styles.backgroundColor);
+  });
+
+  it.each(['.jarl-checkbox', '.jarl-radio'])(
+    'invalid and hovered: the mark of %s has the color of the error',
+    (name) => {
+      const styles = show(<Controls invalid {...hovered} />);
+
+      expect(styles(name, '::before').backgroundColor).toBe(colorOf('danger'));
+    },
+  );
+
+  it('hovered: Switch takes the fill of a hovered Button', () => {
+    const styles = show(<Controls {...hovered} />);
+
+    expect(styles('.jarl-button').backgroundColor).toBe(colorOf('surface-hover'));
+    expect(styles('.jarl-switch').backgroundColor).toBe(colorOf('surface-hover'));
+  });
+
+  it.each([
+    ['hovered', hovered],
+    ['pressed', pressed],
+  ])('%s: the border of a filled Button follows its fill, and no other does', (_, state) => {
+    const styles = show(
+      <>
+        <Button className="solid" data-variant="solid" {...state} />
+        <Button className="color" data-color="blue" {...state} />
+        <Button className="outline" data-color="blue" data-variant="outline" {...state} />
+        <Button className="outline-at-rest" data-color="blue" data-variant="outline" />
+        <Button className="ghost" data-color="blue" data-variant="ghost" {...state} />
+        <Button
+          className="custom"
+          style={{ ['--jarl-button-border-color' as string]: 'red' }}
+          {...state}
+        />
+      </>,
+    );
+
+    for (const name of ['.solid', '.color']) {
+      expect(styles(name).borderTopColor, name).toBe(styles(name).backgroundColor);
+    }
+
+    expect(styles('.outline').borderTopColor).toBe(styles('.outline-at-rest').borderTopColor);
+    expect(styles('.ghost').borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    expect(styles('.custom').borderTopColor).toBe('rgb(255, 0, 0)');
+  });
+
+  it('disabled: the legend of a RadioGroup is gray, as that of a FieldGroup', () => {
+    const styles = show(
+      <>
+        <FieldGroup disabled>
+          <FieldLegend>Topics</FieldLegend>
+        </FieldGroup>
+        <RadioGroup disabled>
+          <legend>Plan</legend>
+          <Radio value="free">Free</Radio>
+        </RadioGroup>
+      </>,
+    );
+
+    expect(styles('.jarl-field-legend').color).toBe(colorOf('text-disabled'));
+    expect(styles('.jarl-radio-group > legend').color).toBe(colorOf('text-disabled'));
+  });
+
+  it('disabled: the line of the buttons of a number field has the color of its frame', () => {
+    const styles = show(
+      <InputGroup>
+        <InputNumber aria-label="Seats" disabled />
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    const frame = styles('.jarl-input-group').borderTopColor;
+
+    expect(styles('.jarl-input-group-addon').borderInlineStartColor).toBe(frame);
+    expect(styles('.jarl-input-number-increment').borderInlineStartColor).toBe(frame);
+  });
+
+  it('focused: the ring of a label is rounded', () => {
+    const styles = show(
+      <>
+        <Checkbox>Accept</Checkbox>
+        <Radio value="free">Free</Radio>
+        <Switch>Wi-Fi</Switch>
+      </>,
+    );
+
+    for (const name of TOGGLES) {
+      expect(styles(`${name}-label`).borderRadius, name).toBe('4px');
+      expect(styles(`${name}-label`).columnGap, name).toBe('8px');
+    }
+  });
+
+  // The rules of forced colors, without the browser replacing the colors.
+  describe('in forced colors', () => {
+    it.each(['.jarl-input', ...TOGGLES])('invalid: %s has a dashed border', (name) => {
+      expect(show(<Controls invalid />, FORCED)(name).borderTopStyle).toBe('dashed');
+    });
+
+    it.each(['.jarl-input', ...TOGGLES])('disabled wins over invalid: %s', (name) => {
+      expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
+    });
+
+    it('focused: the ring of a group has the color of the others', () => {
+      const styles = show(
+        <>
+          <Button {...focused}>Save</Button>
+          <InputGroup>
+            <Input aria-label="Name" {...focused} />
+          </InputGroup>
+        </>,
+        FORCED,
+      );
+
+      expect(styles('.jarl-input-group').outlineColor).toBe(styles('.jarl-button').outlineColor);
+    });
+  });
+});

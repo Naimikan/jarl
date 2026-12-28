@@ -542,7 +542,7 @@ These values are for the theme's default colors, on `--jarl-color-surface` or on
 | 1.4.11 Non-text Contrast | The edge, the dot and the focus ring are at least 3:1, in light and dark mode, disabled options included. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-radio-label` (4px away), or around the circle (2px away). |
 | 2.5.8 Target Size (Minimum) | The circle is 16 pixels wide, and receives clicks in an area of at least 24 by 24. The label is part of the target too. |
-| Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. |
+| Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. An invalid option has a dashed border. |
 | Print | The dot is printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The dot appears without a transition with `prefers-reduced-motion: reduce`. |
 
@@ -560,7 +560,6 @@ These values are for the theme's default colors, on `--jarl-color-surface` or on
 - Two groups with the same `name` in one form, or both outside a form, are one group for the browser. Give each one its own.
 - `disabled` on `RadioGroup` also disables the options with `focusable`: the browser does it.
 - A press on the `FieldLabel` of a group does not move the focus: browsers only do that for a single control.
-- In forced colors, an invalid option looks like any other one. Your error message tells it apart.
 - The `<label>` that `Radio` renders with children takes no props of its own: style it through `jarl-radio-label`, or use your own `<label>`.
 - `hidden` goes to the `<input>`, like any other prop. `@jarl-ui/theme` hides the label with it; without the theme, hide it yourself.
 - A click before hydration chooses the option, but `onChange`, `onCheckedChange` and `onValueChange` are not called for it.
@@ -630,9 +629,9 @@ Read by `@jarl-ui/theme` at the element.
 | `--jarl-radio-bg` | `--jarl-color-surface` | Fill when it is not chosen. |
 | `--jarl-radio-border-color` | `--jarl-color-border-control` | Border when it is not chosen. |
 | `--jarl-radio-hover-border-color` | `--jarl-color-text` | Border on hover. |
-| `--jarl-radio-hover-indicator-color` | `--jarl-color-text` | The dot shown on hover when it is not chosen. |
+| `--jarl-radio-hover-indicator-color` | `--jarl-color-text` | The dot shown on hover when it is not chosen, unless invalid: then it is the invalid color. |
 | `--jarl-radio-hover-indicator-opacity` | `0.5` | Opacity of that dot. `0` hides it. |
-| `--jarl-radio-checked-bg` | `--jarl-color-inverse` | Fill and border when it is chosen. |
+| `--jarl-radio-checked-bg` | `--jarl-color-inverse` | Fill and border when it is chosen. On hover, it takes a little of the color of the dot. |
 | `--jarl-radio-indicator-color` | `--jarl-color-on-inverse` | The dot. |
 | `--jarl-radio-invalid-color` | `--jarl-color-danger` | Border of an invalid radio, and its fill when it is chosen. |
 | `--jarl-radio-disabled-bg` | `--jarl-color-surface-disabled` | Fill of a disabled radio that is not chosen. |
@@ -642,5 +641,5 @@ Read by `@jarl-ui/theme` at the element.
 | `--jarl-radio-min-target-size` | `max(1.5rem, 24px)` | Minimum size of the click area. It is invisible and does not change the size of the circle. |
 | `--jarl-radio-label-gap` | `0.5rem` | Space between the circle and the text. |
 | `--jarl-radio-label-invalid-color` | `--jarl-color-danger` | Text of an invalid option. |
-| `--jarl-radio-label-disabled-color` | `--jarl-color-text-disabled` | Text of a disabled option. |
+| `--jarl-radio-label-disabled-color` | `--jarl-color-text-disabled` | Text of a disabled option, and of the `<legend>` of a disabled group. |
 | `--jarl-radio-group-gap` | `0.5rem` | Space between the options. |

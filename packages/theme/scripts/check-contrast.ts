@@ -286,6 +286,12 @@ for (const scheme of ['light', 'dark'] as const) {
     TEXT,
   );
   expectOnBackdrops(
+    `default (${scheme}) disabled border`,
+    t('--jarl-button-disabled-border-color'),
+    scheme,
+    BORDER,
+  );
+  expectOnBackdrops(
     `default (${scheme}) focus ring`,
     t('--jarl-button-focus-outline-color'),
     scheme,
@@ -367,6 +373,16 @@ for (const { name, colors, scheme } of (['light', 'dark'] as const).flatMap((eac
   expectOnBackdrops(`${at} hover border`, t('hover-border-color'), scheme, BORDER);
   expectOnBackdrops(`${at} checked fill`, t('checked-bg'), scheme, BORDER);
   expectContrast(`${at} mark on checked fill`, t('indicator-color'), t('checked-bg'), BORDER);
+
+  // Checked and hovered: the fill, with some of the color of the mark.
+  const share = new RegExp(
+    String.raw`var\(--jarl-${name}-checked-bg\) (\d+)%,\s*var\(--jarl-${name}-indicator-color\)`,
+  ).exec(name === 'checkbox' ? checkboxCss : radioCss)?.[1];
+  const hoverFill = blend(t('checked-bg'), t('indicator-color'), Number(share));
+
+  expectOnBackdrops(`${at} checked fill on hover`, hoverFill, scheme, BORDER);
+  expectContrast(`${at} mark on checked fill on hover`, t('indicator-color'), hoverFill, BORDER);
+  expectContrast(`${at} change of the checked fill on hover`, hoverFill, t('checked-bg'), VISIBLE);
   expectOnBackdrops(`${at} invalid border`, t('invalid-color'), scheme, BORDER);
   expectContrast(`${at} mark on invalid fill`, t('indicator-color'), t('invalid-color'), BORDER);
   expectOnBackdrops(`${at} focus ring`, t('focus-outline-color'), scheme, BORDER);

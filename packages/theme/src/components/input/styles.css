@@ -71,11 +71,31 @@
       > .jarl-button {
         --jarl-button-py: var(--jarl-input-addon-button-py, 0.125rem);
         --jarl-button-px: var(--jarl-input-addon-button-px, 0.5rem);
-        /* The group clips what goes past the inset. */
+        /* The group clips what goes past the inset, also when other buttons have their ring further away. */
         --jarl-button-focus-outline-offset: 2px;
         /* The group cuts off what does not fit: several buttons share the room and wrap. */
         flex-shrink: 1;
       }
+    }
+  }
+
+  /* The height of a `Button` on touch screens. One inside a group fits in it, instead of making it taller. */
+  @media (pointer: coarse) {
+    .jarl-input,
+    .jarl-input-group {
+      min-block-size: var(--jarl-input-height, max(2.75rem, 44px));
+    }
+
+    .jarl-input-group > .jarl-input {
+      min-block-size: auto;
+    }
+
+    .jarl-input-group-addon > .jarl-button {
+      --jarl-button-min-size: calc(
+        max(2.75rem, 44px) -
+        2 *
+        (var(--jarl-input-addon-button-inset, 0.25rem) + var(--jarl-input-border-width, 1px))
+      );
     }
   }
 
@@ -157,10 +177,11 @@
     :root {
       --jarl-input-disabled-color: GrayText;
       --jarl-input-disabled-border-color: GrayText;
+      --jarl-input-focus-outline-color: Highlight;
     }
 
-    .jarl-input[data-invalid]:not(.jarl-input-group > *),
-    .jarl-input-group:has(> .jarl-input[data-invalid]) {
+    .jarl-input[data-invalid]:not(:disabled, [data-disabled], .jarl-input-group > *),
+    .jarl-input-group:has(> .jarl-input[data-invalid]:not(:disabled, [data-disabled])) {
       border-style: dashed;
     }
   }
