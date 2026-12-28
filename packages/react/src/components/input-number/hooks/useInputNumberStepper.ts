@@ -134,6 +134,10 @@ export const useInputNumberStepper = (
 
     press.current.state = 'none';
 
+    if (isDisabled(event.currentTarget)) {
+      return;
+    }
+
     if (
       state === 'pending' ||
       (event.detail === 0 && !(state === 'stepped' && Date.now() - endedAt < CLICK_DELAY))
