@@ -12,7 +12,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/dialog';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+} from '@/components/field';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
@@ -139,6 +146,20 @@ const FieldParts = () => (
               </Field>
             </RadioGroup>
           </Field>
+          <FieldGroup {...group(state)}>
+            <FieldLegend>Topics</FieldLegend>
+            <Checkbox>Events</Checkbox>
+            <Field>
+              <FieldLabel>Other</FieldLabel>
+              <Input />
+            </Field>
+            <RadioGroup>
+              <legend>How often</legend>
+              <Radio value="daily">Daily</Radio>
+            </RadioGroup>
+            <FieldDescription>At least one.</FieldDescription>
+            <FieldError>Choose one.</FieldError>
+          </FieldGroup>
           <Field>
             <FieldLabel>Alerts</FieldLabel>
             <SwitchControl>

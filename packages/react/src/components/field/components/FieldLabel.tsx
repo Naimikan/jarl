@@ -38,7 +38,9 @@ export const FieldLabel: JarlComponent<FieldLabelProps> = ({
       const isLoose = (control: Element) =>
         // The ones in a dialog or in an addon are apart on purpose.
         control.closest('[popover]') === label?.closest('[popover]') &&
-        !control.closest('.jarl-input-group-addon');
+        !control.closest('.jarl-input-group-addon') &&
+        // A FieldGroup in the Field warns by itself.
+        control.closest('.jarl-field-group') === label?.closest('.jarl-field-group');
       const loose =
         !(isConnected || htmlFor) &&
         [

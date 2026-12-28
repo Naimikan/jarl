@@ -5,6 +5,12 @@ import type { RenderProp } from '@/utils/types/types';
 /** Props of `Field`: everything a `<div>` accepts. The state of the control goes on the control. */
 export type FieldProps = ComponentPropsWithRef<'div'>;
 
+/** Props of `FieldGroup`: everything a `<fieldset>` accepts, such as `disabled`. */
+export type FieldGroupProps = ComponentPropsWithRef<'fieldset'>;
+
+/** Props of `FieldLegend`: everything a `<legend>` accepts. */
+export type FieldLegendProps = ComponentPropsWithRef<'legend'>;
+
 /** Props of `FieldLabel`: everything a `<label>` accepts. */
 export type FieldLabelProps = ComponentPropsWithRef<'label'>;
 

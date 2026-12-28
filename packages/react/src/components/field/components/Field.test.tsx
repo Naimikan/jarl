@@ -6,6 +6,7 @@ import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 import { finishClosing, stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
@@ -14,7 +15,9 @@ import { useField } from '../hooks/useField';
 import { Field } from './Field';
 import { FieldDescription } from './FieldDescription';
 import { FieldError } from './FieldError';
+import { FieldGroup } from './FieldGroup';
 import { FieldLabel } from './FieldLabel';
+import { FieldLegend } from './FieldLegend';
 
 stubPopoverApi();
 
@@ -395,6 +398,105 @@ describe('Field', () => {
     });
   });
 
+  describe('FieldGroup', () => {
+    it('is a fieldset with its legend, described by its help and its error', () => {
+      const ref = createRef<HTMLFieldSetElement>();
+      const { rerender } = render(
+        <FieldGroup className="mine" ref={ref}>
+          <FieldLegend className="yours">Topics</FieldLegend>
+          <FieldDescription>One or more.</FieldDescription>
+          <FieldError>Choose one.</FieldError>
+        </FieldGroup>,
+      );
+      const group = screen.getByRole('group', { name: 'Topics' });
+
+      expect(group).toBe(ref.current);
+      expect(group.className).toBe('jarl-field-group mine');
+      expect(screen.getByText('Topics').className).toBe('jarl-field-legend yours');
+      expect(describedBy(group)).toEqual(['One or more.', 'Choose one.']);
+
+      rerender(<FieldGroup ref={ref} />);
+      expect(ref.current?.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('leaves its controls to their own label and their own Field', () => {
+      render(
+        <FieldGroup>
+          <FieldLegend>Topics</FieldLegend>
+          <Checkbox>Events</Checkbox>
+          <Checkbox>Offers</Checkbox>
+          <Field>
+            <FieldLabel>Other</FieldLabel>
+            <Input />
+            <FieldError>Write it.</FieldError>
+          </Field>
+          <FieldError>Choose one.</FieldError>
+        </FieldGroup>,
+      );
+
+      expect(describedBy(screen.getByRole('checkbox', { name: 'Events' }))).toEqual([]);
+      expect(describedBy(screen.getByRole('textbox', { name: 'Other' }))).toEqual(['Write it.']);
+      expect(describedBy(screen.getByRole('group'))).toEqual(['Choose one.']);
+      expect(document.querySelectorAll('[aria-invalid], [data-invalid]')).toHaveLength(0);
+    });
+
+    it('can be in an option of a RadioGroup, which is apart from its Field', async () => {
+      render(
+        <Field>
+          <FieldLabel>Delivery</FieldLabel>
+          <RadioGroup>
+            <Radio value="home">At home</Radio>
+            <FieldGroup>
+              <FieldLegend>Address</FieldLegend>
+              <Checkbox>Ring the bell</Checkbox>
+            </FieldGroup>
+          </RadioGroup>
+        </Field>,
+      );
+      await settle();
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('lets a control point to the error of the group too', () => {
+      render(
+        <FieldGroup>
+          <FieldLegend>Topics</FieldLegend>
+          <Checkbox aria-describedby="topics-error">Events</Checkbox>
+          <FieldError id="topics-error">Choose one.</FieldError>
+        </FieldGroup>,
+      );
+
+      expect(describedBy(screen.getByRole('checkbox'))).toEqual(['Choose one.']);
+      expect(describedBy(screen.getByRole('group'))).toEqual(['Choose one.']);
+    });
+
+    it('is apart from a group around it, and from a dialog inside it', () => {
+      render(
+        <FieldGroup>
+          <FieldLegend>Trip</FieldLegend>
+          <FieldGroup>
+            <FieldLegend>Dates</FieldLegend>
+            <FieldError>Inner.</FieldError>
+          </FieldGroup>
+          <Dialog defaultOpen modal={false}>
+            <DialogContent aria-label="Help">
+              <Field>
+                <FieldLabel>City</FieldLabel>
+                <Input />
+              </Field>
+            </DialogContent>
+          </Dialog>
+          <FieldError>Outer.</FieldError>
+        </FieldGroup>,
+      );
+
+      expect(describedBy(screen.getByRole('group', { name: 'Trip' }))).toEqual(['Outer.']);
+      expect(describedBy(screen.getByRole('group', { name: 'Dates' }))).toEqual(['Inner.']);
+      expect(describedBy(screen.getByRole('textbox', { name: 'City' }))).toEqual([]);
+    });
+  });
+
   describe('its warnings', () => {
     it('says nothing when all is right', async () => {
       render(
@@ -438,6 +540,35 @@ describe('Field', () => {
           <FieldError />
         </Field>,
         /two parts of the same kind \(error\)/,
+      ],
+      [
+        'a group in a Field, which does not name it',
+        <Field key="f">
+          <FieldLabel>Topics</FieldLabel>
+          <FieldGroup>
+            <Checkbox>Events</Checkbox>
+          </FieldGroup>
+        </Field>,
+        /Take it out of the Field.*FieldLegend/,
+      ],
+      [
+        'a native input in a Field of a group',
+        <FieldGroup key="g">
+          <Example>
+            <input />
+          </Example>
+        </FieldGroup>,
+        /is not connected.*useField/,
+      ],
+      [
+        'the help of two controls written in their group',
+        <FieldGroup key="g">
+          <Checkbox>Events</Checkbox>
+          <FieldDescription>Once a month.</FieldDescription>
+          <Checkbox>Offers</Checkbox>
+          <FieldDescription>Once a week.</FieldDescription>
+        </FieldGroup>,
+        /a FieldGroup has two parts.*\(description\).*in a Field/,
       ],
     ])('tells about %s', async (_, element, message) => {
       render(element);
@@ -516,6 +647,22 @@ describe('Field', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(() => render(<FieldError />)).toThrow('Jarl: FieldError must be used inside a Field');
+      expect(() =>
+        render(
+          <FieldGroup>
+            <FieldLabel>Topics</FieldLabel>
+          </FieldGroup>,
+        ),
+      ).toThrow(/name the FieldGroup with a FieldLegend/);
+
+      for (const wrong of [
+        <FieldLegend key="l" />,
+        <Field key="f">
+          <FieldLegend />
+        </Field>,
+      ]) {
+        expect(() => render(wrong)).toThrow(/FieldLegend must be used inside a FieldGroup/);
+      }
     });
   });
 });

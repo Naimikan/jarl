@@ -27,7 +27,7 @@ have it: say so, and use a native element or your own CSS.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `@jarl-ui/react/button`       | `Button`, `useButton`                                                                                      |
 | `@jarl-ui/react/checkbox`     | `Checkbox`, `useCheckbox`                                                                                  |
-| `@jarl-ui/react/field`        | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `useField`                                        |
+| `@jarl-ui/react/field`        | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldGroup`, `FieldLegend`, `useField`           |
 | `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
 | `@jarl-ui/react/radio`        | `RadioGroup`, `Radio`, `useRadio`                                                                          |
@@ -68,6 +68,9 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
   `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
   a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
+- **`FieldGroup` is for several controls that answer one question**, such as a list of checkboxes. `FieldLegend` goes first
+  in it, and a `FieldDescription` or a `FieldError` directly in it is about the whole group. Its error marks no control:
+  pass `invalid` to the ones that are wrong. When a control needs its own help or error, put it in its own `Field`.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.
@@ -243,6 +246,7 @@ without it, lay out the row yourself. Keep the values above anything that unmoun
 ```tsx
 import { useId } from 'react';
 
+import { FieldGroup, FieldLegend } from '@jarl-ui/react/field';
 import { Switch } from '@jarl-ui/react/switch';
 
 interface SettingProps {
@@ -281,8 +285,8 @@ interface EmailSettingsProps {
 }
 
 export const EmailSettings = (props: EmailSettingsProps) => (
-  <fieldset>
-    <legend>Email</legend>
+  <FieldGroup>
+    <FieldLegend>Email</FieldLegend>
     <Setting
       checked={props.mentions}
       description="When someone mentions you."
@@ -295,7 +299,7 @@ export const EmailSettings = (props: EmailSettingsProps) => (
       onCheckedChange={props.onNewsChange}
       title="News"
     />
-  </fieldset>
+  </FieldGroup>
 );
 ```
 
@@ -564,7 +568,7 @@ Check these before you finish:
 - After a dialog closes, or a form and a message replace each other, the focus is on something that is still there.
 - Every state of what you build shows in forced colors.
 - Nothing essential is only in a tooltip: it does not open on touch screens.
-- A group of checkboxes or switches is in a `<fieldset>` with a `<legend>`.
+- A group of checkboxes or switches is in a `FieldGroup` with a `FieldLegend`, or in a `<fieldset>` with a `<legend>`.
 - A button that is disabled while it has the focus also has `focusable`, or the focus is lost.
 - A menu, a list of options or a popover built on `useAnchored` has the roles and the arrow keys it needs: the
   hook opens, places and closes it, and handles the focus, but not the movement between items.

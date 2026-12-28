@@ -11,7 +11,9 @@ import { useField } from '../hooks/useField';
 import { Field } from './Field';
 import { FieldDescription } from './FieldDescription';
 import { FieldError } from './FieldError';
+import { FieldGroup } from './FieldGroup';
 import { FieldLabel } from './FieldLabel';
+import { FieldLegend } from './FieldLegend';
 
 const Country = () => (
   <select {...useField({ name: 'country' })}>
@@ -55,6 +57,16 @@ describe('Field accessibility', () => {
           <Checkbox invalid>I accept</Checkbox>
           <FieldError>Accept to go on.</FieldError>
         </Field>
+        <FieldGroup>
+          <FieldLegend>Topics</FieldLegend>
+          <Checkbox name="topics">Events</Checkbox>
+          <Field>
+            <FieldLabel>Other</FieldLabel>
+            <Input />
+          </Field>
+          <FieldDescription>At least one.</FieldDescription>
+          <FieldError>Choose a topic.</FieldError>
+        </FieldGroup>
         <Field>
           <FieldLabel>Alerts</FieldLabel>
           <Switch />

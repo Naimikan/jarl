@@ -8,8 +8,8 @@ import { useFieldPart } from '../hooks/useFieldPart';
 import type { FieldDescriptionProps, FieldPartRenderProps } from '../types/Field.types';
 
 /**
- * Help for the control of a `Field`: a `<p>` with the
- * `jarl-field-description` class, or the element in `render`. The control points to it with
+ * Help for the control of a `Field`, or for a whole `FieldGroup`: a `<p>` with the
+ * `jarl-field-description` class, or the element in `render`. The control, or the group, points to it with
  * `aria-describedby`.
  *
  * @example

@@ -128,7 +128,7 @@ It also works with the rest of the browser's form features:
 - An indeterminate checkbox sends what `checked` says: the mixed state is visual.
 - Form actions (`<form action={fn}>`) get the same `FormData`.
 
-Group related checkboxes in a `<fieldset>` with a `<legend>`, so screen readers announce what the group is about.
+Group related checkboxes in a `<fieldset>` with a `<legend>`, so screen readers announce what the group is about. When the group has help or an error, a [FieldGroup](/docs/components/field#several-controls-for-one-question) links them.
 
 ### Form libraries
 
@@ -611,7 +611,7 @@ The hover preview of the mark is a hint, not a state: it only appears where the 
   </Dialog>
   ```
 
-- There is no checkbox group component: group checkboxes with a `<fieldset>` and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
+- There is no checkbox group component: group checkboxes with a `<fieldset>`, or with a [FieldGroup](/docs/components/field#several-controls-for-one-question), and keep the selected values in your state, as in [Select all](#select-all-indeterminate).
 
 ## API reference
 

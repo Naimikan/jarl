@@ -3,7 +3,7 @@ import { describe, expect, inject, it } from 'vitest';
 import type { ReactNode } from 'react';
 
 import { Checkbox } from '@/components/checkbox';
-import { Field, FieldLabel } from '@/components/field';
+import { Field, FieldGroup, FieldLabel, FieldLegend } from '@/components/field';
 import { Input } from '@/components/input';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
@@ -24,6 +24,16 @@ const LABELS: Record<string, ReactNode> = {
         <Radio value="a">{WORD}</Radio>
       </Field>
     </RadioGroup>
+  ),
+  'the legend of a FieldGroup': (
+    <FieldGroup>
+      <FieldLegend>{WORD}</FieldLegend>
+    </FieldGroup>
+  ),
+  'a Checkbox in a FieldGroup': (
+    <FieldGroup>
+      <Checkbox>{WORD}</Checkbox>
+    </FieldGroup>
   ),
   'the legend of a RadioGroup': (
     <RadioGroup>

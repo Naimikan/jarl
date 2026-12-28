@@ -9,7 +9,9 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldGroup,
   FieldLabel,
+  FieldLegend,
   type UseFieldProps,
   useField,
 } from '@jarl-ui/react/field';
@@ -133,6 +135,59 @@ export const Controls: Story = {
       </Field>
     </>
   ),
+};
+
+/** Several controls for one question: with their own text, and with their own Field. */
+export const Group: Story = {
+  render: () => (
+    <>
+      <FieldGroup>
+        <FieldLegend>Topics (at least one)</FieldLegend>
+        <Checkbox invalid>Releases</Checkbox>
+        <Checkbox invalid>Events</Checkbox>
+        <FieldDescription>We write once a month.</FieldDescription>
+        <FieldError>Choose a topic.</FieldError>
+      </FieldGroup>
+      <FieldGroup>
+        <FieldLegend>Price range, in euros, for each of the nights of your stay</FieldLegend>
+        <Field>
+          <FieldLabel>From</FieldLabel>
+          <InputNumber defaultValue={80} />
+        </Field>
+        <Field>
+          <FieldLabel>To</FieldLabel>
+          <InputNumber defaultValue={90} required />
+        </Field>
+        <FieldError />
+      </FieldGroup>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('group', { name: 'Topics (at least one)' }),
+    ).toHaveAccessibleDescription('We write once a month. Choose a topic.');
+  },
+};
+
+export const DisabledGroup: Story = {
+  render: () => (
+    <FieldGroup disabled>
+      <FieldLegend>Topics</FieldLegend>
+      <Checkbox defaultChecked>Releases</Checkbox>
+      <Field>
+        <FieldLabel>Other</FieldLabel>
+        <Input />
+      </Field>
+    </FieldGroup>
+  ),
+};
+
+/** The theme sets `display`, which must not undo the `hidden` attribute. */
+export const HiddenGroup: Story = {
+  render: () => <FieldGroup data-testid="group" hidden />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('group')).toHaveStyle({ display: 'none' });
+  },
 };
 
 /** Any content, another element, another icon and none. */

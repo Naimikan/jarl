@@ -5,7 +5,14 @@ import type { ReactElement } from 'react';
 import { Button, useButton } from '@/components/button';
 import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+} from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
@@ -603,6 +610,13 @@ describe('theme contract', () => {
             <FieldError>Error</FieldError>
           </Field>
         ),
+        group: (
+          <FieldGroup disabled>
+            <FieldLegend>Topics</FieldLegend>
+            <Checkbox>Events</Checkbox>
+            <FieldError>Error</FieldError>
+          </FieldGroup>
+        ),
       });
 
     it('renders the classes, data attributes and structure the theme styles', () => {
@@ -631,6 +645,34 @@ describe('theme contract', () => {
               },
             ],
             "className": "jarl-field",
+            "data": {},
+          },
+          "group": {
+            "children": [
+              {
+                "className": "jarl-field-legend",
+                "data": {},
+              },
+              {
+                "children": [
+                  {
+                    "className": "jarl-checkbox",
+                    "data": {},
+                  },
+                  {
+                    "className": "",
+                    "data": {},
+                  },
+                ],
+                "className": "jarl-checkbox-label",
+                "data": {},
+              },
+              {
+                "className": "jarl-field-error",
+                "data": {},
+              },
+            ],
+            "className": "jarl-field-group",
             "data": {},
           },
         }
