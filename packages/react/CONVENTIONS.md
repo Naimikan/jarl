@@ -176,7 +176,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
 - [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
-- [ ] Every other place that lists or names components: the home page, the Theme docs page, the READMEs. After a rename, nothing still uses the old name
+- [ ] Every other place that lists or names components, such as the READMEs, `skills/jarl/SKILL.md` and "Browser support" in Project status. After a rename, nothing still uses the old name
 - [ ] Tried in a browser, with touch too if it handles the pointer: a ghost click on touch once went unnoticed
 - [ ] A changeset (see "Versioning and changesets")
 
