@@ -314,6 +314,7 @@ The [menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [listb
 | --- | --- |
 | `Enter`, `Space` | On a button trigger with `openOn: 'click'`, toggle the element. |
 | `Tab` | With `openOn: 'focus'`, focusing the trigger opens the element; moving focus out of both the trigger and the element closes it, unless a click keeps it open. With `closeOnFocusOut`, the same goes for an element opened any other way. |
+| Arrow keys | On a radio of a group with `focus` in `openOn`, choosing another option opens its element and closes the one before, unless a click keeps it open. |
 | `Escape` | Closes the last floating element opened. After it, hover and focus do not open the element again until the pointer leaves the trigger and focus moves away; a click or `setOpen` still does. |
 
 ### Content on hover or focus

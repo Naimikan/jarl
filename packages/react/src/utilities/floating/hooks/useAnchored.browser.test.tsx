@@ -48,6 +48,45 @@ const Panel = ({ children, style, triggerKey, triggerStyle = MIDDLE, ...options 
   );
 };
 
+const Option = ({ name, ...options }: UseAnchoredProps & { name: string }) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored(options);
+
+  return (
+    <>
+      <input {...getTriggerProps({ 'aria-label': name, name: 'plan', type: 'radio' })} />
+      <div {...getFloatingProps()}>{`About ${name}`}</div>
+    </>
+  );
+};
+
+/** Each option opens its own element. */
+const Options = (props: UseAnchoredProps) => (
+  <fieldset>
+    {['Free', 'Pro', 'Team'].map((name) => (
+      <Option {...props} key={name} name={name} />
+    ))}
+  </fieldset>
+);
+
+/** A menu button, which the arrow keys open too. */
+const Clicked = () => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: ['click', 'focus'] });
+
+  return (
+    <>
+      <button
+        type="button"
+        {...getTriggerProps({
+          onKeyDown: (event) => event.key === 'ArrowDown' && event.currentTarget.click(),
+        })}
+      >
+        Actions
+      </button>
+      <div {...getFloatingProps()}>Items</div>
+    </>
+  );
+};
+
 interface LogEvent {
   entry: { text: string };
 }
@@ -965,6 +1004,56 @@ describe('useAnchored in a browser', () => {
     // From inside the border, where an absolutely positioned arrow starts.
     expect(left + 10 + x).toBeCloseTo(center.x, 0);
     expect(top + y).toBeCloseTo(center.y, 0);
+  });
+
+  it('opens again when an arrow key clicks the button that already had the focus', async () => {
+    render(<Clicked />);
+    const button = page.getByRole('button').element() as HTMLElement;
+    const isOpen = () => page.getByText('Items').element().matches(':popover-open');
+
+    button.focus();
+    await vi.waitFor(() => expect(isOpen()).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(isOpen()).toBe(false));
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(isOpen()).toBe(true));
+  });
+
+  // The browser clicks the radio that the arrow keys reach.
+  describe('on the radios of a group', () => {
+    const panel = (name: string) => page.getByText(`About ${name}`, { exact: true }).element();
+    const expectOpen = (name: string, open: boolean) =>
+      vi.waitFor(() => expect(panel(name).matches(':popover-open')).toBe(open));
+
+    it('does not take an arrow key for a click that keeps it open', async () => {
+      render(<Options openOn={['click', 'focus']} />);
+      await userEvent.tab();
+      await expectOpen('Free', true);
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expectOpen('Pro', true);
+      await expectOpen('Free', false);
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expectOpen('Team', true);
+      await expectOpen('Pro', false);
+    });
+
+    it('keeps it open after Space', async () => {
+      render(<Options openOn={['click', 'focus']} />);
+      await userEvent.tab();
+      await userEvent.keyboard('[Space]');
+      await userEvent.keyboard('{ArrowDown}');
+      await expectOpen('Pro', true);
+      await expectOpen('Free', true);
+    });
+
+    it('opens on an arrow key with only `click`, as the radio is chosen', async () => {
+      render(<Options openOn="click" />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown}');
+      await expectOpen('Pro', true);
+    });
   });
 
   it('warns when a ref next to the spread keeps the element hidden', async () => {
