@@ -82,7 +82,7 @@ export default [
   {
     name: '@jarl-ui/theme/radio.css',
     path: 'packages/theme/dist/radio.css',
-    limit: '1.75 kB',
+    limit: '1.8 kB',
     rolldown: false,
   },
   {

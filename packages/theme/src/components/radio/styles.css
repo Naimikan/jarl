@@ -183,6 +183,11 @@
       margin-block-start: calc((1lh - var(--jarl-radio-size, 1rem)) / 2);
       font: inherit;
       line-height: inherit;
+
+      /* From a fraction of a pixel, Firefox draws the mark off center. */
+      @supports (width: round(1px, 1px)) {
+        margin-block-start: round((1lh - var(--jarl-radio-size, 1rem)) / 2, 1px);
+      }
     }
 
     /* `hidden` goes to the input: the text alone would toggle a radio nobody sees. */
