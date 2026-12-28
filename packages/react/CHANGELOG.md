@@ -1,5 +1,19 @@
 # @jarl-ui/react
 
+## 0.1.3
+
+### Patch Changes
+
+- [#229](https://github.com/Naimikan/jarl/pull/229) [`bbfa598`](https://github.com/Naimikan/jarl/commit/bbfa598c6677f9c7db55a32eb359dd6f24689c26) Thanks [@Naimikan](https://github.com/Naimikan)! - useButton: Do not keep `data-active` in Chromium on a non-native element that is disabled while Space is held on it. This also fixes `DialogTrigger` and `DialogClose` with `nativeButton={false}`.
+
+- [#229](https://github.com/Naimikan/jarl/pull/229) [`bbfa598`](https://github.com/Naimikan/jarl/commit/bbfa598c6677f9c7db55a32eb359dd6f24689c26) Thanks [@Naimikan](https://github.com/Naimikan)! - useCheckbox: Forget the press on a non-native element that is disabled while Space is held on it, so that a later press that ends there does not toggle it. This also fixes `useSwitch`.
+
+- [#229](https://github.com/Naimikan/jarl/pull/229) [`bbfa598`](https://github.com/Naimikan/jarl/commit/bbfa598c6677f9c7db55a32eb359dd6f24689c26) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Correct a typed value that is out of `min` and `max`, or has more decimals than the format, when the field is disabled or made read-only before it loses the focus or you press Enter. `onValueChange` is called then, as in a field that is not locked.
+
+- [#229](https://github.com/Naimikan/jarl/pull/229) [`bbfa598`](https://github.com/Naimikan/jarl/commit/bbfa598c6677f9c7db55a32eb359dd6f24689c26) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: End the hold of a stepper button on the release when a handler of yours, on the button or around it, stops the `pointerup` event, and when the field is rendered in an iframe through a portal. It kept stepping.
+
+- [#229](https://github.com/Naimikan/jarl/pull/229) [`bbfa598`](https://github.com/Naimikan/jarl/commit/bbfa598c6677f9c7db55a32eb359dd6f24689c26) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: Call `onOpenChange(false)`, with the reason `programmatic`, when `disabled` turns on while `open` is `true`. The tooltip opened again once enabled, even with nobody on the trigger.
+
 ## 0.1.2
 
 ### Patch Changes
