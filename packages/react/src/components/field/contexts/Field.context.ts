@@ -13,10 +13,12 @@ export interface FieldContextValue {
   /** `false` until the parts mount, as on the server: nobody knows yet which ones there are. */
   isReady: boolean;
   labelId: string | undefined;
+  /** Whose parts they are. */
+  name: 'Field' | 'FieldGroup';
   register: (part: FieldPart, id: string) => () => void;
 }
 
-/** The `Field` that a label, a description or an error belongs to. */
+/** The `Field` or the `FieldGroup` that a label, a description or an error belongs to. */
 export const FieldContext: Context<FieldContextValue | null> =
   createContext<FieldContextValue | null>(null);
 

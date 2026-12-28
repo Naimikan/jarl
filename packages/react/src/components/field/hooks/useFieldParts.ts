@@ -15,7 +15,7 @@ const without = (ids: string[], id: string) => {
 };
 
 /** The parts that are mounted, and the ids that link them. */
-export const useFieldParts = (): FieldContextValue => {
+export const useFieldParts = (name: FieldContextValue['name']): FieldContextValue => {
   const id = useId();
   const [parts, setParts] = useState<FieldParts | null>(null);
 
@@ -37,11 +37,11 @@ export const useFieldParts = (): FieldContextValue => {
     if (process.env.NODE_ENV !== 'production' && repeated) {
       console.warn(
         repeated === 'control'
-          ? 'Jarl: a Field has two controls, and its label can only name one. Put each one in its own Field, or its radios in a RadioGroup.'
-          : `Jarl: a Field has two parts of the same kind (${repeated}). Put all the content in one.`,
+          ? 'Jarl: a Field has two controls, and its label can only name one. Put each one in its own Field, its radios in a RadioGroup, or several that answer one question in a FieldGroup.'
+          : `Jarl: a ${name} has two parts of the same kind (${repeated}). Put all the content in one${name === 'Field' ? '' : ', or what is about one control in a Field around it'}.`,
       );
     }
-  }, [repeated]);
+  }, [name, repeated]);
 
   return useMemo(() => {
     const ids = {
@@ -62,7 +62,8 @@ export const useFieldParts = (): FieldContextValue => {
       isConnected: Boolean(parts?.control?.length),
       isReady: parts !== null,
       labelId: label,
+      name,
       register,
     };
-  }, [id, parts, register]);
+  }, [id, name, parts, register]);
 };

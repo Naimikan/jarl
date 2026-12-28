@@ -17,7 +17,9 @@ const {
   Field,
   FieldDescription,
   FieldError,
+  FieldGroup,
   FieldLabel,
+  FieldLegend,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -244,6 +246,23 @@ const cases: Case[] = [
     yours: ['tabindex', 'type'],
   },
   { name: 'Field', element: (p) => <Field {...p} /> },
+  {
+    name: 'FieldGroup',
+    element: (p) => (
+      <FieldGroup {...p}>
+        <FieldDescription>Help</FieldDescription>
+      </FieldGroup>
+    ),
+    joined: ['aria-describedby'],
+  },
+  {
+    name: 'FieldLegend',
+    element: (p) => (
+      <FieldGroup>
+        <FieldLegend {...p} />
+      </FieldGroup>
+    ),
+  },
   {
     name: 'FieldLabel',
     element: (p) => (

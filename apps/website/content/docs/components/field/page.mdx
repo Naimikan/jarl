@@ -1,5 +1,12 @@
 import { Checkbox } from '@jarl-ui/react/checkbox';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+} from '@jarl-ui/react/field';
 import { Input } from '@jarl-ui/react/input';
 import { InputNumber } from '@jarl-ui/react/input-number';
 
@@ -20,7 +27,15 @@ It keeps no value and validates nothing: those stay in the browser, in your code
 ## Import
 
 ```tsx
-import { Field, FieldDescription, FieldError, FieldLabel, useField } from '@jarl-ui/react/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  useField,
+} from '@jarl-ui/react/field';
 ```
 
 Load the theme once, at the root of your application, if you want the default styles:
@@ -63,6 +78,8 @@ Or only the tokens and the Field styles, with the ones of the control inside (se
 - `FieldDescription` renders a `<p>` with help. Screen readers read it with the control.
 - `FieldError` renders a `<div>` for the error. Keep it in the page, empty while there is no error: see [Errors](#errors).
 - `Input`, `InputNumber`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
+
+For several controls, `FieldGroup` renders a `<fieldset>` and `FieldLegend` its `<legend>`. The same `FieldDescription` and `FieldError` go in it: see [Several controls for one question](#several-controls-for-one-question).
 
 ## Examples
 
@@ -349,51 +366,87 @@ A `Checkbox` or a `Switch` with children already has its label, so leave out `Fi
 
 ### Several controls for one question
 
-A `Field` holds one control. A [RadioGroup](/docs/components/radio) counts as one, so for a choice of one option write the question in `FieldLabel`. For a group of other controls, such as checkboxes, use a `<fieldset>` with a `<legend>`, and link the error to it yourself. Its class gives it the look of a `FieldError`. If each control of the group needs a label or an error, put it in its own `Field`.
+A `Field` holds one control. For several, such as a list of checkboxes, use a `FieldGroup`: its `FieldLegend` is the question, and its help and its error are about all of them. Each control keeps its own label. For a choice of one option, put a [RadioGroup](/docs/components/radio) in a `Field` instead.
 
 <Example preview={<GroupExample />}>
 
 ```tsx
 'use client';
 
-import { useId, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 
+import { Button } from '@jarl-ui/react/button';
 import { Checkbox } from '@jarl-ui/react/checkbox';
+import { FieldDescription, FieldError, FieldGroup, FieldLegend } from '@jarl-ui/react/field';
 
 const TOPICS = ['Releases', 'Events', 'Offers'];
 
 export const GroupExample = () => {
-  const [topics, setTopics] = useState<string[]>([]);
-  const errorId = useId();
+  const [error, setError] = useState('');
+  const first = useRef<HTMLInputElement>(null);
 
-  const change = (topic: string, checked: boolean) =>
-    setTopics((current) =>
-      checked ? [...current, topic] : current.filter((each) => each !== topic),
-    );
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!new FormData(event.currentTarget).has('topics')) {
+      setError('Choose a topic.');
+      first.current?.focus();
+    }
+  };
 
   return (
-    <fieldset aria-describedby={errorId} className="field-example__topics">
-      <legend>Topics (at least one)</legend>
-      {TOPICS.map((topic) => (
-        <Checkbox
-          checked={topics.includes(topic)}
-          key={topic}
-          name="topics"
-          onCheckedChange={(checked) => change(topic, checked)}
-          value={topic}
-        >
-          {topic}
-        </Checkbox>
-      ))}
-      <div aria-atomic aria-live="polite" className="jarl-field-error" id={errorId}>
-        {topics.length === 0 ? 'Choose a topic.' : null}
-      </div>
-    </fieldset>
+    <form className="field-example" onSubmit={submit}>
+      <FieldGroup>
+        <FieldLegend>Topics (at least one)</FieldLegend>
+        {TOPICS.map((topic, index) => (
+          <Checkbox
+            invalid={error !== ''}
+            key={topic}
+            name="topics"
+            onCheckedChange={() => setError('')}
+            ref={index === 0 ? first : undefined}
+            value={topic}
+          >
+            {topic}
+          </Checkbox>
+        ))}
+        <FieldDescription>We write once a month.</FieldDescription>
+        <FieldError>{error}</FieldError>
+      </FieldGroup>
+      <Button type="submit">Subscribe</Button>
+    </form>
   );
 };
 ```
 
 </Example>
+
+The error of the group marks no control. Pass `invalid` to the ones that are wrong, which here are all of them. A group cannot be `required` in HTML, so say it in the legend.
+
+### A group with a Field for each control
+
+When each control has its own label, help or error, put it in its own `Field`. The group can still have an error, for what is wrong between them.
+
+<Example preview={<div className="field-example"><FieldGroup><FieldLegend>Price range</FieldLegend><Field><FieldLabel>From</FieldLabel><InputNumber defaultValue={80} invalid name="from" /></Field><Field><FieldLabel>To</FieldLabel><InputNumber defaultValue={50} invalid name="to" /></Field><FieldError>The first price is higher than the second.</FieldError></FieldGroup></div>}>
+
+```tsx
+<FieldGroup>
+  <FieldLegend>Price range</FieldLegend>
+  <Field>
+    <FieldLabel>From</FieldLabel>
+    <InputNumber invalid={Boolean(error)} name="from" />
+  </Field>
+  <Field>
+    <FieldLabel>To</FieldLabel>
+    <InputNumber invalid={Boolean(error)} name="to" />
+  </Field>
+  <FieldError>{error}</FieldError>
+</FieldGroup>
+```
+
+</Example>
+
+`disabled` on the `FieldGroup` disables all its controls, as in any `<fieldset>`, also the ones with `focusable`. If the focus is in one of them, it is lost: while a form is sent, disable its button with `focusable` instead, as in [Form actions](#form-actions).
 
 ### A control of your own
 
@@ -437,7 +490,7 @@ What is inside a `DialogContent`, a `TooltipContent` or an `InputGroupAddon` doe
 
 ## Theming
 
-The parts have no variants. The theme puts them in a column, with the control as wide as the `Field`. Your layout sets the distance from one `Field` to the next. To change a value, set its variable:
+The parts have no variants. The theme puts them in a column, with the control as wide as the `Field`, and does the same in a `FieldGroup`. Your layout sets the distance from one `Field` to the next. To change a value, set its variable:
 
 ```css
 .checkout {
@@ -449,8 +502,9 @@ The parts have no variants. The theme puts them in a column, with the control as
 | Variable | Default |
 | --- | --- |
 | `--jarl-field-gap` | `0.375rem` |
-| `--jarl-field-label-weight` | `600` |
-| `--jarl-field-label-disabled-color` | `--jarl-color-text-disabled` |
+| `--jarl-field-group-gap` | `0.5rem`, in a `FieldGroup` |
+| `--jarl-field-label-weight` | `600`, also for `FieldLegend` |
+| `--jarl-field-label-disabled-color` | `--jarl-color-text-disabled`, also for the legend of a disabled `FieldGroup` |
 | `--jarl-field-message-size` | `0.875rem`, for the description and the error |
 | `--jarl-field-error-color` | `--jarl-color-danger` |
 | `--jarl-field-error-icon` | A `url()` with the icon. Only its shape is used: the color is the one of the text. |
@@ -470,7 +524,7 @@ Without the theme the parts have no styles. If your layout uses `gap`, take the 
 
 ## Accessibility
 
-There is no WAI-ARIA pattern for a field: it is a native `<label>`, with a description and an error linked to the control. It adds nothing to the keyboard.
+There is no WAI-ARIA pattern for a field: it is a native `<label>`, or a `<fieldset>` with a `<legend>`, with a description and an error linked to the control or to the group. It adds nothing to the keyboard.
 
 ### Roles and attributes
 
@@ -478,6 +532,7 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, with a descr
 | --- | --- |
 | Accessible name | `FieldLabel` points to the control with `htmlFor`. A press on it moves the focus to the control, or changes a checkbox or a switch. `useField` also adds `aria-labelledby`, for an element that a `<label>` cannot name. |
 | Description | `aria-describedby` on the control lists the description and the error, after the ids that you pass. |
+| Name and description of a group | The `<legend>` names the `<fieldset>`, which has the `aria-describedby`. |
 | Error announced | `FieldError` has `aria-live="polite"` and `aria-atomic="true"`: the whole text is read, also when only a part changes. With `role="alert"`, it is announced at once. |
 | Invalid, required and disabled states | On the control, from its own props. The asterisk of the theme is hidden from screen readers, which announce `required`. In Firefox before 128, they may read it too. |
 
@@ -496,11 +551,14 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, with a descr
 - An error that says how to fix the value, and the focus on the first invalid control when the form is not sent.
 - A label with text. A help button goes next to `FieldLabel`, not inside it, or its name becomes part of the control's.
 - What the asterisk means.
+- A `FieldLegend` in every `FieldGroup`, or an `aria-label`.
 
 ## Known limitations
 
-- A `Field` holds one control. With two, both get the same id and the label names only one. A warning tells you in development.
-- With an `id` of your own on a part or on the control, the HTML of the server is linked only after React hydrates the page. If it has to work before, write the link too: `htmlFor` on `FieldLabel`, `aria-describedby` on the control. Without ids of your own, it is linked from the start.
+- A `Field` holds one control. With two, both get the same id and the label names only one. A warning tells you in development. For several, use a `FieldGroup`.
+- The browser takes a `<legend>` as the name of its group only when it is a direct child of the `<fieldset>`: write `FieldLegend` right inside `FieldGroup`, before the rest.
+- Some screen readers do not read the description of a group when they enter it. A new error is announced anyway. What people need for one control goes in the `Field` of that control. To read the error of the group with a control too, give `FieldError` an `id` and pass it in the `aria-describedby` of the control.
+- With an `id` of your own on a part or on the control, the HTML of the server is linked only after React hydrates the page. If it has to work before, write the link too: `htmlFor` on `FieldLabel`, `aria-describedby` on the control or on the `FieldGroup`. Without ids of your own, it is linked from the start.
 - What you open with [`useFloating`](/docs/utilities/floating), [`useAnchored`](/docs/utilities/anchored) or the hooks `useDialog` and `useTooltip`, without their components, connects to the `Field` around it, if it has a control. Render it outside the `Field`.
 - With `useField` on an element that is not a native control, such as a `<div role="slider">`, a press on the label does not move the focus: browsers only do that for native ones.
 - In a `Dialog` that is inside a `Field` that is inside another `Dialog`, the theme mixes the labels of both dialogs: one shows the asterisk or the gray of a control of the other.
@@ -519,19 +577,27 @@ Renders a `<label>` with the `jarl-field-label` class, and takes every prop of a
 
 ### FieldDescription
 
-Renders a `<p>` with the `jarl-field-description` class, or the element in `render`.
+Goes in a `Field` or in a `FieldGroup`. Renders a `<p>` with the `jarl-field-description` class, or the element in `render`.
 
 <ApiTable entry="field" type="FieldDescriptionProps" />
 
-`className` is appended after `jarl-field-description` and `ref` is forwarded, to the `<p>` or to the element in `render`, as every other prop. The control follows the `id` you pass to this part.
+`className` is appended after `jarl-field-description` and `ref` is forwarded, to the `<p>` or to the element in `render`, as every other prop. The control, or the group, follows the `id` you pass to this part.
 
 ### FieldError
 
-Renders a `<div>` with the `jarl-field-error` class, or the element in `render`.
+Goes in a `Field` or in a `FieldGroup`. Renders a `<div>` with the `jarl-field-error` class, or the element in `render`.
 
 <ApiTable entry="field" type="FieldErrorProps" />
 
-`className` is appended after `jarl-field-error` and `ref` is forwarded, to the `<div>` or to the element in `render`, as every other prop. The control follows the `id` you pass to this part. Pass `aria-live` or `aria-atomic` to change how it is announced.
+`className` is appended after `jarl-field-error` and `ref` is forwarded, to the `<div>` or to the element in `render`, as every other prop. The control, or the group, follows the `id` you pass to this part. Pass `aria-live` or `aria-atomic` to change how it is announced.
+
+### FieldGroup
+
+Renders a `<fieldset>` with the `jarl-field-group` class, and takes every prop of a `<fieldset>`. `className` is appended after `jarl-field-group` and `ref` is forwarded. Your `aria-describedby` goes before its description and its error.
+
+### FieldLegend
+
+Renders a `<legend>` with the `jarl-field-legend` class, and takes every prop of a `<legend>`. `className` is appended after `jarl-field-legend` and `ref` is forwarded. Outside a `FieldGroup`, it throws an error.
 
 ### useField
 
@@ -556,5 +622,5 @@ Returned props, inside a `Field`:
 
 | Selector | When |
 | --- | --- |
-| `.jarl-field`, `.jarl-field-label`, `.jarl-field-description`, `.jarl-field-error` | On each part. |
+| `.jarl-field`, `.jarl-field-label`, `.jarl-field-description`, `.jarl-field-error`, `.jarl-field-group`, `.jarl-field-legend` | On each part. |
 | `[data-field-control]` | On the control connected to a `Field`, Jarl's or yours. Combine it with its state: `.jarl-field:has([data-field-control]:required)`. |

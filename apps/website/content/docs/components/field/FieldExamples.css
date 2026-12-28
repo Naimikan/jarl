@@ -14,21 +14,6 @@
   }
 }
 
-.field-example__topics {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  padding: 0;
-  margin: 0;
-  border: 0;
-
-  legend {
-    padding: 0;
-    margin-block-end: 0.5rem;
-    font-weight: 600;
-  }
-}
-
 .field-example__select {
   min-block-size: 2.5rem;
   padding-inline: 0.75rem;

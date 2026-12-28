@@ -14,7 +14,7 @@ import type { FieldErrorProps, FieldPartRenderProps } from '../types/Field.types
 declare const process: { env: { NODE_ENV?: string } };
 
 /**
- * The error of the control of a `Field`: a `<div aria-live="polite">` with the
+ * The error of the control of a `Field`, or of a whole `FieldGroup`: a `<div aria-live="polite">` with the
  * `jarl-field-error` class, or the element in `render`. Always render it, empty while there is no error: a
  * screen reader only announces the text that enters an element that was already there.
  *

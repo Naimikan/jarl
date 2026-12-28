@@ -14,7 +14,7 @@ export default [
   react('@jarl-ui/react/button', 'components/button/index.js', '850 B'),
   react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.35 kB'),
   react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.1 kB'),
-  react('@jarl-ui/react/field', 'components/field/index.js', '1.7 kB'),
+  react('@jarl-ui/react/field', 'components/field/index.js', '1.9 kB'),
   react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.6 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
   react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
@@ -30,7 +30,7 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '810 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '16.1 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '16.3 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
@@ -64,7 +64,7 @@ export default [
   {
     name: '@jarl-ui/theme/field.css',
     path: 'packages/theme/dist/field.css',
-    limit: '1.3 kB',
+    limit: '1.4 kB',
     rolldown: false,
   },
   {

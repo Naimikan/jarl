@@ -23,7 +23,7 @@ import type { FieldProps } from '../types/Field.types';
  * @see https://naimikan.github.io/jarl/docs/components/field
  */
 export const Field: JarlComponent<FieldProps> = ({ className, ...props }) => {
-  const field = useFieldParts();
+  const field = useFieldParts('Field');
 
   return (
     <FieldContext value={field}>

@@ -1,37 +1,47 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 
 import { Checkbox } from '@jarl-ui/react/checkbox';
+import { FieldDescription, FieldError, FieldGroup, FieldLegend } from '@jarl-ui/react/field';
+
+import { Button } from '@/components/wrappers/Button';
 
 const TOPICS = ['Releases', 'Events', 'Offers'];
 
 export const GroupExample = () => {
-  const [topics, setTopics] = useState<string[]>([]);
-  const errorId = useId();
+  const [error, setError] = useState('');
+  const first = useRef<HTMLInputElement>(null);
 
-  const change = (topic: string, checked: boolean) =>
-    setTopics((current) =>
-      checked ? [...current, topic] : current.filter((each) => each !== topic),
-    );
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!new FormData(event.currentTarget).has('topics')) {
+      setError('Choose a topic.');
+      first.current?.focus();
+    }
+  };
 
   return (
-    <fieldset aria-describedby={errorId} className="field-example__topics">
-      <legend>Topics (at least one)</legend>
-      {TOPICS.map((topic) => (
-        <Checkbox
-          checked={topics.includes(topic)}
-          key={topic}
-          name="topics"
-          onCheckedChange={(checked) => change(topic, checked)}
-          value={topic}
-        >
-          {topic}
-        </Checkbox>
-      ))}
-      <div aria-atomic aria-live="polite" className="jarl-field-error" id={errorId}>
-        {topics.length === 0 ? 'Choose a topic.' : null}
-      </div>
-    </fieldset>
+    <form className="field-example" onSubmit={submit}>
+      <FieldGroup>
+        <FieldLegend>Topics (at least one)</FieldLegend>
+        {TOPICS.map((topic, index) => (
+          <Checkbox
+            invalid={error !== ''}
+            key={topic}
+            name="topics"
+            onCheckedChange={() => setError('')}
+            ref={index === 0 ? first : undefined}
+            value={topic}
+          >
+            {topic}
+          </Checkbox>
+        ))}
+        <FieldDescription>We write once a month.</FieldDescription>
+        <FieldError>{error}</FieldError>
+      </FieldGroup>
+      <Button type="submit">Subscribe</Button>
+    </form>
   );
 };

@@ -14,7 +14,9 @@ import { useField } from '../hooks/useField';
 import { Field } from './Field';
 import { FieldDescription } from './FieldDescription';
 import { FieldError } from './FieldError';
+import { FieldGroup } from './FieldGroup';
 import { FieldLabel } from './FieldLabel';
+import { FieldLegend } from './FieldLegend';
 
 const DISABLED = 'rgb(1, 2, 3)';
 
@@ -132,6 +134,58 @@ describe('Field in a browser', () => {
     expect(
       page.getByRole('checkbox').element().closest('label')?.getBoundingClientRect().width,
     ).toBeLessThan(150);
+  });
+
+  it('describes a group on the server too, and shows that it is disabled', async () => {
+    const app = (disabled = false) => (
+      <Themed>
+        <FieldGroup disabled={disabled}>
+          <FieldLegend>Topics</FieldLegend>
+          <Checkbox>Events</Checkbox>
+          <Field>
+            <FieldLabel>Other</FieldLabel>
+            <Input />
+          </Field>
+          <FieldDescription>One or more.</FieldDescription>
+          <FieldError>Choose a topic.</FieldError>
+        </FieldGroup>
+      </Themed>
+    );
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+    container.innerHTML = renderToString(app());
+
+    const group = page.getByRole('group', { name: 'Topics' });
+    const described = 'One or more. Choose a topic.';
+    await expect.element(group).toHaveAccessibleDescription(described);
+
+    // A mismatch is a console error, which fails the test.
+    const root = await act(async () => hydrateRoot(container, app()));
+    await expect.element(group).toHaveAccessibleDescription(described);
+    expect(['Topics', 'Other'].map(looksDisabled)).toEqual([false, false]);
+
+    await act(async () => root.render(app(true)));
+    expect(['Topics', 'Other'].map(looksDisabled)).toEqual([true, true]);
+    act(() => root.unmount());
+  });
+
+  it('does not gray out a control in the legend of a disabled group, which still works', () => {
+    render(
+      <Themed>
+        <FieldGroup disabled>
+          <FieldLegend>
+            <Checkbox>Send me news</Checkbox>
+          </FieldLegend>
+          <Checkbox>Events</Checkbox>
+        </FieldGroup>
+      </Themed>,
+    );
+    const isDisabled = (name: string) =>
+      page.getByRole('checkbox', { name }).element().matches(':disabled');
+
+    expect(['Send me news', 'Events'].map(isDisabled)).toEqual([false, true]);
+    expect(['Send me news', 'Events'].map(looksDisabled)).toEqual([false, true]);
   });
 
   it('takes no room for an error that is empty', () => {

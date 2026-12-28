@@ -13,7 +13,15 @@ import {
   DialogTitle,
   useDialog,
 } from '@/components/dialog';
-import { Field, FieldDescription, FieldError, FieldLabel, useField } from '@/components/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  useField,
+} from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import {
   InputNumber,
@@ -84,7 +92,7 @@ const DialogExample = ({ defaultOpen }: { defaultOpen: boolean }) => {
 
 // Elements that render in place. The components carry the class the theme styles; the hooks leave it
 // to the element they are spread on.
-const inPlace: [name: string, element: ReactElement, expected: string][] = [
+const inPlace: [name: string, element: ReactElement, expected: string | RegExp][] = [
   ['Button', <Button key="b">Save</Button>, 'jarl-button'],
   [
     'Button disabled and focusable',
@@ -134,6 +142,14 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
       <FieldError />
     </Field>,
     'data-field-control="true"',
+  ],
+  [
+    'FieldGroup with its help already linked',
+    <FieldGroup key="g">
+      <FieldLegend>Topics</FieldLegend>
+      <FieldDescription>Help</FieldDescription>
+    </FieldGroup>,
+    /aria-describedby="(\S+) .*<p[^>]* id="\1"/,
   ],
   [
     'useField on a select',
@@ -226,6 +242,6 @@ describe('server rendering', () => {
   });
 
   it.each(inPlace)('renders %s', (_name, element, expected) => {
-    expect(renderToString(element)).toContain(expected);
+    expect(renderToString(element)).toMatch(expected);
   });
 });
