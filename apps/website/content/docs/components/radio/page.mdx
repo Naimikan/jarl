@@ -1,0 +1,646 @@
+import { Field, FieldDescription, FieldLabel } from '@jarl-ui/react/field';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+import { CardsExample } from './CardsExample';
+import { ControlledExample } from './ControlledExample';
+import { ErrorExample } from './ErrorExample';
+import { HookExample } from './HookExample';
+import { OtherExample } from './OtherExample';
+
+import './CardsExample.css';
+import './HookExample.css';
+import './RadioExamples.css';
+
+# Radio
+
+Lets people choose one option from a short list, with all of them in view. `Radio` is headless: each option is a native `<input type="radio">`, and `RadioGroup` holds the name and the value of all of them.
+
+For several options at once, use a [Checkbox](/docs/components/checkbox) for each one. For a setting that is only on or off, use a [Switch](/docs/components/switch). When the list is long, a native `<select>` takes less room.
+
+## Import
+
+```tsx
+import { Radio, RadioGroup, useRadio } from '@jarl-ui/react/radio';
+```
+
+Load the theme once, at the root of your application, if you want the default styles:
+
+```css
+@import '@jarl-ui/theme/index.css';
+```
+
+Or only the tokens and the styles of the parts you use (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/field.css';
+@import '@jarl-ui/theme/radio.css';
+```
+
+## Anatomy
+
+```tsx
+<Field>
+  <FieldLabel>Seat</FieldLabel>
+  <RadioGroup name="seat">
+    <Radio value="window">Window</Radio>
+    <Radio value="aisle">Aisle</Radio>
+  </RadioGroup>
+</Field>
+```
+
+This is what `RadioGroup` renders, without the ids that link it with the `Field`:
+
+```html
+<fieldset role="radiogroup" class="jarl-radio-group">
+  <label class="jarl-radio-label">
+    <input type="radio" name="seat" value="window" class="jarl-radio" />
+    <span>Window</span>
+  </label>
+  <label class="jarl-radio-label">
+    <input type="radio" name="seat" value="aisle" class="jarl-radio" />
+    <span>Aisle</span>
+  </label>
+</fieldset>
+```
+
+- `RadioGroup` is the control of the [Field](/docs/components/field) around it, which gives it the question, the help and the error.
+- `Radio` is one option. Without children, it renders only the `<input>`, and the label is yours: a `<label>` around it, a `<label htmlFor>` or an `aria-label`.
+
+`ref`, `className` and the rest of the props of `Radio` always go to the `<input>`, with or without a label.
+
+## Examples
+
+### Basic usage
+
+Write the question in `FieldLabel`, and pass the text of each option as children. `defaultValue` is the option chosen at first. Leave it out when no option is a safe guess, so that people read them before they choose.
+
+<Example preview={<Field><FieldLabel>Seat</FieldLabel><RadioGroup defaultValue="window" name="seat"><Radio value="window">Window</Radio><Radio value="aisle">Aisle</Radio></RadioGroup></Field>}>
+
+```tsx
+<Field>
+  <FieldLabel>Seat</FieldLabel>
+  <RadioGroup defaultValue="window" name="seat">
+    <Radio value="window">Window</Radio>
+    <Radio value="aisle">Aisle</Radio>
+  </RadioGroup>
+</Field>
+```
+
+</Example>
+
+### Without a Field
+
+A group always needs a name. When there is no `Field`, use `aria-label`, or a `<legend>` as the first child of `RadioGroup` if the name has to be seen.
+
+<Example preview={<RadioGroup name="theme" defaultValue="light"><legend>Theme</legend><Radio value="light">Light</Radio><Radio value="dark">Dark</Radio></RadioGroup>}>
+
+```tsx
+<RadioGroup defaultValue="light" name="theme">
+  <legend>Theme</legend>
+  <Radio value="light">Light</Radio>
+  <Radio value="dark">Dark</Radio>
+</RadioGroup>
+```
+
+</Example>
+
+### Controlled
+
+Pass `value` and update it in `onValueChange`, which receives the value of the option chosen. Use `null` for none. TypeScript takes the values from your state, so a `defaultValue` or a callback with another one is an error; the `value` of each `Radio` is a plain string. Without `value`, write the type yourself: `<RadioGroup<Plan> defaultValue="free" onValueChange={setPlan}>`.
+
+<Example preview={<ControlledExample />}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+const PRICES = { monthly: '€12 each month', yearly: '€120 each year' };
+
+export const ControlledExample = () => {
+  const [period, setPeriod] = useState<keyof typeof PRICES>('monthly');
+
+  return (
+    <div>
+      <RadioGroup aria-label="Billing period" onValueChange={setPeriod} value={period}>
+        <Radio value="monthly">Monthly</Radio>
+        <Radio value="yearly">Yearly</Radio>
+      </RadioGroup>
+      <p role="status">{PRICES[period]}</p>
+    </div>
+  );
+};
+```
+
+</Example>
+
+The arrow keys choose each option they reach, so `onValueChange` runs for the ones on the way too. Do not send the form or open another page from it.
+
+### Required, with an error
+
+What is about the choice goes on `RadioGroup`: `required`, `invalid`, `disabled`. The theme adds the asterisk to the question. When the form is sent with nothing chosen, show the error and move the focus to the first option.
+
+<Example preview={<ErrorExample />}>
+
+```tsx
+'use client';
+
+import { type FormEvent, useRef, useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+export const ErrorExample = () => {
+  const [error, setError] = useState('');
+  const first = useRef<HTMLInputElement>(null);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!new FormData(event.currentTarget).has('delivery')) {
+      setError('Choose how you want to get it.');
+      first.current?.focus();
+    }
+  };
+
+  return (
+    <form className="radio-example" noValidate onSubmit={submit}>
+      <Field>
+        <FieldLabel>Delivery</FieldLabel>
+        <RadioGroup
+          invalid={error !== ''}
+          name="delivery"
+          onValueChange={() => setError('')}
+          required
+        >
+          <Radio ref={first} value="home">
+            At home
+          </Radio>
+          <Radio value="store">In a store</Radio>
+        </RadioGroup>
+        <FieldDescription>Both are free.</FieldDescription>
+        <FieldError>{error}</FieldError>
+      </Field>
+      <Button type="submit">Continue</Button>
+    </form>
+  );
+};
+```
+
+</Example>
+
+`noValidate` turns off the messages of the browser, which would stop the form before your own error.
+
+### Disabled options
+
+A disabled `Radio` cannot be chosen, and the arrow keys skip it. With `focusable` they reach it without choosing it, so people who use the keyboard find out that it exists and why it is not available. `disabled` on `RadioGroup` disables every option.
+
+<Example preview={<Field><FieldLabel>Time</FieldLabel><RadioGroup defaultValue="9" name="time"><Radio value="9">9:00</Radio><Radio disabled focusable value="10">10:00 (full)</Radio><Radio value="11">11:00</Radio></RadioGroup></Field>}>
+
+```tsx
+<Field>
+  <FieldLabel>Time</FieldLabel>
+  <RadioGroup defaultValue="9" name="time">
+    <Radio value="9">9:00</Radio>
+    <Radio disabled focusable value="10">
+      10:00 (full)
+    </Radio>
+    <Radio value="11">11:00</Radio>
+  </RadioGroup>
+</Field>
+```
+
+</Example>
+
+### An option with a text field
+
+Put the text field in a `Field` of its own, after its option. It gets its own label, and does not take the one of the group.
+
+<Example preview={<OtherExample />}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Field, FieldLabel } from '@jarl-ui/react/field';
+import { Input } from '@jarl-ui/react/input';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+export const OtherExample = () => {
+  const [source, setSource] = useState<string | null>(null);
+
+  return (
+    <div className="radio-example">
+      <Field>
+        <FieldLabel>How did you find us?</FieldLabel>
+        <RadioGroup name="source" onValueChange={setSource} value={source}>
+          <Radio value="search">A search</Radio>
+          <Radio value="friend">A friend</Radio>
+          <Radio value="other">Other</Radio>
+          {source === 'other' && (
+            <Field>
+              <FieldLabel>Where</FieldLabel>
+              <Input name="source-other" />
+            </Field>
+          )}
+        </RadioGroup>
+      </Field>
+    </div>
+  );
+};
+```
+
+</Example>
+
+### Options as cards
+
+Without children, `Radio` goes inside a `<label>` of yours, with any content. The whole card is then part of the target. `aria-labelledby` and `aria-describedby` keep the title as the name of the option and the rest as its description.
+
+<Example preview={<CardsExample />}>
+
+```tsx
+'use client';
+
+import { useId } from 'react';
+
+import { Field, FieldLabel } from '@jarl-ui/react/field';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
+
+interface PlanProps {
+  description: string;
+  title: string;
+  value: string;
+}
+
+const Plan = ({ description, title, value }: PlanProps) => {
+  const titleId = useId();
+  const descriptionId = useId();
+
+  return (
+    <label className="plan-card">
+      <Radio aria-describedby={descriptionId} aria-labelledby={titleId} value={value} />
+      <span>
+        <strong id={titleId}>{title}</strong>
+        <span id={descriptionId}>{description}</span>
+      </span>
+    </label>
+  );
+};
+
+export const CardsExample = () => (
+  <Field>
+    <FieldLabel>Plan</FieldLabel>
+    <RadioGroup className="plan-cards" defaultValue="free" name="plan">
+      <Plan description="Three projects." title="Free" value="free" />
+      <Plan description="Projects without limit." title="Pro" value="pro" />
+    </RadioGroup>
+  </Field>
+);
+```
+
+```css
+.plan-card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  box-sizing: border-box;
+  inline-size: min(100%, 17rem);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border: 1px solid var(--jarl-color-border-control);
+  border-radius: 0.375rem;
+
+  .jarl-radio {
+    margin-block-start: 0.25rem;
+  }
+
+  strong,
+  span span {
+    display: block;
+  }
+
+  &:has(:checked) {
+    border-color: light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+    box-shadow: inset 0 0 0 1px
+      light-dark(var(--jarl-palette-blue-500), var(--jarl-palette-blue-300));
+  }
+}
+```
+
+</Example>
+
+### Help for one option
+
+An option can have its own `Field`, for a text that is only about it. Screen readers read it with that option, before the help and the error of the group.
+
+<Example preview={<Field><FieldLabel>Visibility</FieldLabel><RadioGroup defaultValue="team" name="visibility"><Field><Radio value="team">Team</Radio><FieldDescription>Everyone in your team can open it.</FieldDescription></Field><Field><Radio value="link">Anyone with the link</Radio><FieldDescription>They do not need an account.</FieldDescription></Field></RadioGroup></Field>}>
+
+```tsx
+<Field>
+  <FieldLabel>Visibility</FieldLabel>
+  <RadioGroup defaultValue="team" name="visibility">
+    <Field>
+      <Radio value="team">Team</Radio>
+      <FieldDescription>Everyone in your team can open it.</FieldDescription>
+    </Field>
+    <Field>
+      <Radio value="link">Anyone with the link</Radio>
+      <FieldDescription>They do not need an account.</FieldDescription>
+    </Field>
+  </RadioGroup>
+</Field>
+```
+
+</Example>
+
+### Forms
+
+The form gets the `value` of the option chosen under the `name` of the group, and nothing when none is. `form.reset()` goes back to `defaultValue`. With `value`, the group keeps your state when the form is reset, by you or by React after a form action: to make it go back, change the state.
+
+Without a `name`, the group makes one up so that its options work together. Set yours when the form is sent.
+
+Form libraries can register each `Radio`, as they do with any `<input type="radio">`, or control the group:
+
+```tsx
+// Uncontrolled: the library registers each option
+<RadioGroup aria-label="Seat" invalid={Boolean(errors.seat)}>
+  <Radio {...register('seat')} value="window">Window</Radio>
+  <Radio {...register('seat')} value="aisle">Aisle</Radio>
+</RadioGroup>
+
+// Controlled, with a string value and onChange(value)
+<RadioGroup
+  aria-label="Seat"
+  name={field.name}
+  onValueChange={field.onChange}
+  value={field.value}
+>
+  <Radio value="window">Window</Radio>
+  <Radio value="aisle">Aisle</Radio>
+</RadioGroup>
+```
+
+### An input of your own
+
+`useRadio` has the behavior of `Radio` without its class or its label, for an option that looks like something else. Spread its result on an `<input>`. Keep the input over the whole option, transparent, instead of hiding it: it still gets the focus and the touches.
+
+<Example preview={<HookExample />}>
+
+```tsx
+'use client';
+
+import { RadioGroup, type UseRadioProps, useRadio } from '@jarl-ui/react/radio';
+
+interface SizeProps extends UseRadioProps {
+  children: string;
+}
+
+const Size = ({ children, ...props }: SizeProps) => (
+  <label className="size">
+    <input {...useRadio(props)} />
+    {children}
+  </label>
+);
+
+export const HookExample = () => (
+  <RadioGroup aria-label="Size" className="sizes" defaultValue="m" name="size">
+    <Size value="s">S</Size>
+    <Size value="m">M</Size>
+    <Size value="l">L</Size>
+  </RadioGroup>
+);
+```
+
+```css
+.sizes {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.size {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: pointer;
+  border: 1px solid var(--jarl-color-border-control);
+  border-radius: 0.375rem;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  &:has(:checked) {
+    color: var(--jarl-color-on-inverse);
+    background: var(--jarl-color-inverse);
+  }
+
+  &:has(:focus-visible, [data-focus-visible]:focus) {
+    outline: 2px solid var(--jarl-color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    &:has(:checked) {
+      color: HighlightText;
+      background: Highlight;
+      outline-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}
+```
+
+</Example>
+
+## Theming
+
+`@jarl-ui/theme` styles these states:
+
+| State | Selector |
+| --- | --- |
+| Chosen | `:checked` |
+| Disabled | `[data-disabled]`, or `:disabled` in a disabled `RadioGroup` or `<fieldset>` |
+| Invalid | `[data-invalid]` |
+
+Do not style `:indeterminate`: browsers match it on every radio of a group with none chosen.
+
+### Customizing the theme
+
+Set the CSS variables on the group or on any element around it. The dot follows `--jarl-radio-size`. A `<legend>` in the group looks as a `FieldLabel`.
+
+```css
+/* Larger options, in a brand color */
+.survey {
+  --jarl-radio-size: 1.25rem;
+  --jarl-radio-checked-bg: light-dark(#5b21b6, #c4b5fd);
+}
+
+/* In a row, on several lines when there is no room */
+.survey .jarl-radio-group {
+  flex-flow: row wrap;
+  gap: 0.5rem 1.25rem;
+}
+```
+
+The theme lives inside `@layer jarl`, so any unlayered CSS of yours wins without raising specificity. Check the contrast when you change colors, in light and in dark mode. See [CSS variables](#css-variables) for the full list.
+
+### Your own styles
+
+Without `@jarl-ui/theme`, the options look like the browser's own radios, in the frame of a `<fieldset>`: remove it with `border: 0`. For the focus ring, write `:focus-visible` and also `[data-focus-visible]:focus`, since Safari does not match the first one on the option that an arrow key reaches.
+
+## Accessibility
+
+`Radio` follows the [WAI-ARIA Authoring Practices Radio Group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/), and `@jarl-ui/theme` is built to meet WCAG 2.2 level AA.
+
+### Keyboard interactions
+
+The keyboard is the one of the browser.
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus to or away from the group. It goes to the option chosen. With none, to the first one, or to the last one going backwards in some browsers. |
+| `↓` / `→` | Moves to the next option and chooses it. After the last one, goes to the first. |
+| `↑` / `←` | Moves to the previous option and chooses it. Before the first one, goes to the last. |
+| `Space` | Chooses the focused option. |
+| `Enter` | Submits the form, if there is one. |
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Roles | `role="radiogroup"` on the `<fieldset>`, and native radios. |
+| State | Native `checked`. |
+| Name of the group | The `FieldLabel`. Without a `Field`: `aria-label`, `aria-labelledby` or a `<legend>`. |
+| Name of an option | The children, through the `<label>`. Without children: your `<label>`, `aria-label` or `aria-labelledby`. |
+| Help and error | `aria-describedby`, on the group and on each option, since some screen readers read only the one of the option. |
+| Required and invalid | `aria-required` and `aria-invalid` on the group. ARIA has no invalid state for a single radio, so `invalid` on a `Radio` only changes how it looks. |
+| Disabled option | The native attribute. With `focusable`, `aria-disabled="true"` instead, and the arrow keys reach it. |
+
+### Visual accessibility
+
+These values are for the theme's default colors, on `--jarl-color-surface` or on `--jarl-color-surface-floating`, the background of a dialog.
+
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
+| --- | --- |
+| 1.4.1 Use of Color | The option chosen has a dot. Invalid needs your error text. |
+| 1.4.3 Contrast (Minimum) | The text of an option, invalid or disabled, is at least 4.5:1. |
+| 1.4.11 Non-text Contrast | The edge, the dot and the focus ring are at least 3:1, in light and dark mode, disabled options included. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-radio-label` (4px away), or around the circle (2px away). |
+| 2.5.8 Target Size (Minimum) | The circle is 16 pixels wide, and receives clicks in an area of at least 24 by 24. The label is part of the target too. |
+| Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. |
+| Print | The dot is printed, also when the browser leaves out the backgrounds. |
+| Reduced motion | The dot appears without a transition with `prefers-reduced-motion: reduce`. |
+
+### Left to you
+
+- A name for every group, and a text for every option.
+- An error that says what to do, and the focus on the group when the form is not sent.
+- An option such as "None" when people may want to go back: a radio cannot be cleared.
+
+## Known limitations
+
+- In Safari, the arrow keys stop at the first and at the last option. In a page written from right to left, `→` goes to the previous option, except in Safari.
+- With `defaultValue`, an option that leaves the page and comes back is chosen again if it is the one of `defaultValue`. When the options come and go, use `value`.
+- When the option chosen is disabled without `focusable`, some browsers skip the whole group with Tab. Add `focusable` to it.
+- Two groups with the same `name` in one form, or both outside a form, are one group for the browser. Give each one its own.
+- `disabled` on `RadioGroup` also disables the options with `focusable`: the browser does it.
+- A press on the `FieldLabel` of a group does not move the focus: browsers only do that for a single control.
+- In forced colors, an invalid option looks like any other one. Your error message tells it apart.
+- The `<label>` that `Radio` renders with children takes no props of its own: style it through `jarl-radio-label`, or use your own `<label>`.
+- `hidden` goes to the `<input>`, like any other prop. `@jarl-ui/theme` hides the label with it; without the theme, hide it yourself.
+- A click before hydration chooses the option, but `onChange`, `onCheckedChange` and `onValueChange` are not called for it.
+
+## API reference
+
+### RadioGroup
+
+<ApiTable entry="radio" type="RadioGroupProps" />
+
+`className` is appended after `jarl-radio-group` and `ref` is forwarded, both on the `<fieldset>`. Every other prop of a `<fieldset>` is forwarded, except `role`, which is always `radiogroup`, and `form`, which does not reach the options: put it on each `Radio`.
+
+### Radio
+
+<ApiTable entry="radio" type="RadioProps" />
+
+`className` is appended after `jarl-radio` and `ref` is forwarded, both on the `<input>`. Every other prop of a native `<input>` (`required`, `form`, `aria-*`, `data-*`...) is forwarded to the `<input>`, except `type`, which is always `radio`.
+
+### useRadio
+
+```tsx
+const radioProps = useRadio(options);
+```
+
+Takes the options below and returns the props to spread on an `<input>`. Any other option is returned too, so you can pass all your props through it.
+
+<ApiTable entry="radio" label="Option" type="UseRadioProps" />
+
+Returned props:
+
+| Prop | Description |
+| --- | --- |
+| `type="radio"` | Always. |
+| `name`, `value`, `required` | Yours, or the ones of the group. `required` is left out when the radio is disabled and `focusable`, so the form is not blocked. |
+| `checked`, `defaultChecked` | From the value of the group, or yours without one. |
+| `aria-describedby` | Yours, then the help and the error of its `Field` and of the group. |
+| `disabled`, `aria-disabled` | `disabled`, or `aria-disabled` with `focusable`. |
+| `tabIndex` | `-1` with `focusable={false}`. |
+| `data-disabled`, `data-invalid`, `data-focus-visible` | See [Data attributes](#data-attributes). |
+| `ref` | Merged ref. |
+| `onChange`, `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Wrapped handlers. Yours run first. |
+
+### Data attributes
+
+The classes, attributes and states you can select in your CSS:
+
+| Selector | When |
+| --- | --- |
+| `.jarl-radio-group` | On the `<fieldset>`. |
+| `.jarl-radio` | On the `<input>` of `Radio`. |
+| `.jarl-radio-label` | On the `<label>` that `Radio` renders when it has children. |
+| `:checked` | The option chosen. |
+| `[data-disabled]` | A disabled `Radio`, also when it is `focusable`. Not in a disabled `RadioGroup`: use `:disabled` too. |
+| `[data-invalid]` | `invalid` is set, on the group and on its options. |
+| `[data-focus-visible]` | The option was reached with the keyboard and the browser does not match `:focus-visible`, as in Safari. |
+
+Any other `data-*` attribute you pass is forwarded to the element of the part.
+
+### CSS variables
+
+Read by `@jarl-ui/theme` at the element.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-radio-size` | `1rem` | Width and height of the circle. |
+| `--jarl-radio-border-width`, `-style` | `1px`, `solid` | Border of the circle. |
+| `--jarl-radio-bg` | `--jarl-color-surface` | Fill when it is not chosen. |
+| `--jarl-radio-border-color` | `--jarl-color-border-control` | Border when it is not chosen. |
+| `--jarl-radio-hover-border-color` | `--jarl-color-text` | Border on hover. |
+| `--jarl-radio-hover-indicator-color` | `--jarl-color-text` | The dot shown on hover when it is not chosen. |
+| `--jarl-radio-hover-indicator-opacity` | `0.5` | Opacity of that dot. `0` hides it. |
+| `--jarl-radio-checked-bg` | `--jarl-color-inverse` | Fill and border when it is chosen. |
+| `--jarl-radio-indicator-color` | `--jarl-color-on-inverse` | The dot. |
+| `--jarl-radio-invalid-color` | `--jarl-color-danger` | Border of an invalid radio, and its fill when it is chosen. |
+| `--jarl-radio-disabled-bg` | `--jarl-color-surface-disabled` | Fill of a disabled radio that is not chosen. |
+| `--jarl-radio-disabled-color` | `--jarl-color-border-disabled` | Border of a disabled radio, and its fill when it is chosen. |
+| `--jarl-radio-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |
+| `--jarl-radio-label-focus-outline-offset` | `4px` | Distance of the focus ring from `jarl-radio-label`. |
+| `--jarl-radio-min-target-size` | `max(1.5rem, 24px)` | Minimum size of the click area. It is invisible and does not change the size of the circle. |
+| `--jarl-radio-label-gap` | `0.5rem` | Space between the circle and the text. |
+| `--jarl-radio-label-invalid-color` | `--jarl-color-danger` | Text of an invalid option. |
+| `--jarl-radio-label-disabled-color` | `--jarl-color-text-disabled` | Text of a disabled option. |
+| `--jarl-radio-group-gap` | `0.5rem` | Space between the options. |

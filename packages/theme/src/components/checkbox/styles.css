@@ -132,7 +132,8 @@
     }
   }
 
-  @media (hover: hover) {
+  /* Not in forced colors: there only the mark tells the states apart, and this one looks the same. */
+  @media (hover: hover) and (forced-colors: none) {
     :is(.jarl-checkbox:hover, .jarl-checkbox-label:hover > .jarl-checkbox):not(
       :disabled,
       [data-disabled]
@@ -157,11 +158,18 @@
 
   .jarl-checkbox-label {
     display: inline-flex;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
     gap: var(--jarl-checkbox-label-gap, 0.5rem);
     align-items: flex-start;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+
+    /* So a word longer than the room wraps. `anywhere` would also squeeze the text in a table. */
+    > span:last-child {
+      min-inline-size: 0;
+    }
 
     /* biome-ignore lint/style/noDescendingSpecificity: the disabled rules above set only colors. */
     > .jarl-checkbox {

@@ -24,6 +24,8 @@ const {
   InputNumber,
   InputNumberDecrement,
   InputNumberIncrement,
+  Radio,
+  RadioGroup,
   Switch,
   SwitchControl,
   SwitchThumb,
@@ -35,6 +37,7 @@ const {
   useCheckbox,
   useField,
   useFloating,
+  useRadio,
   useSwitch,
 } = jarl;
 
@@ -67,6 +70,8 @@ const NonNativeCheckbox = (props: Given) => (
 const NonNativeSwitch = (props: Given) => (
   <div {...useSwitch<HTMLDivElement, Given>({ ...props, nativeInput: false })} />
 );
+
+const OwnRadio = (props: Given) => <input {...useRadio({ value: 'a', ...props })} />;
 
 const FloatingPanel = (props: Given) => (
   <div {...useFloating({ defaultOpen: true }).getFloatingProps(props)} />
@@ -192,6 +197,38 @@ const cases: Case[] = [
   },
   { name: 'SwitchControl', element: (p) => <SwitchControl {...p} /> },
   { name: 'SwitchThumb', element: (p) => <SwitchThumb {...p} />, yours: ['aria-hidden'] },
+  { name: 'Radio', element: (p) => <Radio value="a" {...p} /> },
+  {
+    name: 'Radio, invalid',
+    element: (p) => <Radio value="a" {...p} />,
+    props: invalid,
+  },
+  {
+    name: 'Radio, disabled',
+    element: (p) => <Radio value="a" {...p} />,
+    props: disabled,
+  },
+  {
+    name: 'Radio, in a RadioGroup in a Field',
+    element: (p) =>
+      inField(
+        <RadioGroup name="plan">
+          <Radio value="a" {...p} />
+        </RadioGroup>,
+      ),
+    joined: ['aria-describedby'],
+    props: { required: true },
+    yours: ['name'],
+  },
+  { name: 'useRadio', element: (p) => <OwnRadio {...p} /> },
+  { name: 'RadioGroup', element: (p) => <RadioGroup {...p} /> },
+  {
+    name: 'RadioGroup, in a Field, required and invalid',
+    element: (p) => inField(<RadioGroup {...p} />),
+    joined: ['aria-describedby'],
+    props: { invalid: true, required: true },
+    yours: ['aria-invalid', 'aria-labelledby', 'aria-required', 'id'],
+  },
   { name: 'Input', element: (p) => <Input {...p} />, yours: ['type'] },
   {
     name: 'Input, invalid',

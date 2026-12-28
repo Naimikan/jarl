@@ -10,6 +10,7 @@ import {
   InputNumberDecrement,
   InputNumberIncrement,
 } from '@jarl-ui/react/input-number';
+import { Radio, RadioGroup } from '@jarl-ui/react/radio';
 import { Switch } from '@jarl-ui/react/switch';
 
 import { Button } from '@/components/wrappers/Button';
@@ -56,6 +57,12 @@ const PREVIEWS: Record<string, ReactNode> = {
         <InputNumberIncrement />
       </InputGroupAddon>
     </InputGroup>
+  ),
+  '/docs/components/radio': (
+    <RadioGroup aria-label="Seat" defaultValue="window">
+      <Radio value="window">Window</Radio>
+      <Radio value="aisle">Aisle</Radio>
+    </RadioGroup>
   ),
   '/docs/components/switch': (
     <div className="component-card__stack">

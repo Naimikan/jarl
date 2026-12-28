@@ -55,7 +55,7 @@ export const FieldLabel: JarlComponent<FieldLabelProps> = ({
 
       if (((label?.control as HTMLInputElement | null)?.labels?.length ?? 0) > 1) {
         console.warn(
-          'Jarl: the control of a Field has two labels, and a screen reader reads both. Leave out the FieldLabel, or the text inside the Checkbox or the Switch.',
+          'Jarl: the control of a Field has two labels, and a screen reader reads both. Leave out the FieldLabel, or the text inside the Checkbox, the Radio or the Switch.',
         );
       }
     });

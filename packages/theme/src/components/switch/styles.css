@@ -202,6 +202,13 @@
   .jarl-switch-label {
     display: inline-flex;
     align-items: flex-start;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+
+    /* So a word longer than the room wraps. `anywhere` would also squeeze the text in a table. */
+    > span:last-child:not(.jarl-switch-control) {
+      min-inline-size: 0;
+    }
 
     /* Centered on the first line of the text. */
     > :is(.jarl-switch, .jarl-switch-control) {

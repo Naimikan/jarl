@@ -88,6 +88,11 @@ export const NAVIGATION: NavigationSection[] = [
             description: 'Takes a number, with steps, limits and formatting.',
           },
           {
+            title: 'Radio',
+            href: '/docs/components/radio',
+            description: 'Picks one option from a short list.',
+          },
+          {
             title: 'Switch',
             href: '/docs/components/switch',
             description: 'Turns a setting on or off right away.',

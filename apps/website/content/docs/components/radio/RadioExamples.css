@@ -1,0 +1,6 @@
+.radio-example {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  inline-size: min(100%, 18rem);
+}

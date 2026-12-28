@@ -15,6 +15,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 
@@ -93,6 +94,9 @@ const STEPPERS = {
   hidden: <Button hidden />,
 };
 
+/** A RadioGroup has no `focusable`: it goes on each radio. */
+const group = ({ focusable: _, ...state }: { focusable?: boolean }) => state;
+
 /** A Field around each control, in the states that its label shows. */
 const FieldParts = () => (
   <>
@@ -120,6 +124,20 @@ const FieldParts = () => (
           </Field>
           <Field>
             <Switch {...state}>Wi-Fi</Switch>
+          </Field>
+          <Field>
+            <FieldLabel>Plan</FieldLabel>
+            <RadioGroup {...group(state)} defaultValue="free">
+              <Radio value="free">Free</Radio>
+              <Field>
+                <Radio value="pro">Pro</Radio>
+                <FieldDescription>Ten projects.</FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel>Which one</FieldLabel>
+                <Input {...state} />
+              </Field>
+            </RadioGroup>
           </Field>
           <Field>
             <FieldLabel>Alerts</FieldLabel>
@@ -161,11 +179,16 @@ const Gallery = () => (
           <Input aria-label="Name" placeholder="Name" {...state} />
           <InputNumber aria-label="Guests" placeholder="0" {...state} />
           <Checkbox {...toggle}>Accept</Checkbox>
+          <Radio value="a" {...toggle}>
+            Free
+          </Radio>
+          <Radio aria-label="Pro" defaultChecked value="b" {...toggle} />
           <Switch {...toggle}>Wi-Fi</Switch>
           <InputGroup>
             <InputGroupAddon>
               <Checkbox aria-label="All" {...toggle} />
               <Switch aria-label="On" {...toggle} />
+              <Radio aria-label="Exact" value="exact" {...toggle} />
               <Checkbox aria-label="Some" defaultChecked {...toggle} />
               <Switch aria-label="Off" defaultChecked {...toggle} />
               <Button hidden>More</Button>
@@ -223,6 +246,7 @@ const Gallery = () => (
         <DialogDescription>Change your name.</DialogDescription>
         <Input aria-label="Name" />
         <Checkbox>Public</Checkbox>
+        <Radio value="a">Free</Radio>
         <FieldParts />
         <div className="jarl-dialog-footer">
           <DialogClose render={<Button>Close</Button>} />
