@@ -450,6 +450,33 @@ An addon that holds stepper buttons loses its padding and gets a line towards th
 
 The variables of [Input](/docs/components/input#css-variables) apply to the field and the group. See [CSS variables](#css-variables) for those of the buttons.
 
+### Stepper buttons with the colors of Button
+
+With a [Button](/docs/components/button) in `render`, a stepper button keeps its shape and takes the colors of the `Button`, so `data-variant` and `data-color` work. Load `button.css` too if you load the files one by one.
+
+```tsx
+<InputNumberIncrement render={<Button data-color="blue" data-variant="solid" />} />
+```
+
+It has no border, so `outline` and `ghost` look the same. For separate buttons with their own border, add a class to the addon, `<InputGroupAddon className="inset-steppers">`:
+
+```css
+.inset-steppers {
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+}
+
+.inset-steppers > .jarl-button {
+  border: 1px solid var(--jarl-button-border-color);
+  border-radius: 0.25rem;
+}
+
+.inset-steppers > .jarl-button[data-disabled] {
+  border-color: var(--jarl-button-disabled-border-color);
+}
+```
+
 ### Your own styles
 
 To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes and states in [Data attributes](#data-attributes). Without any CSS, `InputNumber` is the browser's text field and the stepper buttons are native `<button>`s with a chevron.
@@ -489,8 +516,8 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. |
-| 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring. |
+| 1.4.11 Non-text Contrast | The icon of the buttons is at least 3:1 on the field, also on hover and while pressed, in light and dark mode. So is the line between the buttons and the field. With a `Button` in `render`, the icon has the contrast of that `Button`. |
+| 2.4.7 Focus Visible | The field's focus ring frames the whole group. A button that gets focus some other way shows its own ring, inside it. With a `Button` in `render`, the ring has the color of its icon. |
 | 2.5.8 Target Size (Minimum) | Each button is 2rem wide and as tall as the inside of the field (2.375rem) at the default size, and at least 44px wide on touch screens, above the 24 by 24 CSS pixels minimum. |
 
 ### Left to you
@@ -580,3 +607,5 @@ Read by `@jarl-ui/theme` at the element, on top of those of [Input](/docs/compon
 | `--jarl-input-number-stepper-active-bg` | `--jarl-color-surface-active` | Background while pressed. |
 | `--jarl-input-number-stepper-disabled-color` | `--jarl-color-text-disabled` | Color of the icon of a disabled button. |
 | `--jarl-input-number-stepper-border-color` | `--jarl-color-border-control` | Line between the buttons and the field. |
+
+The colors of the icon and the backgrounds do not apply to a `Button` in `render`: the [variables of Button](/docs/components/button#css-variables) set them.
