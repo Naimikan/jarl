@@ -147,7 +147,7 @@ Group related checkboxes in a `<fieldset>` with a `<legend>`, so screen readers 
 </Checkbox>
 ```
 
-Show the library's error message as text and link it with `aria-describedby`, and pass `invalid` so the checkbox is announced and styled as invalid.
+Show the library's error message in a [Field](/docs/components/field), which links it, and pass `invalid` so the checkbox is announced and styled as invalid.
 
 ### Select all (indeterminate)
 
@@ -260,7 +260,7 @@ Prefer it when users need to discover the option, for example next to a hint tha
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears.
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
 
 <Example preview={<InvalidExample />}>
 

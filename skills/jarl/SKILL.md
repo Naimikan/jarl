@@ -1,6 +1,6 @@
 ---
 name: jarl
-description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, switch, text or number field, dialog, tooltip, popover or another floating element.
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, switch, text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
 ---
 
 # Jarl
@@ -27,6 +27,7 @@ have it: say so, and use a native element or your own CSS.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `@jarl-ui/react/button`       | `Button`, `useButton`                                                                                      |
 | `@jarl-ui/react/checkbox`     | `Checkbox`, `useCheckbox`                                                                                  |
+| `@jarl-ui/react/field`        | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `useField`                                        |
 | `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
 | `@jarl-ui/react/switch`       | `Switch`, `SwitchControl`, `SwitchThumb`, `useSwitch`                                                      |
@@ -42,7 +43,7 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **No design props.** There is no `variant`, `color` or `size`. With the theme, spread its helper; without
   it, use `className` and your own CSS.
 - **No `as` or `asChild`.** `DialogTrigger`, `DialogTitle`, `DialogDescription`, `DialogClose`, `TooltipTrigger`,
-  `InputNumberIncrement` and `InputNumberDecrement` take `render`:
+  `FieldDescription`, `FieldError`, `InputNumberIncrement` and `InputNumberDecrement` take `render`:
   `<DialogTrigger render={<Button>Open</Button>} />`.
 - **With `render`, everything goes on your element**: its text, `disabled`, `onClick`, `ref`, `aria-label`.
   Without it, the part is the button and takes them: `<DialogTrigger disabled>Open</DialogTrigger>`. Do not split
@@ -59,6 +60,10 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   without children in a `SwitchControl`, with a `SwitchThumb` after it, and put the `<label>` around the control.
 - **`Input`, `Checkbox` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
+- **`Field` links a label, a help text and an error with one control, and keeps no value.** `Input`, `InputNumber`,
+  `Checkbox` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
+  `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
+  a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.
@@ -160,24 +165,20 @@ export const Actions = () => (
 );
 ```
 
-A field with an error:
+A field with its label, its help and its error. `FieldError` is always rendered, empty while there is no error, or a
+screen reader may not announce it:
 
 ```tsx
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
 import { Input } from '@jarl-ui/react/input';
 
 export const EmailField = ({ error }: { error?: string }) => (
-  <>
-    <label htmlFor="email">Email</label>
-    <Input
-      aria-describedby={error ? 'email-error' : undefined}
-      autoComplete="email"
-      id="email"
-      invalid={Boolean(error)}
-      name="email"
-      type="email"
-    />
-    {error && <p id="email-error">{error}</p>}
-  </>
+  <Field>
+    <FieldLabel>Email</FieldLabel>
+    <Input autoComplete="email" invalid={Boolean(error)} name="email" type="email" />
+    <FieldDescription>We send the invoices here.</FieldDescription>
+    <FieldError>{error}</FieldError>
+  </Field>
 );
 ```
 
@@ -535,7 +536,7 @@ export const Menu = ({ actions, label }: MenuProps) => {
 Check these before you finish:
 
 - Every field has a label, and every icon-only button an `aria-label`.
-- An `invalid` field has an error in text, linked with `aria-describedby`.
+- An `invalid` field has an error in text, in a `FieldError` or linked with `aria-describedby`.
 - A dialog has a `DialogTitle`, or an `aria-label` on `DialogContent`, and a visible way to close it. With
   `role="alertdialog"` it also has a `DialogDescription`.
 - After a dialog closes, or a form and a message replace each other, the focus is on something that is still there.

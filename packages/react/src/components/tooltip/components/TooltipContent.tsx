@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldBoundary } from '@/components/field/components/FieldBoundary';
 import { withClassName } from '@/utils/css/withClassName';
 import type { JarlComponent } from '@/utils/types/types';
 
@@ -22,10 +23,12 @@ export const TooltipContent: JarlComponent<TooltipContentProps> = ({
 
   // A `<span>`, so a tooltip can go inside a paragraph.
   return (
-    <span
-      {...getTooltipProps({ ...props, ref })}
-      className={withClassName('jarl-tooltip', className)}
-    />
+    <FieldBoundary>
+      <span
+        {...getTooltipProps({ ...props, ref })}
+        className={withClassName('jarl-tooltip', className)}
+      />
+    </FieldBoundary>
   );
 };
 

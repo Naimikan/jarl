@@ -1,0 +1,113 @@
+@layer jarl {
+  .jarl-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jarl-field-gap, 0.375rem);
+    min-inline-size: 0;
+
+    /* `display` above wins over the browser's `[hidden]`. */
+    &[hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+
+    /* As wide as their text: a press beside a label would act on its control. */
+    > :is(.jarl-field-label, .jarl-checkbox-label, .jarl-switch-label, .jarl-switch-control) {
+      align-self: flex-start;
+    }
+  }
+
+  .jarl-field-label {
+    font-weight: var(--jarl-field-label-weight, 600);
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * The state of the control, and not of what else is in the Field: another button, or a dialog, which is
+   * inside it in the page. A Field in a dialog has a `popover` around its own control and label too.
+   */
+  [popover]
+    .jarl-field:has([data-field-control]:is(:required, [aria-required="true"]))
+    .jarl-field-label::after,
+  .jarl-field:has([data-field-control]:is(:required, [aria-required="true"]):not([popover] *))
+    .jarl-field-label:not([popover] *)::after {
+    margin-inline-start: 0.2em;
+    content: "*";
+    /* With no alternative text, which Firefox has since 128: the control already says that it is required. */
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the first one is for the browsers without it. */
+    content: "*" / "";
+  }
+
+  [popover]
+    .jarl-field:has([data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]))
+    .jarl-field-label,
+  .jarl-field:has(
+      [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not([popover] *)
+    )
+    .jarl-field-label:not([popover] *) {
+    color: var(--jarl-field-label-disabled-color);
+  }
+
+  .jarl-field-description,
+  .jarl-field-error {
+    margin: 0;
+    font-size: var(--jarl-field-message-size, 0.875rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .jarl-field-error {
+    position: relative;
+    padding: 0;
+    padding-inline-start: var(--jarl-field-error-icon-space, 1.375rem);
+    color: var(--jarl-field-error-color);
+    list-style: none;
+
+    /* An icon used as a mask, so it takes the color of the text. */
+    &::before {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: min(1rem, var(--jarl-field-error-icon-space, 1.375rem));
+      block-size: 1lh;
+      /* Browsers print no backgrounds by default. */
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      content: "";
+      background-color: currentcolor;
+      mask: var(--jarl-field-error-icon) center / contain no-repeat;
+    }
+
+    /* The first line goes beside the icon. */
+    > :where(p, ul, ol) {
+      margin-block: 0;
+    }
+
+    /* Out of the layout, so it leaves no gap, but in the page: a hidden one would not be announced. */
+    &:empty {
+      position: absolute;
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  /* Always defined, so the rules above need no fallback for these variables. */
+  :root {
+    --jarl-field-label-disabled-color: var(--jarl-color-text-disabled);
+    --jarl-field-error-color: var(--jarl-color-danger);
+    --jarl-field-error-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm-.9 3.5h1.8v4.7H7.1Zm.9 5.7a1 1 0 1 1 0 2.1 1 1 0 0 1 0-2.1Z'/%3E%3C/svg%3E");
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --jarl-field-label-disabled-color: GrayText;
+    }
+
+    .jarl-field-error::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}

@@ -10,6 +10,8 @@ import type { UseSwitchProps, UseSwitchReturn } from '../types/Switch.types';
  * Set `nativeInput: false` when the element is not an `<input type="checkbox">`: the hook then adds the
  * state and the keyboard. It is not checked at runtime.
  *
+ * Inside a `Field`, it takes its label, its description and its error.
+ *
  * @example
  * const SettingCard = ({ children, ...props }) => {
  *   const switchProps = useSwitch({ nativeInput: false, ...props });

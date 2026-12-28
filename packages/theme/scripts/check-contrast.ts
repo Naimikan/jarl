@@ -2,7 +2,7 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
- * Dialog, Input, InputNumber, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
+ * Dialog, Field, Input, InputNumber, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`) and the background of what
  * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.
@@ -18,6 +18,7 @@ const readStyles = (component: string) =>
 const css = readStyles('button');
 const checkboxCss = readStyles('checkbox');
 const dialogCss = readStyles('dialog');
+const fieldCss = readStyles('field');
 const inputCss = readStyles('input');
 const inputNumberCss = readStyles('input-number');
 const switchCss = readStyles('switch');
@@ -513,6 +514,15 @@ for (const scheme of ['light', 'dark'] as const) {
     TEXT,
   );
   expectOnBackdrops(`tooltip (${scheme}) background`, background, scheme, BORDER);
+}
+
+// Field: the label of a disabled control, and the error with its icon. The rest takes the color of the page.
+const field = readBlock(':root {', fieldCss, '--jarl-field-');
+
+for (const scheme of ['light', 'dark'] as const) {
+  for (const token of ['--jarl-field-label-disabled-color', '--jarl-field-error-color']) {
+    expectOnBackdrops(`${token} (${scheme})`, field[token]?.[scheme] as string, scheme, TEXT);
+  }
 }
 
 // Input: the text, the placeholder and the addons on the field, and the frame on the page.

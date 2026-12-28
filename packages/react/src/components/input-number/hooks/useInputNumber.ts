@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { useFieldControl } from '@/components/field/hooks/useField';
 import { InputGroupContext } from '@/components/input/contexts/InputGroup.context';
 import { useInput } from '@/components/input/hooks/useInput';
 import { useLatest } from '@/hooks/useLatest';
@@ -65,6 +66,8 @@ const SERVER_LOCALE = 'en-US';
  * it. Outside one, build your own buttons with `increment`, `decrement`, `canIncrement` and
  * `canDecrement`.
  *
+ * Inside a `Field`, it takes its label, its description and its error.
+ *
  * @example
  * const Rating = (props) => {
  *   const { inputProps, hiddenInputProps } = useInputNumber({ min: 0, max: 5, ...props });
@@ -106,7 +109,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onCompositionEnd,
     'aria-valuetext': ariaValueText,
     ...rest
-  } = props;
+  } = useFieldControl(props, true);
 
   const generatedId = useId();
   const id = idProp ?? generatedId;

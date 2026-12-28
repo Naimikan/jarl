@@ -239,7 +239,7 @@ export const SearchExample = () => {
 <Input id="email" onValueChange={field.onChange} type="email" value={field.value} />
 ```
 
-Show the library's error message as text, link it with `aria-describedby`, and pass `invalid`.
+Show the library's error message in a [Field](/docs/components/field), which links it, and pass `invalid`.
 
 ### Disabled
 
@@ -284,7 +284,7 @@ The text can still be selected and copied. The theme hides the caret, because th
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
 
 <Example preview={<div className="input-example"><label htmlFor="invalid-username">Username</label><Input aria-describedby="invalid-username-error" defaultValue="admin" id="invalid-username" invalid name="username" /><p id="invalid-username-error">That username is taken.</p></div>}>
 
@@ -383,7 +383,7 @@ Typing, selecting and moving the caret are the browser's own. The group and the 
 | Role | The native one: `textbox`, or `searchbox` with `type="search"`. A password field has no role. |
 | Accessible name | Your `<label htmlFor>`, `aria-label` or `aria-labelledby`. The `id` goes to the `<input>`. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead, and the field stays reachable. |
-| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby`. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby` or by a [Field](/docs/components/field). |
 | Addons | No role. Text the field needs is linked by you with `aria-describedby`; decorative icons are hidden by you with `aria-hidden`. |
 
 ### Visual accessibility
@@ -415,7 +415,6 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
 - The buttons of an addon wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them outside the group.
 - The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is 2px away instead of 4px, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
-- There is no field component that links a label, a description and an error message to the input: link them yourself with `htmlFor` and `aria-describedby`.
 
 ## API reference
 

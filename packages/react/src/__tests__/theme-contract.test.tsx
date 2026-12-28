@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { Button, useButton } from '@/components/button';
 import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
@@ -518,6 +519,56 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input-number', inputNumberContract())).toEqual([]);
+    });
+  });
+
+  describe('Field', () => {
+    const fieldContract = () =>
+      renderStates({
+        field: (
+          <Field>
+            <FieldLabel>Email</FieldLabel>
+            <Input disabled />
+            <FieldDescription>Help</FieldDescription>
+            <FieldError>Error</FieldError>
+          </Field>
+        ),
+      });
+
+    it('renders the classes, data attributes and structure the theme styles', () => {
+      expect(fieldContract()).toMatchInlineSnapshot(`
+        {
+          "field": {
+            "children": [
+              {
+                "className": "jarl-field-label",
+                "data": {},
+              },
+              {
+                "className": "jarl-input",
+                "data": {
+                  "data-disabled": "true",
+                  "data-field-control": "true",
+                },
+              },
+              {
+                "className": "jarl-field-description",
+                "data": {},
+              },
+              {
+                "className": "jarl-field-error",
+                "data": {},
+              },
+            ],
+            "className": "jarl-field",
+            "data": {},
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('field', fieldContract())).toEqual([]);
     });
   });
 

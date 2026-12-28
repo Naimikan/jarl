@@ -1,0 +1,244 @@
+import { act, render } from '@testing-library/react';
+import { type AriaAttributes, type ReactNode, Suspense, use } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, inject, it, onTestFinished } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+
+import { Checkbox } from '@/components/checkbox';
+import { Dialog, DialogContent } from '@/components/dialog';
+import { Input, InputGroup, InputGroupAddon } from '@/components/input';
+import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+
+import { useField } from '../hooks/useField';
+import { Field } from './Field';
+import { FieldDescription } from './FieldDescription';
+import { FieldError } from './FieldError';
+import { FieldLabel } from './FieldLabel';
+
+const DISABLED = 'rgb(1, 2, 3)';
+
+const Themed = ({ children }: { children: ReactNode }) => (
+  <>
+    <style>{`${Object.values(inject('themeStyles')).join('')}
+      :root { --jarl-color-text-disabled: ${DISABLED}; }`}</style>
+    {children}
+  </>
+);
+
+const labelOf = (text: string) => page.getByText(text, { exact: true }).element();
+const hasMark = (text: string) =>
+  getComputedStyle(labelOf(text), '::after').content.startsWith('"*"');
+const looksDisabled = (text: string) => getComputedStyle(labelOf(text)).color === DISABLED;
+
+const Email = ({ error }: { error?: string }) => (
+  <Field data-testid="field">
+    <FieldLabel>Email</FieldLabel>
+    <Input invalid={error !== undefined} required />
+    <FieldDescription>For the invoice.</FieldDescription>
+    <FieldError>{error}</FieldError>
+  </Field>
+);
+
+const Slider = (props: AriaAttributes) => <div {...useField(props)} />;
+
+const LateInput = ({ until }: { until: Promise<void> | undefined }) => {
+  if (until) {
+    use(until);
+  }
+
+  return <Input />;
+};
+
+describe('Field in a browser', () => {
+  it('gives the control its name and its description', async () => {
+    const { rerender } = render(<Email />);
+    const input = page.getByRole('textbox', { name: 'Email', exact: true });
+
+    await expect.element(input).toHaveAccessibleDescription('For the invoice.');
+    rerender(<Email error="Not valid." />);
+    await expect.element(input).toHaveAccessibleDescription('For the invoice. Not valid.');
+  });
+
+  it('focuses the control when its label is pressed', async () => {
+    render(<Email />);
+    await userEvent.click(labelOf('Email'));
+
+    expect(page.getByRole('textbox').element()).toHaveFocus();
+  });
+
+  // With no theme: the locators of Vitest take its asterisk, which has no alternative text, as part of the name.
+  it('is linked in the HTML of the server, and hydrates it', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+    container.innerHTML = renderToString(<Email />);
+    const input = page.getByRole('textbox', { name: 'Email', exact: true });
+
+    await expect.element(input).toHaveAccessibleDescription('For the invoice.');
+
+    const element = input.element();
+    // A mismatch is a console error, which fails the test.
+    const root = await act(async () => hydrateRoot(container, <Email />));
+
+    expect(input.element()).toBe(element);
+    await expect.element(input).toHaveAccessibleDescription('For the invoice.');
+    act(() => root.unmount());
+  });
+
+  it('hydrates a control that arrives later', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+
+    let finish = () => {};
+    const loading = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const app = (wait: boolean) => (
+      <Field>
+        <FieldLabel>City</FieldLabel>
+        <Suspense>
+          <LateInput until={wait ? loading : undefined} />
+        </Suspense>
+        <FieldDescription>Where you live.</FieldDescription>
+      </Field>
+    );
+    container.innerHTML = renderToString(app(false));
+    // A mismatch is a console error, which fails the test.
+    const root = await act(async () => hydrateRoot(container, app(true)));
+    await act(async () => finish());
+
+    const input = page.getByRole('textbox', { name: 'City', exact: true });
+    await expect.element(input).toHaveAccessibleDescription('Where you live.');
+    expect(input.element().getAttribute('aria-describedby')?.split(' ')).toHaveLength(1);
+    act(() => root.unmount());
+  });
+
+  it('leaves the control as wide as the Field, and the label as its text', () => {
+    render(
+      <Themed>
+        <div style={{ width: 300 }}>
+          <Email />
+          <Field>
+            <Checkbox>I accept</Checkbox>
+          </Field>
+        </div>
+      </Themed>,
+    );
+
+    expect(page.getByRole('textbox').element().getBoundingClientRect().width).toBe(300);
+    expect(labelOf('Email').getBoundingClientRect().width).toBeLessThan(100);
+    expect(
+      page.getByRole('checkbox').element().closest('label')?.getBoundingClientRect().width,
+    ).toBeLessThan(150);
+  });
+
+  it('takes no room for an error that is empty', () => {
+    const { rerender } = render(
+      <Themed>
+        <Email />
+      </Themed>,
+    );
+    const bottom = (element: Element) => element.getBoundingClientRect().bottom;
+
+    expect(bottom(page.getByTestId('field').element())).toBe(bottom(labelOf('For the invoice.')));
+
+    rerender(
+      <Themed>
+        <Email error="Not valid." />
+      </Themed>,
+    );
+    expect(bottom(page.getByTestId('field').element())).toBe(bottom(labelOf('Not valid.')));
+  });
+
+  it('keeps its icon beside the first line, whatever the error holds, and on paper', () => {
+    render(
+      <Themed>
+        <Field>
+          <Input aria-label="Name" />
+          <FieldError data-testid="error">
+            <ul>
+              <li>Too short.</li>
+            </ul>
+          </FieldError>
+        </Field>
+      </Themed>,
+    );
+    const error = page.getByTestId('error').element();
+
+    expect(page.getByText('Too short.').element().getBoundingClientRect().top).toBe(
+      error.getBoundingClientRect().top,
+    );
+    // Each engine has the property with the prefix, without it or with both.
+    const style = getComputedStyle(error, '::before');
+    expect(
+      ['print-color-adjust', '-webkit-print-color-adjust'].map((name) =>
+        style.getPropertyValue(name),
+      ),
+    ).toContain('exact');
+  });
+
+  it('shows in the label the state of its own control', () => {
+    const inner = (
+      <>
+        <Field>
+          <FieldLabel>Street</FieldLabel>
+          <Input required />
+        </Field>
+        <Field>
+          <FieldLabel>City</FieldLabel>
+          <Input disabled />
+        </Field>
+      </>
+    );
+    render(
+      <Themed>
+        <Field>
+          <FieldLabel>Address</FieldLabel>
+          <Input />
+          <Dialog modal={false} open>
+            <DialogContent aria-label="Address">{inner}</DialogContent>
+          </Dialog>
+        </Field>
+        <Field>
+          <FieldLabel>Seats</FieldLabel>
+          <InputGroup>
+            <InputNumber defaultValue={1} max={1} />
+            <InputGroupAddon>
+              <InputNumberIncrement />
+              <Checkbox aria-label="Fixed" required />
+            </InputGroupAddon>
+          </InputGroup>
+        </Field>
+        <Field>
+          <FieldLabel>Plan</FieldLabel>
+          <Input disabled focusable />
+        </Field>
+        <Field>
+          <div>
+            <FieldLabel>Tax number</FieldLabel>
+            <button type="button">Help</button>
+          </div>
+          <Input required />
+        </Field>
+        <Field>
+          <FieldLabel>Volume</FieldLabel>
+          <Slider aria-disabled aria-required />
+        </Field>
+        <Field>
+          <InputGroup>
+            <InputGroupAddon>
+              <FieldLabel>Weight</FieldLabel>
+            </InputGroupAddon>
+            <Input disabled required />
+          </InputGroup>
+        </Field>
+      </Themed>,
+    );
+    const labels = ['Address', 'Street', 'City', 'Seats', 'Plan', 'Tax number', 'Volume', 'Weight'];
+
+    expect(labels.filter(hasMark)).toEqual(['Street', 'Tax number', 'Volume', 'Weight']);
+    expect(labels.filter(looksDisabled)).toEqual(['City', 'Plan', 'Volume', 'Weight']);
+  });
+});

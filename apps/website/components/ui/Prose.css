@@ -16,7 +16,7 @@
   }
 
   /* Not in the previews: there the theme styles the components, such as a dialog's title. */
-  p:not(:where(.example__preview *)) {
+  p:not(:where(.example__preview *, .component-card__preview *)) {
     margin-block: 1rem;
   }
 
@@ -56,7 +56,8 @@
     margin-block-start: 1.5rem;
   }
 
-  ul,
+  /* The list of a FieldError has the styles of the theme. */
+  ul:not(:where(.jarl-field-error)),
   ol {
     padding-inline-start: 1.5rem;
     margin-block: 1rem;

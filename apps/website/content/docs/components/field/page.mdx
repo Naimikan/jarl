@@ -1,0 +1,559 @@
+import { Checkbox } from '@jarl-ui/react/checkbox';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Input } from '@jarl-ui/react/input';
+import { InputNumber } from '@jarl-ui/react/input-number';
+
+import { ActionExample } from './ActionExample';
+import { AsyncExample } from './AsyncExample';
+import { GroupExample } from './GroupExample';
+import { HookExample } from './HookExample';
+import { ValidationExample } from './ValidationExample';
+
+import './FieldExamples.css';
+
+# Field
+
+Links a control with its label, its help and its error, with no ids to write. `Field` is headless: its parts render plain elements and ship no styles.
+
+It keeps no value and validates nothing: those stay in the browser, in your code or in your form library. For a control that only needs a name, a `<label>` is enough.
+
+## Import
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel, useField } from '@jarl-ui/react/field';
+```
+
+Load the theme once, at the root of your application, if you want the default styles:
+
+```css
+@import '@jarl-ui/theme/index.css';
+```
+
+Or only the tokens and the Field styles, with the ones of the control inside (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/field.css';
+@import '@jarl-ui/theme/input.css';
+```
+
+## Anatomy
+
+```tsx
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <Input name="email" />
+  <FieldDescription>We send the invoices here.</FieldDescription>
+  <FieldError>{error}</FieldError>
+</Field>
+```
+
+```html
+<div class="jarl-field">
+  <label id="«r1»-label" for="«r1»-control" class="jarl-field-label">Email</label>
+  <input type="text" name="email" id="«r1»-control" aria-describedby="«r1»-description «r1»-error"
+    data-field-control="true" class="jarl-input">
+  <p id="«r1»-description" class="jarl-field-description">We send the invoices here.</p>
+  <div id="«r1»-error" aria-atomic="true" aria-live="polite" class="jarl-field-error"></div>
+</div>
+```
+
+- `Field` renders a `<div>` around one control and the parts about it. All of them are optional, in any order.
+- `FieldLabel` renders the `<label>` of the control.
+- `FieldDescription` renders a `<p>` with help. Screen readers read it with the control.
+- `FieldError` renders a `<div>` for the error. Keep it in the page, empty while there is no error: see [Errors](#errors).
+- `Input`, `InputNumber`, `Checkbox` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
+
+## Examples
+
+### Basic usage
+
+What is about the control goes on the control, as outside a `Field`: `name`, `required`, `disabled`, `invalid`. The theme adds an asterisk to the label of a required control, and makes the label of a disabled one gray. A control of your own shows both with `aria-required` and `aria-disabled` too.
+
+<Example preview={<div className="field-example"><Field><FieldLabel>Full name</FieldLabel><Input autoComplete="name" name="name" required /><FieldDescription>As in your passport.</FieldDescription></Field><Field><FieldLabel>Company</FieldLabel><Input defaultValue="Jarl" disabled name="company" /></Field></div>}>
+
+```tsx
+<Field>
+  <FieldLabel>Full name</FieldLabel>
+  <Input autoComplete="name" name="name" required />
+  <FieldDescription>As in your passport.</FieldDescription>
+</Field>
+
+<Field>
+  <FieldLabel>Company</FieldLabel>
+  <Input defaultValue="Jarl" disabled name="company" />
+</Field>
+```
+
+</Example>
+
+Say once in the form what the asterisk means. A `Checkbox` or a `Switch` with children has no `FieldLabel`, so it gets no asterisk: when it is required, say it in its text.
+
+### Errors
+
+Pass `invalid` to the control and the text to `FieldError`. Render `FieldError` always, and not only when there is an error: a screen reader announces a text that enters an element that was already in the page, and may miss an element that appears with its text.
+
+<Example preview={<div className="field-example"><Field><FieldLabel>Age</FieldLabel><InputNumber defaultValue={12} invalid name="age" /><FieldError>You must be 18 or older.</FieldError></Field></div>}>
+
+```tsx
+<Field>
+  <FieldLabel>Age</FieldLabel>
+  <InputNumber invalid={Boolean(error)} name="age" />
+  <FieldError>{error}</FieldError>
+</Field>
+```
+
+</Example>
+
+### An error of your own
+
+`FieldError` takes any content, such as a list or a link. To use another element, or a message component of yours, pass it in `render`: it gets the `id`, the ARIA attributes and the class, so it has to pass its props and its `ref` to its element. Safari does not announce a list without bullets as a list, unless it has `role="list"`.
+
+While there is no error, leave `FieldError` with nothing inside, not even an empty list: write `{errors.length > 0 && <ul>…</ul>}`.
+
+The icon belongs to the theme. Change it with `--jarl-field-error-icon`, or remove it, with its room, by setting `--jarl-field-error-icon-space` to `0px`.
+
+<Example preview={<div className="field-example"><Field><FieldLabel>New password</FieldLabel><Input autoComplete="new-password" invalid name="password" type="password" /><FieldError render={<ul role="list" />}><li>Use 12 characters or more.</li><li>Add a number.</li></FieldError></Field><Field style={{ '--jarl-field-error-icon-space': '0px' }}><FieldLabel>Email</FieldLabel><Input defaultValue="ada@example.com" invalid name="email" type="email" /><FieldError>There is an account with this email. <a href="#an-error-of-your-own">Sign in</a></FieldError></Field></div>}>
+
+```tsx
+<Field>
+  <FieldLabel>New password</FieldLabel>
+  <Input autoComplete="new-password" invalid name="password" type="password" />
+  <FieldError render={<ul role="list" />}>
+    <li>Use 12 characters or more.</li>
+    <li>Add a number.</li>
+  </FieldError>
+</Field>
+
+<Field style={{ '--jarl-field-error-icon-space': '0px' }}>
+  <FieldLabel>Email</FieldLabel>
+  <Input invalid name="email" type="email" />
+  <FieldError>
+    There is an account with this email. <a href="/sign-in">Sign in</a>
+  </FieldError>
+</Field>
+```
+
+</Example>
+
+### Validation of the browser
+
+`required`, `type` and `pattern` already check the value when the form is sent. Read `validity` to know what is wrong, and show it in the `Field` instead of in the bubble of the browser. Write the messages yourself: `validationMessage` is in the language of the browser, which may not be the one of your page.
+
+<Example preview={<ValidationExample />}>
+
+```tsx
+'use client';
+
+import { type FormEvent, useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Input } from '@jarl-ui/react/input';
+
+export const ValidationExample = () => {
+  const [error, setError] = useState('');
+
+  const showError = (event: FormEvent<HTMLInputElement>) => {
+    // Without the bubble of the browser, which also moved the focus.
+    event.preventDefault();
+    event.currentTarget.focus();
+    setError(
+      event.currentTarget.validity.valueMissing
+        ? 'Write your work email.'
+        : 'Write the whole email, such as ada@example.com.',
+    );
+  };
+
+  return (
+    <form className="field-example" onSubmit={(event) => event.preventDefault()}>
+      <Field>
+        <FieldLabel>Work email</FieldLabel>
+        <Input
+          autoComplete="email"
+          invalid={error !== ''}
+          name="email"
+          onInvalid={showError}
+          onValueChange={() => setError('')}
+          required
+          type="email"
+        />
+        <FieldDescription>We send the invoices here.</FieldDescription>
+        <FieldError>{error}</FieldError>
+      </Field>
+      <Button type="submit">Save</Button>
+    </form>
+  );
+};
+```
+
+</Example>
+
+The example has one field. In a form with several, move the focus only to the first one that is not valid.
+
+### Form actions
+
+A React action returns the error with the next state. Return the value too: React resets the form when the action ends, and the user would lose what they wrote. Empty the error while the form is sent, or a screen reader will not announce the same one twice. In this example there are only 4 seats.
+
+<Example preview={<ActionExample />}>
+
+```tsx
+'use client';
+
+import { useActionState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { InputNumber } from '@jarl-ui/react/input-number';
+
+interface State {
+  booked: string;
+  error: string;
+  seats: number;
+}
+
+// Stands in for your server, which knows how many seats are left.
+const book = async (_: State, data: FormData): Promise<State> => {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  const seats = Number(data.get('seats'));
+
+  return seats > 4
+    ? { booked: '', error: 'Only 4 seats are left.', seats }
+    : { booked: `Seats booked: ${seats}.`, error: '', seats };
+};
+
+export const ActionExample = () => {
+  const [state, action, isPending] = useActionState(book, { booked: '', error: '', seats: 6 });
+  // Empty while it is sent: the same error again would not be announced.
+  const error = isPending ? '' : state.error;
+
+  return (
+    <form action={action} className="field-example">
+      <Field>
+        <FieldLabel>Seats</FieldLabel>
+        <InputNumber defaultValue={state.seats} invalid={error !== ''} min={1} name="seats" />
+        <FieldError>{error}</FieldError>
+      </Field>
+      <Button disabled={isPending} focusable type="submit">
+        Book
+      </Button>
+      <p role="status">{isPending ? '' : state.booked}</p>
+    </form>
+  );
+};
+```
+
+</Example>
+
+### Form libraries
+
+The library keeps the values and the errors, and `Field` shows them. Register the control as you would outside a `Field`, and give the message to `FieldError`:
+
+```tsx
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <Input {...register('email')} invalid={Boolean(errors.email)} type="email" />
+  <FieldError>{errors.email?.message}</FieldError>
+</Field>
+```
+
+### A check that takes time
+
+Say that the check is going on, and that it went well, in an element with `role="status"` that is always in the page. `FieldError` is only for the error. When the user writes again, forget the check that was on its way: its answer is about another value.
+
+<Example preview={<AsyncExample />}>
+
+```tsx
+'use client';
+
+import { type FocusEvent, useRef, useState } from 'react';
+
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Input } from '@jarl-ui/react/input';
+
+// Stands in for your server.
+const isTaken = async (username: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  return username === 'admin';
+};
+
+export const AsyncExample = () => {
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const current = useRef('');
+
+  const change = (username: string) => {
+    current.current = username;
+    setStatus('');
+    setError('');
+  };
+
+  const check = async (event: FocusEvent<HTMLInputElement>) => {
+    const username = event.currentTarget.value;
+
+    if (!username || error) {
+      return;
+    }
+
+    setStatus('Checking that it is free…');
+    const taken = await isTaken(username);
+
+    // The user may have written another one meanwhile.
+    if (username === current.current) {
+      setStatus(taken ? '' : `${username} is free.`);
+      setError(taken ? `${username} is taken. Try another one.` : '');
+    }
+  };
+
+  return (
+    <div className="field-example">
+      <Field>
+        <FieldLabel>Username</FieldLabel>
+        <Input
+          autoComplete="username"
+          invalid={error !== ''}
+          name="username"
+          onBlur={check}
+          onValueChange={change}
+        />
+        <FieldDescription>
+          Write admin to see the error. <span role="status">{status}</span>
+        </FieldDescription>
+        <FieldError>{error}</FieldError>
+      </Field>
+    </div>
+  );
+};
+```
+
+</Example>
+
+### Checkbox and Switch
+
+A `Checkbox` or a `Switch` with children already has its label, so leave out `FieldLabel`: with both, screen readers read two names. `Field` still links the help and the error.
+
+<Example preview={<Field><Checkbox invalid name="terms">I accept the terms</Checkbox><FieldError>Accept the terms to continue.</FieldError></Field>}>
+
+```tsx
+<Field>
+  <Checkbox invalid={Boolean(error)} name="terms">
+    I accept the terms
+  </Checkbox>
+  <FieldError>{error}</FieldError>
+</Field>
+```
+
+</Example>
+
+### Several controls for one question
+
+A `Field` holds one control. For a group, use a `<fieldset>` with a `<legend>`, and link the error to it yourself. Its class gives it the look of a `FieldError`. If each control of the group needs a label or an error, put it in its own `Field`.
+
+<Example preview={<GroupExample />}>
+
+```tsx
+'use client';
+
+import { useId, useState } from 'react';
+
+import { Checkbox } from '@jarl-ui/react/checkbox';
+
+const TOPICS = ['Releases', 'Events', 'Offers'];
+
+export const GroupExample = () => {
+  const [topics, setTopics] = useState<string[]>([]);
+  const errorId = useId();
+
+  const change = (topic: string, checked: boolean) =>
+    setTopics((current) =>
+      checked ? [...current, topic] : current.filter((each) => each !== topic),
+    );
+
+  return (
+    <fieldset aria-describedby={errorId} className="field-example__topics">
+      <legend>Topics (at least one)</legend>
+      {TOPICS.map((topic) => (
+        <Checkbox
+          checked={topics.includes(topic)}
+          key={topic}
+          name="topics"
+          onCheckedChange={(checked) => change(topic, checked)}
+          value={topic}
+        >
+          {topic}
+        </Checkbox>
+      ))}
+      <div aria-atomic aria-live="polite" className="jarl-field-error" id={errorId}>
+        {topics.length === 0 ? 'Choose a topic.' : null}
+      </div>
+    </fieldset>
+  );
+};
+```
+
+</Example>
+
+### A control of your own
+
+`useField` connects a control that is not Jarl's, such as a native `<select>` or a date picker. Call it in a component that is rendered inside the `Field`, and spread the result on the element that takes the focus. It returns your props too, and outside a `Field` it returns only them. Pass it your `id` and your `aria-describedby`: written on the element, the ones of the hook replace them.
+
+<Example preview={<HookExample />}>
+
+```tsx
+'use client';
+
+import type { ComponentProps } from 'react';
+
+import { Field, FieldDescription, FieldLabel, useField } from '@jarl-ui/react/field';
+
+const Select = (props: ComponentProps<'select'>) => (
+  <select className="field-example__select" {...useField(props)} />
+);
+
+export const HookExample = () => (
+  <div className="field-example">
+    <Field>
+      <FieldLabel>Time zone</FieldLabel>
+      <Select defaultValue="cet" name="time-zone">
+        <option value="wet">Lisbon</option>
+        <option value="cet">Madrid</option>
+        <option value="eet">Athens</option>
+      </Select>
+      <FieldDescription>For the times in your calendar.</FieldDescription>
+    </Field>
+  </div>
+);
+```
+
+</Example>
+
+The other hooks of Jarl, such as `useInput` for a `<textarea>`, connect without it.
+
+### In a dialog
+
+What is inside a `DialogContent`, a `TooltipContent` or an `InputGroupAddon` does not connect to the `Field` around it. A dialog with a form can be opened from a `Field`: its controls have their own.
+
+## Theming
+
+The parts have no variants. The theme puts them in a column, with the control as wide as the `Field`. Your layout sets the distance from one `Field` to the next. To change a value, set its variable:
+
+```css
+.checkout {
+  --jarl-field-gap: 0.5rem;
+  --jarl-field-label-weight: 500;
+}
+```
+
+| Variable | Default |
+| --- | --- |
+| `--jarl-field-gap` | `0.375rem` |
+| `--jarl-field-label-weight` | `600` |
+| `--jarl-field-label-disabled-color` | `--jarl-color-text-disabled` |
+| `--jarl-field-message-size` | `0.875rem`, for the description and the error |
+| `--jarl-field-error-color` | `--jarl-color-danger` |
+| `--jarl-field-error-icon` | A `url()` with the icon. Only its shape is used: the color is the one of the text. |
+| `--jarl-field-error-icon-space` | `1.375rem`, the room of the icon before the text. `0px` removes both. |
+
+To mark the optional fields instead of the required ones, remove the asterisk with `.jarl-field-label::after { content: none; }`.
+
+### Your own CSS
+
+Without the theme the parts have no styles. If your layout uses `gap`, take the empty error out of it, but do not use `display: none`, or screen readers will not announce the first error:
+
+```css
+.jarl-field-error:empty {
+  position: absolute;
+}
+```
+
+## Accessibility
+
+There is no WAI-ARIA pattern for a field: it is a native `<label>`, with a description and an error linked to the control. It adds nothing to the keyboard.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Accessible name | `FieldLabel` points to the control with `htmlFor`. A press on it moves the focus to the control, or changes a checkbox or a switch. `useField` also adds `aria-labelledby`, for an element that a `<label>` cannot name. |
+| Description | `aria-describedby` on the control lists the description and the error, after the ids that you pass. |
+| Error announced | `FieldError` has `aria-live="polite"` and `aria-atomic="true"`: the whole text is read, also when only a part changes. With `role="alert"`, it is announced at once. |
+| Invalid, required and disabled states | On the control, from its own props. The asterisk of the theme is hidden from screen readers, which announce `required`. In Firefox before 128, they may read it too. |
+
+### Visual accessibility
+
+| WCAG 2.2 criterion | What `@jarl-ui/theme` does |
+| --- | --- |
+| 1.4.1 Use of Color | An icon next to the error, and its text. A link in the error is yours: underline it, since its color is the one of the error. |
+| 1.4.3 Contrast (Minimum) | The error and the label of a disabled control are at least 4.5:1 on the page and on a dialog, in light and dark mode. The label and the description have the color of your text. |
+| 1.4.10 Reflow | Long words in a label or a message wrap. |
+| Forced colors | The icon and the gray label use the colors of the system. |
+
+### Left to you
+
+- `invalid` on the control while there is an error. The text alone does not mark it.
+- An error that says how to fix the value, and the focus on the first invalid control when the form is not sent.
+- A label with text. A help button goes next to `FieldLabel`, not inside it, or its name becomes part of the control's.
+- What the asterisk means.
+
+## Known limitations
+
+- A `Field` holds one control. With two, both get the same id and the label names only one. A warning tells you in development.
+- With an `id` of your own on a part or on the control, the HTML of the server is linked only after React hydrates the page. If it has to work before, write the link too: `htmlFor` on `FieldLabel`, `aria-describedby` on the control. Without ids of your own, it is linked from the start.
+- What you open with [`useFloating`](/docs/utilities/floating), [`useAnchored`](/docs/utilities/anchored) or the hooks `useDialog` and `useTooltip`, without their components, connects to the `Field` around it, if it has a control. Render it outside the `Field`.
+- With `useField` on an element that is not a native control, such as a `<div role="slider">`, a press on the label does not move the focus: browsers only do that for native ones.
+- In a `Dialog` that is inside a `Field` that is inside another `Dialog`, the theme mixes the labels of both dialogs: one shows the asterisk or the gray of a control of the other.
+- Some screen readers may read a new error twice: once as it appears, and once as the description of the control that has the focus.
+
+## API reference
+
+### Field
+
+Renders a `<div>` with the `jarl-field` class, and takes every prop of a `<div>`. `className` is appended after `jarl-field` and `ref` is forwarded.
+
+### FieldLabel
+
+Renders a `<label>` with the `jarl-field-label` class, and takes every prop of a `<label>`. `className` is appended after `jarl-field-label` and `ref` is forwarded. `htmlFor` is the id of the control, unless you pass another.
+
+### FieldDescription
+
+Renders a `<p>` with the `jarl-field-description` class, or the element in `render`.
+
+<ApiTable entry="field" type="FieldDescriptionProps" />
+
+`className` is appended after `jarl-field-description` and `ref` is forwarded, to the `<p>` or to the element in `render`, as every other prop. The control follows the `id` you pass to this part.
+
+### FieldError
+
+Renders a `<div>` with the `jarl-field-error` class, or the element in `render`.
+
+<ApiTable entry="field" type="FieldErrorProps" />
+
+`className` is appended after `jarl-field-error` and `ref` is forwarded, to the `<div>` or to the element in `render`, as every other prop. The control follows the `id` you pass to this part. Pass `aria-live` or `aria-atomic` to change how it is announced.
+
+### useField
+
+```tsx
+const controlProps = useField(props);
+```
+
+Takes the props of your control and returns them with the ones that connect it.
+
+<ApiTable entry="field" label="Option" type="UseFieldProps" />
+
+Returned props, inside a `Field`:
+
+| Prop | Description |
+| --- | --- |
+| `id` | Yours, or the one that the label points to. |
+| `aria-describedby` | Yours, then the description and the error. |
+| `aria-labelledby` | The id of the label, unless you pass it or an `aria-label`. |
+| `data-field-control` | See below. |
+
+### Data attributes
+
+| Selector | When |
+| --- | --- |
+| `.jarl-field`, `.jarl-field-label`, `.jarl-field-description`, `.jarl-field-error` | On each part. |
+| `[data-field-control]` | On the control connected to a `Field`, Jarl's or yours. Combine it with its state: `.jarl-field:has([data-field-control]:required)`. |
