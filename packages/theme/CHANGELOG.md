@@ -1,5 +1,15 @@
 # @jarl-ui/theme
 
+## 0.1.2
+
+### Patch Changes
+
+- [#213](https://github.com/Naimikan/jarl/pull/213) [`f90983e`](https://github.com/Naimikan/jarl/commit/f90983ea65c4a8c92002d9e995e4acf6d0e08232) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep the digits the same width, and no gap around stepper buttons rendered as a `Button`, when `input.css` loads after `input-number.css` or `index.css`. The focus ring of those buttons is no longer cut off when `button.css` loads last.
+
+- [#214](https://github.com/Naimikan/jarl/pull/214) [`242f125`](https://github.com/Naimikan/jarl/commit/242f125a91f692e21af73757580294e476ed8091) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Show the colors of a `Button` in the `render` of a stepper button, whatever the order of the CSS files. The icon of a `solid` one could not be seen. The variables of `Button` set those colors, not `--jarl-input-number-stepper-*`, and the button keeps the shape of a stepper, with no border of its own.
+
+- [#213](https://github.com/Naimikan/jarl/pull/213) [`f90983e`](https://github.com/Naimikan/jarl/commit/f90983ea65c4a8c92002d9e995e4acf6d0e08232) Thanks [@Naimikan](https://github.com/Naimikan)! - Say in the README to load `index.css` or the separate files, not both, and link to the page of each component for the files it needs.
+
 ## 0.1.1
 
 ### Patch Changes
