@@ -1,5 +1,25 @@
 # @jarl-ui/theme
 
+## 0.1.4
+
+### Patch Changes
+
+- [#238](https://github.com/Naimikan/jarl/pull/238) [`2016d4e`](https://github.com/Naimikan/jarl/commit/2016d4eae56cd686e961a2126bb09b9cf80c1584) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Center the check mark at every size. With `--jarl-checkbox-size: 1.25rem` it was half a pixel off.
+
+- [#240](https://github.com/Naimikan/jarl/pull/240) [`92cef85`](https://github.com/Naimikan/jarl/commit/92cef851e17572ce3a083c5fa0fe9aa4ca4c5de6) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Place the control a whole number of pixels below the top of its label. With a text of 14px it was at half a pixel, and Firefox drew its check mark off center.
+
+- [#235](https://github.com/Naimikan/jarl/pull/235) [`ee916f4`](https://github.com/Naimikan/jarl/commit/ee916f47bacafaff978e4ff94a179dc42b0cc917) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Show no mark on hover in forced colors, where it looked checked.
+
+- [#235](https://github.com/Naimikan/jarl/pull/235) [`ee916f4`](https://github.com/Naimikan/jarl/commit/ee916f47bacafaff978e4ff94a179dc42b0cc917) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Wrap a word of the label that is longer than its room, instead of letting it out of its container.
+
+- [#232](https://github.com/Naimikan/jarl/pull/232) [`6f5a7a9`](https://github.com/Naimikan/jarl/commit/6f5a7a94c25159c8a60c82089f5a5b386f8eb216) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: Add `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and `useField`, which link a control with its label, its help and its error. `Input`, `InputNumber`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves when they are inside a `Field`.
+
+- [#237](https://github.com/Naimikan/jarl/pull/237) [`8bb4411`](https://github.com/Naimikan/jarl/commit/8bb441168873546267a4fcca6c293c6e8b4af0e8) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: Add `FieldGroup` and `FieldLegend`, for several controls that answer one question, such as a list of checkboxes. The help and the error of the group are linked to it.
+
+- [#235](https://github.com/Naimikan/jarl/pull/235) [`ee916f4`](https://github.com/Naimikan/jarl/commit/ee916f47bacafaff978e4ff94a179dc42b0cc917) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Add `Radio`, `RadioGroup` and `useRadio`, to choose one option from a list. The group holds the name and the value, and takes its label, its help and its error from a `Field`.
+
+- [#235](https://github.com/Naimikan/jarl/pull/235) [`ee916f4`](https://github.com/Naimikan/jarl/commit/ee916f47bacafaff978e4ff94a179dc42b0cc917) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Wrap a word of the label that is longer than its room, instead of letting it out of its container.
+
 ## 0.1.3
 
 No changes in this release.
