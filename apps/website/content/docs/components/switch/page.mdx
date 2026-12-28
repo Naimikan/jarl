@@ -323,7 +323,7 @@ If a second change must wait for the first one, pass `disabled` and `focusable` 
 
 ### Forms
 
-`Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. Enter submits the form, and does not change the switch.
+`Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the switch keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Enter submits the form, and does not change the switch.
 
 `required` means that the switch has to be on, which is rarely what you want. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
 
