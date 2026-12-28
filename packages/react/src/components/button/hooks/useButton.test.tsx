@@ -309,6 +309,38 @@ describe('useButton', () => {
     expect(button.hasAttribute('data-disabled')).toBe(false);
   });
 
+  it.each([
+    ['a native', NativeButton],
+    ['a non-native', NonNativeButton],
+  ])('is announced as disabled with aria-disabled={false}, on %s element', (_name, Component) => {
+    render(
+      <Component aria-disabled={false} disabled focusable>
+        Save
+      </Component>,
+    );
+
+    expect(screen.getByRole('button').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('is announced as disabled with aria-disabled={false}, on a non-native element with no focusable', () => {
+    render(
+      <NonNativeButton aria-disabled={false} disabled>
+        Save
+      </NonNativeButton>,
+    );
+
+    expect(screen.getByRole('button').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('keeps the aria-disabled it is given while enabled', () => {
+    render(<NativeButton aria-disabled>Save</NativeButton>);
+
+    const button = screen.getByRole('button');
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.hasAttribute('data-disabled')).toBe(false);
+  });
+
   it('returns the rest of the props untouched', () => {
     render(<NonNativeButton aria-label="label" data-color="blue" id="my-id" />);
     const button = screen.getByRole('button');
