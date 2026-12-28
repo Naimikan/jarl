@@ -127,5 +127,17 @@ describe('useSwitch', () => {
       expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
       expect(onCheckedChange).not.toHaveBeenCalled();
     });
+
+    it.each([
+      ['', false],
+      [' and focusable', true],
+    ])(
+      'is announced as disabled with aria-disabled={false}, when disabled%s',
+      (_name, focusable) => {
+        render(<DivSwitch aria-disabled={false} disabled focusable={focusable || undefined} />);
+
+        expect(getSwitch().getAttribute('aria-disabled')).toBe('true');
+      },
+    );
   });
 });

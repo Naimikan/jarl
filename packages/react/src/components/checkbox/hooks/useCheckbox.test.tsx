@@ -323,4 +323,27 @@ describe('useCheckbox', () => {
 
     expect(getCheckbox().getAttribute('aria-invalid')).toBe('grammar');
   });
+
+  it.each([
+    ['a native', <NativeCheckbox aria-disabled={false} disabled focusable key="native" />],
+    ['a non-native', <NonNativeCheckbox aria-disabled={false} disabled focusable key="div" />],
+    [
+      'a non-native, not focusable',
+      <NonNativeCheckbox aria-disabled={false} disabled key="not-focusable" />,
+    ],
+  ])('is announced as disabled with aria-disabled={false}, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it.each([
+    ['a native', <NativeCheckbox aria-disabled key="native" />],
+    ['a non-native', <NonNativeCheckbox aria-disabled key="div" />],
+  ])('keeps the aria-disabled it is given while enabled, on %s element', (_name, checkbox) => {
+    render(checkbox);
+
+    expect(getCheckbox().getAttribute('aria-disabled')).toBe('true');
+    expect(getCheckbox().hasAttribute('data-disabled')).toBe(false);
+  });
 });

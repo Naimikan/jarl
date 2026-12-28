@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, type Ref, useContext, useMemo } from 'react';
 
-import { useFocusable } from '@/hooks/useFocusable';
+import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeRefs } from '@/utils/react/composeRefs';
 
 import { InputGroupContext } from '../contexts/InputGroup.context';
@@ -40,6 +40,7 @@ export const useInput = <
     onValueChange,
     ...rest
   } = props;
+  const given = rest as Partial<UseFocusableReturn>;
 
   const group = useContext(InputGroupContext);
   const fieldRef = group?.fieldRef;
@@ -64,6 +65,7 @@ export const useInput = <
     ...focusableProps,
     'aria-invalid': invalid || undefined,
     ...rest,
+    'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
     // A disabled field that stays focusable has no `disabled` attribute: `readOnly` keeps it from
     // being edited.
     readOnly: readOnly || (disabled && focusableProps.disabled !== true) || undefined,

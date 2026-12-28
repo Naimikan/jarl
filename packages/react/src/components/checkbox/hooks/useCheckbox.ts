@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 
-import { useFocusable } from '@/hooks/useFocusable';
+import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
 import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.types';
@@ -52,6 +52,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onChange,
     ...rest
   } = props;
+  const given = rest as Partial<UseFocusableReturn>;
 
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
   const isControlled = checked !== undefined;
@@ -203,6 +204,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     ...focusableProps,
     'aria-invalid': invalid || undefined,
     ...rest,
+    'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
     ...(nativeInput && {
       type: 'checkbox' as const,
       checked,
