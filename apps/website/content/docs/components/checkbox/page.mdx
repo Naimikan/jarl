@@ -119,7 +119,7 @@ export const ControlledExample = () => {
 
 ### Forms
 
-`Checkbox` is a native input, so it takes part in forms as usual: a checked checkbox sends its `name` and `value` (`"on"` when there is no `value`), an unchecked one sends nothing, and `form.reset()` restores `defaultChecked`. Several checkboxes with the same `name` send one value each; read them with `formData.getAll(name)`, as in the [Checkbox card](#checkbox-card) example.
+`Checkbox` is a native input, so it takes part in forms as usual: a checked checkbox sends its `name` and `value` (`"on"` when there is no `value`), an unchecked one sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the checkbox keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Several checkboxes with the same `name` send one value each; read them with `formData.getAll(name)`, as in the [Checkbox card](#checkbox-card) example.
 
 It also works with the rest of the browser's form features:
 

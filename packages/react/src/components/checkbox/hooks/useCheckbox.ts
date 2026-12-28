@@ -77,6 +77,16 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     }
   });
 
+  // What `form.reset()` goes back to, and React resets a form after its action. React only sets it on mount,
+  // so the checkbox would no longer show its state (https://github.com/facebook/react/issues/31695).
+  useLayoutEffect(() => {
+    const element = elementRef.current;
+
+    if (nativeInput && element && checked !== undefined) {
+      (element as unknown as HTMLInputElement).defaultChecked = checked;
+    }
+  }, [nativeInput, checked]);
+
   const mergedRef = useCallback(
     (node: E | null) => {
       elementRef.current = node;

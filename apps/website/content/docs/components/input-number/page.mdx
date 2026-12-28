@@ -297,7 +297,7 @@ const [error, setError] = useState(false);
 
 ### Forms
 
-The visible field has no `name`: it may show `1.234,50 €`. With `name`, a hidden input submits the plain number (`1234.5`), or an empty string for an empty field. `form` goes to both inputs, so a field outside its form is submitted and reset with it. `form.reset()` brings back `defaultValue` and calls `onValueChange` with the reason `'reset'`, also on a disabled or read-only field, as the browser does with native fields. An `onReset` that calls `event.preventDefault()` keeps the value.
+The visible field has no `name`: it may show `1.234,50 €`. With `name`, a hidden input submits the plain number (`1234.5`), or an empty string for an empty field. `form` goes to both inputs, so a field outside its form is submitted and reset with it. `form.reset()` brings back `defaultValue` and calls `onValueChange` with the reason `'reset'`, also on a disabled or read-only field, as the browser does with native fields. An `onReset` that calls `event.preventDefault()` keeps the value. React also resets a form after its action, so a controlled field goes back to its `defaultValue` then, or is emptied without one.
 
 `required` stays on the visible field, so the browser checks it and shows its message there. `disabled` leaves the number out of the submitted data; a `readOnly` field, or a disabled one with `focusable`, still sends it.
 
