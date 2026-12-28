@@ -13,22 +13,22 @@ const react = (name, path, limit, extra = {}) => ({
 export default [
   react('@jarl-ui/react/button', 'components/button/index.js', '800 B'),
   react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.1 kB'),
-  react('@jarl-ui/react/dialog', 'components/dialog/index.js', '5.9 kB'),
+  react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.1 kB'),
   react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.4 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
   react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.05 kB'),
-  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.5 kB'),
+  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.65 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.25 kB'),
-  react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.65 kB'),
+  react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '7.75 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '760 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '14.3 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '14.5 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',

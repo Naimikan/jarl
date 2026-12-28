@@ -228,8 +228,8 @@ export interface InputNumberStepperProps extends Omit<ButtonProps, 'ref'> {
   /** The element rendered: the default `<button>`, or the one in `render`. */
   ref?: Ref<HTMLElement>;
   /**
-   * The element to render instead of the `<button>`, such as a themed `Button`. An element gets the
-   * part's props merged into its own; a function gets them to spread.
+   * The element to render instead of the `<button>`, such as a themed `Button`, with its text and
+   * its props. A function gets the props of the part to spread.
    */
   render?: RenderProp<InputNumberStepperRenderProps>;
 }

@@ -13,13 +13,15 @@ type PartProps = {
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   ref?: Ref<HTMLButtonElement>;
   style?: { color?: string; display?: string };
+  title?: string;
 };
 
 const Part = ({
+  defaults,
   render: renderProp,
   onClick,
   ...props
-}: PartProps & { render?: RenderProp<PartProps> }) =>
+}: PartProps & { defaults?: Partial<PartProps>; render?: RenderProp<PartProps> }) =>
   useRender(
     renderProp,
     {
@@ -32,6 +34,7 @@ const Part = ({
       },
     } as PartProps,
     (fallbackProps) => <button type="button" {...fallbackProps} />,
+    defaults,
   );
 
 describe('useRender', () => {
@@ -214,5 +217,47 @@ describe('useRender', () => {
     );
 
     expect(screen.getByRole('button').getAttribute('aria-describedby')).toBe('own part');
+  });
+
+  it('uses a default only when neither the part nor the element sets the prop', () => {
+    const defaults = { children: 'Default', title: 'Default' };
+
+    render(
+      <>
+        <Part defaults={defaults} />
+        <Part defaults={defaults} render={<a href="/a" />} />
+        <Part
+          defaults={defaults}
+          render={
+            <a href="/b" title="Element">
+              Element
+            </a>
+          }
+        />
+        <Part
+          defaults={defaults}
+          render={
+            <a href="/c" title="Element">
+              Element
+            </a>
+          }
+          title="Part"
+        >
+          Part
+        </Part>
+        <Part defaults={defaults} render={(props) => <em {...(props as object)} />} />
+      </>,
+    );
+
+    for (const [text, count] of [
+      ['Default', 3],
+      ['Element', 1],
+      ['Part', 1],
+    ] as const) {
+      const elements = screen.getAllByText(text);
+
+      expect(elements).toHaveLength(count);
+      expect(elements.map((element) => element.title)).toEqual(Array(count).fill(text));
+    }
   });
 });

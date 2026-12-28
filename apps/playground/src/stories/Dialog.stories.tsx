@@ -28,7 +28,7 @@ interface StoryProps extends DialogProps {
 
 const StoryDialog = ({ animation, placement, ...props }: StoryProps) => (
   <Dialog {...props}>
-    <DialogTrigger render={<Button />}>Open the dialog</DialogTrigger>
+    <DialogTrigger render={<Button>Open the dialog</Button>} />
     <DialogContent {...dialogTheme({ animation, placement })}>
       <DialogTitle>Edit profile</DialogTitle>
       <DialogDescription>The name is shown on your public page.</DialogDescription>
@@ -36,8 +36,8 @@ const StoryDialog = ({ animation, placement, ...props }: StoryProps) => (
         Name <input name="name" type="text" />
       </label>
       <div className="jarl-dialog-footer">
-        <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
-        <DialogClose render={<Button data-variant="solid" />}>Save</DialogClose>
+        <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+        <DialogClose render={<Button data-variant="solid">Save</Button>} />
       </div>
     </DialogContent>
   </Dialog>
@@ -111,7 +111,7 @@ export const AlertDialog: Story = {
 export const Controls: Story = {
   render: (args) => (
     <Dialog {...args}>
-      <DialogTrigger render={<Button />}>Edit the project</DialogTrigger>
+      <DialogTrigger render={<Button>Edit the project</Button>} />
       <DialogContent>
         <DialogTitle>Project</DialogTitle>
         <div style={{ display: 'grid', gap: 12 }}>
@@ -131,7 +131,7 @@ export const Controls: Story = {
           <Button data-color="blue" data-variant="outline">
             Preview
           </Button>
-          <DialogClose render={<Button data-variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button data-variant="outline">Cancel</Button>} />
           <Button data-variant="solid" disabled>
             Save
           </Button>
@@ -161,12 +161,12 @@ const TogetherDemo = () => {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent>
           <DialogTitle>Settings</DialogTitle>
-          <DialogClose render={<Button />}>Close</DialogClose>
+          <DialogClose render={<Button>Close</Button>} />
           <Dialog onOpenChange={setConfirming} open={confirming} role="alertdialog">
             <DialogContent>
               <DialogTitle>Restore the last changes?</DialogTitle>
               <DialogDescription>They were not saved.</DialogDescription>
-              <DialogClose render={<Button />}>Restore</DialogClose>
+              <DialogClose render={<Button>Restore</Button>} />
             </DialogContent>
           </Dialog>
         </DialogContent>
@@ -209,7 +209,7 @@ const SiblingDemo = () => {
   return (
     <>
       <Dialog onOpenChange={setSettingsOpen} open={settingsOpen}>
-        <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+        <DialogTrigger render={<Button>Open settings</Button>} />
         <DialogContent>
           <DialogTitle>Settings</DialogTitle>
           <Button onClick={() => setOpen(true)}>Show the help</Button>
@@ -218,10 +218,10 @@ const SiblingDemo = () => {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent>
           <DialogTitle>Help</DialogTitle>
-          <DialogClose render={<Button />}>Close the help</DialogClose>
-          <DialogClose onClick={() => setSettingsOpen(false)} render={<Button />}>
-            Close both
-          </DialogClose>
+          <DialogClose render={<Button>Close the help</Button>} />
+          <DialogClose
+            render={<Button onClick={() => setSettingsOpen(false)}>Close both</Button>}
+          />
         </DialogContent>
       </Dialog>
     </>
@@ -263,10 +263,10 @@ export const OpenedFromAnother: Story = {
 export const ScrollAreaAndDisabledFieldset: Story = {
   render: () => (
     <Dialog>
-      <DialogTrigger render={<Button />}>Open the terms</DialogTrigger>
+      <DialogTrigger render={<Button>Open the terms</Button>} />
       <DialogContent>
         <DialogTitle>Terms</DialogTitle>
-        <DialogClose render={<Button />}>Close</DialogClose>
+        <DialogClose render={<Button>Close</Button>} />
         <div data-testid="terms" style={{ blockSize: '6rem', overflow: 'auto' }}>
           <p style={{ blockSize: '20rem' }}>The terms of the service.</p>
           <button hidden type="button">
@@ -312,10 +312,10 @@ export const InsideWebComponent: Story = {
   render: () => (
     <div data-testid="layout" ref={addLayout}>
       <Dialog>
-        <DialogTrigger render={<Button />}>Open the dialog</DialogTrigger>
+        <DialogTrigger render={<Button>Open the dialog</Button>} />
         <DialogContent>
           <DialogTitle>In a slot</DialogTitle>
-          <DialogClose render={<Button />}>Close</DialogClose>
+          <DialogClose render={<Button>Close</Button>} />
         </DialogContent>
       </Dialog>
     </div>
@@ -359,7 +359,7 @@ const MenuDemo = ({ onlyWhileOpen = false }: { onlyWhileOpen?: boolean }) => {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent>
           <DialogTitle>Rename the file</DialogTitle>
-          <DialogClose render={<Button />}>Cancel</DialogClose>
+          <DialogClose render={<Button>Cancel</Button>} />
         </DialogContent>
       </Dialog>
     </>
@@ -474,25 +474,29 @@ export const InsideIframe: Story = {
 export const Nested: Story = {
   render: (args) => (
     <Dialog {...args}>
-      <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+      <DialogTrigger render={<Button>Open settings</Button>} />
       <DialogContent>
         <DialogTitle>Settings</DialogTitle>
         <DialogDescription>Resetting asks for confirmation in a second dialog.</DialogDescription>
         <div className="jarl-dialog-footer">
           <Dialog role="alertdialog">
-            <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>
-              Reset
-            </DialogTrigger>
+            <DialogTrigger
+              render={
+                <Button data-color="red" data-variant="outline">
+                  Reset
+                </Button>
+              }
+            />
             <DialogContent>
               <DialogTitle>Reset every setting?</DialogTitle>
               <DialogDescription>They go back to their default values.</DialogDescription>
               <div className="jarl-dialog-footer">
-                <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
-                <DialogClose render={<Button data-color="red" />}>Reset</DialogClose>
+                <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button data-color="red">Reset</Button>} />
               </div>
             </DialogContent>
           </Dialog>
-          <DialogClose render={<Button />}>Close</DialogClose>
+          <DialogClose render={<Button>Close</Button>} />
         </div>
       </DialogContent>
     </Dialog>

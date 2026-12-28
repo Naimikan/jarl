@@ -22,9 +22,7 @@ export const CopyExample = () => {
         }}
         open={open || copied}
       >
-        <TooltipTrigger onClick={() => setCopied(true)} render={<Button />}>
-          Copy link
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button onClick={() => setCopied(true)}>Copy link</Button>} />
         <TooltipContent>{copied ? 'Link copied' : 'Anyone with it can read'}</TooltipContent>
       </Tooltip>
       <span className="visually-hidden" role="status">

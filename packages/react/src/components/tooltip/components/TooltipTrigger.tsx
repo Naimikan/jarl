@@ -11,9 +11,7 @@ import type { TooltipTriggerProps, TooltipTriggerRenderProps } from '../types/To
  * own name: an icon-only button still needs its `aria-label`.
  *
  * @example
- * <TooltipTrigger render={<Button aria-label="Archive" />}>
- *   <ArchiveIcon aria-hidden />
- * </TooltipTrigger>
+ * <TooltipTrigger render={<Button aria-label="Archive"><ArchiveIcon aria-hidden /></Button>} />
  */
 export const TooltipTrigger: JarlComponent<TooltipTriggerProps> = ({ ref, render, ...props }) => {
   const { getTriggerProps } = useTooltipContext('TooltipTrigger');

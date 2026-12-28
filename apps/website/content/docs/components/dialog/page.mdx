@@ -84,7 +84,7 @@ A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. W
 
 ```tsx
 <Dialog>
-  <DialogTrigger render={<Button />}>Edit profile</DialogTrigger>
+  <DialogTrigger render={<Button>Edit profile</Button>} />
   <DialogContent>
     <DialogTitle>Edit profile</DialogTitle>
     <DialogDescription>The name is shown on your public page.</DialogDescription>
@@ -93,8 +93,8 @@ A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. W
       <input name="name" />
     </label>
     <div className="jarl-dialog-footer">
-      <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
-      <DialogClose render={<Button data-variant="solid" />}>Save</DialogClose>
+      <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+      <DialogClose render={<Button data-variant="solid">Save</Button>} />
     </div>
   </DialogContent>
 </Dialog>
@@ -111,9 +111,13 @@ An icon-only close button has no text, so give it an `aria-label` and hide the i
 ```tsx
 <DialogContent>
   <DialogTitle>What is new</DialogTitle>
-  <DialogClose aria-label="Close" className="close" render={<Button data-variant="ghost" />}>
-    <XIcon aria-hidden />
-  </DialogClose>
+  <DialogClose
+    render={
+      <Button aria-label="Close" className="close" data-variant="ghost">
+        <XIcon aria-hidden />
+      </Button>
+    }
+  />
 </DialogContent>
 ```
 
@@ -139,7 +143,7 @@ Pass `open` and `onOpenChange` to control the dialog, for example to close it on
 const [open, setOpen] = useState(false);
 
 <Dialog onOpenChange={setOpen} open={open}>
-  <DialogTrigger render={<Button />}>Subscribe</DialogTrigger>
+  <DialogTrigger render={<Button>Subscribe</Button>} />
   <DialogContent>
     <DialogTitle>Subscribe to the releases</DialogTitle>
     <form
@@ -153,7 +157,7 @@ const [open, setOpen] = useState(false);
         Email
         <input name="email" required type="email" />
       </label>
-      <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
+      <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
       <Button data-variant="solid" type="submit">Subscribe</Button>
     </form>
   </DialogContent>
@@ -161,6 +165,8 @@ const [open, setOpen] = useState(false);
 ```
 
 </Example>
+
+Submit with a plain `Button`, as here. A `DialogClose` with `type="submit"` closes the dialog before the browser checks the fields, so nobody sees what is wrong with them.
 
 ### Alert dialog
 
@@ -172,17 +178,13 @@ For a confirmation that interrupts the user, such as deleting something, pass `r
 const cancelRef = useRef<HTMLButtonElement>(null);
 
 <Dialog initialFocus={cancelRef} role="alertdialog">
-  <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>
-    Delete project
-  </DialogTrigger>
+  <DialogTrigger render={<Button data-color="red" data-variant="outline">Delete project</Button>} />
   <DialogContent>
     <DialogTitle>Delete the project?</DialogTitle>
     <DialogDescription>Its files and its history are deleted. This cannot be undone.</DialogDescription>
     <div className="jarl-dialog-footer">
-      <DialogClose ref={cancelRef} render={<Button data-variant="ghost" />}>Cancel</DialogClose>
-      <DialogClose onClick={deleteProject} render={<Button data-color="red" />}>
-        Delete
-      </DialogClose>
+      <DialogClose render={<Button data-variant="ghost" ref={cancelRef}>Cancel</Button>} />
+      <DialogClose render={<Button data-color="red" onClick={deleteProject}>Delete</Button>} />
     </div>
   </DialogContent>
 </Dialog>
@@ -198,10 +200,10 @@ With `modal={false}` the page stays usable: it is not inert, Tab leaves the dial
 
 ```tsx
 <Dialog closeOnOutsidePress={false} modal={false}>
-  <DialogTrigger render={<Button />}>Open the notes</DialogTrigger>
+  <DialogTrigger render={<Button>Open the notes</Button>} />
   <DialogContent {...dialogTheme({ placement: 'bottom-end' })}>
     <DialogTitle>Notes</DialogTitle>
-    <DialogClose render={<Button />}>Close</DialogClose>
+    <DialogClose render={<Button>Close</Button>} />
   </DialogContent>
 </Dialog>
 ```
@@ -218,19 +220,19 @@ Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a
 
 ```tsx
 <Dialog>
-  <DialogTrigger render={<Button />}>Open settings</DialogTrigger>
+  <DialogTrigger render={<Button>Open settings</Button>} />
   <DialogContent>
     <DialogTitle>Settings</DialogTitle>
     <Dialog role="alertdialog">
-      <DialogTrigger render={<Button data-color="red" data-variant="outline" />}>Reset</DialogTrigger>
+      <DialogTrigger render={<Button data-color="red" data-variant="outline">Reset</Button>} />
       <DialogContent>
         <DialogTitle>Reset every setting?</DialogTitle>
         <DialogDescription>They go back to their default values.</DialogDescription>
-        <DialogClose render={<Button data-variant="ghost" />}>Cancel</DialogClose>
-        <DialogClose onClick={reset} render={<Button data-color="red" />}>Reset</DialogClose>
+        <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+        <DialogClose render={<Button data-color="red" onClick={reset}>Reset</Button>} />
       </DialogContent>
     </Dialog>
-    <DialogClose render={<Button />}>Close</DialogClose>
+    <DialogClose render={<Button>Close</Button>} />
   </DialogContent>
 </Dialog>
 ```
@@ -239,27 +241,22 @@ Avoid nesting when you can: a stack of dialogs is hard to follow, more so with a
 
 ### Render another element
 
-`DialogTrigger`, `DialogTitle`, `DialogDescription` and `DialogClose` take `render`, to render another element with the part's behavior:
-
-- An element: it gets the part's props merged into its own. Its handlers run first, the class names are joined and both refs are set. The examples on this page pass a themed `Button` this way.
-- A function: it gets the props, `ref` included, to spread where you want.
-
-Either way, the part's `ref` points at the element rendered, so its type is `Ref<HTMLElement>`.
+`DialogTrigger`, `DialogTitle`, `DialogDescription` and `DialogClose` take `render`, to use an element of yours, with its text and its props. The examples on this page pass a themed `Button`. [Composition](/docs/get-started/composition) explains how it works, also with your own components. An element that is not a `<button>` needs `nativeButton={false}` on the trigger or the close button.
 
 ```tsx
 // Another heading level, where the page outline needs it
-<DialogTitle render={<h3 />}>Shipping address</DialogTitle>
+<DialogTitle render={<h3>Shipping address</h3>} />
 
 // A description with several paragraphs
-<DialogDescription render={<div />}>
-  <p>…</p>
-  <p>…</p>
-</DialogDescription>
+<DialogDescription
+  render={
+    <div>
+      <p>…</p>
+      <p>…</p>
+    </div>
+  }
+/>
 ```
-
-The trigger and the close button are buttons. To render them with an element that is not a `<button>`, pass `nativeButton={false}` too: the part then adds `role="button"`, `tabIndex` and keyboard activation, as [`useButton`](/docs/components/button#custom-element) does.
-
-Pass `disabled` and `focusable` to the trigger or the close button, not to the element in `render`. While the part is disabled, an element in `render` looks disabled too, and its `onClick`, its key handlers and the ones that start a press do not run. With a function, pass your handlers to the part.
 
 ### Using with other libraries
 

@@ -12,7 +12,7 @@ import type { DialogPartRenderProps, DialogTitleProps } from '../types/Dialog.ty
  * `render`. The dialog points to it with `aria-labelledby`.
  *
  * @example
- * <DialogTitle render={<h3 />}>Shipping address</DialogTitle>
+ * <DialogTitle render={<h3>Shipping address</h3>} />
  */
 export const DialogTitle: JarlComponent<DialogTitleProps> = ({
   className,

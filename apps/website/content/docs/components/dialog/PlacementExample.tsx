@@ -20,13 +20,13 @@ const examples: [DialogPlacement, DialogAnimation][] = [
 export const PlacementExample = () =>
   examples.map(([placement, animation]) => (
     <Dialog key={placement}>
-      <DialogTrigger render={<Button />}>{placement}</DialogTrigger>
+      <DialogTrigger render={<Button>{placement}</Button>} />
       <DialogContent {...dialogTheme({ animation, placement })}>
         <DialogTitle>
           {placement}, {animation}
         </DialogTitle>
         <div className="jarl-dialog-footer">
-          <DialogClose render={<Button />}>Close</DialogClose>
+          <DialogClose render={<Button>Close</Button>} />
         </div>
       </DialogContent>
     </Dialog>

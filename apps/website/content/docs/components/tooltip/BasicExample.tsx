@@ -6,7 +6,7 @@ import { Button } from '@/components/wrappers/Button';
 
 export const BasicExample = () => (
   <Tooltip>
-    <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+    <TooltipTrigger render={<Button>Archive</Button>} />
     <TooltipContent>You can restore it for 30 days</TooltipContent>
   </Tooltip>
 );

@@ -52,7 +52,7 @@ The name of a button is what a screen reader says and what people say to voice c
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+  <TooltipTrigger render={<Button>Archive</Button>} />
   <TooltipContent>You can restore it for 30 days</TooltipContent>
 </Tooltip>
 ```
@@ -61,9 +61,13 @@ The name of a button is what a screen reader says and what people say to voice c
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button aria-label="Archive" />}>
-    <ArchiveIcon aria-hidden />
-  </TooltipTrigger>
+  <TooltipTrigger
+    render={
+      <Button aria-label="Archive">
+        <ArchiveIcon aria-hidden />
+      </Button>
+    }
+  />
   <TooltipContent>Archive</TooltipContent>
 </Tooltip>
 ```
@@ -73,9 +77,13 @@ Do not leave the name to the tooltip. This button has no name, and its tooltip i
 ```tsx
 // Wrong: the button has no name.
 <Tooltip>
-  <TooltipTrigger render={<Button />}>
-    <ArchiveIcon aria-hidden />
-  </TooltipTrigger>
+  <TooltipTrigger
+    render={
+      <Button>
+        <ArchiveIcon aria-hidden />
+      </Button>
+    }
+  />
   <TooltipContent>Archive</TooltipContent>
 </Tooltip>
 ```
@@ -100,7 +108,7 @@ When a button shows text, its `aria-label`, if it has one, has to include that t
 A native disabled button takes no focus, so the keyboard cannot reach a tooltip that says why it is disabled. Use `disabled` with `focusable`: the button stays in the tab order, is announced as unavailable and still does nothing.
 
 ```tsx
-<TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+<TooltipTrigger render={<Button disabled focusable>Publish</Button>} />
 ```
 
 On a touch screen nobody sees that reason. If people need it to go on, put it in view, next to the button.
@@ -161,7 +169,7 @@ A note about what a button does. The button makes sense without it.
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button />}>Archive</TooltipTrigger>
+  <TooltipTrigger render={<Button>Archive</Button>} />
   <TooltipContent>You can restore it for 30 days</TooltipContent>
 </Tooltip>
 ```
@@ -176,9 +184,13 @@ Shows the name of an icon-only button to people who see it. The `aria-label` nam
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button aria-label="Archive" />}>
-    <IconArchive aria-hidden size={18} />
-  </TooltipTrigger>
+  <TooltipTrigger
+    render={
+      <Button aria-label="Archive">
+        <IconArchive aria-hidden size={18} />
+      </Button>
+    }
+  />
   <TooltipContent>Archive</TooltipContent>
 </Tooltip>
 ```
@@ -193,7 +205,7 @@ Says why a button is disabled, when that is good to know and not something to fi
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button disabled focusable />}>Publish</TooltipTrigger>
+  <TooltipTrigger render={<Button disabled focusable>Publish</Button>} />
   <TooltipContent>It is already published</TooltipContent>
 </Tooltip>
 ```
@@ -212,7 +224,7 @@ When the message does not fit there, it moves to the opposite side, or above or 
 import { tooltipTheme } from '@jarl-ui/theme';
 
 <Tooltip placement="right">
-  <TooltipTrigger render={<Button />}>right</TooltipTrigger>
+  <TooltipTrigger render={<Button>right</Button>} />
   <TooltipContent {...tooltipTheme({ arrow: true })}>Points at its button</TooltipContent>
 </Tooltip>
 ```
@@ -230,11 +242,11 @@ The pointer waits 400 ms before the message opens, so crossing a toolbar does no
 
 ### Link
 
-`render` takes any element that takes the focus, and does not change what it is. A link stays a link.
+`render` takes any element that takes the focus, and does not change what it is. A link stays a link. See [Composition](/docs/get-started/composition).
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<a href="/guide" />}>Guide</TooltipTrigger>
+  <TooltipTrigger render={<a href="/guide">Guide</a>} />
   <TooltipContent>Opens in English</TooltipContent>
 </Tooltip>
 ```
@@ -246,7 +258,7 @@ Give the `DialogTrigger` to `render`. The press closes the tooltip and opens the
 ```tsx
 <Dialog>
   <Tooltip>
-    <TooltipTrigger render={<DialogTrigger render={<Button />} />}>Edit</TooltipTrigger>
+    <TooltipTrigger render={<DialogTrigger render={<Button>Edit</Button>} />} />
     <TooltipContent>Name and description</TooltipContent>
   </Tooltip>
   <DialogContent>…</DialogContent>
@@ -275,9 +287,7 @@ return (
       }}
       open={open || copied}
     >
-      <TooltipTrigger onClick={() => setCopied(true)} render={<Button />}>
-        Copy link
-      </TooltipTrigger>
+      <TooltipTrigger render={<Button onClick={() => setCopied(true)}>Copy link</Button>} />
       <TooltipContent>{copied ? 'Link copied' : 'Anyone with it can read'}</TooltipContent>
     </Tooltip>
     {/* Hidden from view, not from screen readers. */}

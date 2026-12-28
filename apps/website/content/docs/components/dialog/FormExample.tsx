@@ -25,7 +25,7 @@ export const FormExample = () => {
   return (
     <>
       <Dialog onOpenChange={setOpen} open={open}>
-        <DialogTrigger render={<Button />}>Subscribe</DialogTrigger>
+        <DialogTrigger render={<Button>Subscribe</Button>} />
         <DialogContent>
           <DialogTitle>Subscribe to the releases</DialogTitle>
           <form onSubmit={subscribe}>
@@ -34,7 +34,7 @@ export const FormExample = () => {
               <input name="email" required type="email" />
             </label>
             <div className="jarl-dialog-footer">
-              <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+              <DialogClose render={<Button variant="ghost">Cancel</Button>} />
               <Button type="submit" variant="solid">
                 Subscribe
               </Button>

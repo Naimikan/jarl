@@ -235,7 +235,7 @@ export const RightToLeft: Story = {
 export const InDialog: Story = {
   render: (args) => (
     <Dialog>
-      <DialogTrigger render={<Button />}>Settings</DialogTrigger>
+      <DialogTrigger render={<Button>Settings</Button>} />
       <DialogContent>
         <DialogTitle>Settings</DialogTitle>
         <Switch {...args}>Notifications</Switch>

@@ -43,7 +43,12 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   it, use `className` and your own CSS.
 - **No `as` or `asChild`.** `DialogTrigger`, `DialogTitle`, `DialogDescription`, `DialogClose`, `TooltipTrigger`,
   `InputNumberIncrement` and `InputNumberDecrement` take `render`:
-  `<DialogTrigger render={<Button />}>Open</DialogTrigger>`.
+  `<DialogTrigger render={<Button>Open</Button>} />`.
+- **With `render`, everything goes on your element**: its text, `disabled`, `onClick`, `ref`, `aria-label`.
+  Without it, the part is the button and takes them: `<DialogTrigger disabled>Open</DialogTrigger>`. Do not split
+  them between the two. A component of yours in `render` has to pass the props and the `ref` it gets to its element.
+  Exceptions, on the part: `nativeButton={false}` for an element that is not a `<button>`, and `disabled` for one that
+  cannot be disabled, such as a `<div>`.
 - **A link is an `<a>`**, or the router's link, with the `jarl-button` class when it has to look like a
   button. Do not put it inside a `Button` or navigate from `onClick`.
 - **Style the state, do not copy it.** Components expose it as `data-*` attributes (`data-disabled`,
@@ -294,17 +299,25 @@ export const DeleteProject = ({ onDelete }: { onDelete: () => void }) => {
 
   return (
     <Dialog initialFocus={cancelRef} role="alertdialog">
-      <DialogTrigger render={<Button />}>Delete project</DialogTrigger>
+      <DialogTrigger render={<Button>Delete project</Button>} />
       <DialogContent>
         <DialogTitle>Delete the project?</DialogTitle>
         <DialogDescription>This cannot be undone.</DialogDescription>
         <div className="jarl-dialog-footer">
-          <DialogClose ref={cancelRef} render={<Button {...buttonTheme({ variant: 'ghost' })} />}>
-            Cancel
-          </DialogClose>
-          <DialogClose onClick={onDelete} render={<Button {...buttonTheme({ color: 'red' })} />}>
-            Delete
-          </DialogClose>
+          <DialogClose
+            render={
+              <Button {...buttonTheme({ variant: 'ghost' })} ref={cancelRef}>
+                Cancel
+              </Button>
+            }
+          />
+          <DialogClose
+            render={
+              <Button {...buttonTheme({ color: 'red' })} onClick={onDelete}>
+                Delete
+              </Button>
+            }
+          />
         </div>
       </DialogContent>
     </Dialog>
@@ -381,20 +394,28 @@ export const ProjectList = ({ onDelete, projects }: ProjectListProps) => {
           <DialogTitle>Delete {selected?.name}?</DialogTitle>
           <DialogDescription>This cannot be undone.</DialogDescription>
           <div className="jarl-dialog-footer">
-            <DialogClose ref={cancelRef} render={<Button {...buttonTheme({ variant: 'ghost' })} />}>
-              Cancel
-            </DialogClose>
             <DialogClose
-              onClick={() => {
-                if (selected) {
-                  returnFocusRef.current = headingRef.current;
-                  onDelete(selected);
-                }
-              }}
-              render={<Button {...buttonTheme({ color: 'red' })} />}
-            >
-              Delete
-            </DialogClose>
+              render={
+                <Button {...buttonTheme({ variant: 'ghost' })} ref={cancelRef}>
+                  Cancel
+                </Button>
+              }
+            />
+            <DialogClose
+              render={
+                <Button
+                  {...buttonTheme({ color: 'red' })}
+                  onClick={() => {
+                    if (selected) {
+                      returnFocusRef.current = headingRef.current;
+                      onDelete(selected);
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
+              }
+            />
           </div>
         </DialogContent>
       </Dialog>
@@ -411,11 +432,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@jarl-ui/react/tooltip'
 
 export const ArchiveButton = ({ onArchive }: { onArchive: () => void }) => (
   <Tooltip>
-    <TooltipTrigger onClick={onArchive} render={<Button aria-label="Archive" />}>
-      <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
-        <path d="M2 3h12v3H2zM3 7h10v6H3z" />
-      </svg>
-    </TooltipTrigger>
+    <TooltipTrigger
+      render={
+        <Button aria-label="Archive" onClick={onArchive}>
+          <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
+            <path d="M2 3h12v3H2zM3 7h10v6H3z" />
+          </svg>
+        </Button>
+      }
+    />
     <TooltipContent>Archive</TooltipContent>
   </Tooltip>
 );
