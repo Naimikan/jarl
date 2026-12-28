@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type SyntheticEvent,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -183,6 +184,15 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     spacePressed.current = false;
   };
 
+  const tabIndex = given.tabIndex ?? focusableProps.tabIndex;
+
+  // Chromium sends no `blur` when an element stops being focusable, and the press would never end.
+  useEffect(() => {
+    if (tabIndex === undefined) {
+      spacePressed.current = false;
+    }
+  }, [tabIndex]);
+
   const nativeKeyboardHandlers = disabled
     ? { onKeyDown: undefined, onKeyUp: undefined }
     : { onKeyDown, onKeyUp };
@@ -205,7 +215,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     ...(!nativeInput && { role: given.role ?? ('checkbox' as const) }),
     'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
-    tabIndex: given.tabIndex ?? focusableProps.tabIndex,
+    tabIndex,
     ...(nativeInput && {
       type: 'checkbox' as const,
       checked,

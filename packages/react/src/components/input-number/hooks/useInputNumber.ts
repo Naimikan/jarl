@@ -428,7 +428,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     endComposition();
 
     // Not `editText`, which the field no longer shows when the parent rejected it or set a value.
-    if (locked || typed === null) {
+    // A field disabled or made read-only after the typing is corrected too.
+    if (typed === null) {
       return;
     }
 

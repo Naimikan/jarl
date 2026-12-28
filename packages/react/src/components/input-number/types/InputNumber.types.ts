@@ -125,7 +125,8 @@ export interface UseInputNumberProps {
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   /**
    * Called with the new number, or `null` when the field is empty or its text is not a number yet
-   * (`-`, `.`). Not called while `disabled` or `readOnly`, except when the form is reset.
+   * (`-`, `.`). Not called while `disabled` or `readOnly`, except when the form is reset or to correct a
+   * number typed before.
    */
   onValueChange?: (value: number | null, details: InputNumberChangeDetails) => void;
   /** The field can be focused and its value is submitted, but it cannot be changed. */

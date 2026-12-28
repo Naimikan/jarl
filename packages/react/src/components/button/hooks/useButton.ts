@@ -1,6 +1,13 @@
 'use client';
 
-import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
@@ -123,6 +130,19 @@ export const useButton = <P extends UseButtonProps>(
     setActive(false);
   };
 
+  const tabIndex =
+    given.tabIndex ??
+    // Disabled by the part, which leaves it out of the tab order.
+    (given['data-disabled'] && focusable === undefined ? undefined : focusableProps.tabIndex);
+
+  // Chromium sends no `blur` when an element stops being focusable, and the press would never end.
+  useEffect(() => {
+    if (!nativeButton && tabIndex === undefined) {
+      spacePressed.current = false;
+      setActive(false);
+    }
+  }, [nativeButton, tabIndex]);
+
   const nativeKeyboardHandlers = disabled
     ? { onKeyDown: undefined, onKeyUp: undefined }
     : { onKeyDown, onKeyUp };
@@ -138,10 +158,7 @@ export const useButton = <P extends UseButtonProps>(
     ...(!nativeButton && { role: given.role ?? ('button' as const) }),
     // A part with this button in a `render` function gives it the ones it does not set as undefined.
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
-    tabIndex:
-      given.tabIndex ??
-      // Disabled by the part, which leaves it out of the tab order.
-      (given['data-disabled'] && focusable === undefined ? undefined : focusableProps.tabIndex),
+    tabIndex,
     // No press starts while disabled. Hover and focus stay, for a tooltip that says why, and so does the
     // end of a press that started before.
     ...(disabled && {

@@ -274,6 +274,22 @@ describe('useTooltip', () => {
     expect(isOpen()).toBe(false);
   });
 
+  it('asks to close when disabled turns on with open, and only then', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(<Example disabled onOpenChange={onOpenChange} open />);
+
+    rerender(<Example onOpenChange={onOpenChange} open />);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(<Example disabled onOpenChange={onOpenChange} open />);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, { reason: 'programmatic' });
+
+    rerender(<Example disabled={false} onOpenChange={onOpenChange} open={false} />);
+    rerender(<Example disabled onOpenChange={onOpenChange} open={false} />);
+    await finishClosing();
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the delay to open when it is given as undefined', async () => {
     render(<Example delay={{ open: undefined }} />);
 

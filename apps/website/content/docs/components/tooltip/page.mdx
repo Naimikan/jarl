@@ -404,7 +404,7 @@ Returned values:
 
 In every getter your handlers run first: call `event.preventDefault()` to stop Jarl's.
 
-The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `outside-press`, `parent-close`, `programmatic` or another reason of [`useAnchored`](/docs/utilities/anchored#controlled).
+The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `outside-press`, `parent-close`, `programmatic` or another reason of [`useAnchored`](/docs/utilities/anchored#controlled). `programmatic` comes from `setOpen`, and from `disabled` when it turns on while `open` is `true`.
 
 ### Data attributes
 

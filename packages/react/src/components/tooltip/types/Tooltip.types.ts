@@ -43,7 +43,7 @@ export interface UseTooltipProps {
   delay?: number | { close?: number; open?: number };
   /**
    * Whether the tooltip is turned off: it stays closed, also with `open`, and the trigger is not described by it. The
-   * trigger itself still works.
+   * trigger itself still works. Turning it on while `open` is `true` calls `onOpenChange(false)`.
    *
    * @default false
    */
