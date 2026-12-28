@@ -303,6 +303,26 @@ describe('Dialog', () => {
     expect(content().dataset.state).toBe('closed');
   });
 
+  it('looks disabled with disabled, focusable and a Button in render', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogTrigger disabled focusable render={<Button />}>
+          Open
+        </DialogTrigger>
+        <DialogContent aria-label="Settings">
+          <DialogClose disabled focusable render={<Button />}>
+            Close
+          </DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    for (const text of ['Open', 'Close']) {
+      expect(screen.getByText(text).getAttribute('aria-disabled')).toBe('true');
+      expect(screen.getByText(text).getAttribute('data-disabled')).toBe('true');
+    }
+  });
+
   it('does not open from a trigger whose rendered element is disabled', () => {
     render(
       <Dialog>

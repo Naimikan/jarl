@@ -271,6 +271,16 @@ describe('useButton', () => {
     expect(() => result.current.onPointerDown({} as PointerEvent<HTMLElement>)).toThrow();
   });
 
+  it('keeps the data-disabled it is given, for a disabled part that renders it', () => {
+    const { rerender } = render(<NativeButton data-disabled />);
+    const button = screen.getByRole('button');
+
+    expect(button.getAttribute('data-disabled')).toBe('true');
+
+    rerender(<NativeButton data-disabled={false} />);
+    expect(button.hasAttribute('data-disabled')).toBe(false);
+  });
+
   it('returns the rest of the props untouched', () => {
     render(<NonNativeButton aria-label="label" data-color="blue" id="my-id" />);
     const button = screen.getByRole('button');

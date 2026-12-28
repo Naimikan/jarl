@@ -140,7 +140,8 @@ export const useButton = <P extends UseButtonProps>(
       onTouchStart: undefined,
     }),
     ...(nativeButton && { type: type ?? ('button' as const) }),
-    'data-disabled': disabled || undefined,
+    // A part with this button in its `render` may be disabled when the button does not know it.
+    'data-disabled': disabled || (rest as { 'data-disabled'?: true })['data-disabled'] || undefined,
     'data-active': active || undefined,
     onClick: handleClick,
     ...keyboardHandlers,
