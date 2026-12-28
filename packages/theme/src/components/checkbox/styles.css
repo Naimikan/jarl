@@ -181,16 +181,14 @@
         [data-state="checked"],
         [data-state="indeterminate"]
       ):not([data-invalid]) {
-        background-color: color-mix(
+        --_fill: color-mix(
           in srgb,
           var(--jarl-checkbox-checked-bg) 90%,
           var(--jarl-checkbox-indicator-color)
         );
-        border-color: color-mix(
-          in srgb,
-          var(--jarl-checkbox-checked-bg) 90%,
-          var(--jarl-checkbox-indicator-color)
-        );
+
+        background-color: var(--_fill);
+        border-color: var(--_fill);
       }
     }
   }

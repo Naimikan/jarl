@@ -578,7 +578,7 @@ These values are for the theme's default colors: check the contrast again when y
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away). |
 | 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
 | 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. Invalid needs your error text. |
-| Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. An invalid checkbox has a dashed border. |
+| Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. An invalid checkbox has a dashed border, unless it is disabled. |
 | Print | The fill and the mark are printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The short transitions of the box and the mark are removed with `prefers-reduced-motion: reduce`. |
 
@@ -677,7 +677,7 @@ Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to cus
 | `--jarl-checkbox-border-width`, `--jarl-checkbox-border-style` | `1px`, `solid` | Border. |
 | `--jarl-checkbox-bg` | `--jarl-color-surface` | Fill of the unchecked box. |
 | `--jarl-checkbox-border-color` | `--jarl-color-border-control` | Border of the unchecked box. |
-| `--jarl-checkbox-hover-border-color` | `--jarl-color-text` | Border on hover, unless disabled or invalid. |
+| `--jarl-checkbox-hover-border-color` | `--jarl-color-text` | Border on hover when unchecked, unless disabled or invalid. |
 | `--jarl-checkbox-hover-indicator-color` | `--jarl-color-text` | Color of the mark previewed on hover, unless invalid: then it is the invalid color. |
 | `--jarl-checkbox-hover-indicator-opacity` | `0.5` | Opacity of the mark previewed on hover. `0` turns the preview off. |
 | `--jarl-checkbox-checked-bg` | `--jarl-color-inverse` | Fill and border when checked or indeterminate, unless disabled. On hover, it takes a little of the color of the mark. |

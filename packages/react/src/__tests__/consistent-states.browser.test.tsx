@@ -134,6 +134,27 @@ describe('The theme, in the same state', () => {
     }
   });
 
+  it.each([
+    ['the default height', '44px', {}],
+    ['a taller group', '48px', { '--jarl-input-height': '3rem' }],
+    ['no border', '44px', { '--jarl-input-border-width': '0' }],
+  ])('on touch, a Button fills its group: %s', (_, height, style) => {
+    const styles = show(
+      <InputGroup style={style as object}>
+        <Input aria-label="Search" />
+        <InputGroupAddon>
+          <Button>x</Button>
+        </InputGroupAddon>
+      </InputGroup>,
+      TOUCH,
+    );
+    const border = Number.parseFloat(styles('.jarl-input-group').borderTopWidth);
+
+    expect(styles('.jarl-input-group').height).toBe(height);
+    expect(styles('.jarl-button').height).toBe(`${Number.parseFloat(height) - 2 * border - 8}px`);
+    expect(styles('.jarl-button').minWidth).toBe('34px');
+  });
+
   it.each(['.jarl-checkbox', '.jarl-radio'])('checked and hovered: %s changes its fill', (name) => {
     const styles = show(
       <>
@@ -181,13 +202,43 @@ describe('The theme, in the same state', () => {
       </>,
     );
 
-    for (const name of ['.solid', '.color']) {
-      expect(styles(name).borderTopColor, name).toBe(styles(name).backgroundColor);
+    // Transparent, over the fill.
+    for (const name of ['.solid', '.color', '.ghost']) {
+      expect(styles(name).borderTopColor, name).toBe('rgba(0, 0, 0, 0)');
+      expect(styles(name).backgroundClip, name).toBe('border-box');
     }
 
     expect(styles('.outline').borderTopColor).toBe(styles('.outline-at-rest').borderTopColor);
-    expect(styles('.ghost').borderTopColor).toBe('rgba(0, 0, 0, 0)');
     expect(styles('.custom').borderTopColor).toBe('rgb(255, 0, 0)');
+  });
+
+  // Browsers print no backgrounds by default.
+  it('printed: a filled Button has a border of its own', () => {
+    const styles = show(
+      <>
+        <Button className="solid" data-variant="solid" />
+        <Button className="ghost" data-variant="ghost" />
+      </>,
+      { ...MOUSE, media: 'print' },
+    );
+
+    expect(styles('.solid').borderTopColor).toBe(colorOf('inverse'));
+    expect(styles('.ghost').borderTopColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('disabled: a Button with a color or a variant keeps its own look', () => {
+    const styles = show(
+      <>
+        <Button className="color" data-color="blue" disabled />
+        <Button className="outline" data-variant="outline" disabled />
+        <Button className="ghost" data-variant="ghost" disabled />
+      </>,
+    );
+
+    expect(styles('.color').borderTopColor).toBe(colorFor('--jarl-palette-blue-200'));
+    expect(styles('.outline').backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(styles('.outline').borderTopColor).toBe(colorOf('border-disabled'));
+    expect(styles('.ghost').borderTopColor).toBe('rgba(0, 0, 0, 0)');
   });
 
   it('disabled: the legend of a RadioGroup is gray, as that of a FieldGroup', () => {
@@ -246,6 +297,26 @@ describe('The theme, in the same state', () => {
 
     it.each(['.jarl-input', ...TOGGLES])('disabled wins over invalid: %s', (name) => {
       expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
+    });
+
+    it('invalid: the dashes of a Switch that is on are not over its fill', () => {
+      const styles = show(<Switch aria-label="Wi-Fi" defaultChecked invalid />, FORCED);
+
+      expect(styles('.jarl-switch').backgroundClip).toBe('padding-box');
+    });
+
+    it.each([
+      ['invalid', { invalid: true }, 'dashed'],
+      ['invalid and disabled', { disabled: true, invalid: true }, 'solid'],
+    ])('a group with an %s field', (_, state, style) => {
+      const styles = show(
+        <InputGroup>
+          <Input aria-label="Name" {...state} />
+        </InputGroup>,
+        FORCED,
+      );
+
+      expect(styles('.jarl-input-group').borderTopStyle).toBe(style);
     });
 
     it('focused: the ring of a group has the color of the others', () => {

@@ -69,7 +69,6 @@
         &:hover {
           color: var(--jarl-button-hover-color);
           background-color: var(--jarl-button-hover-bg);
-          border-color: var(--jarl-button-hover-border-color, var(--jarl-button-border-color));
         }
       }
 
@@ -77,7 +76,6 @@
       &[data-active] {
         color: var(--jarl-button-active-color);
         background-color: var(--jarl-button-active-bg);
-        border-color: var(--jarl-button-active-border-color, var(--jarl-button-border-color));
       }
     }
   }
@@ -408,15 +406,24 @@
   .jarl-button[data-color],
   .jarl-button[data-variant="solid"] {
     --jarl-button-bg: var(--jarl-button-accent);
-    --jarl-button-border-color: var(--jarl-button-accent);
+    /* The fill shows under it, so it follows the fill in every state. */
+    --jarl-button-border-color: transparent;
     --jarl-button-color: var(--jarl-button-on-accent);
     --jarl-button-disabled-bg: var(--jarl-color-surface-disabled);
     --jarl-button-hover-bg: var(--jarl-button-accent-hover);
-    --jarl-button-hover-border-color: var(--jarl-button-hover-bg);
     --jarl-button-hover-color: var(--jarl-button-on-accent);
     --jarl-button-active-bg: var(--jarl-button-accent-active);
-    --jarl-button-active-border-color: var(--jarl-button-active-bg);
     --jarl-button-active-color: var(--jarl-button-on-accent);
+  }
+
+  /* Browsers print no backgrounds by default, and the border would go with the fill. */
+  @media print {
+    .jarl-button:is([data-color], [data-variant="solid"]):not(
+      [data-variant="outline"],
+      [data-variant="ghost"]
+    ) {
+      --jarl-button-border-color: var(--jarl-button-accent);
+    }
   }
 
   /* A disabled color button keeps its hue, with a lighter border: a darker one looks enabled. */
@@ -433,10 +440,8 @@
     --jarl-button-color: var(--jarl-button-ink);
     --jarl-button-disabled-bg: transparent;
     --jarl-button-hover-bg: var(--jarl-button-tint-hover);
-    --jarl-button-hover-border-color: var(--jarl-button-border-color);
     --jarl-button-hover-color: var(--jarl-button-ink);
     --jarl-button-active-bg: var(--jarl-button-tint-active);
-    --jarl-button-active-border-color: var(--jarl-button-border-color);
     --jarl-button-active-color: var(--jarl-button-ink);
   }
 

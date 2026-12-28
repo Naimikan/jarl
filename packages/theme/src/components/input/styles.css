@@ -86,16 +86,9 @@
       min-block-size: var(--jarl-input-height, max(2.75rem, 44px));
     }
 
-    .jarl-input-group > .jarl-input {
-      min-block-size: auto;
-    }
-
     .jarl-input-group-addon > .jarl-button {
-      --jarl-button-min-size: calc(
-        max(2.75rem, 44px) -
-        2 *
-        (var(--jarl-input-addon-button-inset, 0.25rem) + var(--jarl-input-border-width, 1px))
-      );
+      --jarl-button-min-size: max(2.125rem, 34px);
+      align-self: stretch;
     }
   }
 

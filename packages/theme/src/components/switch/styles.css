@@ -301,6 +301,8 @@
       border-color: ButtonText;
 
       &[data-invalid]:not(:disabled, [data-disabled]) {
+        /* On, the fill under the border would show between the dashes. */
+        background-clip: padding-box;
         border-style: dashed;
       }
 

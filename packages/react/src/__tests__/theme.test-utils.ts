@@ -12,6 +12,10 @@ export const simulate = (css: string, device: Device): string =>
     .replace(/:(hover|active|focus-visible)\b/g, '[data-simulate-$1]')
     // Set by the component, so a test cannot.
     .replaceAll('[data-active]', '[data-simulate-active]')
+    .replaceAll(
+      '@media print',
+      device.media === 'print' ? '@media (min-width: 0px)' : '@media (max-width: 0px)',
+    )
     .replace(
       /\((hover|pointer|forced-colors|prefers-reduced-motion): ([\w-]+)\)/g,
       (_, name, value) =>

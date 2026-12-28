@@ -172,16 +172,14 @@
 
       /* From the fill, so a color of the consumer keeps its hue. */
       &:checked:not([data-invalid]) {
-        background-color: color-mix(
+        --_fill: color-mix(
           in srgb,
           var(--jarl-radio-checked-bg) 90%,
           var(--jarl-radio-indicator-color)
         );
-        border-color: color-mix(
-          in srgb,
-          var(--jarl-radio-checked-bg) 90%,
-          var(--jarl-radio-indicator-color)
-        );
+
+        background-color: var(--_fill);
+        border-color: var(--_fill);
       }
     }
   }

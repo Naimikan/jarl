@@ -542,7 +542,7 @@ These values are for the theme's default colors, on `--jarl-color-surface` or on
 | 1.4.11 Non-text Contrast | The edge, the dot and the focus ring are at least 3:1, in light and dark mode, disabled options included. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-radio-label` (4px away), or around the circle (2px away). |
 | 2.5.8 Target Size (Minimum) | The circle is 16 pixels wide, and receives clicks in an area of at least 24 by 24. The label is part of the target too. |
-| Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. An invalid option has a dashed border. |
+| Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. An invalid option has a dashed border, unless it is disabled. |
 | Print | The dot is printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The dot appears without a transition with `prefers-reduced-motion: reduce`. |
 
@@ -628,7 +628,7 @@ Read by `@jarl-ui/theme` at the element.
 | `--jarl-radio-border-width`, `-style` | `1px`, `solid` | Border of the circle. |
 | `--jarl-radio-bg` | `--jarl-color-surface` | Fill when it is not chosen. |
 | `--jarl-radio-border-color` | `--jarl-color-border-control` | Border when it is not chosen. |
-| `--jarl-radio-hover-border-color` | `--jarl-color-text` | Border on hover. |
+| `--jarl-radio-hover-border-color` | `--jarl-color-text` | Border on hover when it is not chosen, unless disabled or invalid. |
 | `--jarl-radio-hover-indicator-color` | `--jarl-color-text` | The dot shown on hover when it is not chosen, unless invalid: then it is the invalid color. |
 | `--jarl-radio-hover-indicator-opacity` | `0.5` | Opacity of that dot. `0` hides it. |
 | `--jarl-radio-checked-bg` | `--jarl-color-inverse` | Fill and border when it is chosen. On hover, it takes a little of the color of the dot. |
