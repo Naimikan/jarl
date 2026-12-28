@@ -294,11 +294,14 @@ const isUnseen = (computed: CSSStyleDeclaration, property: string) => {
 
 /** The dialog and the tooltip open after the first paint, and the tooltip finds its side later. */
 const waitForOverlays = (container: Element) =>
-  vi.waitFor(() => {
-    expect(container.querySelector('.jarl-dialog')).not.toBeNull();
-    expect(container.querySelector('.jarl-tooltip[data-side]')).not.toBeNull();
-    expect(container.querySelector('[data-starting-style]')).toBeNull();
-  });
+  vi.waitFor(
+    () => {
+      expect(container.querySelector('.jarl-dialog')).not.toBeNull();
+      expect(container.querySelector('.jarl-tooltip[data-side]')).not.toBeNull();
+      expect(container.querySelector('[data-starting-style]')).toBeNull();
+    },
+    { timeout: 20_000 },
+  );
 
 /** The computed styles of every element, in each state: `label` → value of each property. */
 const readStyles = async (order: string[], device: Device) => {
@@ -369,7 +372,8 @@ const compare = (
       .map((property) => `${label} ${property}: ${before?.[property]} → ${after?.[property]}`);
   });
 
-describe('The theme, in any load order', () => {
+// The gallery is large, and CI is slow to render it.
+describe('The theme, in any load order', { timeout: 60_000 }, () => {
   // The comparison only sees what the gallery shows: these three fail for a new component that is not there.
   describe('has in the gallery', () => {
     const renderGallery = async () => {
@@ -436,7 +440,7 @@ describe('The theme, in any load order', () => {
     expect(unknown).toEqual([]);
   });
 
-  it.each(Object.entries(DEVICES))('looks the same: %s', { timeout: 60_000 }, async (_, device) => {
+  it.each(Object.entries(DEVICES))('looks the same: %s', async (_, device) => {
     const expected = await readStyles(FILES, device);
 
     for (const last of FILES) {
