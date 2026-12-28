@@ -73,6 +73,11 @@ export const NAVIGATION: NavigationSection[] = [
             description: 'Turns an option on or off, or picks several from a list.',
           },
           {
+            title: 'Field',
+            href: '/docs/components/field',
+            description: 'Links a control with its label, its help and its error.',
+          },
+          {
             title: 'Input',
             href: '/docs/components/input',
             description: 'Takes a line of text, with an icon or a unit beside it.',

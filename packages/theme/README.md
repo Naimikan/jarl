@@ -74,8 +74,8 @@ ways to adjust the theme.
 
 ## Browser support
 
-Plain CSS with native nesting, cascade layers, `color-mix()` and `light-dark()`: Chrome and Edge 123,
-Firefox 120, Safari 17.5 or later.
+Plain CSS with native nesting, cascade layers, `:has()`, `color-mix()` and `light-dark()`: Chrome and
+Edge 123, Firefox 121, Safari 17.5 or later.
 
 ## Documentation
 

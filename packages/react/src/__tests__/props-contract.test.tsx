@@ -14,6 +14,10 @@ const {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -29,6 +33,7 @@ const {
   useAnchored,
   useButton,
   useCheckbox,
+  useField,
   useFloating,
   useSwitch,
 } = jarl;
@@ -82,6 +87,16 @@ const inGroup = (part: ReactElement, value = 1) => (
     <InputNumber aria-label="Quantity" defaultValue={value} max={5} />
     {part}
   </InputGroup>
+);
+
+const FieldControl = (props: Given) => <div {...useField(props)} />;
+
+const inField = (part: ReactElement) => (
+  <Field>
+    <FieldLabel>Name</FieldLabel>
+    {part}
+    <FieldDescription>Help</FieldDescription>
+  </Field>
 );
 
 const invalid = { invalid: true };
@@ -190,6 +205,73 @@ const cases: Case[] = [
     element: (p) => <Input {...p} />,
     props: noTabStop,
     yours: ['tabindex', 'type'],
+  },
+  { name: 'Field', element: (p) => <Field {...p} /> },
+  {
+    name: 'FieldLabel',
+    element: (p) => (
+      <Field>
+        <FieldLabel {...p} />
+      </Field>
+    ),
+    yours: ['for', 'id'],
+  },
+  {
+    name: 'FieldDescription',
+    element: (p) => (
+      <Field>
+        <FieldDescription {...p} />
+      </Field>
+    ),
+    yours: ['id'],
+  },
+  {
+    name: 'FieldError',
+    element: (p) => (
+      <Field>
+        <FieldError {...p} />
+      </Field>
+    ),
+    yours: ['aria-atomic', 'aria-live', 'id'],
+  },
+  {
+    name: 'FieldError, props on the element in render',
+    element: (p) => (
+      <Field>
+        <FieldError render={<p {...p} />} />
+      </Field>
+    ),
+    yours: ['aria-atomic', 'aria-live'],
+  },
+  {
+    name: 'useField',
+    element: (p) => inField(<FieldControl {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['aria-labelledby', 'id'],
+  },
+  {
+    name: 'Input, in a Field',
+    element: (p) => inField(<Input {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['id', 'type'],
+  },
+  {
+    name: 'InputNumber, in a Field',
+    element: (p) => inField(<InputNumber {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['autocomplete', 'id', 'inputmode', 'spellcheck'],
+  },
+  {
+    name: 'Checkbox, in a Field',
+    element: (p) => inField(<Checkbox {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['id'],
+  },
+  {
+    name: 'Switch, in a Field',
+    element: (p) => inField(<Switch {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['id'],
   },
   { name: 'InputGroup', element: (p) => <InputGroup {...p} /> },
   { name: 'InputGroupAddon', element: (p) => inGroup(<InputGroupAddon {...p} />) },
@@ -398,6 +480,7 @@ const cases: Case[] = [
 
 /** The attributes whose prop has another name in React. */
 const PROP_NAMES: Record<string, string> = {
+  for: 'htmlFor',
   autocomplete: 'autoComplete',
   class: 'className',
   inputmode: 'inputMode',

@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldBoundary } from '@/components/field/components/FieldBoundary';
 import { withClassName } from '@/utils/css/withClassName';
 import type { JarlComponent } from '@/utils/types/types';
 
@@ -17,10 +18,12 @@ export const DialogContent: JarlComponent<DialogContentProps> = ({ className, re
   const { getDialogProps } = useDialogContext('DialogContent');
 
   return (
-    <div
-      {...getDialogProps({ ...props, ref })}
-      className={withClassName('jarl-dialog', className)}
-    />
+    <FieldBoundary>
+      <div
+        {...getDialogProps({ ...props, ref })}
+        className={withClassName('jarl-dialog', className)}
+      />
+    </FieldBoundary>
   );
 };
 

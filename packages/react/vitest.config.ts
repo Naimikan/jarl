@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => ({
       {
         plugins: reactConfig.plugins,
         resolve: reactConfig.resolve,
+        // Vite would find them halfway through the tests, and reload the page.
+        optimizeDeps: { include: ['react-dom/client', 'react-dom/server'] },
         test: {
           name: 'browser',
           include: [BROWSER_TESTS],

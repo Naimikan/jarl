@@ -1,0 +1,40 @@
+.field-example {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  inline-size: min(100%, 20rem);
+
+  .jarl-field {
+    inline-size: 100%;
+  }
+
+  /* Color alone does not tell a link from the error around it. */
+  .jarl-field-error a {
+    text-decoration: underline;
+  }
+}
+
+.field-example__topics {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-block-end: 0.5rem;
+    font-weight: 600;
+  }
+}
+
+.field-example__select {
+  min-block-size: 2.5rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  color: var(--jarl-color-text);
+  background: var(--jarl-color-surface);
+  border: 1px solid var(--jarl-color-border-control);
+  border-radius: 0.25rem;
+}

@@ -354,7 +354,7 @@ Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/c
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
 
 For an error of your own, use `invalid={Boolean(error)}`, which adds to what InputNumber detects by itself: a value out of `min` and `max`, or a text that is not a number. Your own `aria-invalid` replaces only the attribute, not `data-invalid`: with `aria-invalid={Boolean(error)}` and no `error`, the field still looks invalid when it detects one of those, but screen readers do not announce it.
 

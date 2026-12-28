@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/dialog';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Switch, SwitchControl, SwitchThumb } from '@/components/switch';
@@ -91,6 +92,47 @@ const STEPPERS = {
   'outline color': <Button data-color="blue" data-variant="outline" />,
   hidden: <Button hidden />,
 };
+
+/** A Field around each control, in the states that its label shows. */
+const FieldParts = () => (
+  <>
+    {[{}, { required: true }, { disabled: true }, { disabled: true, focusable: true }].map(
+      (state) => (
+        <div key={Object.keys(state).join(' ')}>
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <Input {...state} />
+            <FieldDescription>As in your passport.</FieldDescription>
+            <FieldError>Write your name.</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel>Seats</FieldLabel>
+            <InputGroup>
+              <InputNumber {...state} />
+              <InputGroupAddon>
+                <InputNumberIncrement />
+              </InputGroupAddon>
+            </InputGroup>
+            <FieldError />
+          </Field>
+          <Field>
+            <Checkbox {...state}>Accept</Checkbox>
+          </Field>
+          <Field>
+            <Switch {...state}>Wi-Fi</Switch>
+          </Field>
+          <Field>
+            <FieldLabel>Alerts</FieldLabel>
+            <SwitchControl>
+              <Switch {...state} />
+              <SwitchThumb />
+            </SwitchControl>
+          </Field>
+        </div>
+      ),
+    )}
+  </>
+);
 
 /** Every class of the theme, and the components that are used together or on the same element. */
 const Gallery = () => (
@@ -172,6 +214,8 @@ const Gallery = () => (
       </SwitchControl>
     </div>
 
+    <FieldParts />
+
     <Dialog defaultOpen modal={false}>
       <DialogTrigger render={<Button data-variant="outline">Edit</Button>} />
       <DialogContent>
@@ -179,6 +223,7 @@ const Gallery = () => (
         <DialogDescription>Change your name.</DialogDescription>
         <Input aria-label="Name" />
         <Checkbox>Public</Checkbox>
+        <FieldParts />
         <div className="jarl-dialog-footer">
           <DialogClose render={<Button>Close</Button>} />
           <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />

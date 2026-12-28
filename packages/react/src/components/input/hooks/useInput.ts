@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, type Ref, useContext, useMemo } from 'react';
 
+import { useFieldControl } from '@/components/field/hooks/useField';
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeRefs } from '@/utils/react/composeRefs';
 
@@ -12,7 +13,8 @@ import type { UseInputProps, UseInputReturn } from '../types/Input.types';
  * The behavior of `Input` with no markup and no styles. Spread the result on your `<input>` or
  * `<textarea>`.
  *
- * Inside an `InputGroup`, the element becomes the field the group focuses when a press lands on it.
+ * Inside an `InputGroup`, the element becomes the field the group focuses when a press lands on it. Inside a
+ * `Field`, it takes its label, its description and its error.
  *
  * @example
  * const Comment = (props) => {
@@ -39,7 +41,7 @@ export const useInput = <
     onKeyDown,
     onValueChange,
     ...rest
-  } = props;
+  } = useFieldControl(props, true);
   const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true };
 
   const group = useContext(InputGroupContext);

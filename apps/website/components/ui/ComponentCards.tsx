@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Checkbox } from '@jarl-ui/react/checkbox';
+import { Field, FieldDescription, FieldLabel } from '@jarl-ui/react/field';
 import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import {
   InputNumber,
@@ -31,6 +32,13 @@ const PREVIEWS: Record<string, ReactNode> = {
       <Checkbox defaultChecked>Design</Checkbox>
       <Checkbox>Frontend</Checkbox>
     </div>
+  ),
+  '/docs/components/field': (
+    <Field>
+      <FieldLabel>Work email</FieldLabel>
+      <Input type="email" />
+      <FieldDescription>We send the invoices here.</FieldDescription>
+    </Field>
   ),
   '/docs/components/input': (
     <InputGroup>

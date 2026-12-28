@@ -13,6 +13,7 @@ import {
   DialogTitle,
   useDialog,
 } from '@/components/dialog';
+import { Field, FieldDescription, FieldError, FieldLabel, useField } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import {
   InputNumber,
@@ -31,6 +32,8 @@ const NonNativeCheckbox = () => <div {...useCheckbox({ nativeInput: false })}>Ac
 const NonNativeSwitch = () => <div {...useSwitch({ nativeInput: false })}>Wi-Fi</div>;
 
 const TextArea = () => <textarea aria-label="Comment" {...useInput<HTMLTextAreaElement>({})} />;
+
+const OwnSelect = () => <select {...useField({ name: 'country' })} />;
 
 const HookNumber = () => (
   <input aria-label="Rating" {...useInputNumber({ defaultValue: 1 }).inputProps} />
@@ -111,6 +114,23 @@ const inPlace: [name: string, element: ReactElement, expected: string][] = [
     'jarl-switch-thumb',
   ],
   ['useSwitch on a non-native element', <NonNativeSwitch key="s" />, 'role="switch"'],
+  [
+    'Field with its control already linked',
+    <Field id="field" key="f">
+      <FieldLabel htmlFor="email">Email</FieldLabel>
+      <Input id="email" />
+      <FieldDescription id="help">Help</FieldDescription>
+      <FieldError />
+    </Field>,
+    'data-field-control="true"',
+  ],
+  [
+    'useField on a select',
+    <Field key="f">
+      <OwnSelect />
+    </Field>,
+    '<select name="country" id="',
+  ],
   ['Input', <Input key="i" name="name" />, 'jarl-input'],
   ['InputNumber', <InputNumber aria-label="Amount" key="i" name="amount" />, 'role="spinbutton"'],
   [

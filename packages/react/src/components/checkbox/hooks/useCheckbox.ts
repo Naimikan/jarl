@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 
+import { useFieldControl } from '@/components/field/hooks/useField';
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
@@ -23,6 +24,8 @@ import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.type
  *
  * Set `nativeInput: false` when the element is not an `<input type="checkbox">`: the hook then adds
  * the role, the checked state and the keyboard. It is not checked at runtime.
+ *
+ * Inside a `Field`, it takes its label, its description and its error.
  *
  * @example
  * const PlanCard = ({ children, ...props }) => {
@@ -52,7 +55,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     onBlur,
     onChange,
     ...rest
-  } = props;
+  } = useFieldControl(props, props.nativeInput !== false);
   const given = rest as Partial<UseFocusableReturn> & { 'aria-invalid'?: true; role?: string };
 
   const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked ?? false);
