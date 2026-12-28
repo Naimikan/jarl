@@ -122,6 +122,9 @@ stacking), even though the docs advise against them.
   renders its styles (`inject('themeStyles')`, as in Tooltip); what has none yet is checked by hand, hover
   included. When no test in the repo can see the bug, the pull request says so and how the fix was checked.
   A reviewer's finding that a test can catch gets one too.
+- Before fixing a bug, look for the same mistake in the rest of the library, and fix every case in one pull
+  request, which says where you looked. When a shared test can cover them all, as `props-contract.test.tsx`
+  does for the attributes a consumer passes, extend it instead of adding a test per component.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.

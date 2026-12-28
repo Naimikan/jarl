@@ -21,7 +21,8 @@ caller names something else. Read the touched files whole, not only the diff, an
 - State: a value read too late, a race between two events, an effect that syncs what could be computed, the
   disabled, controlled and unmounted cases.
 - Tests: a bug fix with no test that fails without it, a name that promises more than the test
-  checks, a behavior no test covers, a component missing from `ssr.test.tsx` or `theme-contract.test.tsx`.
+  checks, a behavior no test covers, a component missing from `ssr.test.tsx`, `theme-contract.test.tsx` or
+  `props-contract.test.tsx`.
 - CSS: a rule with no effect, a focus ring clipped by `overflow`, a color that fails in dark mode.
 - Leftovers of a rename or a removal, anywhere in the repo.
 - Breaking changes the author did not call out: a prop, a `jarl-*` class, a `data-*` attribute or value, the

@@ -174,7 +174,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
-- [ ] The component in `ssr.test.tsx` and `theme-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
+- [ ] The component in `ssr.test.tsx`, `theme-contract.test.tsx` and `props-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
 - [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`
 - [ ] Every other place that lists or names components, such as the READMEs, `skills/jarl/SKILL.md` and "Browser support" in Project status. After a rename, nothing still uses the old name
@@ -183,4 +183,4 @@ What the linter, the types and CI already check is not listed.
 
 A public hook family that is not a component goes in `src/utilities/<name>/` and follows the same
 checklist, minus the parts about the component and the theme: its `index.ts` barrel, an entry in the
-`exports` of `package.json`, its hooks in `ssr.test.tsx` and its entry in `.size-limit.mjs`.
+`exports` of `package.json`, its hooks in `ssr.test.tsx` and `props-contract.test.tsx`, and its entry in `.size-limit.mjs`.
