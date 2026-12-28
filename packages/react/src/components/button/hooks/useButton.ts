@@ -2,7 +2,7 @@
 
 import { type FocusEvent, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react';
 
-import { useFocusable } from '@/hooks/useFocusable';
+import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
 
 import type { UseButtonProps, UseButtonReturn } from '../types/Button.types';
@@ -41,6 +41,8 @@ export const useButton = <P extends UseButtonProps>(
     onBlur,
     ...rest
   } = props;
+
+  const given = rest as Partial<UseFocusableReturn> & { 'data-disabled'?: true };
 
   const [active, setActive] = useState(false);
   const spacePressed = useRef(false);
@@ -131,6 +133,12 @@ export const useButton = <P extends UseButtonProps>(
     ...(!nativeButton && { role: 'button' as const }),
     ...focusableProps,
     ...rest,
+    // A part with this button in a `render` function gives it the ones it does not set as undefined.
+    'aria-disabled': given['aria-disabled'] ?? focusableProps['aria-disabled'],
+    tabIndex:
+      given.tabIndex ??
+      // Disabled by the part, which leaves it out of the tab order.
+      (given['data-disabled'] && focusable === undefined ? undefined : focusableProps.tabIndex),
     // No press starts while disabled. Hover and focus stay, for a tooltip that says why, and so does the
     // end of a press that started before.
     ...(disabled && {
@@ -141,7 +149,7 @@ export const useButton = <P extends UseButtonProps>(
     }),
     ...(nativeButton && { type: type ?? ('button' as const) }),
     // A part with this button in its `render` may be disabled when the button does not know it.
-    'data-disabled': disabled || (rest as { 'data-disabled'?: true })['data-disabled'] || undefined,
+    'data-disabled': disabled || given['data-disabled'] || undefined,
     'data-active': active || undefined,
     onClick: handleClick,
     ...keyboardHandlers,

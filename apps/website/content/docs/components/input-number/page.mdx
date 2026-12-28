@@ -529,7 +529,7 @@ Renders a text `<input>` with the `jarl-input` and `jarl-input-number` classes, 
 
 ### InputNumberIncrement and InputNumberDecrement
 
-Render a `<button type="button">` with the `jarl-input-number-increment` or `jarl-input-number-decrement` class, or the element in `render`. They must be inside an `InputGroup`; there, they control its `InputNumber`. Take the props of [`Button`](/docs/components/button#api-reference).
+Render a `<button type="button">` with the `jarl-input-number-increment` or `jarl-input-number-decrement` class, or the element in `render`. They must be inside an `InputGroup`; there, they control its `InputNumber`. Take the props of [`Button`](/docs/components/button#api-reference). To know about every step, use `onValueChange`: a press with the mouse that reaches the limit disables the button before its `onClick`.
 
 <ApiTable entry="input-number" type="InputNumberStepperProps" />
 

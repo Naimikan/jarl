@@ -148,6 +148,52 @@ describe('InputNumberIncrement and InputNumberDecrement', () => {
     },
   );
 
+  it('run the onClick of the element in render until the limit, with focusable', () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={9} max={10} />
+        <InputNumberIncrement focusable render={<Button onClick={onClick} />} />
+      </InputGroup>,
+    );
+
+    fireEvent.click(getButton('Increase'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(getButton('Increase'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('do not run onClick for the mouse press that reaches the limit', () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={9} max={10} />
+        <InputNumberIncrement focusable onClick={onClick} render={<Button onClick={onClick} />} />
+      </InputGroup>,
+    );
+    const increment = getButton('Increase');
+
+    fireEvent.pointerDown(increment, { button: 0, pointerType: 'mouse' });
+    fireEvent.pointerUp(increment, { button: 0, pointerType: 'mouse' });
+    fireEvent.click(increment);
+
+    expect(getField().value).toBe('10');
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('are announced as disabled at the limit, with a focusable Button in a render function', () => {
+    render(
+      <InputGroup>
+        <InputNumber aria-label="Quantity" defaultValue={10} max={10} />
+        <InputNumberIncrement render={(props) => <Button {...props} focusable />} />
+      </InputGroup>,
+    );
+
+    expect(getButton('Increase').disabled).toBe(false);
+    expect(getButton('Increase').getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('look disabled at the limit, with focusable and a Button in render', () => {
     render(
       <InputGroup>

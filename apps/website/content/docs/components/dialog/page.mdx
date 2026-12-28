@@ -259,6 +259,8 @@ Either way, the part's `ref` points at the element rendered, so its type is `Ref
 
 The trigger and the close button are buttons. To render them with an element that is not a `<button>`, pass `nativeButton={false}` too: the part then adds `role="button"`, `tabIndex` and keyboard activation, as [`useButton`](/docs/components/button#custom-element) does.
 
+Pass `disabled` and `focusable` to the trigger or the close button, not to the element in `render`. While the part is disabled, an element in `render` looks disabled too, and its `onClick`, its key handlers and the ones that start a press do not run. With a function, pass your handlers to the part.
+
 ### Using with other libraries
 
 A menu, select or popover of another library that renders through a portal at the end of `<body>` is hidden under an open modal dialog: the dialog is in the top layer, above any `z-index`. Render its portal inside `DialogContent` (in Radix, the `container` prop of `Portal`), as in [`useFloating`](/docs/utilities/floating#using-with-other-libraries). A function in `closeOnOutsidePress` that turns down the presses inside the other library's content, as that section shows, only helps with `modal={false}`: a modal dialog covers that content with its backdrop, and leaves it outside its focus trap. A non-modal dialog has the same problems as a floating element, which that section covers:

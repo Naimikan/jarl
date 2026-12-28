@@ -271,6 +271,19 @@ describe('useButton', () => {
     expect(() => result.current.onPointerDown({} as PointerEvent<HTMLElement>)).toThrow();
   });
 
+  it('keeps the tabIndex it is given over its own', () => {
+    render(
+      <>
+        <NativeButton focusable={false} tabIndex={undefined} />
+        <NativeButton focusable={false} tabIndex={0} />
+      </>,
+    );
+    const [first, second] = screen.getAllByRole('button');
+
+    expect(first?.tabIndex).toBe(-1);
+    expect(second?.tabIndex).toBe(0);
+  });
+
   it('keeps the data-disabled it is given, for a disabled part that renders it', () => {
     const { rerender } = render(<NativeButton data-disabled />);
     const button = screen.getByRole('button');

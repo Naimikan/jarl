@@ -23,6 +23,17 @@ type ElementProps = RenderedProps & { ref?: Ref<unknown> };
 const joinTokens = (own: string | undefined, other: string | undefined) =>
   own && other ? `${own} ${other}` : (own ?? other);
 
+/** What `useButton` does not run while disabled. Hover, focus and the end of a press stay. */
+const NO_ACTIVATION = {
+  onClick: undefined,
+  onDoubleClick: undefined,
+  onKeyDown: undefined,
+  onKeyUp: undefined,
+  onMouseDown: undefined,
+  onPointerDown: undefined,
+  onTouchStart: undefined,
+};
+
 /**
  * Renders a part with the element the consumer passed in `render`, or with `fallback`.
  *
@@ -31,6 +42,7 @@ const joinTokens = (own: string | undefined, other: string | undefined) =>
  *   `aria-describedby` and `anchor-name` are joined, the refs composed, and for anything else the part's
  *   value wins, unless it is undefined. The part's `children` replace the element's, unless the part has
  *   none.
+ *   While the part has `data-disabled`, the element's handlers that activate it do not run.
  * - A function (`render={(props) => <a {...props} />}`) gets the part's props, `ref` included.
  */
 export const useRender = <P extends RenderedProps>(
@@ -56,7 +68,10 @@ export const useRender = <P extends RenderedProps>(
   const { ref: _ref, ...rest } = props as ElementProps;
   // What the part leaves undefined is the element's to say, such as `disabled`.
   const own = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined));
-  const merged = mergeProps(element.props, own);
+  const merged = mergeProps(
+    own['data-disabled'] ? { ...element.props, ...NO_ACTIVATION } : element.props,
+    own,
+  );
   const anchorName = element.props.style?.anchorName;
   const partAnchorName = props.style?.anchorName;
 
