@@ -177,6 +177,48 @@
         left: calc(var(--jarl-tooltip-arrow) * -0.4);
       }
     }
+
+    /*
+      Without anchor positioning. `useAnchored` still measures how far the center of the trigger is, and
+      ignores transforms: from a window above, the message moves over the trigger, or under it, and stays
+      in the window.
+    */
+    @supports not (position-area: top) {
+      &[popover] {
+        /* Half the height of a button, and the gap. */
+        --jarl-tooltip-distance: calc(1.25rem + var(--jarl-tooltip-gap, 0.5rem));
+        --jarl-tooltip-over: calc(var(--jarl-anchor-y, 0px) - 100% - var(--jarl-tooltip-distance));
+        --jarl-tooltip-shift: clamp(0.5rem, var(--jarl-anchor-x, 0px) - 50%, 100vw - 17px - 100%)
+          min(
+            200vh -
+            0.5rem,
+            var(--jarl-tooltip-over) +
+            clamp(
+              0px,
+              (100vh + 100% + 0.5rem - var(--jarl-tooltip-over)) *
+              9999,
+              100% +
+              2 *
+              var(--jarl-tooltip-distance)
+            )
+          );
+
+        inset: auto auto calc(100% + 100vh) 0;
+        margin: 0;
+        translate: var(--jarl-tooltip-shift);
+        transition-property: opacity;
+
+        &::before {
+          display: none;
+        }
+
+        &::after {
+          inset: calc(var(--jarl-tooltip-gap, 0.5rem) * -1) 0;
+          inline-size: auto;
+          block-size: auto;
+        }
+      }
+    }
   }
 
   /* They remove the background, and the arrow is only background. */
