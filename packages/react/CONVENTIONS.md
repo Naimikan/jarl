@@ -141,6 +141,11 @@ breaking change for both packages, even if the theme's code did not change:
 - Removing or renaming a class, a `data-*` attribute or one of its values, or a part's element.
 - Changing the DOM structure the theme's selectors rely on.
 
+A change is breaking too when it asks users who followed the docs of the last release to edit their code or
+their CSS, even if the contract stays the same: an asterisk that the theme starts to draw, where the docs said
+to mark the control in its text. Fixing a behavior that the docs never promised is not breaking. No test can
+tell: check it by hand when you write the changeset.
+
 Adding a new attribute, value or class is not breaking. While the version is `0.x`, breaking changes are
 released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
 
