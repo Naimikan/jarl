@@ -11,6 +11,7 @@ import {
 
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
+import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import type { UseButtonProps, UseButtonReturn } from '../types/Button.types';
 
@@ -161,12 +162,7 @@ export const useButton = <P extends UseButtonProps>(
     tabIndex,
     // No press starts while disabled. Hover and focus stay, for a tooltip that says why, and so does the
     // end of a press that started before.
-    ...(disabled && {
-      onDoubleClick: undefined,
-      onMouseDown: undefined,
-      onPointerDown: undefined,
-      onTouchStart: undefined,
-    }),
+    ...(disabled && NO_ACTIVATION),
     ...(nativeButton && { type: type ?? ('button' as const) }),
     // A part with this button in its `render` may be disabled when the button does not know it.
     'data-disabled': disabled || given['data-disabled'] || undefined,

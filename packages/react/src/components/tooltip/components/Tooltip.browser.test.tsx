@@ -5,8 +5,13 @@ import { page, userEvent } from 'vitest/browser';
 
 import { centerOf, HAS_TOUCH, pressAt, settle, tapAt } from '@/__tests__/input.test-utils';
 import { Button } from '@/components/button';
+import { Checkbox } from '@/components/checkbox';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/dialog';
+import { Input } from '@/components/input';
+import { InputNumber } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
+import { Switch } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 import { useAnchored } from '@/utilities/floating';
 
 import { Tooltip } from './Tooltip';
@@ -278,6 +283,38 @@ describe('Tooltip in a browser', () => {
     await pressAt(centerOf(button('Publish')));
     await settle();
     expect(isShown('The title is missing')).toBe(true);
+  });
+
+  it.each([
+    ['Checkbox', <Checkbox aria-label="It" disabled focusable key="c" />],
+    ['Switch', <Switch aria-label="It" disabled focusable key="s" />],
+    ['Radio', <Radio aria-label="It" disabled focusable key="r" value="a" />],
+    ['Input', <Input aria-label="It" disabled focusable key="i" />],
+    ['Textarea', <Textarea aria-label="It" disabled focusable key="t" />],
+    ['InputNumber', <InputNumber aria-label="It" disabled focusable key="n" />],
+  ])('says why a disabled but focusable %s is disabled', async (_, control) => {
+    render(
+      <div style={{ padding: 100 }}>
+        <Tooltip delay={0}>
+          <TooltipTrigger render={control} />
+          <TooltipContent>Not in your plan</TooltipContent>
+        </Tooltip>
+      </div>,
+    );
+    const element = page.getByLabelText('It').element();
+
+    await userEvent.tab();
+    expect(document.activeElement).toBe(element);
+    await expectShown('Not in your plan');
+    await userEvent.keyboard('{Escape}');
+    await expectHidden('Not in your plan');
+
+    (element as HTMLElement).blur();
+    await moveTo(element);
+    await expectShown('Not in your plan');
+    await pressAt(centerOf(element));
+    await settle();
+    expect(isShown('Not in your plan')).toBe(true);
   });
 
   it('closes on Escape before the dialog it is in', async () => {

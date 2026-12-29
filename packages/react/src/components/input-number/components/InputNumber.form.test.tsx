@@ -9,7 +9,7 @@ const getForm = () => screen.getByTestId('form') as HTMLFormElement;
 const resetForm = () =>
   act(async () => {
     fireEvent.reset(getForm());
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
   });
 
 const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;

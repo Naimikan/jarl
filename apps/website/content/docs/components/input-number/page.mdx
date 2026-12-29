@@ -297,7 +297,7 @@ const [error, setError] = useState(false);
 
 ### Forms
 
-The visible field has no `name`: it may show `1.234,50 €`. With `name`, a hidden input submits the plain number (`1234.5`), or an empty string for an empty field. `form` goes to both inputs, so a field outside its form is submitted and reset with it. Without `value`, `form.reset()` brings back `defaultValue` and calls `onValueChange` with the reason `'reset'`, also on a disabled or read-only field, as the browser does with native fields. An `onReset` that calls `event.preventDefault()` keeps the value. With `value`, the field keeps your state when the form is reset, by you or by React after a form action, and `onValueChange` is not called: only a text that is not a number, such as `-`, is removed. To make it go back, change the state: in the button that resets the form, or in the action.
+The visible field has no `name`: it may show `1.234,50 €`. With `name`, a hidden input submits the plain number (`1234.5`), or an empty string for an empty field. `form` goes to both inputs, so a field outside its form is submitted and reset with it. Without `value`, `form.reset()` brings back `defaultValue` and calls `onValueChange` with the reason `'reset'`, also on a disabled or read-only field, as the browser does with native fields. An `onReset` that calls `event.preventDefault()` keeps the value, so the number changes right after the event and not during it: read the new one in `onValueChange`. With `value`, the field keeps your state when the form is reset, by you or by React after a form action, and `onValueChange` is not called: only a text that is not a number, such as `-`, is removed. To make it go back, change the state: in the button that resets the form, or in the action.
 
 `required` stays on the visible field, so the browser checks it and shows its message there. `disabled` leaves the number out of the submitted data; a `readOnly` field, or a disabled one with `focusable`, still sends it.
 
@@ -330,7 +330,7 @@ Libraries that register the field and read it from the DOM (`{...register('guest
 
 </Example>
 
-Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/components/input#disabled-but-focusable): keyboard and screen reader users can still find it and read its value.
+Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/components/input#disabled-but-focusable): keyboard and screen reader users can still find it and read its value. The same handlers of yours do not run.
 
 ### Read-only
 

@@ -130,6 +130,10 @@ stacking), even though the docs advise against them.
 - Before fixing a bug, look for the same mistake in the rest of the library, and fix every case in one pull
   request, which says where you looked. When a shared test can cover them all, as `props-contract.test.tsx`
   does for the attributes a consumer passes, extend it instead of adding a test per component.
+- A bug that an audit, a review or a user finds is also a hole in the checks. Find out why no check saw it,
+  close that hole in the same pull request (a shared test, a lint rule, a type), and say there which one it
+  was. A new rule in CONVENTIONS.md comes with the shared test that checks it, or says that it is checked by
+  hand. "Shared tests" there lists the ones that exist.
 - Before writing a component or changing how one looks or behaves, list the states it can be in, from "States
   to cover" in CONVENTIONS.md. The list goes in the pull request.
 - Call out breaking changes: a `jarl-*` class or a `data-*` attribute is public API too.

@@ -16,6 +16,7 @@
 }
 
 .page-nav__title {
+  margin-block: auto;
   font-size: 1.0625rem;
   font-weight: 600;
   color: var(--site-accent);
@@ -31,7 +32,6 @@ a.page-nav__link {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  justify-content: center;
   padding: 1rem 1.25rem;
   border: 1px solid var(--site-border);
   border-radius: 0.75rem;

@@ -50,7 +50,7 @@ const readNode = (node: Node): string => {
         Array.from(element.childNodes, readNode).join('');
 };
 
-const read = (...nodes: (Node | null)[]) =>
+const read = (...nodes: (Node | null | undefined)[]) =>
   nodes
     .map((node) => (node ? readNode(node) : ''))
     .join(' ')
@@ -59,14 +59,15 @@ const read = (...nodes: (Node | null)[]) =>
 
 /** The accessible name of the trigger, in the usual cases. */
 const getName = (trigger: HTMLElement): string => {
-  const root = trigger.getRootNode() as Document;
+  // Out of the document, the root is an element, with no `getElementById`.
+  const root = trigger.getRootNode() as Partial<Document>;
   const { labels, placeholder, type, value } = trigger as HTMLInputElement;
   const isInputButton = trigger.localName === 'input' && /^(button|reset|submit)$/.test(type);
 
   return (
     read(
       ...(trigger.getAttribute('aria-labelledby')?.split(/\s+/) ?? []).map((id) =>
-        root.getElementById(id),
+        root.getElementById?.(id),
       ),
     ) ||
     trigger.getAttribute('aria-label')?.trim() ||

@@ -4,6 +4,7 @@ export interface RadioGroupContextValue {
   defaultValue: string | undefined;
   /** The ids of the help and the error, which VoiceOver only reads on each radio. */
   describedBy: string | undefined;
+  disabled: boolean;
   invalid: boolean;
   name: string;
   /** After a click that was cancelled, on any radio of the group. */

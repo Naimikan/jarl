@@ -25,7 +25,8 @@ interface SwitchBaseProps<E extends HTMLElement = HTMLElement> {
    */
   defaultChecked?: boolean;
   /**
-   * Disables the switch: clicks and the keyboard do not change it and `data-disabled` is set.
+   * Disables the switch: clicks and the keyboard do not change it, no handler that starts a
+   * press or a key is called, and `data-disabled` is set.
    *
    * On a native `<input>` the `disabled` attribute is used, which also removes it from the tab order and
    * from the submitted form data. Combine it with `focusable` to keep it reachable with the keyboard.

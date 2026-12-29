@@ -10,6 +10,7 @@ import {
 import { joinTokens } from '@/utils/dom/joinTokens';
 import { composeRefs } from '@/utils/react/composeRefs';
 import { mergeProps } from '@/utils/react/mergeProps';
+import { NO_ACTIVATION } from '@/utils/react/noActivation';
 import type { RenderProp } from '@/utils/types/types';
 
 type RenderedProps = {
@@ -20,17 +21,6 @@ type RenderedProps = {
 };
 
 type ElementProps = RenderedProps & { ref?: Ref<unknown> };
-
-/** What `useButton` does not run while disabled. Hover, focus and the end of a press stay. */
-const NO_ACTIVATION = {
-  onClick: undefined,
-  onDoubleClick: undefined,
-  onKeyDown: undefined,
-  onKeyUp: undefined,
-  onMouseDown: undefined,
-  onPointerDown: undefined,
-  onTouchStart: undefined,
-};
 
 /**
  * A prop of the element in `render`. When that element is a part with its own `render`, such as a

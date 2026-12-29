@@ -16,6 +16,7 @@ import {
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
+import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.types';
 
@@ -129,6 +130,8 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     // `disabled` + `focusable` leaves out the `disabled` attribute, so the browser would still toggle it.
     if (disabled) {
       event.preventDefault();
+      // As in `useButton`: a clickable card around it gets no click, as from the native attribute.
+      event.stopPropagation();
 
       return;
     }
@@ -143,6 +146,11 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
   // Kept even while disabled, so React does not warn about a controlled input without `onChange`.
   const handleChange = (event: ChangeEvent<E>) => {
     const input = event.currentTarget as unknown as HTMLInputElement;
+
+    // Nothing changed: the `onChange` of a form around it must not hear of it.
+    if (disabled) {
+      event.stopPropagation();
+    }
 
     // React fires a checkbox's `onChange` from its click, even when a handler or a container cancelled it.
     if (event.nativeEvent.defaultPrevented) {
@@ -225,6 +233,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
   return {
     ...focusableProps,
     ...rest,
+    ...(disabled && NO_ACTIVATION),
     ...(!nativeInput && { role: given.role ?? ('checkbox' as const) }),
     'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],

@@ -355,7 +355,7 @@ Renders a `<textarea>` with the `jarl-input` and `jarl-textarea` classes.
 
 <ApiTable entry="textarea" type="TextareaProps" />
 
-`className` is appended after `jarl-input jarl-textarea` and `ref` is forwarded, both on the `<textarea>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is `onKeyDown`. Every other prop of a native `<textarea>` (`name`, `rows`, `required`, `placeholder`, `aria-*`, `data-*`...) is forwarded to it.
+`className` is appended after `jarl-input jarl-textarea` and `ref` is forwarded, both on the `<textarea>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is any handler that starts a press, a key, a cut, a paste or a drag. Every other prop of a native `<textarea>` (`name`, `rows`, `required`, `placeholder`, `aria-*`, `data-*`...) is forwarded to it.
 
 To render the `<textarea>` yourself, spread on it what [`useInput`](/docs/components/input#useinput) returns.
 

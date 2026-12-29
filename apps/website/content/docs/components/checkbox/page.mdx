@@ -244,7 +244,9 @@ The input gets `data-disabled`, and the theme grays out the box and the label te
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled checkbox in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and Space still do nothing.
+Add `focusable` to keep a disabled checkbox in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and Space still do nothing. A click on the box does not reach a container either, such as a card with an `onClick`; one on its text does, as with the native attribute.
+
+None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
 
 <Example preview={<Checkbox disabled focusable>Two-factor authentication</Checkbox>}>
 
@@ -650,6 +652,7 @@ Returned props:
 | `data-disabled`, `data-invalid`, `data-state` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref. |
 | `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
+| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | Disabled | `undefined`: they replace yours. |
 
 ### Data attributes
 

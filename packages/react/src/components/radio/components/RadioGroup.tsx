@@ -47,6 +47,7 @@ export const RadioGroup: {
   const generatedName = useId();
   const name = ownName ?? generatedName;
   const describedBy = rest['aria-describedby'];
+  const disabled = rest.disabled === true;
   const fieldset = useRef<HTMLFieldSetElement>(null);
   const mergedRef = useMemo(() => composeRefs(ref, fieldset), [ref]);
   const latest = useLatest({ onValueChange });
@@ -57,6 +58,7 @@ export const RadioGroup: {
     () => ({
       defaultValue,
       describedBy,
+      disabled,
       invalid,
       name,
       onCancel: () => {
@@ -77,7 +79,7 @@ export const RadioGroup: {
       required,
       value,
     }),
-    [defaultValue, describedBy, invalid, name, required, value],
+    [defaultValue, describedBy, disabled, invalid, name, required, value],
   );
 
   return (

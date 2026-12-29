@@ -26,8 +26,9 @@ interface RadioBaseProps {
    */
   defaultChecked?: boolean;
   /**
-   * Disables the radio: nobody can choose it, the arrow keys skip it and `data-disabled` is set. Combine
-   * it with `focusable` to keep it reachable with the keyboard.
+   * Disables the radio: nobody can choose it, the arrow keys skip it, no handler that starts a press or
+   * a key is called, and `data-disabled` is set. Combine it with `focusable` to keep it reachable with the
+   * keyboard.
    *
    * @default false
    */

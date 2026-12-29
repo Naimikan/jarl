@@ -11,6 +11,7 @@ import type {
   SyntheticEvent,
 } from 'react';
 
+import type { ActivationHandler, ActivationHandlers } from '@/utils/react/noActivation';
 import type { GivenRole } from '@/utils/types/types';
 
 interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
@@ -27,7 +28,8 @@ interface CheckboxBaseProps<E extends HTMLElement = HTMLElement> {
    */
   defaultChecked?: boolean;
   /**
-   * Disables the checkbox: clicks and the keyboard do not change it and `data-disabled` is set.
+   * Disables the checkbox: clicks and the keyboard do not change it, no handler that starts a
+   * press or a key is called, and `data-disabled` is set.
    *
    * On a native `<input>` the `disabled` attribute is used, which also removes it from the tab order and
    * from the submitted form data. Combine it with `focusable` to keep it reachable with the keyboard.
@@ -156,23 +158,25 @@ export type UseCheckboxReturn<E extends HTMLElement, P extends UseCheckboxProps<
   | 'onCheckedChange'
   | 'nativeInput'
   | 'role'
-> & {
-  'aria-checked'?: boolean | 'mixed';
-  'aria-invalid': true | undefined;
-  'aria-disabled': boolean | undefined;
-  disabled: boolean | undefined;
-  tabIndex: number | undefined;
-  type?: 'checkbox';
-  checked?: boolean;
-  defaultChecked?: boolean;
-  onChange?: (event: ChangeEvent<E>) => void;
-  'data-state'?: 'checked' | 'unchecked' | 'indeterminate';
-  'data-indeterminate'?: true;
-  'data-disabled': true | undefined;
-  'data-invalid': true | undefined;
-  ref: (node: E | null) => () => void;
-  onClick: (event: MouseEvent<E>) => void;
-  onKeyDown: KeyboardEventHandler<E> | undefined;
-  onKeyUp: KeyboardEventHandler<E> | undefined;
-  onBlur: FocusEventHandler<E> | undefined;
-} & GivenRole<P, 'checkbox'>;
+  | ActivationHandler
+> &
+  Omit<ActivationHandlers<P>, 'onClick' | 'onKeyDown' | 'onKeyUp'> & {
+    'aria-checked'?: boolean | 'mixed';
+    'aria-invalid': true | undefined;
+    'aria-disabled': boolean | undefined;
+    disabled: boolean | undefined;
+    tabIndex: number | undefined;
+    type?: 'checkbox';
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onChange?: (event: ChangeEvent<E>) => void;
+    'data-state'?: 'checked' | 'unchecked' | 'indeterminate';
+    'data-indeterminate'?: true;
+    'data-disabled': true | undefined;
+    'data-invalid': true | undefined;
+    ref: (node: E | null) => () => void;
+    onClick: (event: MouseEvent<E>) => void;
+    onKeyDown: KeyboardEventHandler<E> | undefined;
+    onKeyUp: KeyboardEventHandler<E> | undefined;
+    onBlur: FocusEventHandler<E> | undefined;
+  } & GivenRole<P, 'checkbox'>;
