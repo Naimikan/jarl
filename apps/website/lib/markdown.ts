@@ -17,7 +17,7 @@ import { getTableProps } from './api';
 import { BASE_COLORS, PALETTES } from './colors';
 import { getReleases } from './releases';
 import { listPackageSizes } from './sizes';
-import { getUnreleasedEntry, isUnreleased, UNRELEASED_LABEL } from './unreleased';
+import { getUnreleasedEntry, isUnreleased, UNRELEASED_MARKDOWN_LABEL } from './unreleased';
 import { JARL_VERSION } from './version';
 
 /** The part of a syntax tree node this file reads. */
@@ -125,7 +125,8 @@ const COMPONENTS: Record<
   PackageSizes: packageSizes,
   SearchBoost: 'children',
   Unreleased: {
-    before: ({ after }) => (isUnreleased(after) ? `> **${UNRELEASED_LABEL}** ` : undefined),
+    before: ({ after }) =>
+      isUnreleased(after) ? `> **${UNRELEASED_MARKDOWN_LABEL}** ` : undefined,
   },
 };
 
@@ -301,7 +302,7 @@ const makePages = (): MarkdownPage[] =>
     const entry = getUnreleasedEntry(href);
     // After the title.
     const markdown = entry
-      ? source.replace('\n\n', () => `\n\n> **${UNRELEASED_LABEL}** ${code(entry)}.\n\n`)
+      ? source.replace('\n\n', () => `\n\n> **${UNRELEASED_MARKDOWN_LABEL}** ${code(entry)}.\n\n`)
       : source;
 
     return {

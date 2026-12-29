@@ -35,6 +35,11 @@
   margin-inline: auto;
 }
 
+/* On a narrow screen, the version under the name wraps before anything leaves the row. */
+.header__start {
+  min-width: 0;
+}
+
 a.header__brand {
   display: flex;
   gap: 0.75rem;
@@ -61,8 +66,10 @@ a.header__brand {
 }
 
 .header__nav {
+  position: relative;
   display: flex;
   gap: 0.25rem;
+  align-items: center;
 }
 
 a.header__nav-link {
@@ -119,6 +126,13 @@ a.header__nav-link {
 @media (max-width: 36rem) {
   .header__nav {
     display: none;
+  }
+}
+
+/* Room for the version of the docs. */
+@media (max-width: 24rem) {
+  .header__inner {
+    gap: 0.5rem;
   }
 }
 

@@ -27,7 +27,7 @@ export const PAGES = [...sitemapPaths, UNKNOWN_PAGE];
 export const openPage = async (page: Page, path: string) => {
   const response = await page.goto(path);
 
-  expect(response?.status()).toBe(path === UNKNOWN_PAGE ? 404 : 200);
+  expect(response?.status()).toBe(path.endsWith(UNKNOWN_PAGE) ? 404 : 200);
 };
 
 /** Opens the home with its form in a mode: "No CSS", "Theme" or "Your CSS". The other two are hidden. */

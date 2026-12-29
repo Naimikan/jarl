@@ -44,7 +44,7 @@
     },
     "@jarl-ui/website#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.size-limit.mjs"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.changeset/**", "$TURBO_ROOT$/.size-limit.mjs"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/many-releases/**", "out/**"]
     },
     "@jarl-ui/website#build:many-releases": {

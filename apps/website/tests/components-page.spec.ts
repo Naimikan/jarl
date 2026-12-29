@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { TEXT_SPACING } from './checks';
 import { openPage, PAGES, pageName } from './pages';
 
 const OVERVIEW = 'docs/components/';
@@ -68,13 +69,6 @@ test('a press on a preview opens the page of its component', async ({ page }) =>
 
   await expect(page).toHaveURL(/\/docs\/components\/button\/$/);
 });
-
-// The text spacing of WCAG 1.4.12, which may not cut anything.
-const TEXT_SPACING = `* {
-  letter-spacing: 0.12em !important;
-  line-height: 1.5 !important;
-  word-spacing: 0.16em !important;
-}`;
 
 for (const [spacing, css] of Object.entries({ usual: '* {}', wide: TEXT_SPACING })) {
   test(`every preview fits in its card with the ${spacing} text spacing`, async ({ page }) => {

@@ -1,8 +1,8 @@
-// Builds the website as it will be after 57 releases, for the tests. The export goes to `.next/many-releases`, but
-// the build writes over `.next`, so it runs after the real one.
-// The changelogs and the tags that date them come from a repository made here.
+// Builds the website as it will be after 57 releases, and with changes that are not released, for the tests. The
+// export goes to `.next/many-releases`, but the build writes over `.next`, so it runs after the real one.
+// The changelogs, the changesets and the tags come from a repository made here.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,12 +60,30 @@ const git = (args, date) =>
   );
 
 try {
+  // The current version did not have Textarea, and a changeset waits for the next one.
+  const react = JSON.parse(
+    readFileSync(join(WEBSITE, '../../packages/react/package.json'), 'utf8'),
+  );
+  const { './textarea': _, ...exports } = react.exports;
+  mkdirSync(join(root, 'packages/react'), { recursive: true });
+  writeFileSync(join(root, 'packages/react/package.json'), JSON.stringify({ exports }));
+  mkdirSync(join(root, '.changeset'));
+  writeFileSync(
+    join(root, '.changeset/new-textarea.md'),
+    "---\n'@jarl-ui/react': minor\n---\n\nTextarea: Add the component.\n",
+  );
+
   git(['init', '--quiet']);
-  git(['commit', '--quiet', '--allow-empty', '--no-verify', '--message', 'Releases']);
+  git(['add', '.']);
+  git(['commit', '--quiet', '--no-verify', '--message', 'Releases']);
   versions.forEach((version, index) => {
     const date = new Date(Date.UTC(2027, 0, 1, 12) + index * 9 * DAY).toISOString();
     git(['tag', '--annotate', `@jarl-ui/react@${version}`, '--message', version], date);
   });
+
+  if (!versions.includes(react.version)) {
+    git(['tag', `@jarl-ui/react@${react.version}`]);
+  }
 
   for (const name of ['react', 'theme']) {
     const entries = (version, index) => (name === 'react' ? toEntries(version, index) : '');
