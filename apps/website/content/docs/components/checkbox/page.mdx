@@ -119,6 +119,8 @@ export const ControlledExample = () => {
 
 ### Forms
 
+<Unreleased after="0.1.5">the asterisk that the theme adds to a required checkbox.</Unreleased>
+
 `Checkbox` is a native input, so it takes part in forms as usual: a checked checkbox sends its `name` and `value` (`"on"` when there is no `value`), an unchecked one sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the checkbox keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Several checkboxes with the same `name` send one value each; read them with `formData.getAll(name)`, as in the [Checkbox card](#checkbox-card) example.
 
 It also works with the rest of the browser's form features:
@@ -261,6 +263,8 @@ None of your handlers that start a press, a key, a cut, a paste or a drag is cal
 Prefer it when users need to discover the option, for example next to a hint that explains why it is not available. Unlike `disabled`, the checkbox still sends its value with the form when it is checked. `required` has no effect meanwhile, so a checkbox that nobody can check does not block the form.
 
 ### Invalid
+
+<Unreleased after="0.1.5">the wider border of an invalid checkbox, and `--jarl-checkbox-invalid-shadow`.</Unreleased>
 
 `invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows with a wider border, and in red on the box and on the label. That does not tell anyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
 

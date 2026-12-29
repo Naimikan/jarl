@@ -17,6 +17,7 @@ import { getApiProps } from './api';
 import { BASE_COLORS, PALETTES } from './colors';
 import { getReleases } from './releases';
 import { listPackageSizes } from './sizes';
+import { getUnreleasedEntry, isUnreleased, UNRELEASED_LABEL } from './unreleased';
 import { JARL_VERSION } from './version';
 
 /** The part of a syntax tree node this file reads. */
@@ -88,10 +89,15 @@ const colorOverview = () => {
   ].join('\n\n');
 };
 
+/** A description that also says when the page is about something that is not released. */
+const withUnreleased = (description: string, href: string) =>
+  getUnreleasedEntry(href) ? `${description} Not released yet.` : description;
+
 const componentCards = ({ group }: Record<string, string | undefined>) =>
   getComponentGroup(group ?? '')
     .items.map(
-      ({ description, href, title }) => `- [${title}](${toMarkdownUrl(href)}): ${description}`,
+      ({ description, href, title }) =>
+        `- [${title}](${toMarkdownUrl(href)}): ${withUnreleased(description ?? '', href)}`,
     )
     .join('\n');
 
@@ -99,8 +105,8 @@ const componentCards = ({ group }: Record<string, string | undefined>) =>
 const COMPONENTS: Record<
   string,
   | 'children'
-  /** The children, after a text. */
-  | { before: (props: Record<string, string | undefined>) => string }
+  /** The children, after a text. Nothing without a text. */
+  | { before: (props: Record<string, string | undefined>) => string | undefined }
   | ((props: Record<string, string | undefined>, href: string) => string)
 > = {
   ApiTable: apiTable,
@@ -113,6 +119,9 @@ const COMPONENTS: Record<
   Guidelines: 'children',
   PackageManagerTabs: 'children',
   PackageSizes: packageSizes,
+  Unreleased: {
+    before: ({ after }) => (isUnreleased(after) ? `> **${UNRELEASED_LABEL}** ` : undefined),
+  },
 };
 
 /** The values the pages print with `{NAME}`. */
@@ -191,6 +200,12 @@ const toMarkdown = (source: string, href: string) => {
       }
 
       const text = replacement === 'children' ? '' : replacement.before(readProps(node));
+
+      if (text === undefined) {
+        edits.push({ start, end, text: '' });
+        return;
+      }
+
       edits.push({ start, end: rangeOf(first).start, text });
       edits.push({ start: rangeOf(last).end, end, text: '' });
     }
@@ -276,11 +291,16 @@ export const getMarkdownPages = (): MarkdownPage[] => {
       throw new Error(`${href} has no Markdown version: see lib/markdown.ts`);
     }
 
-    const markdown =
+    const source =
       href === RELEASES_HREF ? releasesPage() : toMarkdown(readFileSync(file, 'utf8'), href);
+    const entry = getUnreleasedEntry(href);
+    // After the title.
+    const markdown = entry
+      ? source.replace('\n\n', () => `\n\n> **${UNRELEASED_LABEL}** ${code(entry)}.\n\n`)
+      : source;
 
     return {
-      description: readLead(markdown),
+      description: withUnreleased(readLead(markdown), href),
       href,
       markdown,
       title: pageTitle ?? title,

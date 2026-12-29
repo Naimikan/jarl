@@ -11,6 +11,7 @@ import { Example } from '@/components/ui/Example';
 import { Guideline, Guidelines } from '@/components/ui/Guideline';
 import { PackageSizes } from '@/components/ui/PackageSizes';
 import { Prose } from '@/components/ui/Prose';
+import { Unreleased } from '@/components/ui/Unreleased';
 
 // biome-ignore lint/style/useNamingConvention: the name @next/mdx looks for.
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
@@ -74,6 +75,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     Guideline,
     Guidelines,
     PackageSizes,
+    Unreleased,
     ...components,
   };
 };

@@ -16,6 +16,7 @@ import { Textarea } from '@jarl-ui/react/textarea';
 
 import { Button } from '@/components/wrappers/Button';
 import { getComponentGroup } from '@/constants';
+import { getUnreleasedEntry } from '@/lib/unreleased';
 
 import './ComponentCards.css';
 
@@ -123,7 +124,10 @@ export const ComponentCards = ({ group }: ComponentCardsProps) => (
               {title}
             </Link>
           </h3>
-          <p className="component-card__description">{description}</p>
+          <p className="component-card__description">
+            {description}
+            {getUnreleasedEntry(href) && ' Not released yet.'}
+          </p>
         </li>
       );
     })}

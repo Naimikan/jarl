@@ -135,6 +135,8 @@ export const ControlledExample = () => {
 
 ### List of settings
 
+<Unreleased after="0.1.5">the asterisk that the theme adds to a required switch.</Unreleased>
+
 In a list of settings the text usually goes on one side and the switch on the other. Put both in a `<label>` of your own with the `jarl-switch-row` class of the theme, and give the switch no children. Write the text in a `<span>`: the theme adds the asterisk of a `required` switch at its end, and cannot add it to loose text. With a description under the title in that `<span>`, the asterisk goes after the description. A `<fieldset>` with a `<legend>` tells screen readers what the group is about.
 
 <Example preview={<fieldset className="connections"><legend>Connections</legend><label className="jarl-switch-row"><span>Wi-Fi</span><Switch defaultChecked /></label><label className="jarl-switch-row"><span>Bluetooth</span><Switch /></label></fieldset>}>
@@ -323,6 +325,8 @@ If a second change must wait for the first one, pass `disabled` and `focusable` 
 
 ### Forms
 
+<Unreleased after="0.1.5">the asterisk that the theme adds to a required switch.</Unreleased>
+
 `Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the switch keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Enter submits the form, and does not change the switch.
 
 `required` means that the switch has to be on, which is rarely what you want. The theme adds an asterisk to its text. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
@@ -357,6 +361,8 @@ Form libraries can register it like any `<input type="checkbox">`, or control it
 </Example>
 
 ### Invalid
+
+<Unreleased after="0.1.5">the wider border of an invalid switch, and `--jarl-switch-invalid-shadow`.</Unreleased>
 
 `invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red and with a wider border. Say what is wrong in a text, link it with `aria-describedby`, and remove both once it is fixed. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
 
