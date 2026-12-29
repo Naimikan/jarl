@@ -24,6 +24,7 @@ export default [
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.95 kB'),
   react('@jarl-ui/react/radio', 'components/radio/index.js', '2.1 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.5 kB'),
+  react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '8 kB'),
   // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
@@ -34,7 +35,7 @@ export default [
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '10.6 kB',
+    limit: '11.7 kB',
     rolldown: false,
   },
   {
@@ -70,7 +71,7 @@ export default [
   {
     name: '@jarl-ui/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '1.55 kB',
+    limit: '2.2 kB',
     rolldown: false,
   },
   {
@@ -89,6 +90,12 @@ export default [
     name: '@jarl-ui/theme/switch.css',
     path: 'packages/theme/dist/switch.css',
     limit: '2.3 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl-ui/theme/textarea.css',
+    path: 'packages/theme/dist/textarea.css',
+    limit: '900 B',
     rolldown: false,
   },
   {

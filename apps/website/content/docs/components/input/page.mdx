@@ -13,7 +13,7 @@ A single-line text field. `Input` is headless: it renders a native `<input>` and
 
 On top of the native input, it has an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl-ui/theme` or from your own CSS.
 
-For numbers, use [InputNumber](/docs/components/input-number).
+For numbers, use [InputNumber](/docs/components/input-number). For more than one line, use [Textarea](/docs/components/textarea).
 
 ## Import
 
@@ -64,7 +64,7 @@ To put content before or after the field, wrap it in an `InputGroup` and put the
 </div>
 ```
 
-The behavior of the field also exists on its own as the `useInput` hook, for a `<textarea>` or an `<input>` you render yourself. See [Custom element](#custom-element).
+The behavior of the field also exists on its own as the `useInput` hook, for an `<input>` or a `<textarea>` you render yourself. See [Custom element](#custom-element).
 
 ## Examples
 
@@ -168,6 +168,41 @@ An addon can hold a button. It keeps its own place in the tab order, after the f
 ```
 
 </Example>
+
+### Position of the addons
+
+An addon goes before or after the field, where you write it. With the theme, `data-placement` gives it a row of its own inside the frame, at the `top` or the `bottom`. Use it for a help text or a counter, or when the buttons leave no room for the text.
+
+<Example preview={<div className="input-example"><label htmlFor="placement-link">Link to share</label><InputGroup><Input aria-describedby="placement-link-help" defaultValue="https://example.com/trip" id="placement-link" /><InputGroupAddon data-placement="bottom"><span id="placement-link-help">Anyone can open it</span><Button style={{ marginInlineStart: 'auto' }}>Copy</Button></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="link">Link to share</label>
+<InputGroup>
+  <Input aria-describedby="link-help" defaultValue="https://example.com/trip" id="link" />
+  <InputGroupAddon data-placement="bottom">
+    <span id="link-help">Anyone can open it</span>
+    <Button style={{ marginInlineStart: 'auto' }}>Copy</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+Link a text that explains the field with `aria-describedby`, or put it in the `FieldDescription` of a [Field](/docs/components/field).
+
+Write the `top` addons first in the group and the `bottom` ones last, after the ones at the sides: `Tab` and screen readers follow that order, not the one on the screen.
+
+Next to a field with several lines, such as a [Textarea](/docs/components/textarea#addons), `data-align` puts an addon at the `start`, the `center` or the `end` of its height.
+
+```tsx
+<label htmlFor="message">Message</label>
+<InputGroup>
+  <Textarea id="message" rows={4} />
+  <InputGroupAddon data-align="start">
+    <Button>Send</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
 
 ### Search
 
@@ -298,7 +333,7 @@ The text can still be selected and copied. The theme hides the caret, because th
 
 ### Custom element
 
-`useInput` returns the props of `Input` for an element you render yourself, such as a `<textarea>`: the disabled, focusable and invalid states and `onValueChange`. Spread them on the element. Inside an `InputGroup`, the element becomes the field the group focuses.
+`useInput` returns the props of `Input` for an element you render yourself, such as an `<input>` with its own look and none of the theme's: the disabled, focusable and invalid states and `onValueChange`. Spread them on the element. Inside an `InputGroup`, the element becomes the field the group focuses.
 
 <Example preview={<div className="input-example"><HookExample /></div>}>
 
@@ -307,28 +342,40 @@ The text can still be selected and copied. The theme hides the caret, because th
 
 import { type UseInputProps, useInput } from '@jarl-ui/react/input';
 
-type CommentProps = UseInputProps<HTMLTextAreaElement> & {
-  id: string;
-  rows?: number;
-};
+const TitleField = (props: UseInputProps & { id: string }) => {
+  const inputProps = useInput<HTMLInputElement, typeof props>(props);
 
-const Comment = ({ rows = 3, ...props }: CommentProps) => {
-  const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
-
-  return <textarea className="jarl-input" rows={rows} {...inputProps} />;
+  return <input className="title-field" {...inputProps} />;
 };
 
 export const HookExample = () => (
   <div>
-    <label htmlFor="comment">Comment</label>
-    <Comment id="comment" />
+    <label htmlFor="title">Title</label>
+    <TitleField id="title" />
   </div>
 );
 ```
 
+```css
+.title-field {
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 1.25rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-block-end: 1px solid var(--jarl-color-border-control);
+}
+
+.title-field:focus-visible {
+  outline: 2px solid var(--jarl-color-focus);
+  outline-offset: 2px;
+}
+```
+
 </Example>
 
-The `jarl-input` class gives the textarea the theme's look.
+To have the theme's look, give it the `jarl-input` class.
 
 ## Theming
 
@@ -411,10 +458,11 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 
 ## Known limitations
 
-- `Input` covers single-line text. Multi-line text is a `<textarea>` with `useInput` (see [Custom element](#custom-element)); numbers are [InputNumber](/docs/components/input-number).
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
-- The buttons of an addon wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them outside the group.
-- The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is always 2px away, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On touch screens it is as tall as the inside of the group, and at least 34px tall and wide instead of 44px; to change that minimum, set `--jarl-button-min-size` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
+- The buttons of an addon at the side of the field wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them in an addon with `data-placement`, where they go on to another row.
+- In an addon with `data-placement`, put a text that goes next to a button in an element, such as a `<span>`. Without one, the theme does not see it and leaves it closer to the edge than the text of the field.
+- In a group with a `data-placement` addon, the ones at both sides of the field go to a row of their own when they do not fit together, instead of wrapping their text.
+- The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is always 2px away, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On touch screens it is as tall as its row, and at least 34px tall and wide instead of 44px; to change that minimum, set `--jarl-button-min-size` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
 
 ## API reference
 
@@ -467,6 +515,8 @@ The classes, attributes and states you can select in your CSS:
 | `.jarl-input` | Always, on the `<input>`. Your `className` is appended after it. |
 | `.jarl-input-group` | On the `<div>` of `InputGroup`. |
 | `.jarl-input-group-addon` | On the `<div>` of `InputGroupAddon`. |
+| `[data-align]` | On an addon, when you set it: `start`, `center` or `end`. |
+| `[data-placement]` | On an addon, when you set it: `top` or `bottom`. |
 | `[data-disabled]` | On the field, while disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
 | `[data-invalid]` | On the field, while `invalid` is set. |
 | `:read-only` | On the field, while `readOnly` is set, or disabled and `focusable`. |

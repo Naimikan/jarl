@@ -17,6 +17,7 @@ import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 import { Tooltip, TooltipContent } from '@/components/tooltip';
 import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
 
@@ -441,11 +442,52 @@ describe('theme contract', () => {
             <Input aria-label="Price" invalid />
           </InputGroup>
         ),
+        ...Object.fromEntries(
+          [
+            ...['start', 'center', 'end'].map((value) => ({ 'data-align': value })),
+            ...['top', 'bottom'].map((value) => ({ 'data-placement': value })),
+          ].map((props) => [
+            Object.entries(props).join(),
+            <InputGroupAddon key="a" {...props}>
+              €
+            </InputGroupAddon>,
+          ]),
+        ),
       });
 
     it('renders the classes and data attributes the theme styles', () => {
       expect(inputContract()).toMatchInlineSnapshot(`
         {
+          "data-align,center": {
+            "className": "jarl-input-group-addon",
+            "data": {
+              "data-align": "center",
+            },
+          },
+          "data-align,end": {
+            "className": "jarl-input-group-addon",
+            "data": {
+              "data-align": "end",
+            },
+          },
+          "data-align,start": {
+            "className": "jarl-input-group-addon",
+            "data": {
+              "data-align": "start",
+            },
+          },
+          "data-placement,bottom": {
+            "className": "jarl-input-group-addon",
+            "data": {
+              "data-placement": "bottom",
+            },
+          },
+          "data-placement,top": {
+            "className": "jarl-input-group-addon",
+            "data": {
+              "data-placement": "top",
+            },
+          },
           "default": {
             "className": "jarl-input",
             "data": {},
@@ -501,6 +543,75 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input', inputContract())).toEqual([]);
+    });
+  });
+
+  describe('Textarea', () => {
+    const textareaContract = () =>
+      renderStates({
+        default: <Textarea aria-label="Message" />,
+        growing: <Textarea aria-label="Message" data-autogrow rows={3} />,
+        'data-autogrow={false}': <Textarea aria-label="Message" data-autogrow={false} />,
+        'disabled and invalid': <Textarea aria-label="Message" disabled invalid />,
+        group: (
+          <InputGroup>
+            <Textarea aria-label="Message" />
+            <InputGroupAddon data-align="start" data-placement="bottom">
+              0/200
+            </InputGroupAddon>
+          </InputGroup>
+        ),
+      });
+
+    it('renders the classes and data attributes the theme styles', () => {
+      expect(textareaContract()).toMatchInlineSnapshot(`
+        {
+          "data-autogrow={false}": {
+            "className": "jarl-input jarl-textarea",
+            "data": {
+              "data-autogrow": "false",
+            },
+          },
+          "default": {
+            "className": "jarl-input jarl-textarea",
+            "data": {},
+          },
+          "disabled and invalid": {
+            "className": "jarl-input jarl-textarea",
+            "data": {
+              "data-disabled": "true",
+              "data-invalid": "true",
+            },
+          },
+          "group": {
+            "children": [
+              {
+                "className": "jarl-input jarl-textarea",
+                "data": {},
+              },
+              {
+                "className": "jarl-input-group-addon",
+                "data": {
+                  "data-align": "start",
+                  "data-placement": "bottom",
+                },
+              },
+            ],
+            "className": "jarl-input-group",
+            "data": {},
+          },
+          "growing": {
+            "className": "jarl-input jarl-textarea",
+            "data": {
+              "data-autogrow": "true",
+            },
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('textarea', textareaContract())).toEqual([]);
     });
   });
 
@@ -595,7 +706,10 @@ describe('theme contract', () => {
     });
 
     it('the theme only styles attributes and values it renders', () => {
-      expect(unrendered('input-number', inputNumberContract())).toEqual([]);
+      expect(
+        // Set by the consumer on the addon: in the contract of Input.
+        unrendered('input-number', inputNumberContract(), ['data-placement']),
+      ).toEqual([]);
     });
   });
 

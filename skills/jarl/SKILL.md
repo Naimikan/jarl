@@ -1,6 +1,6 @@
 ---
 name: jarl
-description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, radio group, switch, text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, radio group, switch, text, multi-line text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
 ---
 
 # Jarl
@@ -32,6 +32,7 @@ have it: say so, and use a native element or your own CSS.
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
 | `@jarl-ui/react/radio`        | `RadioGroup`, `Radio`, `useRadio`                                                                          |
 | `@jarl-ui/react/switch`       | `Switch`, `SwitchControl`, `SwitchThumb`, `useSwitch`                                                      |
+| `@jarl-ui/react/textarea`     | `Textarea`                                                                                                 |
 | `@jarl-ui/react/dialog`       | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, `useDialog` |
 | `@jarl-ui/react/tooltip`      | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `useTooltip`                                                |
 | `@jarl-ui/react/floating`     | `useFloating`, `useAnchored`                                                                               |
@@ -62,10 +63,10 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`RadioGroup` holds the value, not each `Radio`.** `name`, `value` or `defaultValue`, `onValueChange`, `required`,
   `invalid` and `disabled` go on the group, and `null` is no choice. It is one control inside a `Field`: the question
   goes in `FieldLabel`. Without a `Field`, name it with `aria-label` or a `<legend>`.
-- **`Input`, `Checkbox`, `Radio` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
+- **`Input`, `Textarea`, `Checkbox`, `Radio` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
 - **`Field` links a label, a help text and an error with one control, and keeps no value.** `Input`, `InputNumber`,
-  `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
+  `Textarea`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
   `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
   a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
   The theme adds an asterisk to the text of a `required` control: do not write another one. In a `jarl-switch-row`, it
@@ -73,6 +74,13 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`FieldGroup` is for several controls that answer one question**, such as a list of checkboxes. `FieldLegend` goes first
   in it, and a `FieldDescription` or a `FieldError` directly in it is about the whole group. Its error marks no control:
   pass `invalid` to the ones that are wrong. When a control needs its own help or error, put it in its own `Field`.
+- **`Textarea` grows with its text with `data-autogrow`**, which the theme reads. Do not measure its height in an effect.
+  `rows` is the minimum and `--jarl-textarea-max-rows`, a CSS variable, the maximum. Without the theme, use
+  `field-sizing: content` in your CSS.
+- **An `InputGroupAddon` goes beside the field, in the order you write it.** With the theme, `data-placement="bottom"` (or
+  `top`) puts it in a row of its own inside the frame: write the `top` ones first in the group and the `bottom` ones
+  last, which is the order of `Tab`. `data-align` (`start`, `center`, `end`) moves it next to a
+  `Textarea`. A character counter is the `FieldDescription` of the `Field`, below the control or in such an addon.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.

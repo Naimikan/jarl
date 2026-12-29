@@ -2,20 +2,15 @@
 
 import { type UseInputProps, useInput } from '@jarl-ui/react/input';
 
-type CommentProps = UseInputProps<HTMLTextAreaElement> & {
-  id: string;
-  rows?: number;
-};
+const TitleField = (props: UseInputProps & { id: string }) => {
+  const inputProps = useInput<HTMLInputElement, typeof props>(props);
 
-const Comment = ({ rows = 3, ...props }: CommentProps) => {
-  const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
-
-  return <textarea className="jarl-input" rows={rows} {...inputProps} />;
+  return <input className="title-field" {...inputProps} />;
 };
 
 export const HookExample = () => (
   <div>
-    <label htmlFor="hook-comment">Comment</label>
-    <Comment id="hook-comment" />
+    <label htmlFor="hook-title">Title</label>
+    <TitleField id="hook-title" />
   </div>
 );

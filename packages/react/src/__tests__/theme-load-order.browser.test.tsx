@@ -24,6 +24,7 @@ import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
 
 import { type Device, simulate } from './theme.test-utils';
@@ -210,6 +211,20 @@ const Gallery = () => (
               </Button>
             </InputGroupAddon>
           </InputGroup>
+          <Textarea aria-label="Message" placeholder="Message" {...state} />
+          <Textarea aria-label="Notes" data-autogrow rows={3} {...state} />
+          <InputGroup>
+            <InputGroupAddon data-placement="top">To: Ada</InputGroupAddon>
+            <InputGroupAddon>@</InputGroupAddon>
+            <Textarea aria-label="Reply" data-autogrow {...state} />
+            <InputGroupAddon>
+              <Button {...toggle}>Send</Button>
+            </InputGroupAddon>
+            <InputGroupAddon data-placement="bottom">
+              <span>0/200</span>
+              <Button {...toggle}>Attach</Button>
+            </InputGroupAddon>
+          </InputGroup>
           {Object.entries(
             name === 'plain' || name === 'disabled' ? STEPPERS : { native: undefined },
           ).map(([kind, button]) => (
@@ -232,6 +247,37 @@ const Gallery = () => (
       );
     })}
 
+    <InputGroup>
+      <InputGroupAddon data-align="start">@</InputGroupAddon>
+      <Input aria-label="User" />
+      <InputGroupAddon data-align="center">
+        <Button>Find</Button>
+      </InputGroupAddon>
+      <InputGroupAddon data-align="end">.com</InputGroupAddon>
+      <InputGroupAddon data-placement="bottom">
+        <Button>Attach</Button>
+        <span>0/200</span>
+      </InputGroupAddon>
+    </InputGroup>
+    <InputGroup>
+      <Textarea aria-label="Code" cols={8} data-autogrow />
+      <InputGroupAddon data-align="center">
+        <Button>Check</Button>
+      </InputGroupAddon>
+    </InputGroup>
+    {[1, 4, 5, 6, 8, 10].map((rows) => (
+      <Textarea aria-label="Rows" cols={20} data-autogrow key={rows} rows={rows} />
+    ))}
+
+    <InputGroup>
+      <InputGroupAddon data-placement="top">
+        <InputNumberIncrement />
+      </InputGroupAddon>
+      <InputNumber aria-label="Seats" />
+      <InputGroupAddon data-placement="bottom">
+        <InputNumberDecrement />
+      </InputGroupAddon>
+    </InputGroup>
     <InputGroup>
       <InputNumber aria-label="Price" />
       <InputGroupAddon>€</InputGroupAddon>
@@ -361,7 +407,7 @@ const pseudoElements = (element: Element) => [
   ...['::before', '::after'].filter(
     (pseudo) => getComputedStyle(element, pseudo).content !== 'none',
   ),
-  ...(element.localName === 'input' ? ['::placeholder'] : []),
+  ...(element.matches('input, textarea') ? ['::placeholder'] : []),
   ...(element.matches('.jarl-dialog') ? ['::backdrop'] : []),
 ];
 

@@ -1,4 +1,46 @@
 @layer jarl {
+  /* The sizes that go in a sum: these take a `0` with no unit. */
+  @property --_jarl-input-height {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --_jarl-input-py {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --_jarl-input-px {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --_jarl-input-border {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .jarl-input,
+  .jarl-input-group-addon {
+    --_jarl-input-height: var(--jarl-input-height, 2.5rem);
+    --_jarl-input-py: var(--jarl-input-py, 0.375rem);
+    --_jarl-input-px: var(--jarl-input-px, 0.75rem);
+    --_jarl-input-border: var(--jarl-input-border-width, 1px);
+    /* The inside of a group with a single row. */
+    --_row: max(
+      1lh +
+      2 *
+      var(--_jarl-input-py),
+      var(--_jarl-input-height) -
+      2 *
+      var(--_jarl-input-border)
+    );
+  }
+
   .jarl-input,
   .jarl-input-group {
     box-sizing: border-box;
@@ -48,12 +90,40 @@
     }
 
     /* `~`, not `+`: a hidden input (`InputNumber`) can sit between the field and an addon. */
-    > :where(.jarl-input-group-addon:not([hidden])) ~ .jarl-input {
+    > :where(
+        .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+      )
+      ~ .jarl-input {
       padding-inline-start: 0;
     }
 
-    > .jarl-input:where(:has(~ .jarl-input-group-addon:not([hidden]))) {
+    > .jarl-input:where(
+        :has(
+          ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+        )
+      ) {
       padding-inline-end: 0;
+    }
+
+    /* The group stretches it only when it has a single row. */
+    > .jarl-input:where(
+        :has(~ :is([data-placement="top"], [data-placement="bottom"]):not([hidden])),
+        :is([data-placement="top"], [data-placement="bottom"]):not([hidden]) ~ *
+      ) {
+      min-block-size: var(--_row);
+    }
+
+    &:has(
+      > .jarl-input-group-addon:where(
+          [data-placement="top"]:not([hidden]),
+          [data-placement="bottom"]:not([hidden])
+        )
+    ) {
+      flex-wrap: wrap;
+      min-inline-size: 0;
+      /* Rows do not shrink: with a minimum and `hidden`, a short flex column would cut them off. */
+      min-block-size: auto;
+      overflow: clip;
     }
   }
 
@@ -65,6 +135,19 @@
     color: var(--jarl-input-addon-color);
     overflow-wrap: anywhere;
     cursor: default;
+
+    /* As the field, for a text of several lines. */
+    &:where([data-align], [data-placement]) {
+      padding-block: calc((var(--_row) - 1lh) / 2);
+    }
+
+    /* Room for the field at its side: a longer text would go to a row of its own. */
+    .jarl-input-group:where(
+        :has(> :is([data-placement="top"], [data-placement="bottom"]):not([hidden]))
+      )
+      > &:where(:not([data-placement="top"], [data-placement="bottom"])) {
+      max-inline-size: calc(100% - 3rem);
+    }
 
     /* A smaller button, inset from the frame, so its border does not run into the group's. */
     &:has(> .jarl-button) {
@@ -79,10 +162,56 @@
         flex-shrink: 1;
       }
     }
+
+    /* Its content is centered on a line, and not on the whole field. */
+    &:is([data-align], [data-placement]) {
+      box-sizing: border-box;
+      min-block-size: var(--_row);
+    }
+
+    &[data-align="start"] {
+      align-self: start;
+    }
+
+    &[data-align="center"] {
+      align-self: center;
+    }
+
+    &[data-align="end"] {
+      align-self: end;
+    }
+
+    /* A row of its own, inside the frame. */
+    &:is([data-placement="top"], [data-placement="bottom"]) {
+      flex: 0 0 100%;
+      flex-wrap: wrap;
+
+      /* Only next to an edge: a text keeps the padding of the field. */
+      &:has(> .jarl-button):where(:not(:has(> .jarl-button:first-child))) {
+        padding-inline-start: var(--jarl-input-px, 0.75rem);
+      }
+
+      &:has(> .jarl-button):where(:not(:has(> .jarl-button:last-child))) {
+        padding-inline-end: var(--jarl-input-px, 0.75rem);
+      }
+    }
+
+    &[data-placement="top"] {
+      order: -1;
+    }
+
+    &[data-placement="bottom"] {
+      order: 1;
+    }
   }
 
   /* The height of a `Button` on touch screens. One inside a group fits in it, instead of making it taller. */
   @media (pointer: coarse) {
+    .jarl-input,
+    .jarl-input-group-addon {
+      --_jarl-input-height: var(--jarl-input-height, max(2.75rem, 44px));
+    }
+
     .jarl-input,
     .jarl-input-group {
       min-block-size: var(--jarl-input-height, max(2.75rem, 44px));

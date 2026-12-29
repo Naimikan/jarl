@@ -197,16 +197,46 @@ export const GroupDisabled: Story = {
   ),
 };
 
-const TextArea = (props: { 'aria-label': string; invalid?: boolean; disabled?: boolean }) => {
-  const inputProps = useInput<HTMLTextAreaElement, typeof props>(props);
+const OwnField = (props: { 'aria-label': string; invalid?: boolean; disabled?: boolean }) => {
+  const inputProps = useInput<HTMLInputElement, typeof props>(props);
 
-  return <textarea className="jarl-input" rows={3} {...inputProps} />;
+  return <input className="jarl-input" {...inputProps} />;
 };
 
-export const HookOnTextarea: Story = {
+export const HookOnOwnElement: Story = {
+  render: (args) => <OwnField aria-label="Title" disabled={args.disabled} invalid={args.invalid} />,
+};
+
+export const GroupWithRows: Story = {
   render: (args) => (
-    <TextArea aria-label="Comment" disabled={args.disabled} invalid={args.invalid} />
+    <div style={{ inlineSize: 288 }}>
+      <InputGroup>
+        <InputGroupAddon data-placement="top" id="story-passport">
+          As in your passport
+        </InputGroupAddon>
+        <InputGroupAddon>@</InputGroupAddon>
+        <Input {...args} aria-describedby="story-passport story-count" />
+        <InputGroupAddon data-placement="bottom">
+          <span id="story-count">0 of 20 characters</span>
+          <Button style={{ marginInlineStart: 'auto' }}>Check</Button>
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
   ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByLabelText('Name').getBoundingClientRect();
+
+    await expect(canvas.getByLabelText('Name')).toHaveAccessibleDescription(
+      'As in your passport 0 of 20 characters',
+    );
+
+    await expect(
+      canvas.getByText('As in your passport').getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(field.top);
+    await expect(canvas.getByRole('button').getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      field.bottom,
+    );
+  },
 };
 
 /** The theme sets `display`, which must not undo the `hidden` attribute. */
