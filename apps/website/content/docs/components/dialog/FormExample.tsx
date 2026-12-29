@@ -9,6 +9,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@jarl-ui/react/dialog';
+import { Field, FieldLabel } from '@jarl-ui/react/field';
+import { Input } from '@jarl-ui/react/input';
 
 import { Button } from '@/components/wrappers/Button';
 
@@ -29,10 +31,10 @@ export const FormExample = () => {
         <DialogContent>
           <DialogTitle>Subscribe to the releases</DialogTitle>
           <form onSubmit={subscribe}>
-            <label className="dialog-example__field">
-              Email
-              <input name="email" required type="email" />
-            </label>
+            <Field>
+              <FieldLabel>Email</FieldLabel>
+              <Input name="email" required type="email" />
+            </Field>
             <div className="jarl-dialog-footer">
               <DialogClose render={<Button variant="ghost">Cancel</Button>} />
               <Button type="submit" variant="solid">

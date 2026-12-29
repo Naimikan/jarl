@@ -366,7 +366,7 @@ The text has a contrast of at least 4.5:1 with its background, and the backgroun
 
 ### Tooltip
 
-Renders no element. Takes the options of [`useTooltip`](#usetooltip) and the parts as `children`.
+Renders no element. Takes the parts as `children`; the rest of its props are the options of [`useTooltip`](#usetooltip) too.
 
 <ApiTable entry="tooltip" type="TooltipProps" />
 
@@ -393,7 +393,7 @@ const { open, setOpen, getTriggerProps, getTooltipProps } = useTooltip(options);
 <span {...getTooltipProps()}>You can restore it for 30 days</span>
 ```
 
-<ApiTable entry="tooltip" label="Option" type="UseTooltipProps" />
+The options are the props of [`Tooltip`](#tooltip-1), without `children`.
 
 Returned values:
 

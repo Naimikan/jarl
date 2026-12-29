@@ -12,37 +12,46 @@ The [Jarl skill](https://github.com/Naimikan/jarl/blob/main/skills/jarl/SKILL.md
 points, the rules, a few examples and what to check at the end. It links to these docs for the rest. It uses
 the open [Agent Skills](https://agentskills.io) format, which most coding agents read.
 
-Run this at the root of your project:
-
-```bash
-npx skills add Naimikan/jarl --skill jarl
-```
-
 [`skills`](https://github.com/vercel-labs/skills) is an open source installer made by Vercel, not part of Jarl.
 It needs Node.js 22.20 or later, asks which agents you use and puts the file where each one looks for it. It
 sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
 
-Commit the files it adds, `skills-lock.json` included, so everyone on your team has the skill.
-
 ### From the npm package
 
-Versions of `@jarl-ui/react` after 0.1.0 have the skill inside, so it always matches the version you have
-installed. The same installer links it from `node_modules`, with the skills of your other dependencies:
+Versions of `@jarl-ui/react` after 0.1.0 have the skill inside, so it matches the version you have installed.
+Install Jarl, and run this at the root of your project:
 
 ```bash
 npx skills sync
 ```
 
-The link follows the package when you update Jarl. Git ignores it, so everyone on your team runs the command
-once. Commit the changes it makes to `skills-lock.json` and `.gitignore`. If your CI runs it too, run it again
-after each update: there it fails when the version in `skills-lock.json` is not the installed one.
+It links the skill from `node_modules`, with the skills of your other dependencies. The link follows the
+package when you update Jarl. Git ignores it, so everyone on your team runs the command once. Commit the
+changes it makes to `skills-lock.json` and `.gitignore`. If your CI runs it too, run it again after each
+update: there it fails when the version in `skills-lock.json` is not the installed one.
 
-If you already added the skill with `npx skills add`, run `npx skills remove jarl` first, because
-that copy stays in place otherwise.
+### From the repository
+
+Use this one when you want the skill in your own repository, or before you install Jarl:
+
+```bash
+npx skills add Naimikan/jarl --skill jarl
+```
+
+It copies the skill of the `main` branch, which can name components and props that your version does not have
+yet. Commit the files it adds, `skills-lock.json` included, so everyone on your team has the skill. Update it
+when you update Jarl:
+
+```bash
+npx skills update jarl
+```
+
+To change to the one from the npm package, run `npx skills remove jarl` before `npx skills sync`: the copy stays
+in place otherwise.
 
 ### Without the installer
 
-Save the file yourself in the folder your agent reads:
+Copy the skill from the installed package to the folder your agent reads:
 
 | Agent | Folder in your project |
 | --- | --- |
@@ -52,27 +61,19 @@ Save the file yourself in the folder your agent reads:
 For the agents that read `.agents`:
 
 ```bash
-curl --create-dirs -o .agents/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
+mkdir -p .agents/skills && cp -R node_modules/@jarl-ui/react/skills/jarl .agents/skills/
 ```
 
 For Claude Code:
 
 ```bash
-curl --create-dirs -o .claude/skills/jarl/SKILL.md https://raw.githubusercontent.com/Naimikan/jarl/main/skills/jarl/SKILL.md
+mkdir -p .claude/skills && cp -R node_modules/@jarl-ui/react/skills/jarl .claude/skills/
 ```
+
+Copy it again when you update Jarl.
 
 For an agent that is not in the table, look for "skills" in its documentation. If it does not support them,
 use the instructions file.
-
-### Update the skill
-
-The skill that `npx skills add` installs describes the `main` branch, so update it when you update Jarl:
-
-```bash
-npx skills update jarl
-```
-
-If you saved the file yourself, save it again. The one from the npm package updates with it.
 
 ## Add Jarl to your instructions file
 

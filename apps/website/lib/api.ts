@@ -196,3 +196,17 @@ export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
       };
     });
 };
+
+/**
+ * The props of `typeName` for a table. `omit` leaves out the ones it takes as they are from a type of
+ * `@jarl-ui/react/button`, which the text above the table links to. One with a JSDoc of its own stays.
+ */
+export const getTableProps = (entry: string, typeName: string, omit?: string): ApiProp[] => {
+  const omitted = new Map(
+    omit ? getApiProps('button', omit).map((prop) => [prop.name, JSON.stringify(prop)]) : [],
+  );
+
+  return getApiProps(entry, typeName).filter(
+    (prop) => omitted.get(prop.name) !== JSON.stringify(prop),
+  );
+};
