@@ -324,6 +324,18 @@ Change the look with the [CSS variables](#css-variables), on `:root` or on one t
 
 Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow). Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps. If your message has a border, make the `::after` reach past it too: it is placed from inside the border. Limit the width as well, to `calc(100vw - 17px - 2 * <your margin>)` at most: `100vw` includes the scrollbar, and a message too wide for the window can cover its trigger.
 
+### Browsers without anchor positioning
+
+<Unreleased after="0.1.5">the place of the message in these browsers.</Unreleased>
+
+Before Chrome 129, Firefox 147 and Safari 26, the theme puts the message above the trigger, or below it when there is no room. There:
+
+- `placement`, `flip` and the arrow have no effect, `data-side` is always `top`, and the message only fades in.
+- The distance to the trigger is right for a button, about 40 pixels tall. On a taller trigger, such as a [Textarea](/docs/components/textarea), the message covers part of it. On a shorter one, such as a link or a checkbox, it is further away, and closes when the pointer goes to it slowly: give it more time with `delay={{ close: 500 }}`.
+- The message may stay behind while the page scrolls, and go back to its trigger at the end.
+
+Without the theme, the message opens away from its trigger.
+
 ## Accessibility
 
 It follows the [WAI-ARIA Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/). How to use it is in [Using it accessibly](#using-it-accessibly).
@@ -343,7 +355,7 @@ If the trigger is replaced by another element, with a new `key` for example, the
 
 ### Content on hover or focus
 
-The message meets [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html): Escape closes it without moving the pointer or the focus, the pointer can move onto it, slowly too with the theme, and it stays until the pointer and the focus leave or the trigger is pressed. It never closes on its own after a time.
+The message meets [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html): Escape closes it without moving the pointer or the focus, the pointer can move onto it, slowly too with the theme (in [older browsers](#browsers-without-anchor-positioning), a short trigger needs a longer `delay`), and it stays until the pointer and the focus leave or the trigger is pressed. It never closes on its own after a time.
 
 ### With the theme
 
@@ -352,7 +364,7 @@ The text has a contrast of at least 4.5:1 with its background, and the backgroun
 ## Known limitations
 
 - Touch screens do not show the message: see [Touch screens](#touch-screens).
-- It needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. Without it, the message opens but not next to the trigger. See [Browser support](/docs/get-started/project-status#browser-support).
+- It needs CSS anchor positioning: Chrome 129, Firefox 147 and Safari 26 or later. In an older browser, see [Browsers without anchor positioning](#browsers-without-anchor-positioning).
 - The description is left out when the message is the same text as the name, whatever its case. Jarl reads the name from `aria-labelledby`, `aria-label`, a `<label>`, the text and the `alt` of images, not as completely as a browser: text hidden with CSS counts, for example. When in doubt, the message is read twice rather than lost.
 - A screen reader gets the message as plain text, without its formatting.
 - The focus on one trigger and the pointer on another show two messages, and Escape closes one at a time.
@@ -430,7 +442,7 @@ The `reason` of `onOpenChange` is `hover`, `focus`, `trigger-press`, `escape`, `
 | `--jarl-tooltip-padding` | `0.25rem 0.5rem` | Padding. |
 | `--jarl-tooltip-radius` | `0.25rem` | Border radius. |
 | `--jarl-tooltip-font-size` | `0.875rem` | Font size. |
-| `--jarl-tooltip-gap` | `0.5rem` | Distance to the trigger, and to the edge of the window. The arrow adds its own. |
+| `--jarl-tooltip-gap` | `0.5rem` | Distance to the trigger, and to the edge of the window. The arrow adds its own. Write the unit of a zero too: `0px`. |
 | `--jarl-tooltip-arrow-size` | `0.625rem` | Side of the square that makes the arrow. |
 | `--jarl-tooltip-duration` | `150ms` | Length of the enter and exit transitions. |
 

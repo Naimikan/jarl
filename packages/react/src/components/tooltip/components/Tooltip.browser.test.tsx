@@ -39,6 +39,16 @@ const tab = async (from: string, to: string) => {
 /** The styles of `@jarl-ui/theme`, without its colors. */
 const ThemeStyles = () => <style>{inject('themeStyles').tooltip}</style>;
 
+const NO_ANCHOR_POSITIONING = '@supports not (position-area: top)';
+
+/** Every browser of the tests has anchor positioning. This makes them place the message as one without it. */
+const OldBrowserStyles = () => (
+  <style>
+    {inject('themeStyles').tooltip?.replace(NO_ANCHOR_POSITIONING, '@supports (display: block)')}
+    {'[popover] { position-area: none !important; }'}
+  </style>
+);
+
 const Example = () => (
   <div style={{ padding: 100 }}>
     <button type="button">Before</button>
@@ -828,5 +838,151 @@ describe('Tooltip in a browser', () => {
         ).toBeLessThan(2);
       },
     );
+
+    describe('without anchor positioning', () => {
+      const longText =
+        'Archived projects leave the list and stop sending notifications to everyone who follows them for now';
+
+      it.each([
+        ['the top left corner', { left: 4, top: 4 }],
+        ['the top right corner', { right: 4, top: 4 }],
+        ['the middle', { left: 380, top: 280 }],
+        ['the bottom left corner', { bottom: 4, left: 4 }],
+        ['the bottom right corner', { bottom: 4, right: 4 }],
+      ])('puts the message next to a trigger in %s', async (_, position) => {
+        expect(inject('themeStyles').tooltip).toContain(NO_ANCHOR_POSITIONING);
+
+        render(
+          <div style={{ position: 'fixed', ...position }}>
+            <OldBrowserStyles />
+            <Tooltip delay={0} placement="right">
+              <TooltipTrigger style={{ blockSize: 40 }}>Archive</TooltipTrigger>
+              <TooltipContent data-arrow>{longText}</TooltipContent>
+            </Tooltip>
+          </div>,
+        );
+
+        const trigger = button('Archive');
+
+        await moveTo(trigger);
+        await expectShown(longText);
+        await settle();
+
+        const message = tooltip(longText);
+        const box = message.getBoundingClientRect();
+        const around = trigger.getBoundingClientRect();
+        const gap = box.top > around.top ? box.top - around.bottom : around.top - box.bottom;
+
+        expect(gap).toBeGreaterThan(4);
+        expect(gap).toBeLessThan(12);
+        // Whole, and over or under the center of the trigger, where the pointer goes straight to it.
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+        expect(box.left).toBeLessThan(centerOf(trigger).x);
+        expect(box.right).toBeGreaterThan(centerOf(trigger).x);
+        // It would point at nothing.
+        expect(getComputedStyle(message, '::before').display).toBe('none');
+        // It would cross the window.
+        expect(getComputedStyle(message).transitionProperty).toBe('opacity');
+      });
+
+      it('stays while the pointer goes slowly to the message', async () => {
+        render(
+          <div style={{ left: 380, position: 'fixed', top: 280 }}>
+            <OldBrowserStyles />
+            <Tooltip delay={0}>
+              <TooltipTrigger style={{ blockSize: 40 }}>Archive</TooltipTrigger>
+              <TooltipContent>For 30 days</TooltipContent>
+            </Tooltip>
+          </div>,
+        );
+
+        await moveTo(button('Archive'));
+        await expectShown('For 30 days');
+        await settle();
+
+        const { bottom } = tooltip('For 30 days').getBoundingClientRect();
+        const { x } = centerOf(button('Archive'));
+
+        await userEvent.pointer({ coords: { x, y: bottom + 4 } });
+        await settle();
+        expect(isShown('For 30 days')).toBe(true);
+
+        await moveTo(tooltip('For 30 days'));
+        await settle();
+        expect(isShown('For 30 days')).toBe(true);
+      });
+
+      it('keeps in the window a message with no room over the trigger or under it', async () => {
+        const { innerHeight, innerWidth } = window;
+
+        await page.viewport(320, 600);
+        document.documentElement.style.fontSize = '32px';
+        onTestFinished(async () => {
+          document.documentElement.style.fontSize = '';
+          await page.viewport(innerWidth, innerHeight);
+        });
+
+        render(
+          <div style={{ left: 100, position: 'fixed', top: 280 }}>
+            <OldBrowserStyles />
+            <Tooltip delay={0}>
+              <TooltipTrigger>Archive</TooltipTrigger>
+              <TooltipContent>{longText}</TooltipContent>
+            </Tooltip>
+          </div>,
+        );
+
+        await moveTo(button('Archive'));
+        await expectShown(longText);
+        await settle();
+
+        const { bottom, top } = tooltip(longText).getBoundingClientRect();
+
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+      });
+
+      // The room under the message is the one of a button: a pointer needs more time over a shorter trigger.
+      it('stays with a longer delay while the pointer leaves a short trigger', async () => {
+        render(
+          <div style={{ left: 380, position: 'fixed', top: 280 }}>
+            <OldBrowserStyles />
+            <Tooltip delay={{ close: 500, open: 0 }}>
+              <TooltipTrigger style={{ blockSize: 16, border: 0, fontSize: 12, padding: 0 }}>
+                Archive
+              </TooltipTrigger>
+              <TooltipContent>For 30 days</TooltipContent>
+            </Tooltip>
+          </div>,
+        );
+
+        await moveTo(button('Archive'));
+        await expectShown('For 30 days');
+        await settle();
+
+        const { top } = button('Archive').getBoundingClientRect();
+
+        await userEvent.pointer({ coords: { x: centerOf(button('Archive')).x, y: top - 4 } });
+        await settle();
+        await moveTo(tooltip('For 30 days'));
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        expect(isShown('For 30 days')).toBe(true);
+      });
+
+      it('does not move an element that only has the class', () => {
+        render(
+          <div style={{ left: 100, position: 'fixed', top: 100 }}>
+            <OldBrowserStyles />
+            <div className="jarl-tooltip">For 30 days</div>
+          </div>,
+        );
+
+        expect(tooltip('For 30 days').getBoundingClientRect().left).toBeLessThan(120);
+        expect(tooltip('For 30 days').getBoundingClientRect().top).toBeGreaterThan(90);
+      });
+    });
   });
 });
