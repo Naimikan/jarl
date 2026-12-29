@@ -4,6 +4,7 @@ import { type ReactNode, useId, useMemo, useRef } from 'react';
 
 import { FieldControlContext } from '@/components/field/contexts/Field.context';
 import { useFieldControl } from '@/components/field/hooks/useField';
+import { useGroupNameWarning } from '@/hooks/useGroupNameWarning';
 import { useLatest } from '@/hooks/useLatest';
 import { withClassName } from '@/utils/css/withClassName';
 import { composeRefs } from '@/utils/react/composeRefs';
@@ -49,6 +50,8 @@ export const RadioGroup: {
   const fieldset = useRef<HTMLFieldSetElement>(null);
   const mergedRef = useMemo(() => composeRefs(ref, fieldset), [ref]);
   const latest = useLatest({ onValueChange });
+
+  useGroupNameWarning(fieldset, 'RadioGroup');
 
   const group = useMemo(
     () => ({

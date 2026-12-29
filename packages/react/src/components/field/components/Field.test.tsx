@@ -30,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 /** The warnings wait for the parts that mount in the same render. */
@@ -553,7 +554,7 @@ describe('Field', () => {
       ],
       [
         'a native input in a Field of a group',
-        <FieldGroup key="g">
+        <FieldGroup aria-label="Contact" key="g">
           <Example>
             <input />
           </Example>
@@ -563,6 +564,7 @@ describe('Field', () => {
       [
         'the help of two controls written in their group',
         <FieldGroup key="g">
+          <FieldLegend>Topics</FieldLegend>
           <Checkbox>Events</Checkbox>
           <FieldDescription>Once a month.</FieldDescription>
           <Checkbox>Offers</Checkbox>
@@ -570,11 +572,72 @@ describe('Field', () => {
         </FieldGroup>,
         /a FieldGroup has two parts.*\(description\).*in a Field/,
       ],
+      [
+        'a group with no name',
+        <FieldGroup key="g">
+          <Checkbox>Events</Checkbox>
+        </FieldGroup>,
+        /a FieldGroup has no name.*FieldLegend/,
+      ],
+      [
+        'a legend that the browser does not take as the name of its group',
+        <FieldGroup key="g">
+          <div>
+            <FieldLegend>Topics</FieldLegend>
+          </div>
+        </FieldGroup>,
+        /a FieldGroup has no name.*directly/,
+      ],
+      [
+        'an empty legend',
+        <FieldGroup key="g">
+          <FieldLegend />
+        </FieldGroup>,
+        /a FieldGroup has no name/,
+      ],
+      [
+        'an aria-labelledby with no element',
+        <FieldGroup aria-labelledby="missing" key="g" />,
+        /a FieldGroup has no name/,
+      ],
+      ['a blank aria-label', <FieldGroup aria-label=" " key="g" />, /a FieldGroup has no name/],
     ])('tells about %s', async (_, element, message) => {
       render(element);
       await settle();
 
       expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(message));
+    });
+
+    it.each<[string, ReactNode]>([
+      [
+        'a FieldLegend',
+        <FieldGroup key="g">
+          <FieldLegend>Topics</FieldLegend>
+        </FieldGroup>,
+      ],
+      ['an aria-label', <FieldGroup aria-label="Topics" key="g" />],
+      [
+        'an aria-labelledby',
+        <div key="g">
+          <h2 id="topics">Topics</h2>
+          <FieldGroup aria-labelledby="missing topics" />
+        </div>,
+      ],
+      ['a title', <FieldGroup key="g" title="Topics" />],
+      ['no name, which is not a group', <FieldGroup key="g" role="presentation" />],
+    ])('says nothing about a group with %s', async (_, element) => {
+      render(element);
+      await settle();
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('says nothing in production', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      render(<FieldGroup />);
+      await settle();
+
+      expect(warn).not.toHaveBeenCalled();
     });
 
     it('tells about a FieldError that mounts with its text', async () => {

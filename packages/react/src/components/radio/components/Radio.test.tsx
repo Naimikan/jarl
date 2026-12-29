@@ -1,9 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createRef, type ReactNode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Dialog, DialogContent } from '@/components/dialog';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+} from '@/components/field';
 import { Input } from '@/components/input';
 
 import { Radio } from './Radio';
@@ -317,5 +324,58 @@ describe('RadioGroup', () => {
     );
 
     expect(screen.getAllByRole('radiogroup')).toHaveLength(4);
+  });
+
+  describe('a group with no name', () => {
+    const renderAndWarn = async (element: ReactNode) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      render(element);
+      // The warning waits for the parts that mount in the same render.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+      const messages = warn.mock.calls.map(([message]) => message);
+      warn.mockRestore();
+
+      return messages;
+    };
+
+    it.each<[string, ReactNode]>([
+      ['alone', <RadioGroup key="g" />],
+      [
+        'in a Field with no label',
+        <Field key="f">
+          <RadioGroup />
+        </Field>,
+      ],
+      [
+        'in a FieldGroup, whose legend names only that one',
+        <FieldGroup key="g">
+          <FieldLegend>Trip</FieldLegend>
+          <RadioGroup />
+        </FieldGroup>,
+      ],
+    ])('is told %s', async (_, element) => {
+      expect(await renderAndWarn(element)).toEqual([
+        expect.stringMatching(/a RadioGroup has no name.*FieldLabel/),
+      ]);
+    });
+
+    it.each<[string, ReactNode]>([
+      [
+        'the label of its Field',
+        <Field key="f">
+          <FieldLabel>Plan</FieldLabel>
+          <RadioGroup />
+        </Field>,
+      ],
+      [
+        'a legend',
+        <RadioGroup key="g">
+          <legend>Plan</legend>
+        </RadioGroup>,
+      ],
+      ['an aria-label', <RadioGroup aria-label="Plan" key="g" />],
+    ])('is not told when it has %s', async (_, element) => {
+      expect(await renderAndWarn(element)).toEqual([]);
+    });
   });
 });
