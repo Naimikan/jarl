@@ -275,7 +275,7 @@ It reads the number in its [locale](#locale). A pasted number with both `.` and 
 
 A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the field for the user to correct. The value is `null` while it is there, and when the field loses focus, or on Enter, it is marked as [invalid](#invalid). The browser does not submit the form with it, and asks the user to match the requested format, in their language.
 
-`@jarl-ui/theme` only turns the border red, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
+`@jarl-ui/theme` only makes the border red and wider, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
 
 ```tsx
 const [error, setError] = useState(false);

@@ -68,6 +68,8 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
   `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
   a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
+  The theme adds an asterisk to the text of a `required` control: do not write another one. In a `jarl-switch-row`, it
+  needs the text in a `<span>`.
 - **`FieldGroup` is for several controls that answer one question**, such as a list of checkboxes. `FieldLegend` goes first
   in it, and a `FieldDescription` or a `FieldError` directly in it is about the whole group. Its error marks no control:
   pass `invalid` to the ones that are wrong. When a control needs its own help or error, put it in its own `Field`.

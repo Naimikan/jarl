@@ -135,19 +135,19 @@ export const ControlledExample = () => {
 
 ### List of settings
 
-In a list of settings the text usually goes on one side and the switch on the other. Put both in a `<label>` of your own with the `jarl-switch-row` class of the theme, and give the switch no children. A `<fieldset>` with a `<legend>` tells screen readers what the group is about.
+In a list of settings the text usually goes on one side and the switch on the other. Put both in a `<label>` of your own with the `jarl-switch-row` class of the theme, and give the switch no children. Write the text in a `<span>`: the theme adds the asterisk of a `required` switch at its end, and cannot add it to loose text. With a description under the title in that `<span>`, the asterisk goes after the description. A `<fieldset>` with a `<legend>` tells screen readers what the group is about.
 
-<Example preview={<fieldset className="connections"><legend>Connections</legend><label className="jarl-switch-row">Wi-Fi<Switch defaultChecked /></label><label className="jarl-switch-row">Bluetooth<Switch /></label></fieldset>}>
+<Example preview={<fieldset className="connections"><legend>Connections</legend><label className="jarl-switch-row"><span>Wi-Fi</span><Switch defaultChecked /></label><label className="jarl-switch-row"><span>Bluetooth</span><Switch /></label></fieldset>}>
 
 ```tsx
 <fieldset className="connections">
   <legend>Connections</legend>
   <label className="jarl-switch-row">
-    Wi-Fi
+    <span>Wi-Fi</span>
     <Switch defaultChecked />
   </label>
   <label className="jarl-switch-row">
-    Bluetooth
+    <span>Bluetooth</span>
     <Switch />
   </label>
 </fieldset>
@@ -192,7 +192,7 @@ export const AppearanceExample = () => {
   return (
     <div className="appearance" style={{ colorScheme: dark ? 'dark' : 'light' }}>
       <label className="jarl-switch-row">
-        Dark mode
+        <span>Dark mode</span>
         <SwitchControl>
           <Switch checked={dark} onCheckedChange={setDark} />
           <SwitchThumb>{dark ? <IconMoon /> : <IconSun />}</SwitchThumb>
@@ -325,7 +325,7 @@ If a second change must wait for the first one, pass `disabled` and `focusable` 
 
 `Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the switch keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Enter submits the form, and does not change the switch.
 
-`required` means that the switch has to be on, which is rarely what you want. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
+`required` means that the switch has to be on, which is rarely what you want. The theme adds an asterisk to its text. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
 
 Form libraries can register it like any `<input type="checkbox">`, or control it with a boolean:
 
@@ -358,7 +358,7 @@ Form libraries can register it like any `<input type="checkbox">`, or control it
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red. Say what is wrong in a text, link it with `aria-describedby`, and remove both once it is fixed. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red and with a wider border. Say what is wrong in a text, link it with `aria-describedby`, and remove both once it is fixed. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
 
 <Example preview={<InvalidExample />}>
 
@@ -481,7 +481,7 @@ The thumb follows the switch before it: `.jarl-switch:checked ~ .jarl-switch-thu
 The theme has two classes for a label:
 
 - `jarl-switch-label` puts the switch before the text, centered on its first line. `Switch` uses it for its children, and you can use it on your own `<label>`, around a `SwitchControl`.
-- `jarl-switch-row` is for your own `<label>`, or for a custom element, with the text on one side and the switch on the other.
+- `jarl-switch-row` is for your own `<label>`, or for a custom element, with the text in a `<span>` on one side and the switch on the other.
 
 ### Customizing the theme
 
@@ -539,10 +539,10 @@ On a gray card, the red text of an invalid label can go below 4.5:1: set `--jarl
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.1 Use of Color | The thumb is on one side or the other, and only a switch that is on is filled. Invalid needs your error text. |
+| 1.4.1 Use of Color | The thumb is on one side or the other, and only a switch that is on is filled. The border of an invalid switch is twice as wide, which is hard to see on one that is on: it needs your error text. |
 | 1.4.3 Contrast (Minimum) | The text of the label, invalid or disabled, and a text in the thumb are at least 4.5:1. In the thumb of a disabled switch, 3:1. |
 | 1.4.11 Non-text Contrast | The edge of the switch, the thumb and the focus ring are at least 3:1, in light and dark mode, disabled switches included. |
-| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-switch-label` (4px away), or around the switch (2px away). |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-switch-label` (4px away), or around the switch (2px away, or 1px from the wider border of an invalid one). |
 | 2.5.8 Target Size (Minimum) | The switch is 40 by 22 pixels, and receives clicks in an area at least 24 pixels high. The label is part of the target too. |
 | Forced colors (Windows High Contrast) | The switch, its thumb and the focus ring use system colors: `Highlight` when it is on and `GrayText` when it is disabled. An invalid switch has a dashed border, unless it is disabled. |
 | Print | The fill and the thumb are printed, also when the browser leaves out the backgrounds. |
@@ -647,6 +647,7 @@ Read by `@jarl-ui/theme` at the element.
 | `--jarl-switch-checked-hover-bg` | `--jarl-color-inverse-hover` | Fill and border on hover, when it is on. |
 | `--jarl-switch-checked-thumb-bg` | `--jarl-color-on-inverse` | Thumb when it is on. |
 | `--jarl-switch-invalid-color` | `--jarl-color-danger` | Border and thumb of an invalid switch, and its fill when it is on. |
+| `--jarl-switch-invalid-shadow` | A `1px` ring, in the color above | The shadow that makes the border of an invalid switch look 2 pixels wide, unless disabled. `none` leaves only the color. |
 | `--jarl-switch-disabled-bg` | `--jarl-color-surface-disabled` | Fill of a disabled switch that is off. |
 | `--jarl-switch-disabled-color` | `--jarl-color-border-disabled` | Border and thumb of a disabled switch, and its fill when it is on. |
 | `--jarl-switch-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |

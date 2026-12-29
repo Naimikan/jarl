@@ -81,6 +81,25 @@ export const Invalid: Story = {
   args: { invalid: true },
 };
 
+export const InvalidChecked: Story = {
+  args: { defaultChecked: true, invalid: true },
+};
+
+/** The theme adds the asterisk. */
+export const Required: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 12, inlineSize: 260 }}>
+      <Checkbox required>I accept the terms</Checkbox>
+      <Checkbox invalid required>
+        I have read how my data is used, and who can see it
+      </Checkbox>
+      <Checkbox disabled required>
+        I am over 18
+      </Checkbox>
+    </div>
+  ),
+};
+
 export const WithoutLabel: Story = {
   args: { children: undefined, 'aria-label': 'Checkbox without a visible label' },
 };

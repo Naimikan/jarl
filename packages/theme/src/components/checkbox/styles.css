@@ -26,7 +26,8 @@
     border-radius: var(--jarl-checkbox-radius, 0.25rem);
     transition:
       background-color 120ms ease,
-      border-color 120ms ease;
+      border-color 120ms ease,
+      box-shadow 120ms ease;
 
     /* `display` above wins over the browser's `[hidden]`. */
     &[hidden]:not([hidden="until-found"]) {
@@ -97,6 +98,11 @@
 
     &[data-invalid] {
       border-color: var(--jarl-checkbox-invalid-color);
+      box-shadow: var(
+        --jarl-checkbox-invalid-shadow,
+        0 0 0 1px var(--jarl-checkbox-invalid-color),
+        0 0 0 1px var(--jarl-checkbox-invalid-color)
+      );
 
       &:is(
         :checked,
@@ -122,6 +128,7 @@
       cursor: not-allowed;
       background-color: var(--jarl-checkbox-disabled-bg);
       border-color: var(--jarl-checkbox-disabled-color);
+      box-shadow: none;
 
       &:is(
         :checked,
@@ -248,6 +255,18 @@
       color: var(--jarl-checkbox-label-disabled-color);
       cursor: not-allowed;
     }
+  }
+
+  /* The asterisk of a required checkbox, unless its `FieldLabel` has it. */
+  .jarl-checkbox-label:has(> .jarl-checkbox:is(:required, [aria-required="true"])):not(
+      .jarl-field-label ~ *
+    )
+    > span:last-child:not(.jarl-checkbox)::after {
+    margin-inline-start: 0.2em;
+    content: "*";
+    /* As in `FieldLabel`: with no alternative text, and the first one for the browsers without it. */
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the first one is for the browsers without it. */
+    content: "*" / "";
   }
 
   /* Always defined, so the rules above need no fallback for these variables. */

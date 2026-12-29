@@ -537,10 +537,10 @@ These values are for the theme's default colors, on `--jarl-color-surface` or on
 
 | WCAG 2.2 criterion | What `@jarl-ui/theme` does |
 | --- | --- |
-| 1.4.1 Use of Color | The option chosen has a dot. Invalid needs your error text. |
+| 1.4.1 Use of Color | The option chosen has a dot. The border of an invalid option is twice as wide, which is hard to see on the chosen one: it needs your error text. |
 | 1.4.3 Contrast (Minimum) | The text of an option, invalid or disabled, is at least 4.5:1. |
 | 1.4.11 Non-text Contrast | The edge, the dot and the focus ring are at least 3:1, in light and dark mode, disabled options included. |
-| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-radio-label` (4px away), or around the circle (2px away). |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, around the whole `jarl-radio-label` (4px away), or around the circle (2px away, or 1px from the wider border of an invalid one). |
 | 2.5.8 Target Size (Minimum) | The circle is 16 pixels wide, and receives clicks in an area of at least 24 by 24. The label is part of the target too. |
 | Forced colors (Windows High Contrast) | The circle, the dot and the focus ring use system colors, and `GrayText` when disabled. An invalid option has a dashed border, unless it is disabled. |
 | Print | The dot is printed, also when the browser leaves out the backgrounds. |
@@ -635,6 +635,7 @@ Read by `@jarl-ui/theme` at the element.
 | `--jarl-radio-checked-bg` | `--jarl-color-inverse` | Fill and border when it is chosen. On hover, it takes a little of the color of the dot. |
 | `--jarl-radio-indicator-color` | `--jarl-color-on-inverse` | The dot. |
 | `--jarl-radio-invalid-color` | `--jarl-color-danger` | Border of an invalid radio, and its fill when it is chosen. |
+| `--jarl-radio-invalid-shadow` | A `1px` ring, in the color above | The shadow that makes the border of an invalid radio look 2 pixels wide, unless disabled. `none` leaves only the color. |
 | `--jarl-radio-disabled-bg` | `--jarl-color-surface-disabled` | Fill of a disabled radio that is not chosen. |
 | `--jarl-radio-disabled-color` | `--jarl-color-border-disabled` | Border of a disabled radio, and its fill when it is chosen. |
 | `--jarl-radio-focus-outline-width`, `-style`, `-color`, `-offset` | `2px`, `solid`, `--jarl-color-focus`, `2px` | Focus ring. |

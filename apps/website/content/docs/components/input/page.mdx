@@ -394,8 +394,8 @@ These values are for the theme's default colors: check the contrast again when y
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | The text, the placeholder and the text of the addons are at least 4.5:1 on the field, in light and dark mode. So are the text of a read-only field and the gray text of a disabled one. |
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
-| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. |
-| 1.4.1 Use of Color | An invalid field only changes its border color: it needs your error text. |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. From the wider border of an invalid field, 1px. |
+| 1.4.1 Use of Color | The border of an invalid field is twice as wide, and not only red. It does not say what is wrong: it needs your error text. |
 | 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps, and so does the text of its buttons. |
 | Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border, unless it is disabled. The focus ring uses `Highlight`. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
@@ -493,6 +493,7 @@ Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to cus
 | `--jarl-input-addon-button-inset` | `0.25rem` | Space around a `jarl-button` in an addon. Below `4px`, the group cuts off its focus ring. |
 | `--jarl-input-addon-button-px`, `--jarl-input-addon-button-py` | `0.5rem`, `0.125rem` | Padding of a `jarl-button` in an addon, smaller than the default so it fits the field's height. |
 | `--jarl-input-invalid-border-color` | `--jarl-color-danger` | Border of an invalid field, unless disabled. |
+| `--jarl-input-invalid-shadow` | A `1px` ring, in the color above | The shadow that makes the border of an invalid field or group look 2 pixels wide, unless disabled. `none` leaves only the color. |
 | `--jarl-input-readonly-bg` | `--jarl-color-surface-disabled` | Background of a read-only field. |
 | `--jarl-input-disabled-color` | `--jarl-color-text-disabled` | Text of a disabled field and of its addons. |
 | `--jarl-input-disabled-bg` | `--jarl-color-surface-disabled` | Background of a disabled field. |
