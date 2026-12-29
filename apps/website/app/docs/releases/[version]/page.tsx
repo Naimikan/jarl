@@ -59,10 +59,10 @@ export default async function ReleasePage({ params }: PageProps) {
   return (
     <>
       <main className="docs-main" data-pagefind-body id="content">
+        <CompactTableOfContents contents={toc} />
         <Link className="release-back" data-pagefind-ignore href="/docs/releases">
           <IconArrowLeft aria-hidden size={16} /> All releases
         </Link>
-        <CompactTableOfContents contents={toc} />
         <Prose>
           <ReleaseNotes release={release} />
         </Prose>

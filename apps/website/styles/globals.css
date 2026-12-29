@@ -24,6 +24,8 @@
   --site-on-warning: var(--jarl-palette-black);
 
   --jarl-header-height: 4rem;
+  /* What stays at the top of the window while the page scrolls. */
+  --site-sticky-height: var(--jarl-header-height);
   color-scheme: light dark;
 }
 
@@ -41,7 +43,7 @@ html {
     var(--site-bg);
   scroll-behavior: smooth;
   /* The sticky header would cover what gets the focus with Shift+Tab. */
-  scroll-padding-top: calc(var(--jarl-header-height) + 0.5rem);
+  scroll-padding-top: calc(var(--site-sticky-height) + 0.5rem);
   -webkit-text-size-adjust: 100%;
 
   &[data-theme="light"] {

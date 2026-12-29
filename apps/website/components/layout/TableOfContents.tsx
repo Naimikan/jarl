@@ -1,7 +1,7 @@
 'use client';
 
 import { IconChevronDown } from '@tabler/icons-react';
-import { useEffect, useRef, useState } from 'react';
+import { type FocusEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
 
 import './TableOfContents.css';
 
@@ -43,8 +43,8 @@ const useHeadingIds = (fallback: string[]) => {
 };
 
 /**
- * Highlights the last heading that scrolled past the header, or the last one once the page reaches
- * its end: the last sections may be too short to scroll that far.
+ * The last heading that scrolled past what is sticky at the top, or the last one once the page reaches
+ * its end: the last sections may be too short to scroll that far. None above the first one.
  */
 const useActiveId = (ids: string[]) => {
   const [activeId, setActiveId] = useState<string>();
@@ -60,7 +60,8 @@ const useActiveId = (ids: string[]) => {
         return;
       }
 
-      const offset = Number.parseFloat(getComputedStyle(root).fontSize) * 6;
+      // Where following a link to a heading leaves it, and a little more.
+      const offset = Number.parseFloat(getComputedStyle(root).scrollPaddingTop) + 24;
       let current: string | undefined;
 
       for (const id of ids) {
@@ -71,7 +72,7 @@ const useActiveId = (ids: string[]) => {
         }
       }
 
-      setActiveId(current ?? ids[0]);
+      setActiveId(current);
     };
 
     const onScroll = () => {
@@ -91,6 +92,18 @@ const useActiveId = (ids: string[]) => {
   return activeId;
 };
 
+/** Moves a list that scrolls, and never the page, as `scrollIntoView` could. */
+const centerCurrentLink = (list: HTMLElement) => {
+  const link = list.querySelector('[aria-current]');
+
+  if (link) {
+    const { height, top } = link.getBoundingClientRect();
+    const start = list.getBoundingClientRect().top;
+
+    list.scrollTop += top + height / 2 - start - list.clientHeight / 2;
+  }
+};
+
 /** The listed headings, and the ids rehype-slug gave them. */
 const useEntries = (contents: Heading[]) => {
   const sections = contents.flatMap((node) => node.children ?? []);
@@ -104,7 +117,7 @@ interface TocListProps {
   activeId?: string;
   entries: Heading[];
   ids: string[];
-  onNavigate?: () => void;
+  onNavigate?: (event: MouseEvent) => void;
   sections: Heading[];
 }
 
@@ -114,7 +127,7 @@ const TocList = ({ activeId, entries, ids, onNavigate, sections }: TocListProps)
 
     return (
       <a
-        aria-current={activeId === id ? 'true' : undefined}
+        aria-current={(activeId ?? ids[0]) === id ? 'true' : undefined}
         className="toc__link"
         href={`#${id}`}
         onClick={onNavigate}
@@ -142,17 +155,26 @@ const TocList = ({ activeId, entries, ids, onNavigate, sections }: TocListProps)
   );
 };
 
-/** The sidebar on wide screens, with the current section highlighted. */
+/** The sidebar on wide screens. It scrolls along with the page, to keep the current section in view. */
 export const TableOfContents = ({ contents }: TableOfContentsProps) => {
   const { entries, ids, sections } = useEntries(contents);
   const activeId = useActiveId(ids);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever the current section changes
+  useEffect(() => {
+    // Someone using the list would lose their place.
+    if (sidebarRef.current && !sidebarRef.current.matches(':hover, :focus-within')) {
+      centerCurrentLink(sidebarRef.current);
+    }
+  }, [activeId]);
 
   if (sections.length === 0) {
     return null;
   }
 
   return (
-    <aside className="toc">
+    <aside className="toc" ref={sidebarRef}>
       <nav aria-labelledby="toc-title">
         <p className="toc__title" id="toc-title">
           On this page
@@ -164,16 +186,15 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
 };
 
 /**
- * A collapsed list at the top of the page, where the sidebar does not fit. Following a link closes
- * it, so the section it opens is not pushed down.
+ * A bar with the current section, where the sidebar does not fit. It is a `<details>`, so it also opens the
+ * list before the page hydrates.
  */
 export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
   const { entries, ids, sections } = useEntries(contents);
+  const activeId = useActiveId(ids);
+  const activeEntry = entries.find((_, index) => ids[index] === activeId);
   const detailsRef = useRef<HTMLDetailsElement>(null);
-
-  if (sections.length === 0) {
-    return null;
-  }
+  const panelRef = useRef<HTMLElement>(null);
 
   const close = () => {
     if (detailsRef.current) {
@@ -181,14 +202,82 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
     }
   };
 
+  useEffect(() => {
+    // When the press ends: a scroll with a finger starts as one.
+    const onPointerUp = (event: PointerEvent) => {
+      const details = detailsRef.current;
+
+      if (event.button === 0 && details?.open && !details.contains(event.target as Node)) {
+        details.open = false;
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const details = detailsRef.current;
+      const { activeElement, body } = document;
+      // A press on the padding of the list leaves the focus on the body. Anywhere else, Escape is not for the list.
+      const isOurs = activeElement === body || details?.contains(activeElement);
+
+      if (event.key === 'Escape' && details?.open && isOurs) {
+        details.open = false;
+        details.querySelector('summary')?.focus();
+      }
+    };
+
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  if (sections.length === 0) {
+    return null;
+  }
+
+  const onToggle = () => {
+    if (detailsRef.current?.open && panelRef.current) {
+      centerCurrentLink(panelRef.current);
+    }
+  };
+
+  const onNavigate = (event: MouseEvent) => {
+    // These open the section in another tab.
+    if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
+      close();
+    }
+  };
+
+  const onBlur = (event: FocusEvent) => {
+    // No related target when the window loses the focus, or on a press on something that takes none.
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+      close();
+    }
+  };
+
   return (
-    <details className="toc-compact" data-pagefind-ignore ref={detailsRef}>
+    <details
+      className="toc-compact"
+      data-pagefind-ignore
+      onBlur={onBlur}
+      onToggle={onToggle}
+      ref={detailsRef}
+    >
       <summary className="toc-compact__summary">
-        On this page
+        <span className="toc-compact__label">On this page</span>{' '}
+        {activeEntry && <span className="toc-compact__section">{activeEntry.value}</span>}
         <IconChevronDown aria-hidden className="toc-compact__icon" size={16} />
       </summary>
-      <nav aria-label="On this page">
-        <TocList entries={entries} ids={ids} onNavigate={close} sections={sections} />
+      <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef}>
+        <TocList
+          activeId={activeId}
+          entries={entries}
+          ids={ids}
+          onNavigate={onNavigate}
+          sections={sections}
+        />
       </nav>
     </details>
   );
