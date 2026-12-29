@@ -12,10 +12,6 @@ import { FieldContext, FieldControlContext } from '../contexts/Field.context';
 import { useFieldParts } from '../hooks/useFieldParts';
 import type { FieldGroupProps } from '../types/Field.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /**
  * Several controls that answer one question: a `<fieldset>` with the `jarl-field-group` class. Its
  * `FieldDescription` and its `FieldError` are about the whole group. Each control has its own label, or its

@@ -42,10 +42,6 @@ import type {
   UseFloatingReturn,
 } from '../types/Floating.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warning.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /**
  * - `starting`: open, on the first frame, with `data-starting-style`.
  * - `open`: open; entry animations may still be running.

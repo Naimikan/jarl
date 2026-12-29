@@ -1,9 +1,5 @@
 import { type RefObject, useEffect } from 'react';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warning.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /** Warns in development when a `<fieldset>` mounts with no accessible name. */
 export const useGroupNameWarning = (
   ref: RefObject<HTMLFieldSetElement | null>,

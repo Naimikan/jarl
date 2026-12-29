@@ -6,9 +6,9 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type SyntheticEvent,
-  useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -16,6 +16,7 @@ import {
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
+import { composeRefs } from '@/utils/react/composeRefs';
 import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import type { UseCheckboxProps, UseCheckboxReturn } from '../types/Checkbox.types';
@@ -88,30 +89,7 @@ export const useCheckbox = <E extends HTMLElement, P extends UseCheckboxProps<E>
     }
   }, [nativeInput, checked]);
 
-  const mergedRef = useCallback(
-    (node: E | null) => {
-      elementRef.current = node;
-
-      const cleanup = typeof ref === 'function' ? ref(node) : undefined;
-
-      if (ref && typeof ref === 'object') {
-        ref.current = node;
-      }
-
-      return () => {
-        elementRef.current = null;
-
-        if (typeof cleanup === 'function') {
-          cleanup();
-        } else if (typeof ref === 'function') {
-          ref(null);
-        } else if (ref) {
-          ref.current = null;
-        }
-      };
-    },
-    [ref],
-  );
+  const mergedRef = useMemo(() => composeRefs(elementRef, ref), [ref]);
 
   const toggle = (event: SyntheticEvent<E>) => {
     const nextChecked = !currentChecked;

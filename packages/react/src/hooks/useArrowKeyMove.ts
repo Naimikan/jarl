@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { containsComposed } from '@/utils/dom/containsComposed';
-import { getActiveElement } from '@/utils/dom/getActiveElement';
+import { getArrowKey, nextOrder, watchLastInput } from '@/utils/dom/lastInput';
 
 /**
  * Tells whether the arrow key that is down has just brought the focus to an element. The browser clicks
@@ -11,38 +11,26 @@ export const useArrowKeyMove = (
   trigger: HTMLElement | null,
   enabled = true,
 ): ((element: Element) => boolean) => {
-  // What had the focus when the arrow key went down. `undefined` with no arrow key down.
-  const fromRef = useRef<Element | null | undefined>(undefined);
+  const sinceRef = useRef(0);
 
   useEffect(() => {
     if (!enabled) {
       return;
     }
 
-    const ownerDocument = trigger?.ownerDocument ?? document;
-    const { defaultView } = ownerDocument;
-    const onKeyDown = (event: KeyboardEvent) => {
-      // Chrome's autofill sends a `keydown` with no `key`.
-      fromRef.current = /^Arrow/.test(event.key) ? getActiveElement(ownerDocument) : undefined;
-    };
-    const onEnd = () => {
-      fromRef.current = undefined;
-    };
+    // Others may have been watching before: a key that was already down is not for this one.
+    sinceRef.current = nextOrder();
 
-    ownerDocument.addEventListener('keydown', onKeyDown, true);
-    ownerDocument.addEventListener('keyup', onEnd, true);
-    ownerDocument.addEventListener('pointerdown', onEnd, true);
-    // The `keyup` goes to the window that takes the focus.
-    defaultView?.addEventListener('blur', onEnd);
-
-    return () => {
-      onEnd();
-      ownerDocument.removeEventListener('keydown', onKeyDown, true);
-      ownerDocument.removeEventListener('keyup', onEnd, true);
-      ownerDocument.removeEventListener('pointerdown', onEnd, true);
-      defaultView?.removeEventListener('blur', onEnd);
-    };
+    return watchLastInput(trigger?.ownerDocument ?? document);
   }, [trigger, enabled]);
 
-  return (element) => fromRef.current !== undefined && !containsComposed(element, fromRef.current);
+  return (element) => {
+    const arrow = enabled ? getArrowKey(element.ownerDocument) : undefined;
+
+    return (
+      arrow !== undefined &&
+      arrow.order > sinceRef.current &&
+      !containsComposed(element, arrow.from)
+    );
+  };
 };

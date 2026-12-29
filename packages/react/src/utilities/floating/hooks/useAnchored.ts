@@ -38,11 +38,6 @@ import type {
 } from '../types/Anchored.types';
 import type { FloatingOpenChangeDetails, FloatingUserProps } from '../types/Floating.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings. Written
-// out in each condition: a helper function would keep them in the bundle.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 interface Position {
   align: AnchoredAlign;
   side: AnchoredSide;
