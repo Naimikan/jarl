@@ -564,8 +564,7 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, or a `<field
   - **An `id` on `FieldDescription` or `FieldError`.** Pass it in the `aria-describedby` of the control or of the `FieldGroup`.
 - What you open with [`useFloating`](/docs/utilities/floating), [`useAnchored`](/docs/utilities/anchored) or the hooks `useDialog` and `useTooltip`, without their components, connects to the `Field` around it, if it has a control. Render it outside the `Field`.
 - With `useField` on an element that is not a native control, such as a `<div role="slider">`, a press on the label does not move the focus: browsers only do that for native ones.
-- In a `Dialog` that is inside a `Field` that is inside another `Dialog`, the theme mixes the labels of both dialogs: one shows the asterisk or the gray of a control of the other.
-- With a `RadioGroup` inside an option of another one, or in a dialog opened from an option, the theme may show on the label of the outer option the asterisk or the gray of a control that is further inside.
+- The theme tells apart the labels of fields inside fields, such as the ones of a dialog opened from a `Field`, up to three dialogs, popovers or radio groups, one inside another. With a fourth one, the labels in the third and further in may show the asterisk or the gray of each other's controls.
 - Some screen readers may read a new error twice: once as it appears, and once as the description of the control that has the focus.
 
 ## API reference
