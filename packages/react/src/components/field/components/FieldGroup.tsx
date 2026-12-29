@@ -1,8 +1,10 @@
 'use client';
 
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 
+import { useGroupNameWarning } from '@/hooks/useGroupNameWarning';
 import { withClassName } from '@/utils/css/withClassName';
+import { composeRefs } from '@/utils/react/composeRefs';
 import type { JarlComponent } from '@/utils/types/types';
 
 import { FieldContext, FieldControlContext } from '../contexts/Field.context';
@@ -31,11 +33,17 @@ declare const process: { env: { NODE_ENV?: string } };
 export const FieldGroup: JarlComponent<FieldGroupProps> = ({
   'aria-describedby': describedBy,
   className,
+  ref,
   ...props
 }) => {
   const group = useFieldParts('FieldGroup');
   // Not the one of an option in a RadioGroup, or in a dialog, which are apart from the Field around them.
   const isInField = useContext(FieldControlContext) !== null;
+  const fieldset = useRef<HTMLFieldSetElement>(null);
+  const mergedRef = useMemo(() => composeRefs(ref, fieldset), [ref]);
+
+  // The warning about a group in a Field already says how to name it.
+  useGroupNameWarning(fieldset, isInField ? null : 'FieldGroup');
 
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' || !isInField) {
@@ -60,6 +68,7 @@ export const FieldGroup: JarlComponent<FieldGroupProps> = ({
           aria-describedby={[describedBy, group.describedBy].filter(Boolean).join(' ') || undefined}
           className={withClassName('jarl-field-group', className)}
           {...props}
+          ref={mergedRef}
         />
       </FieldControlContext>
     </FieldContext>
