@@ -173,7 +173,8 @@ test('the header does not cover the bar on a low screen', async ({ page }) => {
   await page.setViewportSize({ height: 360, width: 740 });
   await openPage(page, LONG_PAGE);
   await page.evaluate(() => window.scrollTo(0, 56));
-  await page.getByRole('link', { exact: true, name: 'Components' }).focus();
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await breadcrumb.getByRole('link').first().focus();
 
   await page.keyboard.press('Shift+Tab');
 

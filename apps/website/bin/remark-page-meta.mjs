@@ -1,5 +1,6 @@
-import { valueToEstree } from 'estree-util-value-to-estree';
 import { toString as mdastToString } from 'mdast-util-to-string';
+
+import { exportConst } from './export-const.mjs';
 
 /**
  * Exports `meta` from every MDX page: `title` is the `# Heading` and `description` the lead paragraph
@@ -25,33 +26,6 @@ export default function remarkPageMeta() {
         lead?.type === 'paragraph' ? mdastToString(lead).replace(/\s+/g, ' ').trim() : undefined,
     };
 
-    tree.children.push({
-      type: 'mdxjsEsm',
-      value: '',
-      data: {
-        estree: {
-          type: 'Program',
-          sourceType: 'module',
-          body: [
-            {
-              type: 'ExportNamedDeclaration',
-              specifiers: [],
-              source: null,
-              declaration: {
-                type: 'VariableDeclaration',
-                kind: 'const',
-                declarations: [
-                  {
-                    type: 'VariableDeclarator',
-                    id: { type: 'Identifier', name: 'meta' },
-                    init: valueToEstree(meta),
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      },
-    });
+    tree.children.push(exportConst('meta', meta));
   };
 }

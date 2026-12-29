@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { NAVIGATION } from '@/constants';
+import { DOCS_HOME_HREF, NAVIGATION } from '@/constants';
 
 import './Breadcrumb.css';
 
@@ -17,7 +17,11 @@ export const Breadcrumb = ({ href }: BreadcrumbProps) => {
       return (
         <nav aria-label="Breadcrumb" className="breadcrumb" data-pagefind-ignore>
           <ol className="breadcrumb__list">
-            <li>Docs</li>
+            <li>
+              <Link className="breadcrumb__link" href={DOCS_HOME_HREF}>
+                Docs
+              </Link>
+            </li>
             <li>
               <Link className="breadcrumb__link" href={overview.href}>
                 {overview.pageTitle ?? overview.title}

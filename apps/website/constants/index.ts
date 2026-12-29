@@ -150,5 +150,5 @@ export const getComponentGroup = (label: string): NavigationGroup => {
   return group;
 };
 
-/** Where `/docs` and the header's Docs link go. */
+/** Where the header's Docs link goes, and `/docs/`, in `public/docs/index.html`. */
 export const DOCS_HOME_HREF: string = NAVIGATION_PAGES[0].href;

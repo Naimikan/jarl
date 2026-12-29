@@ -43,18 +43,7 @@ export default async function ReleasePage({ params }: PageProps) {
     notFound();
   }
 
-  const toc: Heading[] = [
-    {
-      depth: 1,
-      value: `v${release.version}`,
-      data: { id: release.slug },
-      children: release.groups.map((group) => ({
-        depth: 2,
-        value: group.name,
-        data: { id: toGroupId(group.name) },
-      })),
-    },
-  ];
+  const toc: Heading[] = release.groups.map(({ name }) => ({ id: toGroupId(name), value: name }));
 
   return (
     <>

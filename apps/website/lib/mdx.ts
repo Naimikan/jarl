@@ -16,6 +16,7 @@ export async function getDocBySlug(slug: string) {
 
     return {
       Content: mod.default as ComponentType<MDXProps>,
+      // From `bin/rehype-toc.mjs`.
       toc: (mod.toc ?? []) as Heading[],
       meta: (mod.meta ?? {}) as PageMeta,
     };

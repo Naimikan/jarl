@@ -73,6 +73,16 @@ test.describe('docs in Markdown', () => {
     });
   }
 
+  test('Work with AI says how big llms-full.txt is', async ({ page, request }) => {
+    const size = Buffer.byteLength(await read(request, 'llms-full.txt'));
+    const path = 'docs/get-started/work-with-ai/';
+    const text = `about ${Math.round(size / 10_000) * 10} kB`;
+
+    expect(await read(request, toMarkdownPath(path))).toContain(text);
+    await page.goto(path);
+    await expect(page.getByRole('main')).toContainText(text);
+  });
+
   test('links to the files of this site open in a new tab, with an arrow', async ({ page }) => {
     await page.goto('docs/get-started/work-with-ai/');
 
