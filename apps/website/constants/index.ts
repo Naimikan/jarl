@@ -97,6 +97,11 @@ export const NAVIGATION: NavigationSection[] = [
             href: '/docs/components/switch',
             description: 'Turns a setting on or off right away.',
           },
+          {
+            title: 'Textarea',
+            href: '/docs/components/textarea',
+            description: 'Takes several lines of text, and can grow with them.',
+          },
         ],
       },
       {

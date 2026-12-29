@@ -8,6 +8,7 @@ import { Input } from '@/components/input';
 import { InputNumber } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 
 /*
  * A form goes back to its first values when it is reset, and React resets it after each action too. A
@@ -24,6 +25,7 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
   const [news, setNews] = useState(initial);
   const [plan, setPlan] = useState(initial ? 'pro' : 'free');
   const [name, setName] = useState(initial ? 'Ada' : '');
+  const [notes, setNotes] = useState(initial ? 'Vegan' : '');
   const [guests, setGuests] = useState(initial ? 5 : null);
 
   const change = () => {
@@ -31,6 +33,7 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
     setNews(!initial);
     setPlan(initial ? 'free' : 'pro');
     setName(initial ? '' : 'Ada');
+    setNotes(initial ? '' : 'Vegan');
     setGuests(initial ? null : 5);
   };
 
@@ -60,6 +63,7 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
         onChange={(event) => setName(event.target.value)}
         value={name}
       />
+      <Textarea aria-label="Notes" name="notes" onValueChange={setNotes} value={notes} />
       <InputNumber aria-label="Guests" name="guests" onValueChange={setGuests} value={guests} />
       <button type="submit">Send</button>
       <output>{sent}</output>
@@ -71,6 +75,7 @@ const terms = () => page.getByRole('checkbox', { name: 'Terms' });
 const news = () => page.getByRole('switch', { name: 'News' });
 const pro = () => page.getByRole('radio', { name: 'Pro' });
 const nameInput = () => page.getByRole('textbox', { name: 'Name' });
+const notesInput = () => page.getByRole('textbox', { name: 'Notes' });
 const guestsInput = () => page.getByRole('spinbutton', { name: 'Guests' });
 const resetForm = () => act(async () => document.querySelector('form')?.reset());
 
@@ -81,6 +86,7 @@ const sendForm = async () => {
 
 const expectValues = async (on: boolean) => {
   await expect.element(nameInput()).toHaveValue(on ? 'Ada' : '');
+  await expect.element(notesInput()).toHaveValue(on ? 'Vegan' : '');
   await expect.element(guestsInput()).toHaveValue(on ? '5' : '');
 
   for (const field of [terms(), news(), pro()]) {
@@ -93,6 +99,7 @@ const changeAll = async (on: boolean) => {
   await news().click();
   await page.getByRole('radio', { name: on ? 'Pro' : 'Free' }).click();
   await (on ? userEvent.fill(nameInput(), 'Ada') : userEvent.clear(nameInput()));
+  await (on ? userEvent.fill(notesInput(), 'Vegan') : userEvent.clear(notesInput()));
   await (on ? userEvent.fill(guestsInput(), '5') : userEvent.clear(guestsInput()));
 };
 
@@ -117,7 +124,7 @@ describe.each([{ initial: false }, { initial: true }])(
       await changeAll(!initial);
       await sendForm();
       expect(page.getByRole('status').element().textContent).toBe(
-        initial ? 'plan name guests' : 'terms news plan name guests',
+        initial ? 'plan name notes guests' : 'terms news plan name notes guests',
       );
       await expectValues(!initial);
     });

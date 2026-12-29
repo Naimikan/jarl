@@ -31,6 +31,7 @@ const {
   Switch,
   SwitchControl,
   SwitchThumb,
+  Textarea,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -245,6 +246,14 @@ const cases: Case[] = [
     props: noTabStop,
     yours: ['tabindex', 'type'],
   },
+  { name: 'Textarea', element: (p) => <Textarea {...p} /> },
+  {
+    name: 'Textarea, invalid',
+    element: (p) => <Textarea {...p} />,
+    props: invalid,
+    yours: ['aria-invalid'],
+  },
+  { name: 'Textarea, disabled', element: (p) => <Textarea {...p} />, props: disabled },
   { name: 'Field', element: (p) => <Field {...p} /> },
   {
     name: 'FieldGroup',
@@ -310,6 +319,12 @@ const cases: Case[] = [
     element: (p) => inField(<Input {...p} />),
     joined: ['aria-describedby'],
     yours: ['id', 'type'],
+  },
+  {
+    name: 'Textarea, in a Field',
+    element: (p) => inField(<Textarea {...p} />),
+    joined: ['aria-describedby'],
+    yours: ['id'],
   },
   {
     name: 'InputNumber, in a Field',

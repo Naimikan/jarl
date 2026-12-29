@@ -31,6 +31,7 @@ import {
 } from '@/components/input-number';
 import { Radio, RadioGroup, useRadio } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger, useTooltip } from '@/components/tooltip';
 import { useAnchored, useFloating } from '@/utilities/floating';
 
@@ -191,6 +192,11 @@ const inPlace: [name: string, element: ReactElement, expected: string | RegExp][
       <Input aria-label="Price" />
     </InputGroup>,
     'jarl-input-group-addon',
+  ],
+  [
+    'Textarea',
+    <Textarea aria-label="Message" data-autogrow defaultValue="Hello" key="t" rows={3} />,
+    'data-autogrow="true" rows="3">Hello</textarea>',
   ],
   ['useInput on a textarea', <TextArea key="i" />, '<textarea'],
   // Floating elements stay where they are rendered: the browser shows them in the top layer.

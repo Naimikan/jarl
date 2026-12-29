@@ -9,3 +9,18 @@
 .input-example input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
+
+.title-field {
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 1.25rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-block-end: 1px solid var(--jarl-color-border-control);
+}
+
+.title-field:focus-visible {
+  outline: 2px solid var(--jarl-color-focus);
+  outline-offset: 2px;
+}

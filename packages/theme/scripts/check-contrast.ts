@@ -2,7 +2,7 @@
  * Fails when a component palette breaks WCAG 2.2 contrast (1.4.3 text 4.5:1, 1.4.11 non-text 3:1).
  *
  * Reads the palette and the semantic colors from `src/tokens.ts`, and the styles of Button, Checkbox,
- * Dialog, Field, Input, InputNumber, Radio, Switch and Tooltip. Checks that every step of the palette has its contrast against white in every hue (see
+ * Dialog, Field, Input, InputNumber, Radio, Switch and Tooltip. Textarea has the colors of Input. Checks that every step of the palette has its contrast against white in every hue (see
  * `generate-palette.ts`), then the pairs of semantic colors that meet in the components, then every
  * state of each component against the default page background (`surface`) and the background of what
  * floats over it (`surface-floating`). Run it with `pnpm check:contrast`.

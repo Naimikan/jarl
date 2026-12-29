@@ -71,6 +71,10 @@
       "types": "./dist/components/switch/index.d.ts",
       "default": "./dist/components/switch/index.js"
     },
+    "./textarea": {
+      "types": "./dist/components/textarea/index.d.ts",
+      "default": "./dist/components/textarea/index.js"
+    },
     "./tooltip": {
       "types": "./dist/components/tooltip/index.d.ts",
       "default": "./dist/components/tooltip/index.js"

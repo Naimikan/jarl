@@ -12,6 +12,7 @@ import {
 } from '@jarl-ui/react/input-number';
 import { Radio, RadioGroup } from '@jarl-ui/react/radio';
 import { Switch } from '@jarl-ui/react/switch';
+import { Textarea } from '@jarl-ui/react/textarea';
 
 import { Button } from '@/components/wrappers/Button';
 import { getComponentGroup } from '@/constants';
@@ -69,6 +70,9 @@ const PREVIEWS: Record<string, ReactNode> = {
       <Switch defaultChecked>Wi-Fi</Switch>
       <Switch>Bluetooth</Switch>
     </div>
+  ),
+  '/docs/components/textarea': (
+    <Textarea aria-label="Message" defaultValue="Ring the bell twice." />
   ),
   // The classes of the theme on plain elements: an open dialog or tooltip is over the page, not in a card.
   '/docs/components/dialog': (

@@ -6,5 +6,6 @@ export * from './components/input';
 export * from './components/input-number';
 export * from './components/radio';
 export * from './components/switch';
+export * from './components/textarea';
 export * from './components/tooltip';
 export * from './utilities/floating';

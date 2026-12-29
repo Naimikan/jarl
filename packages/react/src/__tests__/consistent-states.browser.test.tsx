@@ -9,6 +9,7 @@ import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
+import { Textarea } from '@/components/textarea';
 
 import { type Device, simulate } from './theme.test-utils';
 
@@ -64,13 +65,21 @@ const Controls = ({
   <>
     <Button {...props}>Save</Button>
     <Input aria-label="Name" invalid={invalid} {...props} />
+    <Textarea aria-label="Message" invalid={invalid} {...props} />
     <Checkbox aria-label="Accept" invalid={invalid} {...props} />
     <Radio aria-label="Free" invalid={invalid} value="free" {...props} />
     <Switch aria-label="Wi-Fi" invalid={invalid} {...props} />
   </>
 );
 
-const CONTROLS = ['.jarl-button', '.jarl-input', '.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
+const CONTROLS = [
+  '.jarl-button',
+  '.jarl-input',
+  '.jarl-textarea',
+  '.jarl-checkbox',
+  '.jarl-radio',
+  '.jarl-switch',
+];
 const ringOf = (color: string) => `${color} 0px 0px 0px 1px, ${color} 0px 0px 0px 1px`;
 const INVALID_RING = ringOf(colorOf('danger'));
 const TOGGLES = ['.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
@@ -134,11 +143,28 @@ describe('The theme, in the same state', () => {
             <Button>Go</Button>
           </InputGroupAddon>
         </InputGroup>
+        <Textarea aria-label="Message" className="message" rows={1} />
+        <Textarea aria-label="Notes" className="notes" data-autogrow rows={1} />
+        <InputGroup className="reply">
+          <InputGroupAddon>@</InputGroupAddon>
+          <Textarea aria-label="Reply" data-autogrow rows={1} />
+          <InputGroupAddon>
+            <Button>Send</Button>
+          </InputGroupAddon>
+        </InputGroup>
       </>,
       device,
     );
 
-    for (const name of ['.jarl-button', '.jarl-input', '.number', '.search']) {
+    for (const name of [
+      '.jarl-button',
+      '.jarl-input',
+      '.number',
+      '.search',
+      '.message',
+      '.notes',
+      '.reply',
+    ]) {
       expect.soft(row(name).height, name).toBe(`${height}px`);
     }
   });
@@ -186,17 +212,23 @@ describe('The theme, in the same state', () => {
   );
 
   // The red of the border has the contrast of its gray: without colors, both look the same.
-  it.each(['.jarl-input', ...TOGGLES])('invalid: %s has a border twice as wide', (name) => {
-    expect(show(<Controls />)(name).boxShadow).toBe('none');
-    cleanup();
-    expect(show(<Controls invalid />)(name).boxShadow).toBe(INVALID_RING);
-  });
+  it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
+    'invalid: %s has a border twice as wide',
+    (name) => {
+      expect(show(<Controls />)(name).boxShadow).toBe('none');
+      cleanup();
+      expect(show(<Controls invalid />)(name).boxShadow).toBe(INVALID_RING);
+    },
+  );
 
-  it.each(['.jarl-input', ...TOGGLES])('disabled wins over invalid: %s', (name) => {
-    expect(show(<Controls disabled invalid />)(name).boxShadow).toBe('none');
-    cleanup();
-    expect(show(<Controls disabled focusable invalid />)(name).boxShadow).toBe('none');
-  });
+  it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
+    'disabled wins over invalid: %s',
+    (name) => {
+      expect(show(<Controls disabled invalid />)(name).boxShadow).toBe('none');
+      cleanup();
+      expect(show(<Controls disabled focusable invalid />)(name).boxShadow).toBe('none');
+    },
+  );
 
   it('invalid: the options of a group have it, chosen or not', () => {
     const styles = show(
@@ -355,13 +387,19 @@ describe('The theme, in the same state', () => {
 
   // The rules of forced colors, without the browser replacing the colors.
   describe('in forced colors', () => {
-    it.each(['.jarl-input', ...TOGGLES])('invalid: %s has a dashed border', (name) => {
-      expect(show(<Controls invalid />, FORCED)(name).borderTopStyle).toBe('dashed');
-    });
+    it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
+      'invalid: %s has a dashed border',
+      (name) => {
+        expect(show(<Controls invalid />, FORCED)(name).borderTopStyle).toBe('dashed');
+      },
+    );
 
-    it.each(['.jarl-input', ...TOGGLES])('disabled wins over invalid: %s', (name) => {
-      expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
-    });
+    it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
+      'disabled wins over invalid: %s',
+      (name) => {
+        expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
+      },
+    );
 
     it('invalid: the dashes of a Switch that is on are not over its fill', () => {
       const styles = show(<Switch aria-label="Wi-Fi" defaultChecked invalid />, FORCED);

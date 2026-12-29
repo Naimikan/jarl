@@ -77,7 +77,7 @@ Or only the tokens and the Field styles, with the ones of the control inside (se
 - `FieldLabel` renders the `<label>` of the control.
 - `FieldDescription` renders a `<p>` with help. Screen readers read it with the control.
 - `FieldError` renders a `<div>` for the error. Keep it in the page, empty while there is no error: see [Errors](#errors).
-- `Input`, `InputNumber`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
+- `Input`, `InputNumber`, `Textarea`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves. Connect any other control with [`useField`](#a-control-of-your-own).
 
 For several controls, `FieldGroup` renders a `<fieldset>` and `FieldLegend` its `<legend>`. The same `FieldDescription` and `FieldError` go in it: see [Several controls for one question](#several-controls-for-one-question).
 
@@ -482,11 +482,11 @@ export const HookExample = () => (
 
 </Example>
 
-The other hooks of Jarl, such as `useInput` for a `<textarea>`, connect without it.
+The other hooks of Jarl, such as `useInput` for an `<input>` of yours, connect without it.
 
 ### In a dialog
 
-What is inside a `DialogContent`, a `TooltipContent` or an `InputGroupAddon` does not connect to the `Field` around it. A dialog with a form can be opened from a `Field`: its controls have their own.
+A control inside a `DialogContent`, a `TooltipContent` or an `InputGroupAddon` does not connect to the `Field` around it. A dialog with a form can be opened from a `Field`: its controls have their own.
 
 ## Theming
 

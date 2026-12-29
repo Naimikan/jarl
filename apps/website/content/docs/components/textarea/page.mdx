@@ -1,0 +1,378 @@
+import { Button } from '@jarl-ui/react/button';
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import { Textarea } from '@jarl-ui/react/textarea';
+
+import { ControlledExample } from './ControlledExample';
+import { CounterExample } from './CounterExample';
+import { CounterInsideExample } from './CounterInsideExample';
+
+import './TextareaExamples.css';
+
+# Textarea
+
+A field for text of more than one line, such as a message or a comment. `Textarea` is headless: it renders a native `<textarea>` and ships no styles.
+
+It has the same extras as [Input](/docs/components/input): an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. With `@jarl-ui/theme`, it can also grow with its text.
+
+For a single line, such as a name or an address, use [Input](/docs/components/input).
+
+## Import
+
+```tsx
+import { Textarea } from '@jarl-ui/react/textarea';
+```
+
+The styles are in `@jarl-ui/theme/index.css`. If you load the theme one file per component, `Textarea` needs the Input styles and its own (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/input.css';
+@import '@jarl-ui/theme/textarea.css';
+```
+
+## Anatomy
+
+`Textarea` renders a `<textarea>` with the `jarl-input` and `jarl-textarea` classes. `ref`, `className`, `id` and every other prop go to it.
+
+```tsx
+<label htmlFor="message">Message</label>
+<Textarea id="message" name="message" rows={3} />
+```
+
+```html
+<label for="message">Message</label>
+<textarea class="jarl-input jarl-textarea" id="message" name="message" rows="3"></textarea>
+```
+
+## Examples
+
+### Basic usage
+
+`rows` sets the height, in lines of text; without it, a `<textarea>` has two. Pick one close to the length of the answer you expect. With the theme, the user can drag the corner to make the field taller.
+
+<Example preview={<div className="textarea-example"><label htmlFor="basic-message">Message</label><Textarea id="basic-message" name="message" rows={3} /></div>}>
+
+```tsx
+<label htmlFor="message">Message</label>
+<Textarea id="message" name="message" rows={3} />
+```
+
+</Example>
+
+### Grow with the text
+
+Add `data-autogrow` and the theme makes the field as tall as its text, so nothing is hidden while it is written. `rows` is the height it starts with, and the least it has. It follows every change: typing, a value set by your code, a form reset or a narrower page.
+
+<Example preview={<div className="textarea-example"><label htmlFor="autogrow-notes">Notes</label><Textarea data-autogrow defaultValue={'Ring the bell twice.\nLeave the parcel with the neighbor on the second floor.'} id="autogrow-notes" name="notes" rows={2} /></div>}>
+
+```tsx
+<label htmlFor="notes">Notes</label>
+<Textarea data-autogrow id="notes" name="notes" rows={2} />
+```
+
+</Example>
+
+The browser does it with CSS, so there is nothing to measure. See [Known limitations](#known-limitations) for the browsers that support it.
+
+### Limit the height
+
+A long text can push the rest of the form out of view. `--jarl-textarea-max-rows` sets how many lines the field grows to before it scrolls.
+
+<Example preview={<div className="textarea-example"><label htmlFor="limit-log">Log</label><Textarea data-autogrow defaultValue={'09:00 Doors open\n09:30 Welcome\n10:00 First talk\n11:00 Coffee\n11:30 Second talk\n12:30 Lunch'} id="limit-log" name="log" style={{ '--jarl-textarea-max-rows': 4 }} /></div>}>
+
+```tsx
+<label htmlFor="log">Log</label>
+<Textarea className="log" data-autogrow id="log" name="log" />
+```
+
+```css
+.log {
+  --jarl-textarea-max-rows: 4;
+}
+```
+
+</Example>
+
+### Controlled
+
+Pass `value` and update it in `onValueChange`, which receives the new value as a string. The native `onChange` also works and runs first, with the change event.
+
+<Example preview={<div className="textarea-example"><ControlledExample /></div>}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { Textarea } from '@jarl-ui/react/textarea';
+
+const TEMPLATE = `Hello,
+
+I would like to change my booking to another day.
+
+Thank you.`;
+
+export const ControlledExample = () => {
+  const [message, setMessage] = useState('');
+
+  return (
+    <div>
+      <label htmlFor="message">Message</label>
+      <Textarea data-autogrow id="message" onValueChange={setMessage} rows={3} value={message} />
+      <div>
+        <Button onClick={() => setMessage(TEMPLATE)}>Use a template</Button>
+      </div>
+    </div>
+  );
+};
+```
+
+</Example>
+
+### Character counter
+
+Count the characters in the `FieldDescription` of a [Field](/docs/components/field), which screen readers read with the field. When the text is too long, the `FieldError` says so and is announced.
+
+The example lets the user go over the limit and correct the text. The native `maxLength` cuts what is pasted without saying it.
+
+<Example preview={<div className="textarea-example"><CounterExample /></div>}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { Textarea } from '@jarl-ui/react/textarea';
+
+const LIMIT = 60;
+
+export const CounterExample = () => {
+  const [bio, setBio] = useState('I design forms and test them with people.');
+  const left = LIMIT - bio.length;
+
+  return (
+    <Field>
+      <FieldLabel>Bio</FieldLabel>
+      <Textarea
+        data-autogrow
+        invalid={left < 0}
+        name="bio"
+        onValueChange={setBio}
+        rows={3}
+        value={bio}
+      />
+      <FieldDescription>
+        {left < 0 ? `Characters over the limit: ${-left}` : `Characters left: ${left}`}
+      </FieldDescription>
+      <FieldError>{left < 0 && `Use ${LIMIT} characters or fewer.`}</FieldError>
+    </Field>
+  );
+};
+```
+
+</Example>
+
+The description can go anywhere in the `Field`: above the control, or inside its frame, in an `InputGroupAddon`.
+
+<Example preview={<div className="textarea-example"><CounterInsideExample /></div>}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { Button } from '@jarl-ui/react/button';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import { Textarea } from '@jarl-ui/react/textarea';
+
+const LIMIT = 200;
+
+export const CounterInsideExample = () => {
+  const [reply, setReply] = useState('');
+  const over = reply.length > LIMIT;
+
+  return (
+    <Field>
+      <FieldLabel>Reply</FieldLabel>
+      <InputGroup>
+        <Textarea data-autogrow invalid={over} onValueChange={setReply} rows={2} value={reply} />
+        <InputGroupAddon data-placement="bottom">
+          <FieldDescription>
+            {reply.length} of {LIMIT} characters
+          </FieldDescription>
+          <Button style={{ marginInlineStart: 'auto' }}>Send</Button>
+        </InputGroupAddon>
+      </InputGroup>
+      <FieldError>{over && `Use ${LIMIT} characters or fewer.`}</FieldError>
+    </Field>
+  );
+};
+```
+
+</Example>
+
+A `Field` takes one description. To have a help text too, write both in it, or link the counter yourself with `aria-describedby` on the `Textarea`: the `Field` keeps your ids and adds its own.
+
+### Addons
+
+An `InputGroup` puts content around the field, as in [Input](/docs/components/input#addons). Next to a `Textarea`, the theme puts a text or an icon on the first line, and a button on the last one, where the writing ends.
+
+<Example preview={<div className="textarea-example"><label htmlFor="addons-reply">Reply to Ada</label><InputGroup><InputGroupAddon aria-hidden>@</InputGroupAddon><Textarea data-autogrow id="addons-reply" defaultValue={'Thank you for the photos.\nSee you on Friday.'} /><InputGroupAddon><Button>Send</Button></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="reply">Reply to Ada</label>
+<InputGroup>
+  <InputGroupAddon aria-hidden>@</InputGroupAddon>
+  <Textarea data-autogrow id="reply" />
+  <InputGroupAddon>
+    <Button>Send</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+`data-align` on an addon moves it to the `start`, the `center` or the `end` of the field. `data-placement` puts it in a row of its own, at the `top` or the `bottom`. See [Position of the addons](/docs/components/input#position-of-the-addons).
+
+### Forms
+
+`Textarea` is the native control, so forms and form libraries handle it as they handle a `<textarea>`: it sends its `name` and value, `form.reset()` restores `defaultValue`, `required` and `minLength` work, and `ref` and `onChange` are the native ones. For a library that gives you a value and an `onChange(value)`, pass them as `value` and `onValueChange`.
+
+```tsx
+// Uncontrolled: the library registers the textarea
+<Textarea {...register('notes')} id="notes" />
+
+// Controlled, with a value and onChange(value)
+<Textarea id="notes" onValueChange={field.onChange} value={field.value} />
+```
+
+### Disabled and read-only
+
+`disabled` sets the native attribute: the field cannot be focused, and its value is not submitted. Add `focusable` to keep it in the tab order, so its text can still be read, selected and submitted. With `readOnly`, the field is not disabled: it can be focused and submitted, but not edited.
+
+<Example preview={<div className="textarea-example"><label htmlFor="disabled-terms">Terms of the offer</label><Textarea defaultValue="Valid until the end of the month." disabled focusable id="disabled-terms" /><label htmlFor="readonly-key">Public key</label><Textarea defaultValue={'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample\nada@example.com'} id="readonly-key" readOnly /></div>}>
+
+```tsx
+<label htmlFor="terms">Terms of the offer</label>
+<Textarea defaultValue="Valid until the end of the month." disabled focusable id="terms" />
+
+<label htmlFor="key">Public key</label>
+<Textarea defaultValue={publicKey} id="key" readOnly />
+```
+
+</Example>
+
+### Invalid
+
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong with text, linked with `aria-describedby` or in the `FieldError` of a [Field](/docs/components/field).
+
+<Example preview={<div className="textarea-example"><label htmlFor="invalid-reason">Reason</label><Textarea aria-describedby="invalid-reason-error" id="invalid-reason" invalid name="reason" /><p id="invalid-reason-error">Write why you are returning it.</p></div>}>
+
+```tsx
+<label htmlFor="reason">Reason</label>
+<Textarea aria-describedby="reason-error" id="reason" invalid name="reason" />
+<p id="reason-error">Write why you are returning it.</p>
+```
+
+</Example>
+
+## Theming
+
+A `Textarea` has the look and the states of an [Input](/docs/components/input#theming), and reads the same `--jarl-input-*` variables. These are its own:
+
+| Attribute | What the theme does |
+| --- | --- |
+| None | The field is as tall as `rows`, and can be resized vertically. |
+| `data-autogrow` | The field grows with its text. It takes the width of its container, or of `cols` when you set it, and has no resize handle. |
+
+To choose how the field can be resized, set `resize` in your CSS:
+
+```css
+.jarl-textarea {
+  resize: none;
+}
+```
+
+With `data-autogrow`, leave the handle out: a height set by dragging it stays, and the field stops growing.
+
+### Your own styles
+
+Without the theme, `field-sizing` makes the field grow. It ignores `rows` and `cols`, so set the width and the minimum height too:
+
+```css
+.message {
+  box-sizing: content-box;
+  field-sizing: content;
+  inline-size: 20rem;
+  min-block-size: 3lh;
+  max-block-size: 10lh;
+}
+```
+
+## Accessibility
+
+`Textarea` is a native multi-line text field, with the look of an `Input`: the contrast, the focus ring and the states in [its table](/docs/components/input#visual-accessibility) are the same.
+
+### Keyboard interactions
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Starts a new line. It does not submit the form. |
+| `Tab` / `Shift+Tab` | Moves focus out of the field. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+
+The resize handle only works with a pointer. `data-autogrow` shows the whole text to those who cannot drag it.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role | The native one, `textbox`, multi-line. |
+| Accessible name | Your `<label htmlFor>`, `aria-label` or `aria-labelledby`, or the `FieldLabel` of a [Field](/docs/components/field). |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead, and the field stays reachable. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby` or by a `Field`. |
+
+### Left to you
+
+- A label for every field.
+- An error message for invalid fields, linked with `aria-describedby`.
+- A limit of characters written in the page before the user reaches it.
+
+## Known limitations
+
+- `data-autogrow` needs `field-sizing`: Chrome and Edge 123, Firefox 152 and Safari 26.2 or later. In an older browser the field keeps the height of `rows`, scrolls and has a resize handle.
+- With `data-autogrow`, Chrome and Edge before 133, Firefox before 155 and Safari before 27.3 ignore `cols`, and only know `rows` with a value of 1 to 6, 8 or 10. With any other, the field starts with two lines.
+- With `data-autogrow`, a container as wide as its content, such as one with `width: fit-content` or an automatic table cell, makes the field as wide as its text. Give the container a width, or the field `cols`.
+- In Safari, a field with `data-autogrow` can cut off the last line of a placeholder that needs more lines than `rows`. Keep it short, or write a longer help in a description.
+
+## API reference
+
+### Textarea
+
+Renders a `<textarea>` with the `jarl-input` and `jarl-textarea` classes.
+
+<ApiTable entry="textarea" type="TextareaProps" />
+
+`className` is appended after `jarl-input jarl-textarea` and `ref` is forwarded, both on the `<textarea>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is `onKeyDown`. Every other prop of a native `<textarea>` (`name`, `rows`, `required`, `placeholder`, `aria-*`, `data-*`...) is forwarded to it.
+
+To render the `<textarea>` yourself, spread on it what [`useInput`](/docs/components/input#useinput) returns.
+
+### Data attributes
+
+| Selector | When |
+| --- | --- |
+| `.jarl-input.jarl-textarea` | Always. Your `className` is appended after them. |
+| `[data-autogrow]` | You set it. The theme reads it, except with the value `false`. |
+| `[data-disabled]` | While disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
+| `[data-invalid]` | While `invalid` is set. |
+| `:read-only` | While `readOnly` is set, or disabled and `focusable`. |
+
+### CSS variables
+
+Read by `@jarl-ui/theme` at the element, with the ones of [Input](/docs/components/input#css-variables). `--jarl-input-height` is the height of a field with a single row.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-textarea-max-rows` | None | Lines of text that a field with `data-autogrow` grows to before it scrolls. If it is less than `rows`, `rows` wins. |

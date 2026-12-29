@@ -111,12 +111,20 @@
     }
 
     /* Before the field or after it: the hidden input of `InputNumber` sits between them. */
-    &:has(~ .jarl-input) {
+    &:not([data-placement="top"], [data-placement="bottom"]):has(~ .jarl-input) {
       border-inline-end-width: var(--jarl-input-border-width, 1px);
     }
 
-    .jarl-input ~ & {
+    .jarl-input ~ &:not([data-placement="top"], [data-placement="bottom"]) {
       border-inline-start-width: var(--jarl-input-border-width, 1px);
+    }
+
+    &[data-placement="top"] {
+      border-block-end-width: var(--jarl-input-border-width, 1px);
+    }
+
+    &[data-placement="bottom"] {
+      border-block-start-width: var(--jarl-input-border-width, 1px);
     }
 
     > :is(.jarl-input-number-increment, .jarl-input-number-decrement):not([hidden])

@@ -1,0 +1,102 @@
+@layer jarl {
+  /* Both classes: over `input.css`, in any load order. */
+  .jarl-input.jarl-textarea {
+    /* A single row is as tall as an `Input`, with its text at the same height. */
+    --_py: max(
+      var(--_jarl-input-py),
+      (var(--_jarl-input-height) - 1lh) /
+      2 -
+      var(--_jarl-input-border)
+    );
+    --_edges: calc(2 * var(--_py) + 2 * var(--_jarl-input-border));
+    padding-block: var(--_py);
+    vertical-align: top;
+    resize: vertical;
+  }
+
+  /* The group draws the border. */
+  .jarl-input-group > .jarl-input.jarl-textarea {
+    --_edges: calc(2 * var(--_py));
+    /* The handle does not make it shorter than a row. */
+    min-block-size: calc(1lh + var(--_edges));
+  }
+
+  @supports (field-sizing: content) {
+    .jarl-input.jarl-textarea[data-autogrow]:not([data-autogrow="false"]) {
+      --_rows: 2;
+      inline-size: 100%;
+      min-block-size: calc(var(--_rows) * 1lh + var(--_edges));
+      max-block-size: calc(var(--jarl-textarea-max-rows) * 1lh + var(--_edges));
+      /* Or a long word would be its minimum width, wider than the page. */
+      overflow-wrap: anywhere;
+      field-sizing: content;
+      /* A height set with the handle would stop the growth. */
+      resize: none;
+
+      /* `field-sizing` ignores `rows`. Safari before 27.3 cannot read it with `attr()`. */
+      &[rows="1"] {
+        --_rows: 1;
+      }
+
+      &[rows="3"] {
+        --_rows: 3;
+      }
+
+      &[rows="4"] {
+        --_rows: 4;
+      }
+
+      &[rows="5"] {
+        --_rows: 5;
+      }
+
+      &[rows="6"] {
+        --_rows: 6;
+      }
+
+      &[rows="8"] {
+        --_rows: 8;
+      }
+
+      &[rows="10"] {
+        --_rows: 10;
+      }
+    }
+
+    /* The group is as wide as its field. */
+    .jarl-input-group:has(> .jarl-textarea[data-autogrow]:not([data-autogrow="false"])) {
+      inline-size: 100%;
+    }
+
+    @supports (inline-size: calc(attr(cols type(<number>)) * 1ch)) {
+      .jarl-input.jarl-textarea[data-autogrow][data-autogrow]:not([data-autogrow="false"]) {
+        --_rows: attr(rows type(<number>), 2);
+
+        &[cols] {
+          --_sides: calc(2 * var(--_jarl-input-px) + 2 * var(--_jarl-input-border));
+          inline-size: calc(attr(cols type(<number>), 20) * 1ch + var(--_sides));
+        }
+      }
+
+      .jarl-input-group:has(> .jarl-textarea[data-autogrow][cols]:not([data-autogrow="false"])) {
+        inline-size: auto;
+      }
+    }
+  }
+
+  /* On the first line, or on the last one with a button, which goes after what is written. */
+  .jarl-input-group:has(> .jarl-textarea)
+    > .jarl-input-group-addon:not([data-align], [data-placement]) {
+    box-sizing: border-box;
+    align-self: start;
+    min-block-size: var(--_row);
+
+    &:not(:has(> .jarl-button)) {
+      padding-block: calc((var(--_row) - 1lh) / 2);
+    }
+
+    &:has(> .jarl-button) {
+      align-self: end;
+    }
+  }
+}
