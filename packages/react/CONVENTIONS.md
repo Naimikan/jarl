@@ -19,7 +19,8 @@ Button is the reference implementation. Every new component follows the same rul
    for its parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
    (`composeEventHandlers`). If the component is disabled, no handler that
-   starts something or changes the value runs (`NO_ACTIVATION`), and neither its clicks nor its changes reach a container.
+   starts something or changes the value runs (`NO_ACTIVATION`), and its clicks, double clicks and changes do
+   not reach a container.
    Hover, focus and the end of a press stay: a tooltip can say why, and a press that started before ends.
    So do the handlers of the capture phase, and all of them in a consumer's own `<fieldset disabled>`, which
    no hook sees.

@@ -199,7 +199,7 @@ export const ErrorExample = () => {
 
 A disabled `Radio` cannot be chosen, and the arrow keys skip it. With `focusable` they reach it without choosing it, so people who use the keyboard find out that it exists and why it is not available. `disabled` on `RadioGroup` disables every option.
 
-While a radio is disabled, none of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
+A click or a double click on the circle of a disabled radio does not reach a container, such as a card with an `onClick`; one on its text does, as with the native attribute. None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
 
 <Example preview={<Field><FieldLabel>Time</FieldLabel><RadioGroup defaultValue="9" name="time"><Radio value="9">9:00</Radio><Radio disabled focusable value="10">10:00 (full)</Radio><Radio value="11">11:00</Radio></RadioGroup></Field>}>
 
@@ -604,7 +604,8 @@ Returned props:
 | `data-disabled`, `data-invalid`, `data-focus-visible` | See [Data attributes](#data-attributes). |
 | `ref` | Merged ref. |
 | `onChange`, `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Wrapped handlers. Yours run first. |
-| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | `undefined` while disabled: they replace yours. |
+| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | `undefined` while disabled: they replace yours. |
+| `onDoubleClick` | While disabled, it keeps the double click from a container. It replaces yours. |
 
 ### Data attributes
 
