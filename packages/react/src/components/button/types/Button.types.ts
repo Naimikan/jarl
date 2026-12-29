@@ -70,7 +70,7 @@ export type ButtonProps = ButtonBaseProps<HTMLButtonElement> &
 /**
  * Options of `useButton`. Any other prop you pass is returned untouched, so you can spread the whole
  * result on your element. While `disabled`, the handlers that start something
- * (`onPointerDown`, `onDoubleClick`, `onPaste`...) are returned as `undefined`.
+ * (`onPointerDown`, `onKeyDown`, `onPaste`...) do not reach your element.
  */
 export interface UseButtonProps extends ButtonBaseProps {
   /**

@@ -619,7 +619,7 @@ const getCalls = (
   const { baseElement, unmount } = render(
     // biome-ignore lint/a11y/noStaticElementInteractions: stands for a clickable card.
     // biome-ignore lint/a11y/useKeyWithClickEvents: stands for a clickable card.
-    <div onChange={onCard} onClick={onCard}>
+    <div onChange={onCard} onClick={onCard} onDoubleClick={onCard}>
       {element({ ...props, ...state, ...spies, 'data-testid': 'target' })}
     </div>,
   );
@@ -632,7 +632,7 @@ const getCalls = (
   if (isDisabled) {
     for (const [name, fire] of Object.entries(handlers)) {
       // happy-dom sends some clicks of a native disabled control, and no browser does.
-      if (!(isNative && name === 'onClick')) {
+      if (!(isNative && /^on(Double)?Click$/.test(name))) {
         fire(target);
       }
     }

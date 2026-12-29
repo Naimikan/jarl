@@ -105,7 +105,7 @@ A disabled `ghost` button has no fill or border to lose, so only its text, with 
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled button in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and keys still do nothing. Its clicks do not reach a container either, such as a card with an `onClick`, and none of your handlers that start a press, a key, a cut, a paste or a drag is called. The end of a press, such as `onPointerUp`, still runs, and so do your hover and focus handlers, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled. A touch opens no such tooltip: put the reason in visible text too, linked with `aria-describedby`.
+Add `focusable` to keep a disabled button in the tab order. It is exposed with `aria-disabled="true"` instead of the native `disabled` attribute, so keyboard and screen reader users can still reach it and hear that it is unavailable, while clicks and keys still do nothing. Its clicks and double clicks do not reach a container either, such as a card with an `onClick`, and none of your handlers that start a press, a key, a cut, a paste or a drag is called. The end of a press, such as `onPointerUp`, still runs, and so do your hover and focus handlers, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled. A touch opens no such tooltip: put the reason in visible text too, linked with `aria-describedby`.
 
 <Example preview={<Button disabled focusable>Publish</Button>}>
 
@@ -471,7 +471,8 @@ Returned props:
 | `data-disabled` | Disabled, or when you pass it | See [Data attributes](#data-attributes). |
 | `data-active` | Non-native element, while Enter or Space is held | See [Data attributes](#data-attributes). |
 | `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
-| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | Disabled | `undefined`: they replace yours. |
+| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | Disabled | `undefined`: they replace yours. |
+| `onDoubleClick` | Disabled | Keeps the double click from a container. It replaces yours. |
 
 ### Data attributes
 

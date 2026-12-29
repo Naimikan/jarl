@@ -11,7 +11,7 @@ const react = (name, path, limit, extra = {}) => ({
 });
 
 export default [
-  react('@jarl-ui/react/button', 'components/button/index.js', '870 B'),
+  react('@jarl-ui/react/button', 'components/button/index.js', '890 B'),
   react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.5 kB'),
   react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.15 kB'),
   react('@jarl-ui/react/field', 'components/field/index.js', '2 kB'),
@@ -26,9 +26,9 @@ export default [
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.6 kB'),
   react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1.1 kB'),
   react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '8 kB'),
-  // Tree-shaking: Button from the root entry has the same limit as @jarl-ui/react/button. If the root
+  // Tree-shaking: Button from the root entry is about the size of @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
-  react('@jarl-ui/react: { Button } from the root entry', 'index.js', '850 B', {
+  react('@jarl-ui/react: { Button } from the root entry', 'index.js', '870 B', {
     import: '{ Button }',
   }),
   react('@jarl-ui/react: everything', 'index.js', '16.5 kB'),
