@@ -8,6 +8,7 @@ import { EditPageLink } from '@/components/layout/EditPageLink';
 import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
+import { UnreleasedPage } from '@/components/ui/Unreleased';
 import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
 import { toMarkdownPath } from '@/lib/markdown';
 import { getDocBySlug } from '@/lib/mdx';
@@ -62,7 +63,14 @@ export default async function DocPage({ params }: PageProps) {
         <CompactTableOfContents contents={toc} />
         <Breadcrumb href={href} />
         <Content
-          components={{ PageActions: () => <PageActions markdown={toMarkdownPath(href)} /> }}
+          components={{
+            PageActions: () => (
+              <>
+                <PageActions markdown={toMarkdownPath(href)} />
+                <UnreleasedPage href={href} />
+              </>
+            ),
+          }}
         />
         <EditPageLink path={path} />
         <PageNavigation href={href} />

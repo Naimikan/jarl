@@ -171,6 +171,8 @@ An addon can hold a button. It keeps its own place in the tab order, after the f
 
 ### Position of the addons
 
+<Unreleased after="0.1.5">`data-placement` and `data-align` on an `InputGroupAddon`.</Unreleased>
+
 An addon goes before or after the field, where you write it. With the theme, `data-placement` gives it a row of its own inside the frame, at the `top` or the `bottom`. Use it for a help text or a counter, or when the buttons leave no room for the text.
 
 <Example preview={<div className="input-example"><label htmlFor="placement-link">Link to share</label><InputGroup><Input aria-describedby="placement-link-help" defaultValue="https://example.com/trip" id="placement-link" /><InputGroupAddon data-placement="bottom"><span id="placement-link-help">Anyone can open it</span><Button style={{ marginInlineStart: 'auto' }}>Copy</Button></InputGroupAddon></InputGroup></div>}>
@@ -320,6 +322,8 @@ The text can still be selected and copied. The theme hides the caret, because th
 </Example>
 
 ### Invalid
+
+<Unreleased after="0.1.5">the wider border of an invalid field, and `--jarl-input-invalid-shadow`.</Unreleased>
 
 `invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
 

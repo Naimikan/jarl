@@ -125,6 +125,10 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter @jarl-ui/website exec playwright install chromium
 
+      # The docs mark what the last release does not have, and compare with its tag.
+      - name: Fetch the tags of the releases
+        run: git fetch --depth=1 origin 'refs/tags/@jarl-ui/react@*:refs/tags/@jarl-ui/react@*'
+
       # Turbo builds the website first, which includes its typecheck.
       - name: Build and test the website
         run: pnpm turbo run test:browser -- --shard=${{ matrix.shard }}/3
