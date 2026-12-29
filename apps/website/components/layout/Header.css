@@ -71,9 +71,14 @@ a.header__nav-link {
   font-weight: 500;
   color: var(--site-text-muted);
 
-  &:hover,
   &[aria-current] {
     color: var(--site-text-strong);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--site-text-strong);
+    }
   }
 
   /* The color that marks the current section is not painted. */

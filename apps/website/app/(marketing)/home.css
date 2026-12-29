@@ -288,7 +288,13 @@
       border-start-end-radius: 0.5rem;
     }
 
-    &:hover {
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--own-tint-hover);
+      }
+    }
+
+    &:active {
       background-color: var(--own-tint-hover);
     }
 
@@ -308,8 +314,10 @@
     border: 2px solid transparent;
     border-radius: 2rem;
 
-    &:hover {
-      background-color: var(--own-ink-hover);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--own-ink-hover);
+      }
     }
 
     &:active {
@@ -321,8 +329,10 @@
     color: var(--own-ink);
     background-color: var(--own-tint);
 
-    &:hover {
-      background-color: var(--own-tint-hover);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--own-tint-hover);
+      }
     }
   }
 

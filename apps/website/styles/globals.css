@@ -102,11 +102,14 @@ h6 {
     opacity: 0;
     transition: opacity 0.15s;
 
-    &:hover {
-      color: var(--site-accent);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--site-accent);
+      }
     }
   }
 
+  /* Also after a tap: a phone has no other way to show the link. */
   &:hover .anchor {
     opacity: 1;
   }

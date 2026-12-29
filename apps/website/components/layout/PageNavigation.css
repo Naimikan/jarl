@@ -37,13 +37,15 @@ a.page-nav__link {
   border-radius: 0.75rem;
   transition: border-color 0.15s;
 
-  &:hover {
-    border-color: var(--site-accent);
-  }
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--site-accent);
+    }
 
-  &:hover .page-nav__title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    &:hover .page-nav__title {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
 }
 

@@ -20,8 +20,10 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 
-  &:hover {
-    color: var(--site-text-strong);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--site-text-strong);
+    }
   }
 }
 

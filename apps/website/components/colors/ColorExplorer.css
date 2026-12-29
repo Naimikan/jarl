@@ -98,8 +98,10 @@
     }
   }
 
-  &:hover .color-explorer__swatch {
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    &:hover .color-explorer__swatch {
+      transform: translateY(-2px);
+    }
   }
 }
 

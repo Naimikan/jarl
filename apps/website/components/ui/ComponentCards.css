@@ -16,8 +16,10 @@
   border-radius: 0.75rem;
   transition: border-color 0.15s;
 
-  &:hover {
-    border-color: var(--site-accent);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--site-accent);
+    }
   }
 
   /* Around the card, which is what the link covers. */
@@ -56,9 +58,11 @@ a.component-card__link {
     outline: none;
   }
 
-  .component-card:hover & {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  @media (hover: hover) {
+    .component-card:hover & {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
 }
 
