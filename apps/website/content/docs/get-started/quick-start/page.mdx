@@ -56,12 +56,15 @@ Each component has its own entry point:
 ```tsx
 import { Button } from '@jarl-ui/react/button';
 import { Checkbox } from '@jarl-ui/react/checkbox';
+import { Field, FieldLabel } from '@jarl-ui/react/field';
 import { Input } from '@jarl-ui/react/input';
 
 export const SignUpForm = () => (
   <form>
-    <label htmlFor="email">Email</label>
-    <Input autoComplete="email" id="email" name="email" required type="email" />
+    <Field>
+      <FieldLabel>Email</FieldLabel>
+      <Input autoComplete="email" name="email" required type="email" />
+    </Field>
     <Checkbox name="updates">Send me product updates</Checkbox>
     <Button data-color="blue" type="submit">
       Sign up
@@ -69,6 +72,10 @@ export const SignUpForm = () => (
   </form>
 );
 ```
+
+`Field` links the label to its control, with no ids to write. The theme adds an asterisk to the label of
+a required field: say in your form what it means. `Field` does the same with a help text and an error: see
+[Field](/docs/components/field).
 
 `data-color` picks one of the theme's colors. If you do not use the theme, leave it out or style it in your own CSS.
 

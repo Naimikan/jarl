@@ -132,7 +132,7 @@ While there is no error, leave `FieldError` with nothing inside, not even an emp
 
 The icon belongs to the theme. Change it with `--jarl-field-error-icon`, or remove it, with its room, by setting `--jarl-field-error-icon-space` to `0px`.
 
-<Example preview={<div className="field-example"><Field><FieldLabel>New password</FieldLabel><Input autoComplete="new-password" invalid name="password" type="password" /><FieldError render={<ul role="list" />}><li>Use 12 characters or more.</li><li>Add a number.</li></FieldError></Field><Field style={{ '--jarl-field-error-icon-space': '0px' }}><FieldLabel>Email</FieldLabel><Input defaultValue="ada@example.com" invalid name="email" type="email" /><FieldError>There is an account with this email. <a href="#an-error-of-your-own">Sign in</a></FieldError></Field></div>}>
+<Example preview={<div className="field-example"><Field><FieldLabel>New password</FieldLabel><Input autoComplete="new-password" invalid name="password" type="password" /><FieldError render={<ul role="list" />}><li>Use 12 characters or more.</li><li>Add a number.</li></FieldError></Field><Field style={{ '--jarl-field-error-icon-space': '0px' }}><FieldLabel>Email</FieldLabel><Input autoComplete="email" defaultValue="ada@example.com" invalid name="email" type="email" /><FieldError>There is an account with this email. <a href="#an-error-of-your-own">Sign in</a></FieldError></Field></div>}>
 
 ```tsx
 <Field>
@@ -146,7 +146,7 @@ The icon belongs to the theme. Change it with `--jarl-field-error-icon`, or remo
 
 <Field style={{ '--jarl-field-error-icon-space': '0px' }}>
   <FieldLabel>Email</FieldLabel>
-  <Input invalid name="email" type="email" />
+  <Input autoComplete="email" invalid name="email" type="email" />
   <FieldError>
     There is an account with this email. <a href="/sign-in">Sign in</a>
   </FieldError>
@@ -272,7 +272,7 @@ The library keeps the values and the errors, and `Field` shows them. Register th
 ```tsx
 <Field>
   <FieldLabel>Email</FieldLabel>
-  <Input {...register('email')} invalid={Boolean(errors.email)} type="email" />
+  <Input autoComplete="email" {...register('email')} invalid={Boolean(errors.email)} type="email" />
   <FieldError>{errors.email?.message}</FieldError>
 </Field>
 ```

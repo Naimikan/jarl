@@ -76,6 +76,8 @@ Lay out the content with your own elements. The theme has a `jarl-dialog-footer`
 
 ## Examples
 
+The examples also use [`Button`](/docs/components/button#import), [`Field`](/docs/components/field#import) and [`Input`](/docs/components/input#import). Each has its own import, and its own stylesheet if you load the theme one file per component.
+
 ### Basic usage
 
 A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. When it opens, focus moves to the first control inside; when it closes, focus goes back to the trigger. Escape, a press on the backdrop and any `DialogClose` close it.
@@ -88,10 +90,10 @@ A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. W
   <DialogContent>
     <DialogTitle>Edit profile</DialogTitle>
     <DialogDescription>The name is shown on your public page.</DialogDescription>
-    <label>
-      Name
-      <input name="name" />
-    </label>
+    <Field>
+      <FieldLabel>Name</FieldLabel>
+      <Input autoComplete="name" defaultValue="Ada Lovelace" name="name" />
+    </Field>
     <div className="jarl-dialog-footer">
       <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
       <DialogClose render={<Button data-variant="solid">Save</Button>} />
@@ -153,12 +155,14 @@ const [open, setOpen] = useState(false);
         setOpen(false);
       }}
     >
-      <label>
-        Email
-        <input name="email" required type="email" />
-      </label>
-      <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
-      <Button data-variant="solid" type="submit">Subscribe</Button>
+      <Field>
+        <FieldLabel>Email</FieldLabel>
+        <Input autoComplete="email" name="email" required type="email" />
+      </Field>
+      <div className="jarl-dialog-footer">
+        <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+        <Button data-variant="solid" type="submit">Subscribe</Button>
+      </div>
     </form>
   </DialogContent>
 </Dialog>
@@ -413,15 +417,15 @@ A press outside the dialog, or on its backdrop, closes it when the press ends, a
 
 ### Dialog
 
-Renders no element. Takes the options of [`useDialog`](#usedialog) and the parts as `children`.
+Renders no element. Takes the parts as `children`; the rest of its props are the options of [`useDialog`](#usedialog) too.
 
 <ApiTable entry="dialog" type="DialogProps" />
 
 ### DialogTrigger
 
-Renders a `<button>`, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference).
+Renders a `<button>`, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference), and these:
 
-<ApiTable entry="dialog" type="DialogTriggerProps" />
+<ApiTable entry="dialog" omit="button/ButtonProps" type="DialogTriggerProps" />
 
 `ref` is forwarded to the `<button>`, or to the element in `render`, and `className` goes to it too. The trigger has no class of its own. Every other prop of a native `<button>` is forwarded, except `aria-haspopup`, `aria-expanded` and `aria-controls`, which the dialog sets.
 
@@ -447,9 +451,9 @@ Renders a `<p>` with the `jarl-dialog-description` class, or the element in `ren
 
 ### DialogClose
 
-Renders a `<button>` with the `jarl-dialog-close` class, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference).
+Renders a `<button>` with the `jarl-dialog-close` class, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference), and these:
 
-<ApiTable entry="dialog" type="DialogCloseProps" />
+<ApiTable entry="dialog" omit="button/ButtonProps" type="DialogCloseProps" />
 
 `className` is appended after `jarl-dialog-close` and `ref` is forwarded, to the `<button>` or to the element in `render`. Every other prop of a native `<button>` is forwarded.
 
@@ -460,7 +464,7 @@ const { open, setOpen, getTriggerProps, getDialogProps, getTitleProps, getDescri
   useDialog(options);
 ```
 
-<ApiTable entry="dialog" label="Option" type="UseDialogProps" />
+The options are the props of [`Dialog`](#dialog-1), without `children`.
 
 Returned values:
 

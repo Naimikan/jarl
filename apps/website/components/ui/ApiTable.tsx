@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 
-import { getApiProps } from '@/lib/api';
+import { getTableProps } from '@/lib/api';
 
 interface ApiTableProps {
   /** The entry point of `@jarl-ui/react` that exports the type: `button` for `@jarl-ui/react/button`. */
   entry: string;
   /** Header of the first column. */
   label?: string;
+  /** The entry point and the type whose props are left out: `button/ButtonProps`. Link to its table above. */
+  omit?: string;
   /** The exported type to list: `ButtonProps`, `UseButtonProps`... */
   type: string;
 }
@@ -71,8 +73,8 @@ const renderDescription = (text: string) =>
  * the same markup as a Markdown table after `bin/rehype-table-layout.mjs`, so it lays out the same way
  * on a phone.
  */
-export const ApiTable = ({ entry, label = 'Prop', type }: ApiTableProps) => {
-  const props = getApiProps(entry, type);
+export const ApiTable = ({ entry, label = 'Prop', omit, type }: ApiTableProps) => {
+  const props = getTableProps(entry, type, omit);
 
   // Explicit roles, as in `mdx-components.tsx`: Safari drops table semantics when CSS changes `display`.
   /* biome-ignore-start lint/a11y/noRedundantRoles: see above. */

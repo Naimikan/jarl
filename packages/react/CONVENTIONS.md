@@ -96,6 +96,10 @@ in this order. Leave out a section only when it has nothing to say (a single-par
    `<ApiTable entry="<name>" type="<Name>Props" />` and
    `<ApiTable entry="<name>" label="Option" type="Use<Name>Props" />`. They list the props Jarl declares:
    every one needs JSDoc or the build fails, and `@default` when it has a default.
+   Do not list the same props twice: when a hook takes the same props as its component (`useDialog`), link
+   to the table of the component. When a part or a hook takes the ones of another type and a few more, link to
+   that table and leave them out with `omit="button/ButtonProps"`. A hook whose handlers have another type
+   (`useCheckbox`, for any element) keeps its whole table.
    Below the table, say what happens to `className`, `ref` and the native props. The returned props,
    data attributes and CSS variables are written by hand.
 
