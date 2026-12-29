@@ -1,10 +1,15 @@
 .page-nav {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tab follows "order" where it is supported; elsewhere it goes to Previous first. */
+  reading-flow: grid-order;
   gap: 1rem;
   padding-block-start: 2rem;
   margin-block-start: 4rem;
   border-block-start: 1px solid var(--site-border-subtle);
+
+  @media (min-width: 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .page-nav__label {
@@ -49,14 +54,12 @@ a.page-nav__link {
 }
 
 .page-nav__link--next {
-  grid-column: 2;
   align-items: flex-end;
+  order: -1;
   text-align: end;
-}
 
-/* The longest component names fit in one line at 320px. */
-@media (max-width: 22.5rem) {
-  a.page-nav__link {
-    padding-inline: 0.75rem;
+  @media (min-width: 40rem) {
+    grid-column: 2;
+    order: 0;
   }
 }
