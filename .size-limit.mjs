@@ -34,7 +34,7 @@ export default [
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '10.25 kB',
+    limit: '10.6 kB',
     rolldown: false,
   },
   {
@@ -52,7 +52,7 @@ export default [
   {
     name: '@jarl-ui/theme/checkbox.css',
     path: 'packages/theme/dist/checkbox.css',
-    limit: '2.15 kB',
+    limit: '2.3 kB',
     rolldown: false,
   },
   {
@@ -70,7 +70,7 @@ export default [
   {
     name: '@jarl-ui/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '1.45 kB',
+    limit: '1.55 kB',
     rolldown: false,
   },
   {
@@ -88,7 +88,7 @@ export default [
   {
     name: '@jarl-ui/theme/switch.css',
     path: 'packages/theme/dist/switch.css',
-    limit: '2.05 kB',
+    limit: '2.3 kB',
     rolldown: false,
   },
   {

@@ -11,7 +11,7 @@ export const AppearanceExample = () => {
   return (
     <div className="appearance" style={{ colorScheme: dark ? 'dark' : 'light' }}>
       <label className="jarl-switch-row">
-        Dark mode
+        <span>Dark mode</span>
         <SwitchControl>
           <Switch checked={dark} onCheckedChange={setDark} />
           <SwitchThumb>{dark ? <IconMoon /> : <IconSun />}</SwitchThumb>

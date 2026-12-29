@@ -123,7 +123,7 @@ export const ControlledExample = () => {
 
 It also works with the rest of the browser's form features:
 
-- `required` takes part in constraint validation: the form does not submit until the checkbox is checked, unless it is disabled.
+- `required` takes part in constraint validation: the form does not submit until the checkbox is checked, unless it is disabled. The theme adds an asterisk to its text: see [Field](/docs/components/field#basic-usage).
 - `disabled` leaves the checkbox out of the submitted data. With `focusable`, the checkbox is only `aria-disabled`, so its value is still sent when it is checked.
 - An indeterminate checkbox sends what `checked` says: the mixed state is visual.
 - Form actions (`<form action={fn}>`) get the same `FormData`.
@@ -260,7 +260,7 @@ Prefer it when users need to discover the option, for example next to a hint tha
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows in red, on the box and on the label. Color alone does not tell everyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
+`invalid` sets `aria-invalid="true"` and `data-invalid`, which the theme shows with a wider border, and in red on the box and on the label. That does not tell anyone what is wrong: describe the error with text and link it with `aria-describedby`. When the error can come back while the page is open, keep an element with `role="alert"` around it, so screen readers read it as it appears. A [Field](/docs/components/field) does both.
 
 <Example preview={<InvalidExample />}>
 
@@ -575,9 +575,9 @@ These values are for the theme's default colors: check the contrast again when y
 | --- | --- |
 | 1.4.3 Contrast (Minimum) | The red text of an invalid label and the gray text of a disabled one are at least 4.5:1, in light and dark mode. |
 | 1.4.11 Non-text Contrast | The border of the box, the checked and invalid fills, the mark on them and the focus ring are at least 3:1, in light and dark mode. So are the border, the fill and the mark of a disabled checkbox. |
-| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away). |
+| 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, around the whole label (4px away), or around the box when there is no label (2px away, or 1px from the wider border of an invalid one). |
 | 2.5.8 Target Size (Minimum) | The box is `1rem`, but it receives clicks in an area of at least 24 by 24 pixels around it. The label text is part of the target too. |
-| 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. Invalid needs your error text. |
+| 1.4.1 Use of Color | Checked and indeterminate show a mark, not only a fill. The border of an invalid checkbox is twice as wide, which is hard to see on a checked one: it needs your error text. |
 | Forced colors (Windows High Contrast) | The box and the mark use system colors, disabled checkboxes and labels use `GrayText` and the focus ring uses `Highlight`. An invalid checkbox has a dashed border, unless it is disabled. |
 | Print | The fill and the mark are printed, also when the browser leaves out the backgrounds. |
 | Reduced motion | The short transitions of the box and the mark are removed with `prefers-reduced-motion: reduce`. |
@@ -684,6 +684,7 @@ Read by `@jarl-ui/theme` at the element. Set them anywhere in the cascade to cus
 | `--jarl-checkbox-checked-bg` | `--jarl-color-inverse` | Fill and border when checked or indeterminate, unless disabled. On hover, it takes a little of the color of the mark. |
 | `--jarl-checkbox-indicator-color` | `--jarl-color-on-inverse` | Color of the mark. |
 | `--jarl-checkbox-invalid-color` | `--jarl-color-danger` | Border, and fill when checked, of an invalid checkbox, unless disabled. |
+| `--jarl-checkbox-invalid-shadow` | A `1px` ring, in the color above | The shadow that makes the border of an invalid checkbox look 2 pixels wide, unless disabled. `none` leaves only the color. |
 | `--jarl-checkbox-check-icon`, `--jarl-checkbox-indeterminate-icon` | A check and a dash | Images used as the mask of the mark. |
 | `--jarl-checkbox-disabled-bg` | `--jarl-color-surface-disabled` | Fill of an unchecked disabled box. |
 | `--jarl-checkbox-disabled-color` | `--jarl-color-border-disabled` | Border of a disabled box, and its fill when checked or indeterminate. |

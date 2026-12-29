@@ -33,7 +33,8 @@
     border-radius: var(--jarl-switch-radius, 999px);
     transition:
       background-color 120ms ease,
-      border-color 120ms ease;
+      border-color 120ms ease,
+      box-shadow 120ms ease;
 
     /* A 24px click target (WCAG 2.5.8) without changing the size of the track. */
     &::after {
@@ -147,6 +148,11 @@
   @media (forced-colors: none) {
     .jarl-switch[data-invalid] {
       border-color: var(--jarl-switch-invalid-color);
+      box-shadow: var(
+        --jarl-switch-invalid-shadow,
+        0 0 0 1px var(--jarl-switch-invalid-color),
+        0 0 0 1px var(--jarl-switch-invalid-color)
+      );
 
       &::before,
       ~ .jarl-switch-thumb {
@@ -176,6 +182,7 @@
     cursor: not-allowed;
     background-color: var(--jarl-switch-disabled-bg);
     border-color: var(--jarl-switch-disabled-color);
+    box-shadow: none;
 
     &::before,
     ~ .jarl-switch-thumb {
@@ -252,6 +259,21 @@
       color: var(--jarl-switch-label-disabled-color);
       cursor: not-allowed;
     }
+  }
+
+  /* The asterisk of a required switch, unless its `FieldLabel` has it. In a row, the text can be on any side. */
+  :is(.jarl-switch-label, .jarl-switch-row):is(
+      [aria-required="true"],
+      :has(.jarl-switch:is(:required, [aria-required="true"]))
+    ):not(.jarl-field-label ~ *)
+    > span:nth-last-child(
+      1 of span:not(.jarl-switch, .jarl-switch-control, [aria-hidden="true"], :has(.jarl-switch))
+    )::after {
+    margin-inline-start: 0.2em;
+    content: "*";
+    /* As in `FieldLabel`: with no alternative text, and the first one for the browsers without it. */
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the first one is for the browsers without it. */
+    content: "*" / "";
   }
 
   /* `display` above wins over the browser's `[hidden]`. A label or a control has nothing to show without

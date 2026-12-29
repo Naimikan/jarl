@@ -30,7 +30,7 @@ component starts from what the others do, and not from a blank page.
 | Hover | a control with a fill moves to the next step (`surface-hover`, `inverse-hover`); a form control takes its border to `text`, and a checked one moves its fill a step. Only with `hover: hover` |
 | Checked, solid | `inverse` with `on-inverse` on it |
 | Focus | a 2px solid ring in `focus`, outside the element; inside it only where a container clips it |
-| Invalid | `danger`, on the border, or on the fill when checked; dashed or another shape in forced colors |
+| Invalid | `danger`, on the border, or on the fill when checked, and a 1px shadow that makes the border look 2px wide (`--jarl-<name>-invalid-shadow`); dashed or another shape in forced colors |
 | Disabled | `text-disabled`, a disabled surface and border and `not-allowed`; never an opacity. It wins over invalid |
 | Floating | `surface-floating`, `border` and the single `floating` shadow. Tooltip is the exception: `inverse`, no shadow |
 | Radius | 0.25rem on controls, 0.5rem on a large panel, round only when the shape means something (Radio, Switch) |

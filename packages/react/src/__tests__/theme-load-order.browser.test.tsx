@@ -244,6 +244,14 @@ const Gallery = () => (
       </SwitchControl>
     </div>
 
+    <label className="jarl-switch-row">
+      <span>Location</span>
+      <Switch invalid required />
+    </label>
+    <Checkbox invalid required>
+      Accept
+    </Checkbox>
+
     <FieldParts />
 
     <Dialog defaultOpen modal={false}>

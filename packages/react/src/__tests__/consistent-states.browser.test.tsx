@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { describe, expect, inject, it } from 'vitest';
 import type { ReactNode } from 'react';
 
@@ -53,7 +53,14 @@ const pressed = { ...hovered, 'data-simulate-active': '' };
 const focused = { 'data-simulate-focus-visible': '' };
 
 /** Every control with a box of its own. */
-const Controls = ({ invalid, ...props }: { disabled?: boolean; invalid?: boolean }) => (
+const Controls = ({
+  invalid,
+  ...props
+}: {
+  disabled?: boolean;
+  focusable?: boolean;
+  invalid?: boolean;
+}) => (
   <>
     <Button {...props}>Save</Button>
     <Input aria-label="Name" invalid={invalid} {...props} />
@@ -64,6 +71,8 @@ const Controls = ({ invalid, ...props }: { disabled?: boolean; invalid?: boolean
 );
 
 const CONTROLS = ['.jarl-button', '.jarl-input', '.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
+const ringOf = (color: string) => `${color} 0px 0px 0px 1px, ${color} 0px 0px 0px 1px`;
+const INVALID_RING = ringOf(colorOf('danger'));
 const TOGGLES = ['.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
 
 describe('The theme, in the same state', () => {
@@ -175,6 +184,61 @@ describe('The theme, in the same state', () => {
       expect(styles(name, '::before').backgroundColor).toBe(colorOf('danger'));
     },
   );
+
+  // The red of the border has the contrast of its gray: without colors, both look the same.
+  it.each(['.jarl-input', ...TOGGLES])('invalid: %s has a border twice as wide', (name) => {
+    expect(show(<Controls />)(name).boxShadow).toBe('none');
+    cleanup();
+    expect(show(<Controls invalid />)(name).boxShadow).toBe(INVALID_RING);
+  });
+
+  it.each(['.jarl-input', ...TOGGLES])('disabled wins over invalid: %s', (name) => {
+    expect(show(<Controls disabled invalid />)(name).boxShadow).toBe('none');
+    cleanup();
+    expect(show(<Controls disabled focusable invalid />)(name).boxShadow).toBe('none');
+  });
+
+  it('invalid: the options of a group have it, chosen or not', () => {
+    const styles = show(
+      <RadioGroup aria-label="Plan" defaultValue="free" invalid>
+        <Radio className="chosen" value="free" />
+        <Radio className="other" value="pro" />
+      </RadioGroup>,
+    );
+
+    expect(styles('.chosen').boxShadow).toBe(INVALID_RING);
+    expect(styles('.other').boxShadow).toBe(INVALID_RING);
+  });
+
+  it('invalid: a group has it around its frame, and not its field', () => {
+    const group = (disabled: boolean) => (
+      <InputGroup>
+        <InputNumber aria-label="Seats" disabled={disabled} invalid />
+        <InputGroupAddon>
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+    );
+    const styles = show(group(false));
+
+    expect(styles('.jarl-input-group').boxShadow).toBe(INVALID_RING);
+    expect(styles('.jarl-input').boxShadow).toBe('none');
+    cleanup();
+    expect(show(group(true))('.jarl-input-group').boxShadow).toBe('none');
+  });
+
+  it('invalid: a color of the consumer reaches the whole border', () => {
+    const styles = show(
+      <Input
+        aria-label="Name"
+        invalid
+        style={{ '--jarl-input-invalid-border-color': 'rgb(9, 9, 9)' } as object}
+      />,
+    )('.jarl-input');
+
+    expect(styles.borderTopColor).toBe('rgb(9, 9, 9)');
+    expect(styles.boxShadow).toBe(ringOf('rgb(9, 9, 9)'));
+  });
 
   it('hovered: Switch takes the fill of a hovered Button', () => {
     const styles = show(<Controls {...hovered} />);

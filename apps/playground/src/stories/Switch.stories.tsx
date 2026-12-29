@@ -222,6 +222,19 @@ export const SettingsRow: Story = {
   },
 };
 
+/** The theme adds the asterisk, in a row only when the text is in an element. */
+export const Required: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 12, inlineSize: 260 }}>
+      <Switch required>Share my location</Switch>
+      <label className="jarl-switch-row">
+        <span>Ask before joining a network that nobody in your house has used</span>
+        <Switch required />
+      </label>
+    </div>
+  ),
+};
+
 export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl" lang="ar" style={{ display: 'grid', gap: 12 }}>

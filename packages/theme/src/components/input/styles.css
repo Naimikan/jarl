@@ -11,7 +11,9 @@
     border-style: var(--jarl-input-border-style, solid);
     border-width: var(--jarl-input-border-width, 1px);
     border-radius: var(--jarl-input-radius, 0.25rem);
-    transition: border-color 120ms ease;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
@@ -118,6 +120,13 @@
   .jarl-input[data-invalid],
   .jarl-input-group:has(> .jarl-input[data-invalid]) {
     border-color: var(--jarl-input-invalid-border-color);
+    /* The red has the contrast of the gray, so the border is wider too. A shadow moves nothing.
+       Firefox leaves a light line between it and the border, on the curves: painted twice, it hardly shows. */
+    box-shadow: var(
+      --jarl-input-invalid-shadow,
+      0 0 0 1px var(--jarl-input-invalid-border-color),
+      0 0 0 1px var(--jarl-input-invalid-border-color)
+    );
   }
 
   /* After invalid, so a disabled field looks disabled even when it is also invalid. */
@@ -127,6 +136,7 @@
     cursor: not-allowed;
     background-color: var(--jarl-input-disabled-bg);
     border-color: var(--jarl-input-disabled-border-color);
+    box-shadow: none;
 
     .jarl-input-group-addon {
       color: var(--jarl-input-disabled-color);
@@ -145,8 +155,14 @@
   }
 
   /* The group draws the frame and the focus ring. */
-  .jarl-input-group > .jarl-input:focus-visible {
-    outline: none;
+  .jarl-input-group > .jarl-input {
+    &:focus-visible {
+      outline: none;
+    }
+
+    &[data-invalid] {
+      box-shadow: none;
+    }
   }
 
   /* Always defined, so the rules above need no fallback for these variables. */

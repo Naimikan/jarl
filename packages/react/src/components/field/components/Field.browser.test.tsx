@@ -5,11 +5,12 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, inject, it, onTestFinished } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { Checkbox } from '@/components/checkbox';
+import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogContent } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
 import { RadioGroup } from '@/components/radio';
+import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 
 import { useField } from '../hooks/useField';
 import { Field } from './Field';
@@ -42,6 +43,24 @@ const Email = ({ error }: { error?: string }) => (
     <FieldError>{error}</FieldError>
   </Field>
 );
+
+const OwnCheckbox = (props: AriaAttributes) => (
+  <span
+    className="jarl-checkbox"
+    {...useCheckbox({ ...props, 'aria-label': 'Accept', nativeInput: false })}
+  />
+);
+
+const OwnRow = (props: AriaAttributes) => {
+  const switchProps = useSwitch({ ...props, nativeInput: false });
+
+  return (
+    <div className="jarl-switch-row" {...switchProps}>
+      <span>Accept</span>
+      <span aria-hidden="true" className="jarl-switch" data-state={switchProps['data-state']} />
+    </div>
+  );
+};
 
 const Slider = (props: AriaAttributes) => <div {...useField(props)} />;
 
@@ -483,5 +502,146 @@ describe('Field in a browser', () => {
         unmount();
       }
     });
+  });
+});
+
+describe('The asterisk of a control with a text of its own', () => {
+  // The width, and not the content of the asterisk: WebKit reports it also where it shows none.
+  const grows = (example: (required: boolean) => ReactNode, selector: string) => {
+    const { container, rerender } = render(<Themed>{example(false)}</Themed>);
+    const width = () =>
+      (container.querySelector(selector) as Element).getBoundingClientRect().width;
+    const before = width();
+
+    rerender(<Themed>{example(true)}</Themed>);
+
+    return width() > before;
+  };
+
+  it.each<[string, (required: boolean) => ReactNode]>([
+    ['a Checkbox', (required) => <Checkbox required={required}>Accept</Checkbox>],
+    ['a Switch', (required) => <Switch required={required}>Accept</Switch>],
+    [
+      'a Checkbox in a Field with no FieldLabel',
+      (required) => (
+        <Field>
+          <Checkbox required={required}>Accept</Checkbox>
+        </Field>
+      ),
+    ],
+    [
+      'a custom checkbox',
+      (required) => (
+        <div className="jarl-checkbox-label">
+          <OwnCheckbox aria-required={required} />
+          <span>Accept</span>
+        </div>
+      ),
+    ],
+    [
+      'a row',
+      (required) => (
+        <label className="jarl-switch-row">
+          <span>Accept</span>
+          <Switch required={required} />
+        </label>
+      ),
+    ],
+    [
+      'a row with the switch first',
+      (required) => (
+        <label className="jarl-switch-row">
+          <SwitchControl>
+            <Switch required={required} />
+            <SwitchThumb />
+          </SwitchControl>
+          <span>Accept</span>
+        </label>
+      ),
+    ],
+    [
+      'a row with a box around the switch',
+      (required) => (
+        <label className="jarl-switch-row">
+          <span>Accept</span>
+          <span className="end">
+            <Switch required={required} />
+          </span>
+        </label>
+      ),
+    ],
+    ['a custom row', (required) => <OwnRow aria-required={required} />],
+  ])('is after the text of %s', (_, example) => {
+    expect(grows(example, 'span:not([class], [aria-hidden])')).toBe(true);
+  });
+
+  it.each<[string, (required: boolean) => ReactNode, string]>([
+    [
+      'the text of a Checkbox whose FieldLabel has it',
+      (required) => (
+        <Field>
+          <FieldLabel>Terms</FieldLabel>
+          <Checkbox required={required}>Accept</Checkbox>
+        </Field>
+      ),
+      '.jarl-checkbox-label > span',
+    ],
+    [
+      'the text of a row whose FieldLabel has it',
+      (required) => (
+        <Field>
+          <FieldLabel>Terms</FieldLabel>
+          <label className="jarl-switch-row" style={{ inlineSize: 200 }}>
+            <span>Accept</span>
+            <Switch required={required} />
+          </label>
+        </Field>
+      ),
+      '.jarl-switch-row > span',
+    ],
+    [
+      'the box around the switch of a row',
+      (required) => (
+        <label className="jarl-switch-row">
+          Accept
+          <span className="end">
+            <Switch required={required} />
+          </span>
+        </label>
+      ),
+      '.end',
+    ],
+    [
+      'the icon of a row with its text loose',
+      (required) => (
+        <label className="jarl-switch-row">
+          <span aria-hidden="true" className="icon">
+            i
+          </span>
+          Accept
+          <Switch required={required} />
+        </label>
+      ),
+      '.icon',
+    ],
+  ])('is not on %s', (_, example, selector) => {
+    expect(grows(example, selector)).toBe(false);
+  });
+
+  it('leaves the click target of a custom checkbox with its text loose', () => {
+    const { container } = render(
+      <Themed>
+        <div className="jarl-checkbox-label">
+          Accept <OwnCheckbox aria-required />
+        </div>
+      </Themed>,
+    );
+    const target = getComputedStyle(
+      container.querySelector('.jarl-checkbox') as Element,
+      '::after',
+    );
+
+    expect(target.content).toBe('""');
+    expect(target.marginInlineStart).toBe('0px');
   });
 });
