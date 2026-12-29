@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/checkbox';
 import { Dialog, DialogContent } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+import { RadioGroup } from '@/components/radio';
 
 import { useField } from '../hooks/useField';
 import { Field } from './Field';
@@ -294,5 +295,77 @@ describe('Field in a browser', () => {
 
     expect(labels.filter(hasMark)).toEqual(['Street', 'Tax number', 'Volume', 'Weight']);
     expect(labels.filter(looksDisabled)).toEqual(['City', 'Plan', 'Volume', 'Weight']);
+  });
+
+  describe('with fields inside fields', () => {
+    // Each thing that holds more fields: in the page, they are inside the Field around it.
+    const around = {
+      'a dialog': (field: ReactNode, own: AriaAttributes) => (
+        <>
+          <Slider {...own} />
+          <Dialog modal={false} open>
+            <DialogContent aria-label="Dialog">{field}</DialogContent>
+          </Dialog>
+        </>
+      ),
+      'an option': (field: ReactNode, own: AriaAttributes) => (
+        <RadioGroup {...own}>{field}</RadioGroup>
+      ),
+    };
+    type Around = keyof typeof around;
+
+    const own = (hasState: boolean): AriaAttributes =>
+      hasState ? { 'aria-disabled': true, 'aria-required': true } : {};
+
+    /** A Field in each of `path`, from the outside in. Only the ones in `states` are required and disabled. */
+    const nest = (path: Around[], states: number[], level = 0): ReactNode => {
+      const [first, ...rest] = path;
+      const state = own(states.includes(level));
+
+      return (
+        <Field>
+          <FieldLabel>{`Level ${level}`}</FieldLabel>
+          {first ? around[first](nest(rest, states, level + 1), state) : <Slider {...state} />}
+        </Field>
+      );
+    };
+
+    const Levels = [0, 1, 2];
+    const States = [[0], [1], [2], [0, 2], [1, 2]];
+    const shown = (look: (text: string) => boolean) =>
+      Levels.filter((level) => look(`Level ${level}`));
+
+    it.each<[Around, Around]>([
+      ['a dialog', 'a dialog'],
+      ['a dialog', 'an option'],
+      ['an option', 'a dialog'],
+      ['an option', 'an option'],
+    ])('shows in each label the state of its own control, in %s with %s', (first, second) => {
+      for (const states of States) {
+        const { unmount } = render(<Themed>{nest([first, second], states)}</Themed>);
+
+        expect(shown(hasMark)).toEqual(states);
+        expect(shown(looksDisabled)).toEqual(states);
+        unmount();
+      }
+    });
+
+    it('does it too when they are all in a dialog', () => {
+      for (const states of States) {
+        const { unmount } = render(
+          <Themed>
+            <Dialog modal={false} open>
+              <DialogContent aria-label="Order">
+                {nest(['a dialog', 'an option'], states)}
+              </DialogContent>
+            </Dialog>
+          </Themed>,
+        );
+
+        expect(shown(hasMark)).toEqual(states);
+        expect(shown(looksDisabled)).toEqual(states);
+        unmount();
+      }
+    });
   });
 });

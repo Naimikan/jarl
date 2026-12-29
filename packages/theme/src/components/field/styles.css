@@ -51,23 +51,49 @@
 
   /*
    * The state of the control, and not of what else is in the Field: another button, a dialog, which is
-   * inside it in the page, or a field in an option of a radio group. Those have a `popover` or another
-   * control around their own control and label. What is required is the group, and not each of its radios.
+   * inside it in the page, or a field in an option of a radio group. What is in a dialog or in a control is
+   * one level further in, and each selector is for the Fields of one level: it leaves out the controls and
+   * the labels of the next one. CSS cannot count, so the last one is for the fourth level and the ones
+   * inside it, which it does not tell apart. What is required is the group, and not each of its radios.
    */
   .jarl-field:has(
       [data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]):not(
-        :where([popover] *, [data-field-control] *)
+        :where(:is([popover], [data-field-control]) *)
       )
     )
-    .jarl-field-label:not(:where([popover] *, [data-field-control] *))::after,
-  [popover]
+    .jarl-field-label:not(:where(:is([popover], [data-field-control]) *))::after,
+  :is([popover], [data-field-control])
     .jarl-field:has(
       [data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]):not(
-        :where([data-field-control] *)
+        :where(:is([popover], [data-field-control]) :is([popover], [data-field-control]) *)
       )
     )
-    .jarl-field-label:not(:where([data-field-control] *))::after,
-  [data-field-control]
+    .jarl-field-label:not(
+      :where(:is([popover], [data-field-control]) :is([popover], [data-field-control]) *)
+    )::after,
+  :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
+    .jarl-field:has(
+      [data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]):not(
+        :where(
+          :is([popover], [data-field-control])
+            :is([popover], [data-field-control])
+            :is([popover], [data-field-control])
+            *
+        )
+      )
+    )
+    .jarl-field-label:not(
+      :where(
+        :is([popover], [data-field-control])
+          :is([popover], [data-field-control])
+          :is([popover], [data-field-control])
+          *
+      )
+    )::after,
+  :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
     .jarl-field:has([data-field-control]:is(:required:not([type="radio"]), [aria-required="true"]))
     .jarl-field-label::after {
     margin-inline-start: 0.2em;
@@ -79,18 +105,42 @@
 
   .jarl-field:has(
       [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not(
-        :where([popover] *, [data-field-control] *)
+        :where(:is([popover], [data-field-control]) *)
       )
     )
-    .jarl-field-label:not(:where([popover] *, [data-field-control] *)),
-  [popover]
+    .jarl-field-label:not(:where(:is([popover], [data-field-control]) *)),
+  :is([popover], [data-field-control])
     .jarl-field:has(
       [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not(
-        :where([data-field-control] *)
+        :where(:is([popover], [data-field-control]) :is([popover], [data-field-control]) *)
       )
     )
-    .jarl-field-label:not(:where([data-field-control] *)),
-  [data-field-control]
+    .jarl-field-label:not(
+      :where(:is([popover], [data-field-control]) :is([popover], [data-field-control]) *)
+    ),
+  :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
+    .jarl-field:has(
+      [data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]):not(
+        :where(
+          :is([popover], [data-field-control])
+            :is([popover], [data-field-control])
+            :is([popover], [data-field-control])
+            *
+        )
+      )
+    )
+    .jarl-field-label:not(
+      :where(
+        :is([popover], [data-field-control])
+          :is([popover], [data-field-control])
+          :is([popover], [data-field-control])
+          *
+      )
+    ),
+  :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
+    :is([popover], [data-field-control])
     .jarl-field:has([data-field-control]:is(:disabled, [data-disabled], [aria-disabled="true"]))
     .jarl-field-label {
     color: var(--jarl-field-label-disabled-color);

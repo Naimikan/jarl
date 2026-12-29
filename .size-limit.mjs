@@ -34,7 +34,7 @@ export default [
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '10.1 kB',
+    limit: '10.25 kB',
     rolldown: false,
   },
   {
@@ -64,7 +64,7 @@ export default [
   {
     name: '@jarl-ui/theme/field.css',
     path: 'packages/theme/dist/field.css',
-    limit: '1.4 kB',
+    limit: '1.5 kB',
     rolldown: false,
   },
   {
