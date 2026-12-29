@@ -1,5 +1,35 @@
 # @jarl-ui/theme
 
+## 0.2.0
+
+### Minor Changes
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Show an asterisk after the text of a required checkbox, as `FieldLabel` does. If you marked it in the text, with an asterisk or a word such as "required", remove that mark. If you hide the asterisk of `FieldLabel` to mark the optional fields instead, hide this one too: see Theming on the Field page.
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Show an asterisk after the text of a required switch, as `FieldLabel` does. In a `jarl-switch-row`, put the text in a `<span>` to get the asterisk. If you marked it in the text, with an asterisk or a word such as "required", remove that mark. If you hide the asterisk of `FieldLabel` to mark the optional fields instead, hide this one too: see Theming on the Field page.
+
+### Patch Changes
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Make the border of an invalid checkbox twice as wide, so it does not depend on the color alone. `--jarl-checkbox-invalid-shadow: none` leaves only the color.
+
+- [#254](https://github.com/Naimikan/jarl/pull/254) [`e87efb2`](https://github.com/Naimikan/jarl/commit/e87efb2594ce898d785557b1011b71281fb2d6c0) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: Show in each label the asterisk and the gray of its own control when a dialog opens from a field of another dialog, or a radio group is inside an option of another one.
+
+- [#256](https://github.com/Naimikan/jarl/pull/256) [`b38bc06`](https://github.com/Naimikan/jarl/commit/b38bc063982cce314e7a349df7fb2833bf848e40) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Choose where an `InputGroupAddon` goes with `data-placement="top"` or `"bottom"`, a row of its own inside the frame, and with `data-align="start"`, `"center"` or `"end"` next to a field with several lines.
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Make the border of an invalid field or group twice as wide, so it does not depend on the color alone. `--jarl-input-invalid-shadow: none` leaves only the color.
+
+- [#260](https://github.com/Naimikan/jarl/pull/260) [`7547627`](https://github.com/Naimikan/jarl/commit/7547627cc5b25ec75b57f0c62568a6ffaac33883) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Show the pressed look of a stepper button with `nativeButton={false}` while Space or Enter is held.
+
+- [#260](https://github.com/Naimikan/jarl/pull/260) [`7547627`](https://github.com/Naimikan/jarl/commit/7547627cc5b25ec75b57f0c62568a6ffaac33883) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Remove the extra space between the field and a unit when the `InputGroup` has stepper buttons too.
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Make the border of an invalid radio twice as wide, so it does not depend on the color alone. `--jarl-radio-invalid-shadow: none` leaves only the color.
+
+- [#255](https://github.com/Naimikan/jarl/pull/255) [`b73fd89`](https://github.com/Naimikan/jarl/commit/b73fd89bd26dc7460a581208b9eacf0d0b4eb90b) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Make the border of an invalid switch twice as wide, so it does not depend on the color alone. `--jarl-switch-invalid-shadow: none` leaves only the color.
+
+- [#256](https://github.com/Naimikan/jarl/pull/256) [`b38bc06`](https://github.com/Naimikan/jarl/commit/b38bc063982cce314e7a349df7fb2833bf848e40) Thanks [@Naimikan](https://github.com/Naimikan)! - Textarea: Add `Textarea`, a field for text of more than one line. With `data-autogrow`, the theme makes it grow with its text, from `rows` up to `--jarl-textarea-max-rows`.
+
+- [#266](https://github.com/Naimikan/jarl/pull/266) [`a62ea52`](https://github.com/Naimikan/jarl/commit/a62ea52b94014c45511e681285061ede8391a717) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: Put the message above or below its trigger in browsers without CSS anchor positioning, such as Safari 18, instead of in a corner of the window. There, `placement` and the arrow have no effect.
+
 ## 0.1.5
 
 ### Patch Changes

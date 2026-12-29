@@ -1,5 +1,53 @@
 # @jarl-ui/react
 
+## 0.2.0
+
+### Patch Changes
+
+- [#258](https://github.com/Naimikan/jarl/pull/258) [`99e3b9c`](https://github.com/Naimikan/jarl/commit/99e3b9cecea6c768759cdf55a26cfb5afc0698c4) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Keep the double clicks on a disabled button with `focusable` from reaching a container, as it already does with its clicks.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Button: Do not call `onPaste`, `onCut`, `onDrop`, `onDragStart`, `onContextMenu` or `onAuxClick` while disabled.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Checkbox: Do not call the handlers that start a press, such as `onPointerDown` and `onDoubleClick`, while disabled, nor let the clicks and double clicks on the control, or a change that did not happen, reach a container.
+
+- [#258](https://github.com/Naimikan/jarl/pull/258) [`99e3b9c`](https://github.com/Naimikan/jarl/commit/99e3b9cecea6c768759cdf55a26cfb5afc0698c4) Thanks [@Naimikan](https://github.com/Naimikan)! - Dialog: Keep the double clicks on a disabled `DialogTrigger` or `DialogClose` with `focusable` from reaching a container.
+
+- [#250](https://github.com/Naimikan/jarl/pull/250) [`af55de5`](https://github.com/Naimikan/jarl/commit/af55de5abeff337f8ebb566826f59aea3ab8caf6) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: Warn in development when a `FieldGroup` has no name. Write a `FieldLegend` directly in it, or pass `aria-label`.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - FieldGroup: Do not warn that a group has no name when the element in its `aria-labelledby` is in the same shadow root.
+
+- [#253](https://github.com/Naimikan/jarl/pull/253) [`a19f622`](https://github.com/Naimikan/jarl/commit/a19f6224fa9cbf4320914769f824ae9baca114c9) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: Name a control with an `id` of its own in the HTML of the server, before React hydrates the page. Do not repeat in `aria-describedby` an id that you also pass: browsers read its text twice.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: Do not call the handlers that start a press, a key, a cut, a paste or a drag while disabled, nor let its clicks or double clicks reach a container.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep the number when `onReset` cancels the reset of the form with `event.preventDefault()`.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Do not call the handlers that start a press, a key, a cut, a paste or a drag while disabled, nor let its clicks or double clicks reach a container.
+
+- [#260](https://github.com/Naimikan/jarl/pull/260) [`7547627`](https://github.com/Naimikan/jarl/commit/7547627cc5b25ec75b57f0c62568a6ffaac33883) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Follow the reset of the form named in `form` when that form is mounted after the field, or mounted again.
+
+- [#260](https://github.com/Naimikan/jarl/pull/260) [`7547627`](https://github.com/Naimikan/jarl/commit/7547627cc5b25ec75b57f0c62568a6ffaac33883) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep the decimals of `step` in Page Up and Page Down. With `step={0.07}`, Page Up from 0 gave `0.7000000000000001`.
+
+- [#260](https://github.com/Naimikan/jarl/pull/260) [`7547627`](https://github.com/Naimikan/jarl/commit/7547627cc5b25ec75b57f0c62568a6ffaac33883) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Read a pasted amount with an abbreviated currency, or with a space before its sign. `12,00 kr.` was read as `1200` in Danish, and `" -12"` as `12` in French.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Do not call the handlers that start a press, such as `onPointerDown` and `onDoubleClick`, while disabled, nor let the clicks and double clicks on the control, or a change that did not happen, reach a container. Also in a disabled `RadioGroup`.
+
+- [#250](https://github.com/Naimikan/jarl/pull/250) [`af55de5`](https://github.com/Naimikan/jarl/commit/af55de5abeff337f8ebb566826f59aea3ab8caf6) Thanks [@Naimikan](https://github.com/Naimikan)! - Radio: Warn in development when a `RadioGroup` has no name. Put it in a `Field` with a `FieldLabel`, or pass `aria-label`.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - RadioGroup: Do not warn that a group has no name when its label is in the same shadow root.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Switch: Do not call the handlers that start a press, such as `onPointerDown` and `onDoubleClick`, while disabled, nor let the clicks and double clicks on the control, or a change that did not happen, reach a container.
+
+- [#256](https://github.com/Naimikan/jarl/pull/256) [`b38bc06`](https://github.com/Naimikan/jarl/commit/b38bc063982cce314e7a349df7fb2833bf848e40) Thanks [@Naimikan](https://github.com/Naimikan)! - Textarea: Add `Textarea`, a field for text of more than one line. With `data-autogrow`, the theme makes it grow with its text, from `rows` up to `--jarl-textarea-max-rows`.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Textarea: Do not call the handlers that start a press, a key, a cut, a paste or a drag while disabled, nor let its clicks or double clicks reach a container.
+
+- [#257](https://github.com/Naimikan/jarl/pull/257) [`8f0d14d`](https://github.com/Naimikan/jarl/commit/8f0d14dbfacc75dcf67c227fc4b3fbbb0c3bb358) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: Do not call the handlers that start a press of a `TooltipTrigger` that is a disabled `<button>`, and keep the message open on a press of a disabled field.
+
+- [#253](https://github.com/Naimikan/jarl/pull/253) [`a19f622`](https://github.com/Naimikan/jarl/commit/a19f6224fa9cbf4320914769f824ae9baca114c9) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: Do not repeat the id of the tooltip in the `aria-describedby` of a trigger that already has it.
+
+- [#259](https://github.com/Naimikan/jarl/pull/259) [`e512c13`](https://github.com/Naimikan/jarl/commit/e512c139ded622e7df601d454158f9ab0ad090f8) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: Share the listeners on the document between every tooltip of the page. Each one added seven of its own, also while closed.
+
 ## 0.1.5
 
 ### Patch Changes
