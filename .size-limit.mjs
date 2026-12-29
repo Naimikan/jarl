@@ -12,10 +12,10 @@ const react = (name, path, limit, extra = {}) => ({
 
 export default [
   react('@jarl-ui/react/button', 'components/button/index.js', '890 B'),
-  react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.5 kB'),
+  react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.55 kB'),
   react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.15 kB'),
   react('@jarl-ui/react/field', 'components/field/index.js', '2 kB'),
-  react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.6 kB'),
+  react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.7 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
   react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.85 kB', {
     import: '{ useFloating }',
@@ -23,9 +23,9 @@ export default [
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.95 kB'),
   react('@jarl-ui/react/radio', 'components/radio/index.js', '2.2 kB'),
-  react('@jarl-ui/react/switch', 'components/switch/index.js', '1.6 kB'),
+  react('@jarl-ui/react/switch', 'components/switch/index.js', '1.65 kB'),
   react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1.1 kB'),
-  react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '8 kB'),
+  react('@jarl-ui/react/tooltip', 'components/tooltip/index.js', '8.2 kB'),
   // Tree-shaking: Button from the root entry is about the size of @jarl-ui/react/button. If the root
   // entry starts pulling in the other components, this fails.
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '870 B', {

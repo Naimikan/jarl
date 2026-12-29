@@ -1,6 +1,7 @@
 'use client';
 
 import { withClassName } from '@/utils/css/withClassName';
+import { withLabel } from '@/utils/react/withLabel';
 import type { JarlComponent } from '@/utils/types/types';
 
 import { useCheckbox } from '../hooks/useCheckbox';
@@ -25,18 +26,10 @@ import type { CheckboxProps } from '../types/Checkbox.types';
 export const Checkbox: JarlComponent<CheckboxProps> = ({ children, className, ref, ...props }) => {
   const checkboxProps = useCheckbox({ ...props, ref });
 
-  const inputClassName = withClassName('jarl-checkbox', className);
-
-  if (children === undefined || children === null || children === false || children === '') {
-    return <input className={inputClassName} {...checkboxProps} />;
-  }
-
-  return (
-    <label className="jarl-checkbox-label">
-      <input className={inputClassName} {...checkboxProps} />
-      {/* One element: in a flex label, a text with links would be laid out as columns. */}
-      <span>{children}</span>
-    </label>
+  return withLabel(
+    <input className={withClassName('jarl-checkbox', className)} {...checkboxProps} />,
+    children,
+    'jarl-checkbox-label',
   );
 };
 

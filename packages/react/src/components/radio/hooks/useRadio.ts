@@ -1,24 +1,16 @@
 'use client';
 
-import {
-  type FocusEvent,
-  type MouseEvent,
-  type SyntheticEvent,
-  useContext,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { type FocusEvent, type MouseEvent, type SyntheticEvent, useContext, useState } from 'react';
 
 import { useCheckbox } from '@/components/checkbox/hooks/useCheckbox';
 import { useFieldControl } from '@/components/field/hooks/useField';
+import { useHydrated } from '@/hooks/useHydrated';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { joinTokens } from '@/utils/dom/joinTokens';
 import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import { RadioGroupContext } from '../contexts/RadioGroup.context';
 import type { UseRadioProps, UseRadioReturn } from '../types/Radio.types';
-
-const subscribeToNothing = () => () => {};
 
 /**
  * The behavior of `Radio` with no markup and no styles. Spread the result on your `<input>`. It is only for
@@ -44,11 +36,7 @@ export const useRadio = <P extends UseRadioProps>(props: P & UseRadioProps): Use
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
 
   // The group knows its help and its error when they mount, and a radio in a `<Suspense>` hydrates later.
-  const hydrated = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
 
   const radioProps = useCheckbox<HTMLInputElement, UseRadioProps & { 'aria-describedby'?: string }>(
     {

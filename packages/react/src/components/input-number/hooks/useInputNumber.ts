@@ -12,12 +12,12 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { InputGroupContext } from '@/components/input/contexts/InputGroup.context';
 import { useInput } from '@/components/input/hooks/useInput';
+import { useHydrated } from '@/hooks/useHydrated';
 import { useLatest } from '@/hooks/useLatest';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { composeEventHandlers } from '@/utils/react/composeEventHandlers';
@@ -50,8 +50,6 @@ interface RoundingOptions {
   roundingIncrement?: number | undefined;
   roundingMode?: string | undefined;
 }
-
-const subscribeToNothing = () => () => {};
 
 // The locale of the server's HTML when `locale` is not set, so the first render in the browser
 // matches it. React does not update an input's value on hydration, so a mismatch would stay.
@@ -146,11 +144,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     getPrecision(finite(max)),
   );
 
-  const hydrated = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const resolvedLocale = locale ?? (hydrated ? undefined : SERVER_LOCALE);
   const localeKey = String(resolvedLocale);
   const formatKey = format ? JSON.stringify(format) : '';

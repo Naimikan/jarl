@@ -16,10 +16,6 @@ import type {
   UseDialogReturn,
 } from '../types/Dialog.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warning.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /**
  * The behavior of a dialog with no markup and no styles, following the WAI-ARIA Dialog pattern. Spread
  * `getDialogProps()` on the dialog element, `getTitleProps()` on its heading and `getTriggerProps()`

@@ -2,10 +2,6 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useState } fro
 
 import type { FieldContextValue, FieldPart } from '../contexts/Field.context';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 type FieldParts = Partial<Record<FieldPart, string[]>>;
 
 const without = (ids: string[], id: string) => {

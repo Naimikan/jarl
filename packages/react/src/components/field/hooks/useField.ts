@@ -1,13 +1,12 @@
 'use client';
 
-import { useContext, useLayoutEffect, useSyncExternalStore } from 'react';
+import { useContext, useLayoutEffect } from 'react';
 
+import { useHydrated } from '@/hooks/useHydrated';
 import { joinTokens } from '@/utils/dom/joinTokens';
 
 import { FieldControlContext } from '../contexts/Field.context';
 import type { UseFieldProps, UseFieldReturn } from '../types/Field.types';
-
-const subscribeToNothing = () => () => {};
 
 /**
  * Connects one of Jarl's controls to the `Field` around it. `labelable` is whether a `<label>` can name
@@ -25,11 +24,7 @@ export const useFieldControl = <P extends object>(props: P, labelable: boolean):
 
   // A control in a `<Suspense>` hydrates after its Field, which knows by then the parts that there are: the
   // first render has to list the same ids as the server.
-  const hydrated = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
 
   if (!field) {
     return props;

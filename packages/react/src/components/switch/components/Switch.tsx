@@ -1,6 +1,7 @@
 'use client';
 
 import { withClassName } from '@/utils/css/withClassName';
+import { withLabel } from '@/utils/react/withLabel';
 import type { JarlComponent } from '@/utils/types/types';
 
 import { useSwitch } from '../hooks/useSwitch';
@@ -19,18 +20,10 @@ import type { SwitchProps } from '../types/Switch.types';
 export const Switch: JarlComponent<SwitchProps> = ({ children, className, ref, ...props }) => {
   const switchProps = useSwitch({ ...props, ref });
 
-  const inputClassName = withClassName('jarl-switch', className);
-
-  if (children === undefined || children === null || children === false || children === '') {
-    return <input className={inputClassName} {...switchProps} />;
-  }
-
-  return (
-    <label className="jarl-switch-label">
-      <input className={inputClassName} {...switchProps} />
-      {/* One element: in a flex label, a text with links would be laid out as columns. */}
-      <span>{children}</span>
-    </label>
+  return withLabel(
+    <input className={withClassName('jarl-switch', className)} {...switchProps} />,
+    children,
+    'jarl-switch-label',
   );
 };
 

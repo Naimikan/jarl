@@ -8,10 +8,6 @@ import type { JarlComponent } from '@/utils/types/types';
 import { useFieldPart } from '../hooks/useFieldPart';
 import type { FieldLabelProps } from '../types/Field.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /**
  * The name of the control of a `Field`: a `<label>` with the `jarl-field-label` class.
  *

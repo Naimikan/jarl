@@ -9,10 +9,6 @@ import type { JarlComponent } from '@/utils/types/types';
 import { useFieldPart } from '../hooks/useFieldPart';
 import type { FieldErrorProps, FieldPartRenderProps } from '../types/Field.types';
 
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
-
 /**
  * The error of the control of a `Field`, or of a whole `FieldGroup`: a `<div aria-live="polite">` with the
  * `jarl-field-error` class, or the element in `render`. Always render it, empty while there is no error: a

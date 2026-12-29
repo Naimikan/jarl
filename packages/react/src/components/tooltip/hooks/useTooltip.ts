@@ -15,6 +15,7 @@ import { useArrowKeyMove } from '@/hooks/useArrowKeyMove';
 import { useAnchored } from '@/utilities/floating/hooks/useAnchored';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
 import { joinTokens } from '@/utils/dom/joinTokens';
+import { getLastKeyOrder, getLastPress, nextOrder, type Press } from '@/utils/dom/lastInput';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 import type { AnchoredOpenChangeDetails } from '@/utilities/floating/types/Anchored.types';
 import type { FloatingUserProps } from '@/utilities/floating/types/Floating.types';
@@ -24,10 +25,6 @@ import type {
   UseTooltipProps,
   UseTooltipReturn,
 } from '../types/Tooltip.types';
-
-// Consumers' bundlers replace `process.env.NODE_ENV`, so production builds drop the warnings.
-// biome-ignore lint/style/useNamingConvention: the name of the environment variable.
-declare const process: { env: { NODE_ENV?: string } };
 
 /**
  * How long after a press the focus still comes from it. A screen reader moves the focus without sending
@@ -122,8 +119,10 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
   const [composeElementRef] = useState(() => createRefComposer(setElement));
   const isArrowKeyMove = useArrowKeyMove(trigger);
   const pressRef = useRef<Event | undefined>(undefined);
-  // The last press, anywhere, with no key after it: its focus may land here, from a label or a dialog.
-  const pressedAtRef = useRef(Number.NEGATIVE_INFINITY);
+  // A press that the listeners of the document may have missed.
+  const ownPressRef = useRef<Press | undefined>(undefined);
+  // Until it is mounted, no press counts: the trigger may take the focus as it is rendered.
+  const mountOrderRef = useRef(Number.POSITIVE_INFINITY);
 
   const onAnchoredOpenChange = (next: boolean, details: AnchoredOpenChangeDetails) => {
     const press = pressRef.current;
@@ -172,35 +171,28 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
   // biome-ignore lint/correctness/useExhaustiveDependencies: it goes with each change of `disabled`.
   useEffect(() => onDisabledChange(), [disabled]);
 
-  // Rendered by the press itself, as in a dialog that only renders its content while open: the listeners
-  // below are late. The `detail` of a click from the keyboard is 0.
+  // Rendered by the press itself, as in a dialog that only renders its content while open: there may be no
+  // listeners yet. The `detail` of a click from the keyboard is 0.
   useLayoutEffect(() => {
+    // Only the first time: this runs again when a `<Suspense>` or an `<Activity>` shows it again.
+    mountOrderRef.current = Math.min(mountOrderRef.current, nextOrder());
+
     if (((window.event as UIEvent | undefined)?.detail ?? 0) > 0) {
-      pressedAtRef.current = performance.now();
+      ownPressRef.current = { at: performance.now(), order: nextOrder() };
     }
   }, []);
 
-  // With no trigger too: a press may render it.
-  useEffect(() => {
-    const ownerDocument = trigger?.ownerDocument ?? document;
-    const onPress = () => {
-      pressedAtRef.current = performance.now();
-    };
-    const onKeyDown = () => {
-      pressedAtRef.current = Number.NEGATIVE_INFINITY;
-    };
-
-    ownerDocument.addEventListener('pointerdown', onPress, true);
-    // The click comes with it, however long the press was.
-    ownerDocument.addEventListener('pointerup', onPress, true);
-    ownerDocument.addEventListener('keydown', onKeyDown, true);
-
-    return () => {
-      ownerDocument.removeEventListener('pointerdown', onPress, true);
-      ownerDocument.removeEventListener('pointerup', onPress, true);
-      ownerDocument.removeEventListener('keydown', onKeyDown, true);
-    };
-  }, [trigger]);
+  /**
+   * Whether the focus comes from the last press, anywhere since the tooltip is there, with no key after it: it
+   * may land here from a label or a dialog.
+   */
+  const isPressFocus = () =>
+    [ownPressRef.current, getLastPress()].some(
+      (press) =>
+        press &&
+        press.order > Math.max(mountOrderRef.current, getLastKeyOrder()) &&
+        performance.now() - press.at <= PRESS_FOCUS,
+    );
 
   // The server and the first render describe the trigger, which is never wrong. Then both texts are read
   // from the DOM, where they end up whatever renders them, and may change without a render of this hook.
@@ -289,7 +281,7 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
           // Not the focus of a press, which stays after the pointer leaves. A field always shows its own.
           // Safari does not match `:focus-visible` on the radio that the arrow keys reach.
           if (
-            performance.now() - pressedAtRef.current > PRESS_FOCUS &&
+            !isPressFocus() &&
             (isArrowKeyMove(event.currentTarget) || event.target.matches(':focus-visible'))
           ) {
             openFromFocus?.(event);
@@ -297,7 +289,7 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
         },
         // Some tools send the mouse events without the pointer ones.
         onMouseDown: () => {
-          pressedAtRef.current = performance.now();
+          ownPressRef.current = { at: performance.now(), order: nextOrder() };
         },
       });
     },

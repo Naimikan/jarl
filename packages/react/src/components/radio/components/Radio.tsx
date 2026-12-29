@@ -1,6 +1,7 @@
 'use client';
 
 import { withClassName } from '@/utils/css/withClassName';
+import { withLabel } from '@/utils/react/withLabel';
 import type { JarlComponent } from '@/utils/types/types';
 
 import { useRadio } from '../hooks/useRadio';
@@ -19,18 +20,10 @@ import type { RadioProps } from '../types/Radio.types';
 export const Radio: JarlComponent<RadioProps> = ({ children, className, ref, ...props }) => {
   const radioProps = useRadio({ ...props, ref });
 
-  const inputClassName = withClassName('jarl-radio', className);
-
-  if (children === undefined || children === null || children === false || children === '') {
-    return <input className={inputClassName} {...radioProps} />;
-  }
-
-  return (
-    <label className="jarl-radio-label">
-      <input className={inputClassName} {...radioProps} />
-      {/* One element: in a flex label, a text with links would be laid out as columns. */}
-      <span>{children}</span>
-    </label>
+  return withLabel(
+    <input className={withClassName('jarl-radio', className)} {...radioProps} />,
+    children,
+    'jarl-radio-label',
   );
 };
 
