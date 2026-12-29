@@ -115,6 +115,9 @@ stacking), even though the docs advise against them.
 - Before designing a new component or public hook, ask the user for their ideas, then run `jarl-researcher`
   once. It reports the evidence and the options; the main session designs the API and shows it to the user,
   who approves it.
+- Before showing the user the API of a new component or public hook, or a breaking change to one, run
+  `jarl-challenger` once, with the consumer's code, the user's ideas and what they have already decided. Check
+  its findings, fix the real ones, and show the API with the strongest objection that is left.
 - For a new component with styles, a visual change of the theme or a page or section of the website, run
   `jarl-designer` twice: for a brief before the mockups, and for a critique of them before the user sees
   them. It recommends and the user decides. Small visual fixes do not need it.
