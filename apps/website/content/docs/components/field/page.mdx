@@ -530,7 +530,7 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, or a `<field
 
 | Requirement | How Jarl meets it |
 | --- | --- |
-| Accessible name | `FieldLabel` points to the control with `htmlFor`. A press on it moves the focus to the control, or changes a checkbox or a switch. `useField` also adds `aria-labelledby`, for an element that a `<label>` cannot name. |
+| Accessible name | `FieldLabel` points to the control with `htmlFor`. A press on it moves the focus to the control, or changes a checkbox or a switch. `RadioGroup` and `useField` also add `aria-labelledby`, for an element that a `<label>` cannot name. |
 | Description | `aria-describedby` on the control lists the description and the error, after the ids that you pass. |
 | Name and description of a group | The `<legend>` names the `<fieldset>`, which has the `aria-describedby`. |
 | Error announced | `FieldError` has `aria-live="polite"` and `aria-atomic="true"`: the whole text is read, also when only a part changes. With `role="alert"`, it is announced at once. |
@@ -558,7 +558,10 @@ There is no WAI-ARIA pattern for a field: it is a native `<label>`, or a `<field
 - A `Field` holds one control. With two, both get the same id and the label names only one. A warning tells you in development. For several, use a `FieldGroup`.
 - The browser takes a `<legend>` as the name of its group only when it is a direct child of the `<fieldset>`: write `FieldLegend` right inside `FieldGroup`, before the rest.
 - Some screen readers do not read the description of a group when they enter it. A new error is announced anyway. What people need for one control goes in the `Field` of that control. To read the error of the group with a control too, give `FieldError` an `id` and pass it in the `aria-describedby` of the control.
-- With an `id` of your own on a part or on the control, the HTML of the server is linked only after React hydrates the page. If it has to work before, write the link too: `htmlFor` on `FieldLabel`, `aria-describedby` on the control or on the `FieldGroup`. Without ids of your own, it is linked from the start.
+- With ids of your own, some links are missing in the HTML of the server until React hydrates the page. Without them, it is all linked from the start. If those links have to work before, write them too:
+  - **An `id` on the control.** It has its name, but a press on the label does nothing. Pass the same id in the `htmlFor` of `FieldLabel`.
+  - **An `id` on `FieldLabel`.** A `RadioGroup`, or an element with `useField` that is not a native control, has no name: pass the id of the label in its `aria-labelledby`. Any other control loses its name only when it has an `id` of its own too, and the `htmlFor` above gives it back.
+  - **An `id` on `FieldDescription` or `FieldError`.** Pass it in the `aria-describedby` of the control or of the `FieldGroup`.
 - What you open with [`useFloating`](/docs/utilities/floating), [`useAnchored`](/docs/utilities/anchored) or the hooks `useDialog` and `useTooltip`, without their components, connects to the `Field` around it, if it has a control. Render it outside the `Field`.
 - With `useField` on an element that is not a native control, such as a `<div role="slider">`, a press on the label does not move the focus: browsers only do that for native ones.
 - In a `Dialog` that is inside a `Field` that is inside another `Dialog`, the theme mixes the labels of both dialogs: one shows the asterisk or the gray of a control of the other.

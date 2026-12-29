@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useRef } from 'react';
 
 import { useGroupNameWarning } from '@/hooks/useGroupNameWarning';
 import { withClassName } from '@/utils/css/withClassName';
+import { joinTokens } from '@/utils/dom/joinTokens';
 import { composeRefs } from '@/utils/react/composeRefs';
 import type { JarlComponent } from '@/utils/types/types';
 
@@ -65,7 +66,7 @@ export const FieldGroup: JarlComponent<FieldGroupProps> = ({
       {/* In a Field by mistake, every control of the group would connect to it. */}
       <FieldControlContext value={null}>
         <fieldset
-          aria-describedby={[describedBy, group.describedBy].filter(Boolean).join(' ') || undefined}
+          aria-describedby={joinTokens(describedBy, group.describedBy)}
           className={withClassName('jarl-field-group', className)}
           {...props}
           ref={mergedRef}

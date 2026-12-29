@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/checkbox';
 import { Dialog, DialogContent } from '@/components/dialog';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+import { RadioGroup } from '@/components/radio';
 
 import { useField } from '../hooks/useField';
 import { Field } from './Field';
@@ -44,12 +45,18 @@ const Email = ({ error }: { error?: string }) => (
 
 const Slider = (props: AriaAttributes) => <div {...useField(props)} />;
 
-const LateInput = ({ until }: { until: Promise<void> | undefined }) => {
+const LateInput = ({
+  id,
+  until,
+}: {
+  id?: string | undefined;
+  until: Promise<void> | undefined;
+}) => {
   if (until) {
     use(until);
   }
 
-  return <Input />;
+  return <Input id={id} />;
 };
 
 describe('Field in a browser', () => {
@@ -88,34 +95,144 @@ describe('Field in a browser', () => {
     act(() => root.unmount());
   });
 
-  it('hydrates a control that arrives later', async () => {
+  it.each<[string, string, ReactNode]>([
+    [
+      'an Input with an id of its own',
+      'textbox',
+      <Field key="f">
+        <FieldLabel>Email</FieldLabel>
+        <Input id="own" />
+      </Field>,
+    ],
+    [
+      'an InputNumber with an id of its own',
+      'spinbutton',
+      <Field key="f">
+        <FieldLabel>Email</FieldLabel>
+        <InputNumber id="own" />
+      </Field>,
+    ],
+    [
+      'a Checkbox with an id of its own',
+      'checkbox',
+      <Field key="f">
+        <FieldLabel>Email</FieldLabel>
+        <Checkbox id="own" />
+      </Field>,
+    ],
+    [
+      'a RadioGroup linked by hand to a label with an id of its own',
+      'radiogroup',
+      <Field key="f">
+        <FieldLabel id="label">Email</FieldLabel>
+        <RadioGroup aria-labelledby="label" id="own" />
+      </Field>,
+    ],
+  ])('names on the server, and after hydration, %s', async (_, role, app) => {
     const container = document.createElement('div');
     document.body.append(container);
     onTestFinished(() => container.remove());
+    container.innerHTML = renderToString(app);
+    const element = container.querySelector('#own');
+    const named = page.getByRole(role, { name: 'Email', exact: true });
 
-    let finish = () => {};
-    const loading = new Promise<void>((resolve) => {
-      finish = resolve;
-    });
-    const app = (wait: boolean) => (
-      <Field>
-        <FieldLabel>City</FieldLabel>
-        <Suspense>
-          <LateInput until={wait ? loading : undefined} />
-        </Suspense>
-        <FieldDescription>Where you live.</FieldDescription>
-      </Field>
-    );
-    container.innerHTML = renderToString(app(false));
+    expect(named.element()).toBe(element);
     // A mismatch is a console error, which fails the test.
-    const root = await act(async () => hydrateRoot(container, app(true)));
-    await act(async () => finish());
+    const root = await act(async () => hydrateRoot(container, app));
 
-    const input = page.getByRole('textbox', { name: 'City', exact: true });
-    await expect.element(input).toHaveAccessibleDescription('Where you live.');
-    expect(input.element().getAttribute('aria-describedby')?.split(' ')).toHaveLength(1);
+    expect(named.element()).toBe(element);
     act(() => root.unmount());
   });
+
+  // The server points them to a label that is not there. Browsers go on to the `<label>`, but not the names that
+  // Vitest computes: a Chromium, a Firefox and a WebKit gave the right one.
+  it.each<[string, ReactNode]>([
+    [
+      'a Checkbox with a text of its own and no FieldLabel',
+      <Field key="f">
+        <Checkbox id="own">Email</Checkbox>
+      </Field>,
+    ],
+    [
+      'a label with an id of its own and htmlFor',
+      <Field key="f">
+        <FieldLabel htmlFor="own" id="label">
+          Email
+        </FieldLabel>
+        <Input id="own" />
+      </Field>,
+    ],
+  ])('leaves the name to the <label> on the server with %s', async (_, app) => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+    container.innerHTML = renderToString(app);
+    const control = container.querySelector('#own') as HTMLInputElement;
+
+    expect([...(control.labels ?? [])].map((label) => label.textContent)).toEqual(['Email']);
+    expect(document.getElementById(control.getAttribute('aria-labelledby') ?? '')).toBeNull();
+
+    const root = await act(async () => hydrateRoot(container, app));
+
+    expect(control).toHaveAccessibleName('Email');
+    act(() => root.unmount());
+  });
+
+  it('describes once a control that points to a part with an id of its own', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+    const app = (
+      <Field>
+        <FieldLabel>Email</FieldLabel>
+        <Input aria-describedby="help" />
+        <FieldDescription id="help">For the invoice.</FieldDescription>
+        <FieldError>Not valid.</FieldError>
+      </Field>
+    );
+    container.innerHTML = renderToString(app);
+    const input = container.querySelector('input') as HTMLInputElement;
+
+    expect(input).toHaveAccessibleDescription('For the invoice. Not valid.');
+    const root = await act(async () => hydrateRoot(container, app));
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual([
+      'help',
+      container.querySelector('.jarl-field-error')?.id,
+    ]);
+    act(() => root.unmount());
+  });
+
+  it.each([undefined, 'city'])(
+    'hydrates a control that arrives later, with the id %s',
+    async (id) => {
+      const container = document.createElement('div');
+      document.body.append(container);
+      onTestFinished(() => container.remove());
+
+      let finish = () => {};
+      const loading = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const app = (wait: boolean) => (
+        <Field>
+          <FieldLabel>City</FieldLabel>
+          <Suspense>
+            <LateInput id={id} until={wait ? loading : undefined} />
+          </Suspense>
+          <FieldDescription>Where you live.</FieldDescription>
+        </Field>
+      );
+      container.innerHTML = renderToString(app(false));
+      // A mismatch is a console error, which fails the test.
+      const root = await act(async () => hydrateRoot(container, app(true)));
+      await act(async () => finish());
+
+      const input = page.getByRole('textbox', { name: 'City', exact: true });
+      await expect.element(input).toHaveAccessibleDescription('Where you live.');
+      expect(input.element().getAttribute('aria-describedby')?.split(' ')).toHaveLength(1);
+      act(() => root.unmount());
+    },
+  );
 
   it('leaves the control as wide as the Field, and the label as its text', () => {
     render(

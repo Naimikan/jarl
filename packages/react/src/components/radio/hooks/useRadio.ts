@@ -12,6 +12,7 @@ import {
 import { useCheckbox } from '@/components/checkbox/hooks/useCheckbox';
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
+import { joinTokens } from '@/utils/dom/joinTokens';
 
 import { RadioGroupContext } from '../contexts/RadioGroup.context';
 import type { UseRadioProps, UseRadioReturn } from '../types/Radio.types';
@@ -47,14 +48,14 @@ export const useRadio = <P extends UseRadioProps>(props: P & UseRadioProps): Use
     () => true,
     () => false,
   );
-  const describedBy = [connected['aria-describedby'], hydrated && group?.describedBy]
-    .filter(Boolean)
-    .join(' ');
 
   const radioProps = useCheckbox<HTMLInputElement, UseRadioProps & { 'aria-describedby'?: string }>(
     {
       ...connected,
-      'aria-describedby': describedBy || undefined,
+      'aria-describedby': joinTokens(
+        connected['aria-describedby'],
+        hydrated ? group?.describedBy : undefined,
+      ),
       checked: group && group.value !== undefined ? group.value === value : checked,
       defaultChecked:
         group?.defaultValue === undefined ? defaultChecked : group.defaultValue === value,

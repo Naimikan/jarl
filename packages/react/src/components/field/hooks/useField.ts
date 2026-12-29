@@ -2,6 +2,8 @@
 
 import { useContext, useLayoutEffect, useSyncExternalStore } from 'react';
 
+import { joinTokens } from '@/utils/dom/joinTokens';
+
 import { FieldControlContext } from '../contexts/Field.context';
 import type { UseFieldProps, UseFieldReturn } from '../types/Field.types';
 
@@ -34,17 +36,14 @@ export const useFieldControl = <P extends object>(props: P, labelable: boolean):
   }
 
   const { ids } = field;
-  const describedBy = own['aria-describedby'];
   const fieldDescribedBy = hydrated ? field.describedBy : `${ids.description} ${ids.error}`;
 
   return {
     ...props,
     id,
-    'aria-describedby':
-      describedBy && fieldDescribedBy
-        ? `${describedBy} ${fieldDescribedBy}`
-        : describedBy || fieldDescribedBy,
-    ...(!(labelable || own['aria-label'] || own['aria-labelledby']) && {
+    'aria-describedby': joinTokens(own['aria-describedby'], fieldDescribedBy),
+    // On the server, the label does not know an id of the control's own: the control points to the label.
+    ...(!((labelable && (hydrated || !own.id)) || own['aria-label'] || own['aria-labelledby']) && {
       'aria-labelledby': hydrated ? field.labelId : ids.label,
     }),
     'data-field-control': true,
