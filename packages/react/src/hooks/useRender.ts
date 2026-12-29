@@ -7,6 +7,7 @@ import {
   useMemo,
 } from 'react';
 
+import { joinTokens } from '@/utils/dom/joinTokens';
 import { composeRefs } from '@/utils/react/composeRefs';
 import { mergeProps } from '@/utils/react/mergeProps';
 import type { RenderProp } from '@/utils/types/types';
@@ -19,9 +20,6 @@ type RenderedProps = {
 };
 
 type ElementProps = RenderedProps & { ref?: Ref<unknown> };
-
-const joinTokens = (own: string | undefined, other: string | undefined) =>
-  own && other ? `${own} ${other}` : (own ?? other);
 
 /** What `useButton` does not run while disabled. Hover, focus and the end of a press stay. */
 const NO_ACTIVATION = {

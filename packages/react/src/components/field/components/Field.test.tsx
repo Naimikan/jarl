@@ -498,6 +498,62 @@ describe('Field', () => {
     });
   });
 
+  describe('an id written by hand and added by Jarl', () => {
+    it.each<[string, string, ReactNode]>([
+      [
+        'a control',
+        'textbox',
+        <Field key="f">
+          <Input aria-describedby="help more" />
+          <FieldDescription id="help">Help.</FieldDescription>
+        </Field>,
+      ],
+      [
+        'a FieldGroup',
+        'group',
+        <FieldGroup aria-describedby="help more" aria-label="Topics" key="g">
+          <FieldDescription id="help">Help.</FieldDescription>
+        </FieldGroup>,
+      ],
+      [
+        'a Radio, with the help of its group',
+        'radio',
+        <Field key="f">
+          <RadioGroup aria-label="Plan">
+            <Radio aria-describedby="help more" value="free" />
+          </RadioGroup>
+          <FieldDescription id="help">Help.</FieldDescription>
+        </Field>,
+      ],
+      [
+        'the trigger of a Tooltip',
+        'button',
+        <Tooltip id="help" key="t">
+          <TooltipTrigger aria-describedby="help more">Archive</TooltipTrigger>
+          <TooltipContent>Help.</TooltipContent>
+        </Tooltip>,
+      ],
+      [
+        'the element in render',
+        'button',
+        <Tooltip id="help" key="t">
+          <TooltipTrigger
+            render={
+              <button aria-describedby="help more" type="button">
+                Archive
+              </button>
+            }
+          />
+          <TooltipContent>Help.</TooltipContent>
+        </Tooltip>,
+      ],
+    ])('is there once on %s', (_, role, element) => {
+      render(element);
+
+      expect(screen.getByRole(role).getAttribute('aria-describedby')).toBe('help more');
+    });
+  });
+
   describe('its warnings', () => {
     it('says nothing when all is right', async () => {
       render(

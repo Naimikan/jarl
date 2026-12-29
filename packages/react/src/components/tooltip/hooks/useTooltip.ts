@@ -14,6 +14,7 @@ import {
 import { useArrowKeyMove } from '@/hooks/useArrowKeyMove';
 import { useAnchored } from '@/utilities/floating/hooks/useAnchored';
 import { getFocusableElements } from '@/utils/dom/getFocusableElements';
+import { joinTokens } from '@/utils/dom/joinTokens';
 import { createRefComposer, mergeProps } from '@/utils/react/mergeProps';
 import type { AnchoredOpenChangeDetails } from '@/utilities/floating/types/Anchored.types';
 import type { FloatingUserProps } from '@/utilities/floating/types/Floating.types';
@@ -272,7 +273,7 @@ export const useTooltip = (props: UseTooltipProps = {}): UseTooltipReturn => {
 
       return mergeProps(user, {
         ...triggerProps,
-        'aria-describedby': disabled || repeatsName ? own : own ? `${own} ${id}` : id,
+        'aria-describedby': disabled || repeatsName ? own : joinTokens(own, id),
         onClick: (event: MouseEvent<HTMLElement>) => {
           // The click that chooses the radio the arrow keys reach is not a press.
           if (isArrowKeyMove(event.currentTarget)) {
