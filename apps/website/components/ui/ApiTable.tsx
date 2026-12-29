@@ -7,7 +7,7 @@ interface ApiTableProps {
   entry: string;
   /** Header of the first column. */
   label?: string;
-  /** A type of `@jarl-ui/react/button` whose props are left out: `ButtonProps`. Link to its table above. */
+  /** The entry point and the type whose props are left out: `button/ButtonProps`. Link to its table above. */
   omit?: string;
   /** The exported type to list: `ButtonProps`, `UseButtonProps`... */
   type: string;

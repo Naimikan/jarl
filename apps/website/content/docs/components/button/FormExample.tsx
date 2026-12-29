@@ -21,7 +21,7 @@ export const FormExample = () => {
     >
       <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
         Email
-        <Input name="email" placeholder="you@example.com" type="email" />
+        <Input autoComplete="email" name="email" placeholder="you@example.com" type="email" />
       </label>
       <Button onClick={() => setStatus('Nothing was submitted.')}>Preview</Button>
       <Button color="blue" type="submit">

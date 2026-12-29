@@ -21,7 +21,7 @@ export const BasicExample = () => (
       <DialogDescription>The name is shown on your public page.</DialogDescription>
       <Field>
         <FieldLabel>Name</FieldLabel>
-        <Input defaultValue="Ada Lovelace" name="name" />
+        <Input autoComplete="name" defaultValue="Ada Lovelace" name="name" />
       </Field>
       <div className="jarl-dialog-footer">
         <DialogClose render={<Button variant="ghost">Cancel</Button>} />

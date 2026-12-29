@@ -76,6 +76,8 @@ Lay out the content with your own elements. The theme has a `jarl-dialog-footer`
 
 ## Examples
 
+The examples also use [`Button`](/docs/components/button#import), [`Field`](/docs/components/field#import) and [`Input`](/docs/components/input#import). Each has its own import, and its own stylesheet if you load the theme one file per component.
+
 ### Basic usage
 
 A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. When it opens, focus moves to the first control inside; when it closes, focus goes back to the trigger. Escape, a press on the backdrop and any `DialogClose` close it.
@@ -90,7 +92,7 @@ A dialog needs a name: a `DialogTitle`, or an `aria-label` on `DialogContent`. W
     <DialogDescription>The name is shown on your public page.</DialogDescription>
     <Field>
       <FieldLabel>Name</FieldLabel>
-      <Input name="name" />
+      <Input autoComplete="name" defaultValue="Ada Lovelace" name="name" />
     </Field>
     <div className="jarl-dialog-footer">
       <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
@@ -155,10 +157,12 @@ const [open, setOpen] = useState(false);
     >
       <Field>
         <FieldLabel>Email</FieldLabel>
-        <Input name="email" required type="email" />
+        <Input autoComplete="email" name="email" required type="email" />
       </Field>
-      <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
-      <Button data-variant="solid" type="submit">Subscribe</Button>
+      <div className="jarl-dialog-footer">
+        <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />
+        <Button data-variant="solid" type="submit">Subscribe</Button>
+      </div>
     </form>
   </DialogContent>
 </Dialog>
@@ -421,7 +425,7 @@ Renders no element. Takes the parts as `children`; the rest of its props are the
 
 Renders a `<button>`, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference), and these:
 
-<ApiTable entry="dialog" omit="ButtonProps" type="DialogTriggerProps" />
+<ApiTable entry="dialog" omit="button/ButtonProps" type="DialogTriggerProps" />
 
 `ref` is forwarded to the `<button>`, or to the element in `render`, and `className` goes to it too. The trigger has no class of its own. Every other prop of a native `<button>` is forwarded, except `aria-haspopup`, `aria-expanded` and `aria-controls`, which the dialog sets.
 
@@ -449,7 +453,7 @@ Renders a `<p>` with the `jarl-dialog-description` class, or the element in `ren
 
 Renders a `<button>` with the `jarl-dialog-close` class, or the element in `render`. Takes the props of [`Button`](/docs/components/button#api-reference), and these:
 
-<ApiTable entry="dialog" omit="ButtonProps" type="DialogCloseProps" />
+<ApiTable entry="dialog" omit="button/ButtonProps" type="DialogCloseProps" />
 
 `className` is appended after `jarl-dialog-close` and `ref` is forwarded, to the `<button>` or to the element in `render`. Every other prop of a native `<button>` is forwarded.
 

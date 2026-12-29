@@ -33,7 +33,7 @@ export const FormExample = () => {
           <form onSubmit={subscribe}>
             <Field>
               <FieldLabel>Email</FieldLabel>
-              <Input name="email" required type="email" />
+              <Input autoComplete="email" name="email" required type="email" />
             </Field>
             <div className="jarl-dialog-footer">
               <DialogClose render={<Button variant="ghost">Cancel</Button>} />

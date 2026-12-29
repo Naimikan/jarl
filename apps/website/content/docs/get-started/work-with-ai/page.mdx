@@ -25,6 +25,9 @@ Install Jarl, and run this at the root of your project:
 npx skills sync
 ```
 
+In a monorepo, run it in the folder of the app that uses Jarl: it only reads the dependencies in that
+`package.json`. With `npx skills sync -r`, it reads the ones of every package.
+
 It links the skill from `node_modules`, with the skills of your other dependencies. The link follows the
 package when you update Jarl. Git ignores it, so everyone on your team runs the command once. Commit the
 changes it makes to `skills-lock.json` and `.gitignore`. If your CI runs it too, run it again after each
@@ -51,7 +54,7 @@ in place otherwise.
 
 ### Without the installer
 
-Copy the skill from the installed package to the folder your agent reads:
+Instead of the commands above, copy the skill from the installed package to the folder your agent reads:
 
 | Agent | Folder in your project |
 | --- | --- |

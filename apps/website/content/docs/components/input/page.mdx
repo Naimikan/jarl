@@ -40,12 +40,12 @@ Or only the tokens and the Input styles (see [Theme](/docs/theme#import)):
 
 ```tsx
 <label htmlFor="email">Email</label>
-<Input id="email" type="email" name="email" />
+<Input autoComplete="email" id="email" type="email" name="email" />
 ```
 
 ```html
 <label for="email">Email</label>
-<input class="jarl-input" id="email" type="email" name="email" />
+<input autocomplete="email" class="jarl-input" id="email" type="email" name="email" />
 ```
 
 To put content before or after the field, wrap it in an `InputGroup` and put the content in `InputGroupAddon`s. The group draws the frame and the focus ring; the field and the addons sit inside it, in the order you write them.
@@ -268,10 +268,10 @@ export const SearchExample = () => {
 
 ```tsx
 // Uncontrolled: the library registers the input
-<Input {...register('email')} id="email" type="email" />
+<Input autoComplete="email" {...register('email')} id="email" type="email" />
 
 // Controlled, with a value and onChange(value)
-<Input id="email" onValueChange={field.onChange} type="email" value={field.value} />
+<Input autoComplete="email" id="email" onValueChange={field.onChange} type="email" value={field.value} />
 ```
 
 Show the library's error message in a [Field](/docs/components/field), which links it, and pass `invalid`.
@@ -490,9 +490,7 @@ Renders a `<div>` with the `jarl-input-group-addon` class. It takes every prop o
 const inputProps = useInput(options);
 ```
 
-Takes the options below and returns the props to spread on your `<input>` or `<textarea>`. Any other option is returned too, so you can pass all your props through it.
-
-<ApiTable entry="input" label="Option" type="UseInputProps" />
+Returns the props to spread on your `<input>` or `<textarea>`. The options are the props of [`Input`](#input-1), without `type`. Any other option is returned too, `type` included, so you can pass all your props through it.
 
 Returned props:
 
