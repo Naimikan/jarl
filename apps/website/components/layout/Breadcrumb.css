@@ -28,7 +28,9 @@ a.breadcrumb__link {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 
-  &:hover {
-    color: var(--site-text-strong);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--site-text-strong);
+    }
   }
 }

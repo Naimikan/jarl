@@ -77,10 +77,12 @@
   /* The theme clips button content; the selection ring around the swatch must show. */
   overflow: visible;
 
-  &:hover .color-overview__swatch {
-    box-shadow:
-      0 0 0 2px var(--site-bg),
-      0 0 0 3px var(--site-text-muted);
+  @media (hover: hover) {
+    &:hover .color-overview__swatch {
+      box-shadow:
+        0 0 0 2px var(--site-bg),
+        0 0 0 3px var(--site-text-muted);
+    }
   }
 
   /* The theme's ring sits outside the button and covers part of each neighbor; this one hugs the swatch. */

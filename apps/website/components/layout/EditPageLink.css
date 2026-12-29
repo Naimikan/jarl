@@ -9,8 +9,10 @@
     color: var(--site-text-muted);
     transition: color 0.15s;
 
-    &:hover {
-      color: var(--site-accent);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--site-accent);
+      }
     }
   }
 }

@@ -7,7 +7,9 @@ a.release-back {
   font-weight: 600;
   color: var(--site-accent);
 
-  &:hover {
-    color: var(--site-accent-strong);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--site-accent-strong);
+    }
   }
 }
