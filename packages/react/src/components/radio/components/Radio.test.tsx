@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, type ReactNode, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Dialog, DialogContent } from '@/components/dialog';
@@ -337,6 +338,41 @@ describe('RadioGroup', () => {
 
       return messages;
     };
+
+    it('is not told out of the document, where its label cannot be looked up', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      render(
+        <Field>
+          <FieldLabel>Plan</FieldLabel>
+          <RadioGroup />
+        </Field>,
+        { container: document.createElement('div') },
+      );
+      // An error in the timer fails the run.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('is not told in a shadow root, where its label is', async () => {
+      const root = document.body
+        .appendChild(document.createElement('div'))
+        .attachShadow({ mode: 'open' });
+
+      expect(
+        await renderAndWarn(
+          createPortal(
+            <Field>
+              <FieldLabel>Plan</FieldLabel>
+              <RadioGroup />
+            </Field>,
+            root,
+          ),
+        ),
+      ).toEqual([]);
+      root.host.remove();
+    });
 
     it.each<[string, ReactNode]>([
       ['alone', <RadioGroup key="g" />],

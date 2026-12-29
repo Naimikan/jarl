@@ -291,7 +291,9 @@ Show the library's error message in a [Field](/docs/components/field), which lin
 
 ### Disabled but focusable
 
-Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute, and `onChange` and `onKeyDown` are not called.
+Add `focusable` to keep a disabled field in the tab order, so keyboard and screen reader users can find it and read its value. It is exposed with `aria-disabled="true"` and made `readOnly` instead of getting the native attribute. `onChange` is not called, and its clicks do not reach a container, such as a card with an `onClick`.
+
+None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
 
 The text can still be selected and copied. The theme hides the caret, because the field cannot be edited; to show it, set `caret-color: auto` on the field.
 
@@ -472,7 +474,7 @@ Renders an `<input>` with the `jarl-input` class.
 
 <ApiTable entry="input" type="InputProps" />
 
-`className` is appended after `jarl-input` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is `onKeyDown`. Every other prop of a native `<input>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to the `<input>`.
+`className` is appended after `jarl-input` and `ref` is forwarded, both on the `<input>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is any handler that starts a press, a key, a cut, a paste or a drag. Every other prop of a native `<input>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to the `<input>`.
 
 ### InputGroup
 
@@ -504,7 +506,9 @@ Returned props:
 | `data-disabled`, `data-invalid` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref: yours, and the one `InputGroup` uses to focus the field. |
 | `onChange` | Always | Calls your `onChange`, then `onValueChange`, unless disabled. |
-| `onKeyDown` | You pass it, and not disabled | Yours. |
+| `onKeyDown` | You pass it, and not disabled | Yours. While disabled, `undefined`. |
+| `onClick` | Disabled | Keeps the click from a container. It replaces yours. |
+| `onKeyUp`, `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | Disabled | `undefined`: they replace yours. |
 
 ### Data attributes
 

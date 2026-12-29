@@ -596,13 +596,16 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       return;
     }
 
-    // After the event, so a consumer's `onReset` that calls `preventDefault()` keeps the value.
-    const handleReset = (event: Event) =>
-      queueMicrotask(() => {
+    // After the event, so a consumer's `onReset` that calls `preventDefault()` keeps the value. A microtask
+    // is too early: with a real press they run between two listeners, and React's is further up. Never
+    // cleared: the browser has reset the form, even if another reset or the cleanup of an <Activity> follows.
+    const handleReset = (event: Event) => {
+      setTimeout(() => {
         if (!event.defaultPrevented) {
           actions.current.reset(event);
         }
       });
+    };
 
     formElement.addEventListener('reset', handleReset);
 

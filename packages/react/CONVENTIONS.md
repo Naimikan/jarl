@@ -18,8 +18,11 @@ Button is the reference implementation. Every new component follows the same rul
    beside it, with the `name` and the plain value; it takes no other props. A root that only holds state
    for its parts (`Dialog`) renders no element and takes no `ref` or `className`.
 2. The consumer's event handlers always run first and can cancel ours with `event.preventDefault()`
-   (`composeEventHandlers`). If the component is disabled, no handler runs,
-   except hover, focus and the end of a press: a tooltip can say why, and a press that started before ends.
+   (`composeEventHandlers`). If the component is disabled, no handler that
+   starts something or changes the value runs (`NO_ACTIVATION`), and neither its clicks nor its changes reach a container.
+   Hover, focus and the end of a press stay: a tooltip can say why, and a press that started before ends.
+   So do the handlers of the capture phase, and all of them in a consumer's own `<fieldset disabled>`, which
+   no hook sees.
 3. Start from the closest native element that can meet the APG pattern, and add only what it lacks: do
    not reimplement what the browser already does. When the native control falls short (`InputNumber` is a
    text `<input role="spinbutton">`, since `type="number"` cannot show a formatted value), the docs say
@@ -165,6 +168,30 @@ its `play` function, so the story tests check it with axe.
 - **Screen**: 320px wide, dark mode, forced colors, reduced motion
 - **Input**: mouse, touch (tap, hold, a scroll that starts on it), keyboard only
 
+## Shared tests
+
+A rule for every component is checked in one place, over all the components it applies to, in
+`src/__tests__`. A test per component only finds what its author thought of: six controls ran handlers while
+disabled, with the rule written and a test of the disabled state in each one.
+
+| Test                                                                   | What it checks                                                                   |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `props-contract.test.tsx`                                              | Rules 1, 2 (disabled) and 14 (`displayName`): attributes, `ref`, class, handlers |
+| `ssr.test.tsx`                                                         | Rule 7: it renders on the server                                                 |
+| `theme-contract.test.tsx`                                              | Rule 9: the classes and attributes the theme styles are the ones rendered        |
+| `form-reset.browser.test.tsx`                                          | Rule 13: the reset button of a form, also when the reset is cancelled            |
+| `controlled-reset.browser.test.tsx`                                    | Rule 13: a controlled field after a reset or an action                           |
+| `interrupted-gestures.browser.test.tsx`                                | A gesture that starts in one state and ends in another                           |
+| `consistent-states.browser.test.tsx`                                   | The same state looks the same in every component                                 |
+| `theme-load-order.browser.test.tsx`                                    | The theme does not depend on the order of its CSS files                          |
+| `centered-marks`, `click-targets`, `long-labels` (`.browser.test.tsx`) | The look of the small controls and their labels                                  |
+
+- `shared-tests.test.ts` fails until each of them imports a new component, or its list says why it is left
+  out. It cannot tell whether the test does anything with it: that is for you and the review.
+- What the order of the listeners or the browser's default action decides (a reset, a submit, a click, a
+  focus) is tested with a real press, in a browser test. A scripted event (`fireEvent`, `form.reset()`) runs
+  the microtasks at another time: a test with one passed while the reset button failed.
+
 ## Checklist for a component PR
 
 What the linter, the types and CI already check is not listed.
@@ -174,7 +201,7 @@ What the linter, the types and CI already check is not listed.
 - [ ] Tests: the component (native element, disabled, ref/className/rest props, no inline styles) and the hook (non-native element)
 - [ ] Accessibility tests: keyboard behavior and an axe-core check (`<Name>.a11y.test.tsx`, as in Button)
 - [ ] For a form control: form tests (`<Name>.form.test.tsx`, as in Checkbox), see rule 13
-- [ ] The component in `ssr.test.tsx`, `theme-contract.test.tsx` and `props-contract.test.tsx` (`src/__tests__`), and its entry in `.size-limit.mjs`
+- [ ] The component in the shared tests (see "Shared tests"), and its entry in `.size-limit.mjs`
 - [ ] The component in the gallery of `theme-load-order.browser.test.tsx` (`src/__tests__`), next to and inside the components it is used with, and on the same element as them through `render`, with their variants
 - [ ] Stories in `apps/playground/src/stories`, titled after the component's place in the sidebar, for the states that need one (see "States to cover")
 - [ ] Docs page following "Documentation page" above, including the data attributes and CSS variables, and listed in `NAVIGATION`

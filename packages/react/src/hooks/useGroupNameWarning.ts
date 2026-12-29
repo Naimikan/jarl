@@ -18,7 +18,11 @@ export const useGroupNameWarning = (
     const timer = setTimeout(() => {
       const group = ref.current;
 
-      if (!group || ['none', 'presentation'].includes(group.getAttribute('role') ?? '')) {
+      // Out of the document, its label cannot be looked up.
+      if (
+        !group?.isConnected ||
+        ['none', 'presentation'].includes(group.getAttribute('role') ?? '')
+      ) {
         return;
       }
 
@@ -27,7 +31,7 @@ export const useGroupNameWarning = (
         group
           .getAttribute('aria-labelledby')
           ?.split(/\s+/)
-          .some((id) => id && document.getElementById(id)) ||
+          .some((id) => id && (group.getRootNode() as Document | ShadowRoot).getElementById(id)) ||
         // The browser takes no other legend as the name.
         [...group.children].find(({ localName }) => localName === 'legend')?.hasChildNodes();
 

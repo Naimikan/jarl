@@ -13,6 +13,7 @@ import { useCheckbox } from '@/components/checkbox/hooks/useCheckbox';
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { joinTokens } from '@/utils/dom/joinTokens';
+import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import { RadioGroupContext } from '../contexts/RadioGroup.context';
 import type { UseRadioProps, UseRadioReturn } from '../types/Radio.types';
@@ -73,6 +74,8 @@ export const useRadio = <P extends UseRadioProps>(props: P & UseRadioProps): Use
 
   return {
     ...radioProps,
+    // The browser disables the radios of the group, but still sends them the pointer events.
+    ...(group?.disabled && NO_ACTIVATION),
     // ARIA has no invalid state for a radio: the group has it.
     'aria-invalid': (props as { 'aria-invalid'?: true })['aria-invalid'],
     // Safari does not match `:focus-visible` on the radio that the arrow keys reach.

@@ -46,7 +46,8 @@ export interface UseInputNumberProps {
    */
   defaultValue?: number | null;
   /**
-   * Disables the field and its stepper buttons, and sets `data-disabled`. The native `disabled`
+   * Disables the field and its stepper buttons, and sets `data-disabled`. No handler that starts a press, a
+   * key, a cut, a paste or a drag is called. The native `disabled`
    * attribute is used, so the value is not submitted. Combine it with `focusable` to keep it
    * reachable with the keyboard.
    *

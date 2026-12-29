@@ -341,7 +341,7 @@ Form libraries can register it like any `<input type="checkbox">`, or control it
 
 ### Disabled
 
-`disabled` ignores clicks and the keyboard, and removes the switch from the tab order and from the submitted form data. Add `focusable` to keep it reachable with the keyboard, for example when a text next to it says why it is not available. It then has `aria-disabled="true"` instead of the `disabled` attribute, and its value is still sent with the form.
+`disabled` ignores clicks and the keyboard, and removes the switch from the tab order and from the submitted form data. Add `focusable` to keep it reachable with the keyboard, for example when a text next to it says why it is not available. It then has `aria-disabled="true"` instead of the `disabled` attribute, and its value is still sent with the form. None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
 
 <Example preview={<div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start' }}><Switch disabled>Automatic updates</Switch><div><Switch aria-describedby="backups-hint" defaultChecked disabled focusable>Daily backups</Switch><p id="backups-hint">Your organization manages this setting.</p></div></div>}>
 
@@ -608,6 +608,7 @@ Returned props:
 | `data-disabled`, `data-invalid` | See [Data attributes](#data-attributes) | |
 | `ref` | Always | Merged ref. |
 | `onClick`, `onKeyDown`, `onKeyUp`, `onBlur` | Always | Wrapped handlers. Yours run first. |
+| `onPointerDown`, `onMouseDown`, `onTouchStart`, `onDoubleClick`, `onAuxClick`, `onContextMenu`, `onCut`, `onPaste`, `onDragStart`, `onDrop` | Disabled | `undefined`: they replace yours. |
 
 ### Data attributes
 

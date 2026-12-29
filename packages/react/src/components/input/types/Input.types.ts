@@ -7,12 +7,15 @@ import type {
   RefCallback,
 } from 'react';
 
+import type { ActivationHandler, ActivationHandlers } from '@/utils/react/noActivation';
+
 /** The text types `Input` accepts. Numbers go to `InputNumber`. */
 export type InputType = 'email' | 'password' | 'search' | 'tel' | 'text' | 'url';
 
 interface InputBaseProps<E extends HTMLInputElement | HTMLTextAreaElement> {
   /**
-   * Disables the field: it cannot be edited and `data-disabled` is set.
+   * Disables the field: it cannot be edited, no handler that starts a press, a key, a cut, a paste or a
+   * drag is called, and `data-disabled` is set.
    *
    * The native `disabled` attribute is used, which also removes the field from the tab order and from
    * the submitted form data. Combine it with `focusable` to keep it reachable with the keyboard.
@@ -88,20 +91,21 @@ export type UseInputReturn<
   | 'invalid'
   | 'readOnly'
   | 'onChange'
-  | 'onKeyDown'
   | 'onValueChange'
-> & {
-  'aria-disabled': boolean | undefined;
-  'aria-invalid': true | undefined;
-  disabled: boolean | undefined;
-  readOnly: true | undefined;
-  tabIndex: number | undefined;
-  'data-disabled': true | undefined;
-  'data-invalid': true | undefined;
-  onChange: (event: ChangeEvent<E>) => void;
-  onKeyDown?: KeyboardEventHandler<E>;
-  ref: RefCallback<E>;
-};
+  | ActivationHandler
+> &
+  Omit<ActivationHandlers<P>, 'onKeyDown'> & {
+    'aria-disabled': boolean | undefined;
+    'aria-invalid': true | undefined;
+    disabled: boolean | undefined;
+    readOnly: true | undefined;
+    tabIndex: number | undefined;
+    'data-disabled': true | undefined;
+    'data-invalid': true | undefined;
+    onChange: (event: ChangeEvent<E>) => void;
+    onKeyDown?: KeyboardEventHandler<E>;
+    ref: RefCallback<E>;
+  };
 
 /**
  * Props of `InputGroup`: everything a `<div>` accepts. `ref` and `className` go to the `<div>`; the

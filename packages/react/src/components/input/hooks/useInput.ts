@@ -1,13 +1,17 @@
 'use client';
 
-import { type ChangeEvent, type Ref, useContext, useMemo } from 'react';
+import { type ChangeEvent, type MouseEvent, type Ref, useContext, useMemo } from 'react';
 
 import { useFieldControl } from '@/components/field/hooks/useField';
 import { type UseFocusableReturn, useFocusable } from '@/hooks/useFocusable';
 import { composeRefs } from '@/utils/react/composeRefs';
+import { NO_ACTIVATION } from '@/utils/react/noActivation';
 
 import { InputGroupContext } from '../contexts/InputGroup.context';
 import type { UseInputProps, UseInputReturn } from '../types/Input.types';
+
+// As in `useButton`: a clickable card around it gets no click, as from the native attribute.
+const stopClick = (event: MouseEvent) => event.stopPropagation();
 
 /**
  * The behavior of `Input` with no markup and no styles. Spread the result on your `<input>` or
@@ -66,6 +70,7 @@ export const useInput = <
   return {
     ...focusableProps,
     ...rest,
+    ...(disabled && { ...NO_ACTIVATION, onClick: stopClick }),
     'aria-invalid': given['aria-invalid'] ?? (invalid || undefined),
     'aria-disabled': focusableProps['aria-disabled'] ?? given['aria-disabled'],
     tabIndex: given.tabIndex ?? focusableProps.tabIndex,
@@ -78,5 +83,6 @@ export const useInput = <
     onChange: handleChange,
     // Only when there is one: an `undefined` would undo the handler you put before the spread.
     ...(onKeyDown && !disabled ? { onKeyDown } : {}),
-  };
+    // TypeScript cannot follow the handlers of a generic `P`.
+  } as UseInputReturn<E, P>;
 };

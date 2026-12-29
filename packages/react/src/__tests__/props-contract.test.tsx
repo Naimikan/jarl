@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import type { ReactElement } from 'react';
+import { fireEvent, render } from '@testing-library/react';
+import { type ComponentType, createRef, type ReactElement } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 import * as jarl from '@/index';
 import { stubPopoverApi } from '@/utilities/floating/hooks/popover.test-utils';
@@ -223,6 +223,15 @@ const cases: Case[] = [
     props: { required: true },
     yours: ['name'],
   },
+  {
+    name: 'Radio, in a disabled RadioGroup',
+    element: (p) => (
+      <RadioGroup aria-label="Plan" disabled name="plan">
+        <Radio value="a" {...p} />
+      </RadioGroup>
+    ),
+    yours: ['name'],
+  },
   { name: 'useRadio', element: (p) => <OwnRadio {...p} /> },
   { name: 'RadioGroup', element: (p) => <RadioGroup {...p} /> },
   {
@@ -397,7 +406,7 @@ const cases: Case[] = [
     yours: ['aria-label', 'tabindex', 'type'],
   },
   {
-    name: 'InputNumberIncrement at the limit, props on the element in render',
+    name: 'InputNumberIncrement, at the limit, props on the element in render',
     element: (p) => inGroup(<InputNumberIncrement render={<Button {...p} />} />, 5),
     props: { focusable: true },
     yours: ['aria-label', 'tabindex', 'type'],
@@ -569,6 +578,77 @@ const MERGED = new Set(['class', 'style']);
 /** The hooks that these cases reach through their component. */
 const HOOKS_IN_COMPONENTS = ['useDialog', 'useInput', 'useInputNumber', 'useTooltip'];
 
+/** What starts something, or changes the value: none of it runs while disabled (CONVENTIONS, rule 2). */
+const ACTIONS = {
+  onAuxClick: (target: Element) => fireEvent(target, new MouseEvent('auxclick', { bubbles: true })),
+  onClick: fireEvent.click,
+  onContextMenu: fireEvent.contextMenu,
+  onCut: fireEvent.cut,
+  onDoubleClick: fireEvent.doubleClick,
+  onDragStart: fireEvent.dragStart,
+  onDrop: fireEvent.drop,
+  onKeyDown: (target: Element) => fireEvent.keyDown(target, { key: 'a' }),
+  onKeyUp: (target: Element) => fireEvent.keyUp(target, { key: 'a' }),
+  onMouseDown: fireEvent.mouseDown,
+  onPaste: fireEvent.paste,
+  onPointerDown: fireEvent.pointerDown,
+  onTouchStart: fireEvent.touchStart,
+};
+
+/** Hover, focus and the end of a press: a tooltip can say why it is disabled, and a press can end. */
+const REST = {
+  onBlur: fireEvent.blur,
+  onFocus: fireEvent.focus,
+  onPointerCancel: fireEvent.pointerCancel,
+  onPointerEnter: fireEvent.pointerEnter,
+  onPointerLeave: fireEvent.pointerLeave,
+  onPointerUp: fireEvent.pointerUp,
+  onTouchEnd: fireEvent.touchEnd,
+};
+
+const FORM_CONTROLS = ['button', 'input', 'textarea', 'select'];
+
+/** Renders a case disabled, and says which of the handlers ran. `null` if it cannot be disabled. */
+const getCalls = (
+  { element, props }: Case,
+  handlers: Record<string, (target: Element) => unknown>,
+  state: Given,
+) => {
+  const spies = Object.fromEntries(Object.keys(handlers).map((name) => [name, vi.fn()]));
+  const onCard = vi.fn();
+  const { baseElement, unmount } = render(
+    // biome-ignore lint/a11y/noStaticElementInteractions: stands for a clickable card.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: stands for a clickable card.
+    <div onChange={onCard} onClick={onCard}>
+      {element({ ...props, ...state, ...spies, 'data-testid': 'target' })}
+    </div>,
+  );
+  const target = baseElement.querySelector('[data-testid="target"]') as Element;
+  const isNative =
+    FORM_CONTROLS.includes(target.localName) &&
+    (target.hasAttribute('disabled') || target.closest('fieldset[disabled]') !== null);
+  const isDisabled = isNative || target.hasAttribute('data-disabled');
+
+  if (isDisabled) {
+    for (const [name, fire] of Object.entries(handlers)) {
+      // happy-dom sends some clicks of a native disabled control, and no browser does.
+      if (!(isNative && name === 'onClick')) {
+        fire(target);
+      }
+    }
+  }
+
+  unmount();
+
+  const calls = Object.keys(spies).filter((name) => spies[name]?.mock.calls.length);
+
+  if (onCard.mock.calls.length > 0) {
+    calls.push('those of a container');
+  }
+
+  return isDisabled ? calls : null;
+};
+
 const propName = (attribute: string) => PROP_NAMES[attribute] ?? attribute;
 
 const getAttributes = ({ element, props }: Case, given: Given = {}): Record<string, string> => {
@@ -608,8 +688,72 @@ describe('Props contract', () => {
     expect(Object.keys(jarl).filter((name) => !covered.has(name))).toEqual(['Dialog', 'Tooltip']);
   });
 
+  it('names every component for the React DevTools', () => {
+    const components = Object.entries(jarl).filter(([name]) => /^[A-Z]/.test(name));
+
+    for (const [name, component] of components) {
+      expect((component as ComponentType).displayName).toBe(`Jarl.${name}`);
+    }
+  });
+
+  it('finds what can be disabled', () => {
+    const found = cases
+      .filter((contract) => getCalls(contract, {}, disabled))
+      .map(({ name }) => name.split(',')[0]);
+
+    // Every other test of the disabled state is empty for what is missing here.
+    expect([...new Set(found)].sort()).toEqual([
+      'Button',
+      'Checkbox',
+      'DialogClose',
+      'DialogTrigger',
+      'Input',
+      'InputNumber',
+      'InputNumberDecrement',
+      'InputNumberIncrement',
+      'Radio',
+      'Switch',
+      'Textarea',
+      'TooltipTrigger',
+      'useButton',
+      'useCheckbox',
+      'useRadio',
+      'useSwitch',
+    ]);
+  });
+
   describe.each(cases)('$name', (contract) => {
     const { joined = [], props = {}, yours = [] } = contract;
+
+    it.each([
+      ['disabled', { disabled: true, focusable: undefined }],
+      ['disabled and focusable', disabled],
+    ])('starts nothing while %s', (_, state) => {
+      expect(getCalls(contract, ACTIONS, state) ?? []).toEqual([]);
+    });
+
+    it('starts nothing while something around it disables it', () => {
+      expect(getCalls(contract, ACTIONS, {}) ?? []).toEqual([]);
+    });
+
+    it('keeps hover, focus and the end of a press while disabled and focusable', () => {
+      const calls = getCalls(contract, REST, disabled);
+
+      expect(calls ?? Object.keys(REST)).toEqual(Object.keys(REST));
+    });
+
+    it('gives the element the ref and the class', () => {
+      const ref = createRef<Element>();
+      const { baseElement, unmount } = render(
+        contract.element({ ...props, className: 'yours', 'data-testid': 'target', ref }),
+      );
+      const target = baseElement.querySelector('[data-testid="target"]');
+
+      expect(ref.current).toBe(target);
+      expect(target?.classList.contains('yours')).toBe(true);
+      unmount();
+      expect(ref.current).toBe(null);
+    });
 
     const getOwn = (attributes: Record<string, string>) =>
       Object.entries(attributes).filter(([name]) => !(propName(name) in props));
