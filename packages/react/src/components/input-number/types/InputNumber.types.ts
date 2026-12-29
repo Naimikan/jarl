@@ -136,8 +136,8 @@ export interface UseInputNumberProps {
   ref?: Ref<HTMLInputElement>;
   /**
    * How much the arrow keys and the stepper buttons change the value. A step moves to the next value
-   * of the grid `min + n * step` (or `n * step` without `min`), as `<input type="number">` does. Its
-   * decimals set the precision of each step.
+   * of the grid `min + n * step` (or `n * step` without `min`), as `<input type="number">` does, and
+   * also reaches a `max` that is not in the grid. Its decimals set the precision of each step.
    *
    * @default 1
    */

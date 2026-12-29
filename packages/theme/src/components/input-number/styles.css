@@ -51,8 +51,11 @@
       }
     }
 
-    &:not(:disabled, [data-disabled]):active {
-      background-color: var(--jarl-input-number-stepper-active-bg);
+    &:not(:disabled, [data-disabled]) {
+      &:active,
+      &[data-active] {
+        background-color: var(--jarl-input-number-stepper-active-bg);
+      }
     }
   }
 
@@ -144,16 +147,37 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Next to a stepper addon, the field keeps its padding: the line separates them. */
+  /* The field keeps its padding when the addon at its side has stepper buttons: the line separates them. A unit
+     has its own. An addon that is hidden, or in a row of its own, does not count. */
   .jarl-input-group
-    > .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement))
+    > .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"]):has(
+      > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+    ):not(
+      :has(
+        ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+          ~ .jarl-input
+      )
+    )
     ~ .jarl-input {
     padding-inline-start: var(--jarl-input-px, 0.75rem);
   }
 
   .jarl-input-group
     > .jarl-input:has(
-      ~ .jarl-input-group-addon > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+      ~ .jarl-input-group-addon:not(
+          [hidden],
+          [data-placement="top"],
+          [data-placement="bottom"]
+        ):not(
+          .jarl-input
+            ~ .jarl-input-group-addon:not(
+              [hidden],
+              [data-placement="top"],
+              [data-placement="bottom"]
+            )
+            ~ *
+        )
+        > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
     ) {
     padding-inline-end: var(--jarl-input-px, 0.75rem);
   }

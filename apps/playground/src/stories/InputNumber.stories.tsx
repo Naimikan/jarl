@@ -76,6 +76,27 @@ export const StepperWithButton: Story = {
   ),
 };
 
+/** The space around the unit is the same with and without buttons. */
+export const StepperWithUnit: Story = {
+  args: { 'aria-label': 'Weight in kg', defaultValue: 70, min: 0 },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: '1rem' }}>
+      <InputGroup>
+        <InputNumber {...args} />
+        <InputGroupAddon>kg</InputGroupAddon>
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup>
+        <InputNumber {...args} aria-label="Weight in kg, without buttons" name={undefined} />
+        <InputGroupAddon>kg</InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+};
+
 export const StepperOnBothSides: Story = {
   args: { defaultValue: 1, min: 0, max: 10, style: { inlineSize: '4rem', textAlign: 'center' } },
   render: (args) => (

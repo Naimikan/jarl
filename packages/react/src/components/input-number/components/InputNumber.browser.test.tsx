@@ -170,6 +170,103 @@ describe('InputNumber with the theme, in any load order', () => {
     });
   });
 
+  describe.each(ORDERS.map((order) => [order.join(', '), order] as const))(
+    'the room at the sides of the field (%s)',
+    (_, order) => {
+      const field = <InputNumber aria-label="Weight" key="field" name="weight" />;
+      const unit = <InputGroupAddon key="unit">kg</InputGroupAddon>;
+      const hidden = (
+        <InputGroupAddon hidden key="hidden">
+          g
+        </InputGroupAddon>
+      );
+      const below = (
+        <InputGroupAddon data-placement="bottom" key="below">
+          Net
+        </InputGroupAddon>
+      );
+      const minus = (
+        <InputGroupAddon key="minus">
+          <InputNumberDecrement />
+        </InputGroupAddon>
+      );
+      const plus = (
+        <InputGroupAddon key="plus">
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      );
+      const plusBelow = (
+        <InputGroupAddon data-placement="bottom" key="plus">
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      );
+
+      // The field has its own padding next to a line or the frame, and none next to a unit, which has its own.
+      it.each([
+        ['buttons after', [field, plus], '12px', '12px'],
+        ['a unit and buttons after', [field, unit, plus], '12px', '0px'],
+        ['buttons and a unit after', [field, plus, unit], '12px', '12px'],
+        ['two addons of buttons after', [field, minus, plus], '12px', '12px'],
+        ['buttons before', [minus, field], '12px', '12px'],
+        ['buttons and a unit before', [minus, unit, field], '0px', '12px'],
+        ['a unit and buttons before', [unit, minus, field], '12px', '12px'],
+        ['buttons at both sides', [minus, field, plus], '12px', '12px'],
+        ['buttons at both sides and a unit', [minus, field, unit, plus], '12px', '0px'],
+        ['a hidden unit and buttons after', [field, hidden, plus], '12px', '12px'],
+        ['buttons and a hidden unit before', [minus, hidden, field], '12px', '12px'],
+        ['a row below and buttons after', [field, below, plus], '12px', '12px'],
+        ['a unit after and buttons below', [field, unit, plusBelow], '12px', '0px'],
+        ['a hidden unit and two addons after', [field, hidden, minus, plus], '12px', '12px'],
+        ['a row below and two addons after', [field, below, minus, plus], '12px', '12px'],
+        ['a unit, buttons and a hidden one before', [unit, minus, hidden, field], '12px', '12px'],
+        ['a unit, buttons and a row before', [unit, minus, below, field], '12px', '12px'],
+      ])('with %s', (_name, children, start, end) => {
+        render(
+          <>
+            <ThemeStyles order={order} />
+            <InputGroup>{children}</InputGroup>
+          </>,
+        );
+
+        const { paddingInlineEnd, paddingInlineStart } = getComputedStyle(
+          page.getByRole('spinbutton').element(),
+        );
+
+        expect([paddingInlineStart, paddingInlineEnd]).toEqual([start, end]);
+      });
+    },
+  );
+
+  // Only the browser knows `:active`, which a key does not set on an element that is not a button.
+  it('shows the press of a key on a stepper button that is not native', async () => {
+    render(
+      <>
+        <style>{':root { --jarl-color-surface-active: rgb(1, 1, 1); }'}</style>
+        <ThemeStyles order={['button', 'input', 'input-number']} />
+        <InputGroup>
+          <InputNumber aria-label="Quantity" />
+          <InputGroupAddon>
+            <InputNumberIncrement
+              nativeButton={false}
+              render={<div />}
+              style={{ transition: 'none' }}
+              tabIndex={0}
+            />
+          </InputGroupAddon>
+        </InputGroup>
+      </>,
+    );
+
+    const button = page.getByRole('button', { name: 'Increase' }).element() as HTMLElement;
+
+    button.focus();
+    await userEvent.keyboard('{ >}');
+    expect(getComputedStyle(button).backgroundColor).toBe('rgb(1, 1, 1)');
+
+    await userEvent.keyboard('{/ }');
+    expect(getComputedStyle(button).backgroundColor).not.toBe('rgb(1, 1, 1)');
+  });
+
   it('lets the CSS of the app, outside the layer, win', () => {
     render(
       <>

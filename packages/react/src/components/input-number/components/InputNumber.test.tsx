@@ -1058,6 +1058,38 @@ describe('InputNumber', () => {
     expect(getField().value).toBe('1.25');
   });
 
+  it.each([
+    [0.07, '0.7'],
+    [0.28, '2.8'],
+    [0.57, '5.7'],
+    [1e-7, '0.000001'],
+  ])('takes ten steps of %d with Page Up, with no extra decimals', (step, expected) => {
+    render(<InputNumber aria-label="Quantity" defaultValue={0} locale="en-US" step={step} />);
+
+    fireEvent.keyDown(getField(), { key: 'PageUp' });
+
+    expect(Number(getField().value)).toBe(Number(expected));
+  });
+
+  it('stops at a max that is out of the grid of step', () => {
+    render(
+      <InputNumber
+        aria-label="Quantity"
+        defaultValue={9}
+        locale="en-US"
+        max={10}
+        min={0}
+        step={3}
+      />,
+    );
+
+    fireEvent.keyDown(getField(), { key: 'ArrowUp' });
+    expect(getField().value).toBe('10');
+
+    fireEvent.keyDown(getField(), { key: 'ArrowDown' });
+    expect(getField().value).toBe('9');
+  });
+
   it('keeps very large numbers on focus and blur', () => {
     render(<InputNumber aria-label="Quantity" defaultValue={1e21} locale="en-US" />);
 

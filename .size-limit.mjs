@@ -21,7 +21,7 @@ export default [
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
-  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '5.95 kB'),
+  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '6.1 kB'),
   react('@jarl-ui/react/radio', 'components/radio/index.js', '2.2 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.65 kB'),
   react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1.1 kB'),
@@ -31,11 +31,11 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '870 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '16.5 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '16.6 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '11.7 kB',
+    limit: '11.8 kB',
     rolldown: false,
   },
   {
@@ -77,7 +77,7 @@ export default [
   {
     name: '@jarl-ui/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
-    limit: '1.3 kB',
+    limit: '1.45 kB',
     rolldown: false,
   },
   {
