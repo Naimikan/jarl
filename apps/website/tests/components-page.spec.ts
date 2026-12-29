@@ -121,6 +121,11 @@ for (const path of PAGES) {
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(title ?? '');
     await expect(breadcrumb.getByRole('listitem')).toHaveText(['Docs', 'Components', title ?? '']);
 
+    await expect(breadcrumb.getByRole('link', { name: 'Docs' })).toHaveAttribute(
+      'href',
+      '/jarl/docs/get-started/quick-start/',
+    );
+
     const link = breadcrumb.getByRole('link', { name: 'Components' });
     expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(24);
     await link.click();

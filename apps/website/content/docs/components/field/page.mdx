@@ -484,6 +484,8 @@ export const HookExample = () => (
 
 </Example>
 
+`useField` does not mark the control as invalid, because it does not know when it is. While its error shows, set `aria-invalid` on the element, so a screen reader says so along with the text of the error.
+
 The other hooks of Jarl, such as `useInput` for an `<input>` of yours, connect without it.
 
 ### In a dialog

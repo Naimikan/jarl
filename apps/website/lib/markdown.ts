@@ -101,6 +101,9 @@ const componentCards = ({ group }: Record<string, string | undefined>) =>
     )
     .join('\n');
 
+/** Stands for the size of `llms-full.txt` until every page is made. As long as the size, which counts it. */
+const FULL_SIZE = '{SIZE}';
+
 /** What stands for each component the pages use. One that is missing here fails the build. */
 const COMPONENTS: Record<
   string,
@@ -117,8 +120,10 @@ const COMPONENTS: Record<
   Example: 'children',
   Guideline: { before: ({ kind }) => (kind === 'do' ? '**Do:** ' : "**Don't:** ") },
   Guidelines: 'children',
+  LlmsFullSize: () => FULL_SIZE,
   PackageManagerTabs: 'children',
   PackageSizes: packageSizes,
+  SearchBoost: 'children',
   Unreleased: {
     before: ({ after }) => (isUnreleased(after) ? `> **${UNRELEASED_LABEL}** ` : undefined),
   },
@@ -280,11 +285,11 @@ const readLead = (markdown: string) =>
     .trim()
     .replace(/:$/, '.');
 
-let pages: MarkdownPage[] | undefined;
+const joinPages = (pages: MarkdownPage[]) =>
+  pages.map(({ markdown, url }) => `Source: ${url}\n\n${markdown}`).join('\n---\n\n');
 
-/** Every page of the sidebar as Markdown, in its order. */
-export const getMarkdownPages = (): MarkdownPage[] => {
-  pages ??= NAVIGATION_PAGES.map(({ href, pageTitle, title }) => {
+const makePages = (): MarkdownPage[] =>
+  NAVIGATION_PAGES.map(({ href, pageTitle, title }) => {
     const file = join(CONTENT_ROOT, href.replace('/docs/', ''), 'page.mdx');
 
     if (href !== RELEASES_HREF && !existsSync(file)) {
@@ -308,5 +313,30 @@ export const getMarkdownPages = (): MarkdownPage[] => {
     };
   });
 
-  return pages;
+let docs: { fullSize: string; pages: MarkdownPage[] } | undefined;
+
+const getDocs = () => {
+  if (!docs) {
+    const pages = makePages();
+    const fullSize = `${Math.round(Buffer.byteLength(joinPages(pages)) / 10_000) * 10} kB`;
+
+    docs = {
+      fullSize,
+      pages: pages.map((page) => ({
+        ...page,
+        markdown: page.markdown.replaceAll(FULL_SIZE, fullSize),
+      })),
+    };
+  }
+
+  return docs;
 };
+
+/** Every page of the sidebar as Markdown, in its order. */
+export const getMarkdownPages = () => getDocs().pages;
+
+/** Every page in one file: `llms-full.txt`. */
+export const getLlmsFull = () => joinPages(getMarkdownPages());
+
+/** How big `llms-full.txt` is, to the nearest 10 kB: `420 kB`. */
+export const getLlmsFullSize = () => getDocs().fullSize;

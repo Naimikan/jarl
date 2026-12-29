@@ -3,11 +3,11 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import { remarkMdxToc } from 'remark-mdx-toc';
 
 import rehypeCopyLabels from './bin/rehype-copy-labels.mjs';
 import rehypePageActions from './bin/rehype-page-actions.mjs';
 import rehypeTableLayout from './bin/rehype-table-layout.mjs';
+import rehypeToc from './bin/rehype-toc.mjs';
 import remarkCallouts from './bin/remark-callouts.mjs';
 import remarkPageMeta from './bin/remark-page-meta.mjs';
 
@@ -15,9 +15,10 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const withMdx = createMdx({
   options: {
-    remarkPlugins: [remarkGfm, remarkCallouts, remarkMdxToc, remarkPageMeta],
+    remarkPlugins: [remarkGfm, remarkCallouts, remarkPageMeta],
     rehypePlugins: [
       rehypeSlug,
+      rehypeToc,
       rehypeTableLayout,
       rehypePageActions,
       [

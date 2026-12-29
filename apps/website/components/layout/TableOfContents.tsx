@@ -1,53 +1,31 @@
 'use client';
 
 import { IconChevronDown } from '@tabler/icons-react';
-import { type FocusEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type FocusEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import './TableOfContents.css';
 
 export interface Heading {
   children?: Heading[];
-  data: {
-    id: string;
-  };
-  depth: number;
+  id: string;
   value: string;
 }
 
 export interface TableOfContentsProps {
+  /** The sections of the page (`h2`), with their own (`h3`). */
   contents: Heading[];
 }
-
-/** A guess used before hydration. rehype-slug numbers duplicates (`button-1`), so the real ids come from the DOM. */
-const toId = (heading: Heading) => heading.value.toLowerCase().replace(/\s+/g, '-');
-
-/**
- * The ids rehype-slug gave the listed headings, in document order. Only Markdown headings get the
- * `.anchor` link: headings rendered by the examples (a dialog's title) have ids too.
- */
-const useHeadingIds = (fallback: string[]) => {
-  const [ids, setIds] = useState(fallback);
-
-  useEffect(() => {
-    const headings = document.querySelectorAll<HTMLElement>(
-      '.prose :is(h2, h3)[id]:has(> .anchor)',
-    );
-    const domIds = Array.from(headings, (heading) => heading.id);
-
-    if (domIds.length === fallback.length) {
-      setIds(domIds);
-    }
-  }, [fallback.length]);
-
-  return ids;
-};
 
 /**
  * The last heading that scrolled past what is sticky at the top, or the last one once the page reaches
  * its end: the last sections may be too short to scroll that far. None above the first one.
  */
-const useActiveId = (ids: string[]) => {
-  const [activeId, setActiveId] = useState<string>();
+const useActiveHeading = (contents: Heading[]) => {
+  const headings = useMemo(
+    () => contents.flatMap((section) => [section, ...(section.children ?? [])]),
+    [contents],
+  );
+  const [active, setActive] = useState<Heading>();
 
   useEffect(() => {
     let frame = 0;
@@ -56,23 +34,23 @@ const useActiveId = (ids: string[]) => {
       const root = document.documentElement;
 
       if (window.scrollY > 0 && window.scrollY + root.clientHeight >= root.scrollHeight - 1) {
-        setActiveId(ids.at(-1));
+        setActive(headings.at(-1));
         return;
       }
 
       // Where following a link to a heading leaves it, and a little more.
       const offset = Number.parseFloat(getComputedStyle(root).scrollPaddingTop) + 24;
-      let current: string | undefined;
+      let current: Heading | undefined;
 
-      for (const id of ids) {
-        const element = document.getElementById(id);
+      for (const heading of headings) {
+        const element = document.getElementById(heading.id);
 
         if (element && element.getBoundingClientRect().top <= offset) {
-          current = id;
+          current = heading;
         }
       }
 
-      setActiveId(current);
+      setActive(current);
     };
 
     const onScroll = () => {
@@ -87,9 +65,9 @@ const useActiveId = (ids: string[]) => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [ids]);
+  }, [headings]);
 
-  return activeId;
+  return active;
 };
 
 /** Moves a list that scrolls, and never the page, as `scrollIntoView` could. */
@@ -104,48 +82,33 @@ const centerCurrentLink = (list: HTMLElement) => {
   }
 };
 
-/** The listed headings, and the ids rehype-slug gave them. */
-const useEntries = (contents: Heading[]) => {
-  const sections = contents.flatMap((node) => node.children ?? []);
-  const entries = sections.flatMap((section) => [section, ...(section.children ?? [])]);
-  const ids = useHeadingIds(entries.map(toId));
-
-  return { entries, ids, sections };
-};
-
 interface TocListProps {
-  activeId?: string;
-  entries: Heading[];
-  ids: string[];
+  active?: Heading;
+  contents: Heading[];
   onNavigate?: (event: MouseEvent) => void;
-  sections: Heading[];
 }
 
-const TocList = ({ activeId, entries, ids, onNavigate, sections }: TocListProps) => {
-  const renderLink = (heading: Heading) => {
-    const id = ids[entries.indexOf(heading)] ?? toId(heading);
-
-    return (
-      <a
-        aria-current={(activeId ?? ids[0]) === id ? 'true' : undefined}
-        className="toc__link"
-        href={`#${id}`}
-        onClick={onNavigate}
-      >
-        {heading.value}
-      </a>
-    );
-  };
+const TocList = ({ active, contents, onNavigate }: TocListProps) => {
+  const renderLink = ({ id, value }: Heading) => (
+    <a
+      aria-current={(active ?? contents[0])?.id === id ? 'true' : undefined}
+      className="toc__link"
+      href={`#${id}`}
+      onClick={onNavigate}
+    >
+      {value}
+    </a>
+  );
 
   return (
     <ul className="toc__list">
-      {sections.map((section) => (
-        <li key={entries.indexOf(section)}>
+      {contents.map((section) => (
+        <li key={section.id}>
           {renderLink(section)}
           {section.children && section.children.length > 0 && (
             <ul className="toc__list toc__list--nested">
               {section.children.map((child) => (
-                <li key={entries.indexOf(child)}>{renderLink(child)}</li>
+                <li key={child.id}>{renderLink(child)}</li>
               ))}
             </ul>
           )}
@@ -157,8 +120,7 @@ const TocList = ({ activeId, entries, ids, onNavigate, sections }: TocListProps)
 
 /** The sidebar on wide screens. It scrolls along with the page, to keep the current section in view. */
 export const TableOfContents = ({ contents }: TableOfContentsProps) => {
-  const { entries, ids, sections } = useEntries(contents);
-  const activeId = useActiveId(ids);
+  const active = useActiveHeading(contents);
   const sidebarRef = useRef<HTMLElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever the current section changes
@@ -167,9 +129,9 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
     if (sidebarRef.current && !sidebarRef.current.matches(':hover, :focus-within')) {
       centerCurrentLink(sidebarRef.current);
     }
-  }, [activeId]);
+  }, [active]);
 
-  if (sections.length === 0) {
+  if (contents.length === 0) {
     return null;
   }
 
@@ -179,7 +141,7 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
         <p className="toc__title" id="toc-title">
           On this page
         </p>
-        <TocList activeId={activeId} entries={entries} ids={ids} sections={sections} />
+        <TocList active={active} contents={contents} />
       </nav>
     </aside>
   );
@@ -190,9 +152,7 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
  * list before the page hydrates.
  */
 export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
-  const { entries, ids, sections } = useEntries(contents);
-  const activeId = useActiveId(ids);
-  const activeEntry = entries.find((_, index) => ids[index] === activeId);
+  const active = useActiveHeading(contents);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -233,7 +193,7 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
     };
   }, []);
 
-  if (sections.length === 0) {
+  if (contents.length === 0) {
     return null;
   }
 
@@ -267,17 +227,11 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
     >
       <summary className="toc-compact__summary">
         <span className="toc-compact__label">On this page</span>{' '}
-        {activeEntry && <span className="toc-compact__section">{activeEntry.value}</span>}
+        {active && <span className="toc-compact__section">{active.value}</span>}
         <IconChevronDown aria-hidden className="toc-compact__icon" size={16} />
       </summary>
       <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef}>
-        <TocList
-          activeId={activeId}
-          entries={entries}
-          ids={ids}
-          onNavigate={onNavigate}
-          sections={sections}
-        />
+        <TocList active={active} contents={contents} onNavigate={onNavigate} />
       </nav>
     </details>
   );

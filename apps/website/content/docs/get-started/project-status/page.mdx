@@ -86,13 +86,29 @@ accessibility of your application also depends on how you use the components: "L
 of them, lists what to provide, such as the accessible name of an icon button. For a tooltip, see
 [Using it accessibly](/docs/components/tooltip#using-it-accessibly).
 
+## When to use Jarl
+
+Jarl can fit your project if:
+
+- You have your own design: without the theme the components have no styles, and
+  [you write them](/docs/get-started/styling#with-your-own-css).
+- You want styles to start from: the theme is plain CSS in a cascade layer, so
+  [your rules outside a layer win](/docs/theme#overriding-the-theme) without extra specificity. With Tailwind CSS,
+  you [choose the order](/docs/theme/integration).
+- You build forms: a [checkbox](/docs/components/checkbox#forms), a [radio](/docs/components/radio#forms) or a
+  [text field](/docs/components/input#forms) is the native control, so it takes part in `FormData`, validation and
+  reset.
+- You watch your bundle: it gets the JavaScript of [the components you import](#bundle-size), with
+  [no dependencies](/docs/get-started/quick-start#install-the-packages) besides React.
+
 ## When not to use Jarl
 
 Jarl may not fit your project yet if:
 
 - You need React 18 or earlier: `@jarl-ui/react` needs React 19.2 or later.
 - You support browsers older than the ones in [Browser support](#browser-support).
-- You need a component that is not in the menu of this site, which lists every one there is.
+- You need a component that Jarl does not have. For some of them, the Components page says
+  [what to use](/docs/components#not-in-jarl-yet).
 - You need a stable API today: until 1.0, minor versions can include breaking changes.
 
 ## License and contributing

@@ -1,3 +1,5 @@
+import { SearchBoost } from '@/components/ui/SearchBoost';
+
 # Components
 
 The components, shown with `@jarl-ui/theme`. Without it they have no styles, and you write your own.
@@ -13,3 +15,15 @@ The components, shown with `@jarl-ui/theme`. Without it they have no styles, and
 ## Overlays
 
 <ComponentCards group="Overlays" />
+
+## Not in Jarl yet
+
+For these, use the native element when there is one, or build yours:
+
+| Component | What to use |
+| --- | --- |
+| <SearchBoost>Select or dropdown</SearchBoost> | A native `<select>`, with your own styles. In a Field, [`useField`](/docs/components/field#a-control-of-your-own) links it with its label and its error. To show all the options at once, use a [Radio](/docs/components/radio) group. |
+| <SearchBoost>Menu</SearchBoost> | For a list of links or a few buttons, a popover, with no menu roles. For the [APG menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [`useAnchored`](/docs/utilities/anchored) opens the menu, and you write its [roles and arrow keys](/docs/utilities/anchored#accessibility). |
+| <SearchBoost>Popover</SearchBoost> | The [popover example](/docs/utilities/anchored#popover) of `useAnchored`. |
+| <SearchBoost>Tabs</SearchBoost> | Your own buttons and panels, with the roles and keys of the [APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). |
+| <SearchBoost>Accordion</SearchBoost> | A native `<details>` for each section, with a heading inside its `<summary>`. |

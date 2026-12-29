@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openPage } from './pages';
+import { openPage, PAGES } from './pages';
 
 // The README of version 0.1.0 on npm links to the first one.
 for (const [from, to, heading] of [
@@ -30,4 +30,25 @@ test.describe('without JavaScript', () => {
 
     await expect(page).toHaveURL(/\/docs\/get-started\/quick-start\/$/);
   });
+});
+
+test.describe('an address cut short', () => {
+  const folders = new Set(
+    PAGES.filter((path) => path.startsWith('docs/')).flatMap((path) => {
+      const parts = path.split('/').slice(0, -2);
+
+      return parts.map((_, index) => `${parts.slice(0, index + 1).join('/')}/`);
+    }),
+  );
+
+  for (const folder of folders) {
+    const target = PAGES.find((path) => path === folder) ?? PAGES.find((p) => p.startsWith(folder));
+
+    test(`${folder} goes to ${target}`, async ({ page }) => {
+      await openPage(page, folder);
+
+      await expect(page).toHaveURL(new RegExp(`/jarl/${target}$`));
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    });
+  }
 });

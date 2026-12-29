@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
@@ -9,13 +9,13 @@ import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
 import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
 import { UnreleasedPage } from '@/components/ui/Unreleased';
-import { DOCS_HOME_HREF, NAVIGATION_PAGES } from '@/constants';
+import { NAVIGATION_PAGES } from '@/constants';
 import { toMarkdownPath } from '@/lib/markdown';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
 
 interface PageProps {
-  params: Promise<{ slug?: string[] }>;
+  params: Promise<{ slug: string[] }>;
 }
 
 // Only pages written in MDX: others (like /docs/releases) have their own route.
@@ -26,10 +26,6 @@ export const generateStaticParams = () =>
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const { slug } = await params;
-
-  if (!slug || slug.length === 0) {
-    return {};
-  }
 
   const path = slug.join('/');
   const { meta } = await getDocBySlug(path);
@@ -43,10 +39,6 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 
 export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;
-
-  if (!slug || slug.length === 0) {
-    redirect(DOCS_HOME_HREF);
-  }
 
   const path = slug.join('/');
   const href = `/docs/${path}`;
