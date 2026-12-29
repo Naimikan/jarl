@@ -60,7 +60,14 @@
   padding-block: 2.5rem 5rem;
 }
 
-@media (max-width: 80rem) {
+@media (max-width: 89.99rem) {
+  .docs-layout {
+    grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr) 12rem;
+    column-gap: 2rem;
+  }
+}
+
+@media (max-width: 79.99rem) {
   .docs-layout {
     --docs-sidebar-width: 15rem;
 
@@ -68,6 +75,7 @@
       "sidebar main"
       "sidebar footer";
     grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
+    column-gap: 3rem;
   }
 }
 

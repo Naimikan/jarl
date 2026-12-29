@@ -189,7 +189,8 @@ const MODES = {
 } as const;
 
 for (const [mode, options] of Object.entries(MODES)) {
-  for (const width of [320, 1280]) {
+  // Between a phone and the sidebar, the index is a sticky bar over a wider text.
+  for (const width of mode === 'light' ? [320, 1100, 1280] : [320, 1280]) {
     test.describe(`${mode}, ${width}px`, () => {
       test.use({ ...options, viewport: { height: 800, width } });
 
@@ -247,4 +248,31 @@ test('the page stays where it was when the focus goes to the header', async ({ p
   await page.keyboard.press('Shift+Tab');
 
   expect(await page.evaluate(() => window.scrollY)).toBe(2000);
+});
+
+test('the mobile menu shows the focus on every Tab stop, in both directions', async ({ page }) => {
+  await page.setViewportSize({ height: 500, width: 375 });
+  await openPage(page, 'docs/components/input-number/');
+  await page.getByRole('button', { name: 'Menu' }).press('Enter');
+  await page.evaluate(markOutlined);
+  const links = page.getByRole('navigation', { name: 'Documentation' }).getByRole('link');
+  const count = await links.count();
+  const problems: string[] = [];
+
+  for (const [first, key] of [
+    [links.first(), 'Tab'],
+    [links.last(), 'Shift+Tab'],
+  ] as const) {
+    await first.focus();
+    for (let stop = 1; stop < count; stop++) {
+      await page.keyboard.press(key);
+      const focus = await page.evaluate(readFocus);
+      if (focus?.problem) {
+        problems.push(`${key}: ${focus.problem}`);
+      }
+    }
+  }
+
+  expect(count).toBeGreaterThan(10);
+  expect(problems).toEqual([]);
 });

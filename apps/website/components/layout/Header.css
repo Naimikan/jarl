@@ -123,7 +123,7 @@ a.header__nav-link {
 }
 
 /* The header is inside the `scroll-padding-top` of the page, which would scroll it up when one of these
-   gets the focus. */
-.header :is(a, button) {
-  scroll-margin-top: calc(-1 * (var(--jarl-header-height) + 0.5rem));
+   gets the focus. Not in the lists inside it that scroll on their own, where it would leave them covered. */
+.header :is(a, button):not(:where(.mobile-nav__panel *, .search__option)) {
+  scroll-margin-top: calc(-1 * (var(--site-sticky-height) + 0.5rem));
 }
