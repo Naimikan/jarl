@@ -13,8 +13,8 @@ const PACKAGES = [
 ] as const;
 
 const WEBSITE_ROOT = process.cwd();
-/** Where the changelogs and the git tags are. The tests build the page from a repository of their own. */
-const REPO_ROOT = process.env.JARL_RELEASES_ROOT ?? join(WEBSITE_ROOT, '..', '..');
+/** Where the changelogs, the changesets and the tags are. The tests build the page from a repository of their own. */
+export const REPO_ROOT = process.env.JARL_RELEASES_ROOT ?? join(WEBSITE_ROOT, '..', '..');
 const SUMMARIES_DIR = join(WEBSITE_ROOT, 'content', 'releases');
 
 export const GENERAL_GROUP = 'General changes';

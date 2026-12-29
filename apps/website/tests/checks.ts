@@ -25,6 +25,13 @@ export const findOverflow = () => {
   return [`${scrollWidth - clientWidth}px too wide`, ...elements];
 };
 
+/** The text spacing of WCAG 1.4.12, which may not cut anything. */
+export const TEXT_SPACING = `* {
+  letter-spacing: 0.12em !important;
+  line-height: 1.5 !important;
+  word-spacing: 0.16em !important;
+}`;
+
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 export const expectNoViolations = async (page: Page) => {
