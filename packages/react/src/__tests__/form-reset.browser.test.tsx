@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
-import { Activity, type ComponentProps, useState } from 'react';
+import { Activity, type ComponentProps, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -14,20 +15,72 @@ import { Textarea } from '@/components/textarea';
  * With a real press of the reset button: `form.reset()` from a script runs the microtasks at another time,
  * and passed while the button failed.
  */
+const Fields = ({ form }: { form?: string }) => (
+  <>
+    <Checkbox form={form} name="terms">
+      Terms
+    </Checkbox>
+    <Switch form={form} name="news">
+      News
+    </Switch>
+    <RadioGroup aria-label="Plan" defaultValue="free" name="plan">
+      <Radio form={form} value="free">
+        Free
+      </Radio>
+      <Radio form={form} value="pro">
+        Pro
+      </Radio>
+    </RadioGroup>
+    <Input aria-label="Name" defaultValue="Ada" form={form} name="name" />
+    <Textarea aria-label="Notes" defaultValue="Vegan" form={form} name="notes" />
+    <InputNumber aria-label="Guests" defaultValue={2} form={form} name="guests" />
+  </>
+);
+
 const Form = (props: ComponentProps<'form'>) => (
   <form {...props}>
-    <Checkbox name="terms">Terms</Checkbox>
-    <Switch name="news">News</Switch>
-    <RadioGroup aria-label="Plan" defaultValue="free" name="plan">
-      <Radio value="free">Free</Radio>
-      <Radio value="pro">Pro</Radio>
-    </RadioGroup>
-    <Input aria-label="Name" defaultValue="Ada" name="name" />
-    <Textarea aria-label="Notes" defaultValue="Vegan" name="notes" />
-    <InputNumber aria-label="Guests" defaultValue={2} name="guests" />
+    <Fields />
     <button type="reset">Reset</button>
   </form>
 );
+
+const LateForm = () => {
+  const [mounted, setMounted] = useState(false);
+
+  return (
+    <>
+      <Fields form="booking" />
+      <button onClick={() => setMounted((previous) => !previous)} type="button">
+        Toggle the form
+      </button>
+      {mounted && (
+        <form id="booking">
+          <button type="reset">Reset</button>
+        </form>
+      )}
+    </>
+  );
+};
+
+/** The effects of the fields run before the one that puts their container in the page. */
+const LatePortal = () => {
+  const [container] = useState(() => document.createElement('div'));
+
+  useEffect(() => {
+    document.body.append(container);
+
+    return () => container.remove();
+  }, [container]);
+
+  return (
+    <>
+      {createPortal(<Fields form="booking" />, container)}
+      <form id="booking">
+        <button type="reset">Reset</button>
+      </form>
+    </>
+  );
+};
 
 const INITIAL = { guests: '2', name: 'Ada', notes: 'Vegan', plan: 'free' };
 const CHANGED = {
@@ -130,6 +183,62 @@ describe('The reset button of a form', () => {
     document.querySelector('form')?.reset();
     expect(resets).toBe(2);
     await expect.poll(getData).toEqual(INITIAL);
+  });
+
+  it('takes back the fields of a form that is mounted after them, and mounted again', async () => {
+    render(<LateForm />);
+
+    const toggle = page.getByRole('button', { name: 'Toggle the form' });
+
+    await toggle.click();
+    await changeAll();
+    await pressReset();
+    expect(getData()).toEqual(INITIAL);
+
+    await toggle.click();
+    await toggle.click();
+    await changeAll();
+    await pressReset();
+    expect(getData()).toEqual(INITIAL);
+  });
+
+  it('takes back the fields of a portal that enters the page after them', async () => {
+    render(<LatePortal />);
+
+    await changeAll();
+    await pressReset();
+    expect(getData()).toEqual(INITIAL);
+  });
+
+  it('takes back the fields of a form in a shadow root', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const { unmount } = render(<Form />, { container: root as unknown as HTMLElement });
+    const form = root.querySelector('form') as HTMLFormElement;
+
+    await userEvent.fill(page.getByRole('spinbutton', { name: 'Guests' }), '7');
+    expect(new FormData(form).get('guests')).toBe('7');
+    await pressReset();
+    expect(new FormData(form).get('guests')).toBe('2');
+
+    unmount();
+    host.remove();
+  });
+
+  it('leaves the fields of another form alone', async () => {
+    render(
+      <>
+        <Form />
+        <form>
+          <button type="reset">Clear the search</button>
+        </form>
+      </>,
+    );
+
+    await changeAll();
+    await page.getByRole('button', { name: 'Clear the search' }).click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(getData()).toEqual(CHANGED);
   });
 
   it('still works when onReset stops the event', async () => {

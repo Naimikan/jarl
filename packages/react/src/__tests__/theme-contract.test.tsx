@@ -616,8 +616,8 @@ describe('theme contract', () => {
   });
 
   describe('InputNumber', () => {
-    const inputNumberContract = () =>
-      renderStates({
+    const inputNumberContract = () => ({
+      ...renderStates({
         default: <InputNumber aria-label="Quantity" />,
         disabled: <InputNumber aria-label="Quantity" disabled />,
         invalid: <InputNumber aria-label="Quantity" invalid />,
@@ -630,7 +630,19 @@ describe('theme contract', () => {
             </InputGroupAddon>
           </InputGroup>
         ),
-      });
+      }),
+      ...renderStates(
+        {
+          'non-native stepper button, pressed with Space': (
+            <InputGroup>
+              <InputNumberIncrement nativeButton={false} render={<div>+</div>} />
+              <InputNumber aria-label="Quantity" />
+            </InputGroup>
+          ),
+        },
+        (element) => fireEvent.keyDown(element.firstElementChild as Element, { key: ' ' }),
+      ),
+    });
 
     it('renders the classes and data attributes the theme styles', () => {
       expect(inputNumberContract()).toMatchInlineSnapshot(`
@@ -650,6 +662,22 @@ describe('theme contract', () => {
             "data": {
               "data-invalid": "true",
             },
+          },
+          "non-native stepper button, pressed with Space": {
+            "children": [
+              {
+                "className": "jarl-input-number-increment",
+                "data": {
+                  "data-active": "true",
+                },
+              },
+              {
+                "className": "jarl-input jarl-input-number",
+                "data": {},
+              },
+            ],
+            "className": "jarl-input-group",
+            "data": {},
           },
           "with stepper buttons": {
             "children": [

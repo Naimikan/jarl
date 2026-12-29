@@ -113,7 +113,11 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const id = idProp ?? generatedId;
 
   const step = stepProp > 0 ? stepProp : 1;
-  const largeStep = largeStepProp !== undefined && largeStepProp > 0 ? largeStepProp : step * 10;
+  const largeStep =
+    largeStepProp !== undefined && largeStepProp > 0
+      ? largeStepProp
+      : // 0.07 * 10 is 0.7000000000000001.
+        round(step * 10, getPrecision(step));
 
   const isControlled = valueProp !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(defaultValue);
@@ -582,18 +586,26 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   }, [enableWheelChange]);
 
   // The visible field has no `name`, so the browser cannot reset it: follow the form's reset.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `form` moves the field to another form.
   useEffect(() => {
-    const formElement = elementRef.current?.form;
+    const element = elementRef.current;
 
-    if (!formElement) {
+    if (!element) {
       return;
     }
+
+    // Not the form: one named in `form` can be mounted later, or again. Nor any other root, which may be a
+    // container that is not in the page yet. A reset does not leave a shadow root.
+    const root = element.getRootNode();
+    const target = 'host' in root ? root : element.ownerDocument;
 
     // After the event, so a consumer's `onReset` that calls `preventDefault()` keeps the value. A microtask
     // is too early: with a real press they run between two listeners, and React's is further up. Never
     // cleared: the browser has reset the form, even if another reset or the cleanup of an <Activity> follows.
     const handleReset = (event: Event) => {
+      if (event.target !== element.form) {
+        return;
+      }
+
       setTimeout(() => {
         if (!event.defaultPrevented) {
           actions.current.reset(event);
@@ -601,10 +613,11 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       });
     };
 
-    formElement.addEventListener('reset', handleReset);
+    // Capture: a handler on the form may stop the event.
+    target.addEventListener('reset', handleReset, true);
 
-    return () => formElement.removeEventListener('reset', handleReset);
-  }, [form]);
+    return () => target.removeEventListener('reset', handleReset, true);
+  }, []);
 
   const group = useContext(InputGroupContext);
 

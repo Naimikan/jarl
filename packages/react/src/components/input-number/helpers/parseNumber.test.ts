@@ -64,12 +64,54 @@ describe('sanitizeNumber', () => {
     expect(sanitizeNumber('-12', symbols)).toBe('-12');
   });
 
+  it.each([
+    ['fr-FR', ' -12'],
+    ['fr-FR', '\u202f-12'],
+    ['fr-FR', '\u00a0\u221212'],
+    ['fr-FR', '€ -12'],
+    ['de-CH', "'-12"],
+    ['en-US', ' -12'],
+  ])('keeps the sign after what only groups digits, in %s: %j', (locale, text) => {
+    expect(read(locale, sanitizeNumber(text, getNumberSymbols(locale)))).toBe(-12);
+  });
+
   it('round-trips what each locale formats, whatever its ICU version', () => {
     for (const locale of ['en-US', 'es-ES', 'de-DE', 'de-CH', 'fr-FR', 'sv-SE', 'ar-EG', 'hi-IN']) {
       const text = new Intl.NumberFormat(locale).format(-1234567.25);
 
       expect(read(locale, sanitizeNumber(text, getNumberSymbols(locale)))).toBe(-1234567.25);
     }
+  });
+
+  it.each([
+    ['da-DK', 'DKK'],
+    ['bg-BG', 'BGN'],
+    ['es-PA', 'PAB'],
+    ['ar-EG', 'EGP'],
+    ['ar-AE', 'AED'],
+    ['hi-IN', 'INR'],
+    ['de-CH', 'CHF'],
+    ['fr-FR', 'EUR'],
+    ['en-US', 'USD'],
+  ])('reads a pasted amount in %s and %s', (locale, currency) => {
+    for (const amount of [12, -12, 1234.5, -1234.5]) {
+      const text = new Intl.NumberFormat(locale, { currency, style: 'currency' }).format(amount);
+      const symbols = getNumberSymbols(locale);
+
+      expect(joinsNumbers(text, symbols), text).toBe(false);
+      expect(read(locale, sanitizeNumber(text, symbols)), text).toBe(amount);
+    }
+  });
+
+  it.each([
+    ['Rs. -12', '-12'],
+    ['Rs.500', '500'],
+    ['$.50', '.50'],
+    ['1.', '1.'],
+    ['.5', '.5'],
+    ['-.5', '-.5'],
+  ])('tells the point of an abbreviation from the decimal one: %s', (text, expected) => {
+    expect(sanitizeNumber(text, getNumberSymbols('en-US')).trim()).toBe(expected);
   });
 
   it('writes full-width characters as the usual ones', () => {
