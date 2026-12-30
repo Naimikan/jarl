@@ -1,6 +1,6 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { type CSSProperties, cloneElement, type ReactElement } from 'react';
-import { describe, expect, inject, it } from 'vitest';
+import { describe, expect, inject, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { Button, type ButtonProps } from '@/components/button';
@@ -349,6 +349,36 @@ describe('InputNumber with keepOutOfRange in a form', () => {
       await field.fill('5');
       await send();
       expect(sent).toEqual(['5']);
+    },
+  );
+
+  // A shortcut of the page, or an assistive technology that presses the button without moving the focus.
+  it.each(['2', '-'])(
+    'marks it when the form is sent with the focus in the field: %s',
+    async (text) => {
+      const onInvalid = vi.fn();
+
+      render(
+        <form data-testid="form">
+          <InputNumber aria-label="Age" keepOutOfRange max={99} min={18} onInvalid={onInvalid} />
+        </form>,
+      );
+      const field = page.getByRole('spinbutton', { name: 'Age' });
+
+      await field.click();
+      await userEvent.keyboard(text);
+      await expect.element(field).toHaveAttribute('aria-invalid', 'false');
+
+      act(() => (page.getByTestId('form').element() as HTMLFormElement).requestSubmit());
+      await expect.element(field).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(field).toHaveAttribute('data-invalid');
+      await expect.element(field).toHaveValue(text);
+      expect(onInvalid).toHaveBeenCalledOnce();
+
+      await field.fill('25');
+      await expect.element(field).not.toHaveAttribute('aria-invalid');
+      await field.fill('3');
+      await expect.element(field).toHaveAttribute('aria-invalid', 'false');
     },
   );
 });

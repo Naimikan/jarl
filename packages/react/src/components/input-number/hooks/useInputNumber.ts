@@ -5,6 +5,7 @@ import {
   type CompositionEvent,
   type FocusEvent,
   type KeyboardEvent,
+  type SyntheticEvent,
   useContext,
   useEffect,
   useId,
@@ -106,6 +107,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     onFocus,
     onBlur,
     onCompositionEnd,
+    onInvalid,
     'aria-valuetext': ariaValueText,
     ...rest
   } = useFieldControl(props, true);
@@ -128,7 +130,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const [focused, setFocused] = useState(false);
   // What the user typed, until a step or a blur replaces it; `null` shows the value.
   const [editText, setEditText] = useState<string | null>(null);
-  // Whether the user left the text, or pressed Enter, since they last changed it.
+  // Whether the user left the text, pressed Enter or tried to send the form, since they last changed it.
   const [settled, setSettled] = useState(false);
 
   // The text of an input method that is still composing, shown as it is, and the one it started from.
@@ -212,6 +214,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
   const invalidText = typed !== null && typed.trim() !== '' && value === null;
   const outOfRange = value !== null && (value < min || value > max);
+  // More digits only move a number away from 0: with the limits 18 and 99, `2` may be on its way to 25, and 250 is
+  // lost. Only the sign and the farther limit count: `50` waits with 100 and 200 too. `-0` is 0.
+  const unfinished =
+    typed !== null && value !== null && (value === 0 || (value < 0 ? value >= min : value <= max));
   const displayText =
     composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
@@ -453,6 +459,15 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     settle('blur', event.nativeEvent);
   };
 
+  // The form can be sent with the focus still in the field: by a shortcut of the page, for example.
+  const handleInvalid = (event: SyntheticEvent<HTMLInputElement>) => {
+    onInvalid?.(event);
+
+    if (typed !== null && !settled) {
+      setSettled(true);
+    }
+  };
+
   const handleKeyDown = composeEventHandlers<KeyboardEvent<HTMLInputElement>>(
     disabled ? undefined : onKeyDown,
     (event) => {
@@ -654,7 +669,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     ...rest,
     disabled,
     focusable,
-    invalid: invalid || outOfRange || (invalidText && settled),
+    invalid: invalid || (outOfRange && (settled || !unfinished)) || (invalidText && settled),
     readOnly,
     ref: mergedRef,
     onChange: handleChange,
@@ -669,9 +684,9 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       autoComplete: rest.autoComplete ?? 'off',
       inputMode: rest.inputMode ?? (decimal ? 'decimal' : 'numeric'),
       spellCheck: rest.spellCheck ?? false,
-      ...((invalidText || (keepOutOfRange && outOfRange)) && { pattern: NEVER_MATCHES }),
-      ...(invalidText && {
-        // Not while typing. Without the attribute, Chromium exposes the field as invalid, from `pattern`.
+      ...((invalidText || (keepOutOfRange && outOfRange)) && {
+        pattern: NEVER_MATCHES,
+        // Without the attribute, Chromium exposes the field as invalid, from `pattern`, while the user types.
         'aria-invalid': fieldProps['aria-invalid'] ?? false,
       }),
       id,
@@ -688,6 +703,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       onKeyDown: handleKeyDown,
       onFocus: handleFocus,
       onBlur: handleBlur,
+      onInvalid: handleInvalid,
     },
     hiddenInputProps: name
       ? {
