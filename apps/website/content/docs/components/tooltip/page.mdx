@@ -322,7 +322,11 @@ Change the look with the [CSS variables](#css-variables), on `:root` or on one t
 }
 ```
 
-Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow). Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps. If your message has a border, make the `::after` reach past it too: it is placed from inside the border. Limit the width as well, to `calc(100vw - 17px - 2 * <your margin>)` at most: `100vw` includes the scrollbar, and a message too wide for the window can cover its trigger.
+Without the theme, style `[role="tooltip"]` or your own class. `data-side` tells the side the message ended up on, and `--jarl-anchor-x` and `--jarl-anchor-y` where the trigger is, for an [arrow of your own](/docs/utilities/anchored#arrow).
+
+Leave the gap to the trigger with a `margin`, and cover it with a transparent `::after` of the message: over an empty gap, a pointer that takes more than 100 ms to cross closes it. The theme does it. A longer `close` in [`delay`](#delay) also helps. If your message has a border, make the `::after` reach past it too: it is placed from inside the border.
+
+Limit the width as well, to `calc(100vw - 17px - 2 * <your margin>)` at most: `100vw` includes the scrollbar, and a message too wide for the window can cover its trigger.
 
 ### Browsers without anchor positioning
 
