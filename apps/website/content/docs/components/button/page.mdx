@@ -355,7 +355,7 @@ The same options work on a link, or on any element with the `jarl-button` class.
 
 ### Customizing the theme
 
-The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them on `.jarl-button` for every button, or on a single button:
+The theme reads CSS variables at the element, so you can adjust it without overriding selectors. Set them on `.jarl-button` for every button, on a single button, or on `:root` for the buttons that do not set them, as the ones with a `data-color` do:
 
 ```css
 /* Larger targets everywhere, not only on touch devices */
@@ -363,8 +363,8 @@ The theme reads CSS variables at the element, so you can adjust it without overr
   --jarl-button-min-size: 2.75rem;
 }
 
-/* A brand color for every solid button */
-.jarl-button {
+/* A brand color for the solid buttons with no data-color */
+:root {
   --jarl-button-accent: light-dark(#5b21b6, #c4b5fd);
   --jarl-button-accent-hover: light-dark(#4c1d95, #ddd6fe);
   --jarl-button-accent-active: light-dark(#3b0764, #ede9fe);

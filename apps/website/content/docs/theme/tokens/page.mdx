@@ -94,7 +94,7 @@ To remove it everywhere, set it to `none` on `:root`.
 
 | You want to | Change |
 | --- | --- |
-| Use your brand color in the solid buttons, checkboxes, radios and switches | A semantic color, `--jarl-color-inverse`, with its hover and pressed fills: see [Use your brand color](#use-your-brand-color) |
+| Use your brand color in the buttons with a variant, checkboxes, radios, switches and tooltips | A semantic color, `--jarl-color-inverse`, with its hover and pressed fills: see [Use your brand color](#use-your-brand-color) |
 | Use another blue in the buttons with `data-color="blue"` | The palette: `--jarl-palette-blue-*`, every shade |
 | Make every surface a warm white, or every border lighter | A semantic color: `--jarl-color-surface`, `--jarl-color-border` |
 | Round only the buttons, or give only checkboxes another fill | A component variable: `--jarl-button-radius`, `--jarl-checkbox-checked-bg` |
@@ -114,7 +114,9 @@ A `solid` button and a checked checkbox, radio or switch are filled with `--jarl
 
 The text and the marks on these fills, `--jarl-color-on-inverse`, are white in light mode and black in dark mode, so your color needs a dark tone for the first and a light one for the second. Check the pairs of `inverse` and `on-inverse` in [Semantic colors](#semantic-colors).
 
-The text and the border of `outline` and `ghost` buttons change too, and so does the background of tooltips. To keep tooltips gray, set their own variable:
+The text of `outline` and `ghost` buttons changes too, with the border of `outline` and the tint behind both on hover and press. That tint takes some contrast from the text: with a color close to 4.5:1 on the page, check a pressed button too.
+
+Tooltips take the color as their background. To keep them gray, set their own variable:
 
 ```css
 :root {
@@ -122,7 +124,7 @@ The text and the border of `outline` and `ghost` buttons change too, and so does
 }
 ```
 
-The rest stays as it was: a button with no variant, the borders of the fields and the focus ring have other roles, and a button with a `data-color` has the color of its palette. To change only the buttons, set [their variables](/docs/components/button#customizing-the-theme).
+The rest stays as it was: a button with no variant, the borders of the fields and the focus ring have other roles, and a button with a `data-color` has the color of its palette. To change only the `solid` buttons, set [their variables](/docs/components/button#customizing-the-theme).
 
 ## Do's and don'ts
 

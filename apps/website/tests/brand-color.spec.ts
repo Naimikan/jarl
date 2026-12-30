@@ -30,13 +30,32 @@ const render = (page: Page, css: string) =>
       <main>
         <button class="jarl-button" data-variant="solid">Solid</button>
         <button class="jarl-button" data-variant="outline">Outline</button>
+        <button class="jarl-button" data-variant="ghost">Ghost</button>
         <button class="jarl-button">Plain</button>
+        <button class="jarl-button" data-color="red" data-variant="solid">Red</button>
+        <button class="jarl-button" data-color="red" data-variant="outline">Red outline</button>
         <input aria-label="Checkbox" checked class="jarl-checkbox" type="checkbox" />
         <input aria-label="Radio" checked class="jarl-radio" type="radio" />
         <input aria-label="Switch" checked class="jarl-switch" role="switch" type="checkbox" />
+        <input aria-label="Field" class="jarl-input" value="Text" />
         <span class="jarl-tooltip" data-side="top" data-state="open">Tooltip</span>
       </main>
     </html>`);
+
+/** The colors of the controls that a brand color leaves alone, the last one with its focus ring. */
+const getOtherColors = async (page: Page) => {
+  await page.getByLabel('Field').focus();
+
+  return page
+    .getByRole('button', { name: /^(Plain|Red)/ })
+    .or(page.getByLabel('Field'))
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const { backgroundColor, borderColor, color, outlineColor } = getComputedStyle(element);
+        return { backgroundColor, borderColor, color, outlineColor };
+      }),
+    );
+};
 
 const expectContrast = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
@@ -74,6 +93,15 @@ for (const { colorScheme, fills, tooltip } of [
       await page.mouse.up();
     };
 
+    /** The theme as it comes, to compare with. */
+    const getOtherColorsBefore = async (page: Page) => {
+      await render(page, '');
+      const colors = await getOtherColors(page);
+      expect(colors).toHaveLength(4);
+
+      return colors;
+    };
+
     test('the brand color of Color tokens reaches what its text says', async ({
       page,
       request,
@@ -83,18 +111,31 @@ for (const { colorScheme, fills, tooltip } of [
         'docs/theme/tokens.md',
         '## Use your brand color',
       );
+      const before = await getOtherColorsBefore(page);
       await render(page, brand);
+      expect(await getOtherColors(page)).toEqual(before);
 
       for (const name of ['Checkbox', 'Radio', 'Switch']) {
         await expect(page.getByLabel(name)).toHaveCSS('background-color', fills[0]);
       }
-      await expect(page.getByRole('button', { name: 'Outline' })).toHaveCSS('color', fills[0]);
-      await expect(page.getByRole('button', { name: 'Plain' })).not.toHaveCSS('color', fills[0]);
+      const outline = page.getByRole('button', { exact: true, name: 'Outline' });
+      await expect(outline).toHaveCSS('border-color', fills[0]);
+
+      for (const button of [outline, page.getByRole('button', { name: 'Ghost' })]) {
+        await expect(button).toHaveCSS('color', fills[0]);
+        await button.hover();
+        await expectContrast(page);
+        await page.mouse.down();
+        await expectContrast(page);
+        await page.mouse.up();
+      }
+
       await expect(page.getByText('Tooltip')).toHaveCSS('background-color', fills[0]);
       await expectSolidButton(page);
 
       await render(page, brand + grayTooltip);
       await expect(page.getByText('Tooltip')).toHaveCSS('background-color', tooltip);
+      await expectContrast(page);
     });
 
     test('the brand color of Button can be read', async ({ page, request }) => {
@@ -103,7 +144,9 @@ for (const { colorScheme, fills, tooltip } of [
         'docs/components/button.md',
         '### Customizing the theme',
       );
+      const before = await getOtherColorsBefore(page);
       await render(page, css);
+      expect(await getOtherColors(page)).toEqual(before);
       await expectSolidButton(page);
     });
   });
