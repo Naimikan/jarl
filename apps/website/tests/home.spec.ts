@@ -131,25 +131,37 @@ test('the form fits in its panel at 320px', async ({ page }) => {
   expect(cut).toEqual([]);
 });
 
-test('the panel does not cut the corners of the focus ring of its buttons', async ({ page }) => {
-  await openPage(page, '');
-  const panel = page.locator('.style-demo');
-  const radiusOf = (name: string, corner: string) =>
-    page
-      .getByRole('button', { exact: true, name })
-      .evaluate(
-        (element, property) => getComputedStyle(element).getPropertyValue(property),
-        corner,
-      );
-  const inner = await panel.evaluate((element) => {
-    const { borderTopLeftRadius, borderTopWidth } = getComputedStyle(element);
+for (const { hasTouch, width } of [
+  { hasTouch: false, width: 1280 },
+  { hasTouch: false, width: 320 },
+  { hasTouch: true, width: 375 },
+  { hasTouch: true, width: 320 },
+]) {
+  test.describe(`at ${width}px${hasTouch ? ' with touch' : ''}`, () => {
+    test.use({ hasTouch, isMobile: hasTouch, viewport: { height: 800, width } });
 
-    return `${Number.parseFloat(borderTopLeftRadius) - Number.parseFloat(borderTopWidth)}px`;
+    test('the form is in the middle of its space, clear of the styles', async ({ page }) => {
+      await openPage(page, '');
+
+      for (const mode of ['Theme', 'No CSS', 'Your CSS']) {
+        const button = page.getByRole('button', { exact: true, name: mode });
+        await button.click();
+        const preview = page.locator('.style-demo__preview').filter({ visible: true });
+        const [styles, outer, inner] = [
+          await button.boundingBox(),
+          await preview.boundingBox(),
+          await preview.locator('form').boundingBox(),
+        ];
+        const above = (inner?.y ?? 0) - (outer?.y ?? 0);
+        const below = (outer?.height ?? 0) - above - (inner?.height ?? 0);
+
+        expect(Math.abs(above - below), mode).toBeLessThanOrEqual(1);
+        // And of the focus ring around them.
+        expect((styles?.y ?? 0) + (styles?.height ?? 0) + 4, mode).toBeLessThan(inner?.y ?? 0);
+      }
+    });
   });
-
-  expect(await radiusOf('No CSS', 'border-top-left-radius')).toBe(inner);
-  expect(await radiusOf('Your CSS', 'border-top-right-radius')).toBe(inner);
-});
+}
 
 test('the form with no CSS has the styles of the browser', async ({ page }) => {
   await openPage(page, '');

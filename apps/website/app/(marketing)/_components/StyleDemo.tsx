@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 
-import { Button } from '@jarl-ui/react/button';
-import { buttonTheme } from '@jarl-ui/theme';
+import { StyleSwitch } from '@/components/ui/StyleSwitch';
 
 import { DemoForm } from './DemoForm';
 
@@ -32,6 +31,8 @@ const MODES: { description: string; label: string; mode: Mode; title: string }[]
   },
 ];
 
+const OPTIONS = MODES.map(({ label, mode }) => ({ label, value: mode }));
+
 /** See components/ui/Unstyled.css. */
 const UNSTYLED: Record<Mode, string | undefined> = { none: 'all', own: 'theme', theme: undefined };
 
@@ -41,20 +42,13 @@ export const StyleDemo = () => {
 
   return (
     <div className="style-demo">
-      <fieldset className="style-demo__modes">
-        <legend className="visually-hidden">Styles</legend>
-        {MODES.map(({ label, mode }) => (
-          <Button
-            aria-pressed={selected === mode}
-            className="style-demo__mode"
-            key={mode}
-            onClick={() => setSelected(mode)}
-            {...buttonTheme({ variant: 'ghost' })}
-          >
-            {label}
-          </Button>
-        ))}
-      </fieldset>
+      <StyleSwitch
+        className="style-demo__modes"
+        label="Styles"
+        onChange={setSelected}
+        options={OPTIONS}
+        value={selected}
+      />
 
       {MODES.map(({ description, mode, title }) => (
         <figure

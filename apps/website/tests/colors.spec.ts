@@ -58,9 +58,11 @@ const contrastNear = (element: Locator, offset: number) =>
 
 const BUTTON_PAGE = 'docs/components/button/';
 
+type Edge = 'bottom' | 'start' | 'underline';
+
 /** Where the site marks one of several elements, and the edge its mark is on in forced colors. */
 const MARKS: {
-  edge: 'bottom' | 'start';
+  edge: Edge;
   name: string;
   open?: (page: Page) => Promise<unknown>;
   path: string;
@@ -91,11 +93,18 @@ const MARKS: {
     unselected: '.example__tab[aria-selected="false"]',
   },
   {
-    edge: 'bottom',
-    name: 'the pressed mode of the home demo',
+    edge: 'underline',
+    name: 'the pressed style of the home demo',
     path: '',
-    selected: '.style-demo__mode[aria-pressed="true"]',
-    unselected: '.style-demo__mode[aria-pressed="false"]',
+    selected: '.style-switch__option[aria-pressed="true"]',
+    unselected: '.style-switch__option[aria-pressed="false"]',
+  },
+  {
+    edge: 'underline',
+    name: 'the pressed style of a component demo',
+    path: BUTTON_PAGE,
+    selected: '.style-switch__option[aria-pressed="true"]',
+    unselected: '.style-switch__option[aria-pressed="false"]',
   },
   {
     edge: 'start',
@@ -128,10 +137,24 @@ const PRESSED_EXAMPLES = [
 ];
 
 /** The third pixel from the edge: past the 1px border of a button and the 2px focus ring some draw inside. */
-const markContrast = (element: Locator, edge: 'bottom' | 'start') =>
-  contrastAt(element, ({ height, x, y }) =>
-    edge === 'start' ? { x: x + 2.5, y: y + height / 2 } : { x: x + 6, y: y + height - 2.5 },
-  );
+const markContrast = async (element: Locator, edge: Edge) => {
+  if (edge !== 'underline') {
+    return contrastAt(element, ({ height, x, y }) =>
+      edge === 'start' ? { x: x + 2.5, y: y + height / 2 } : { x: x + 6, y: y + height - 2.5 },
+    );
+  }
+
+  // Under the first letter, which has nothing below its line. Each font puts the underline a little up or down.
+  const contrasts: number[] = [];
+
+  for (const offset of [2.5, 3.5, 4.5, 5.5]) {
+    contrasts.push(
+      await contrastAt(element, ({ height, x, y }) => ({ x: x + 13, y: y + height - offset })),
+    );
+  }
+
+  return Math.max(...contrasts);
+};
 
 /** Presses the button of each example, whose fill has to tell the two states apart. */
 const testPressedExamples = (theme: 'dark' | 'light') => {
