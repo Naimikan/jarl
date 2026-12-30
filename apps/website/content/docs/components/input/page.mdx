@@ -211,7 +211,7 @@ Next to a field with several lines, such as a [Textarea](/docs/components/textar
 
 <Unreleased after="0.2.0">the rows of the addons that do not fit. Without them, the group cuts them off.</Unreleased>
 
-In a narrow column, or on a phone with large text, the addons may not fit next to the field. The theme then moves them to rows below or above it, in the order you write them, so nothing is cut off and `Tab` still follows the screen. A text stays at the start of its row and a button at the end.
+In a narrow column, or on a phone with large text, the addons may not fit next to the field. The theme then moves them to rows below or above it, in the order you write them, so the units and the buttons show whole and `Tab` still follows the screen. A text stays at the start of its row and a button at the end.
 
 <Example preview={<div className="input-example" style={{ inlineSize: '12rem' }}><label htmlFor="narrow-coupon">Coupon</label><InputGroup><Input defaultValue="SUMMER" id="narrow-coupon" /><InputGroupAddon><Button>Apply to the order</Button></InputGroupAddon></InputGroup></div>}>
 
@@ -231,7 +231,7 @@ A group can be as narrow as its container, so in a table the other columns may t
 
 ```css
 .quantity-cell .jarl-input-group {
-  min-inline-size: 8.5rem;
+  min-inline-size: 9rem;
 }
 ```
 
@@ -497,6 +497,8 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
 - A group cuts off what does not fit in a whole row, such as two stepper buttons in a group narrower than 66px, or 90px on touch screens. A word longer than its row is broken.
+- Put the buttons that go together in one addon, also the stepper buttons of an `InputNumber` when there is a unit: each addon goes to another row on its own, and one button could stay beside the field with the other one below.
+- To change the padding of the field inside a group, set `--jarl-input-px` on the group. With a smaller `padding` of your own, its text can be under a button that goes before it.
 - `--jarl-input-height` sets the height of each row of a group. With a `height` of your own, lower than that, the group cuts its content off.
 - In an addon with `data-placement`, put a text that goes next to a button in an element, such as a `<span>`. Without one, the theme does not see it and leaves it closer to the edge than the text of the field.
 - The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is always 2px away, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On touch screens it is as tall as its row, and at least 34px tall and wide instead of 44px; to change that minimum, set `--jarl-button-min-size` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.

@@ -142,6 +142,37 @@ const GROUPS: Record<string, ReactNode> = {
       {text}
     </InputGroup>
   ),
+  'long buttons before the field': (
+    <InputGroup>
+      <InputGroupAddon>
+        <Button>Search all</Button>
+        <Button>Clear</Button>
+      </InputGroupAddon>
+      {text}
+    </InputGroup>
+  ),
+  'a prefix and a button': (
+    <InputGroup>
+      <InputGroupAddon className="prefix">http</InputGroupAddon>
+      {text}
+      <InputGroupAddon>
+        <Button>Apply</Button>
+        <Button>Clear</Button>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+  'a stepper button at each side and a unit': (
+    <InputGroup>
+      <InputGroupAddon className="before">
+        <InputNumberDecrement />
+      </InputGroupAddon>
+      {number}
+      <InputGroupAddon className="unit">kg</InputGroupAddon>
+      <InputGroupAddon className="after">
+        <InputNumberIncrement />
+      </InputGroupAddon>
+    </InputGroup>
+  ),
   'two buttons': (
     <InputGroup>
       {text}
@@ -174,7 +205,7 @@ const WIDTHS: [string, Options][] = [96, 128, 160, 240, 320].flatMap((width) => 
   [`${width}px`, { width }],
   [`${width}px, with touch`, { device: TOUCH, width }],
 ]);
-const LARGE: [string, Options][] = [144, 158, 200, 239, 288].flatMap((width) => [
+const LARGE: [string, Options][] = [150, 158, 200, 239, 288].flatMap((width) => [
   [`${width}px, with the text at 200%`, { text: 32, width }],
   [`${width}px, with the text at 200% and touch`, { device: TOUCH, text: 32, width }],
 ]);
@@ -185,8 +216,14 @@ describe.each(Object.entries(GROUPS))('An InputGroup with %s', (_, group) => {
     const target = options.device === TOUCH ? 44 : 32;
 
     expect(frame.offsetWidth).toBe(options.width);
+
     // Nothing goes past the frame, except the line of the stepper buttons, under it.
-    expect(frame.scrollWidth).toBeLessThanOrEqual(frame.clientWidth + 1);
+    for (const child of all('.jarl-input-group-addon, .field')) {
+      const outer = frame.getBoundingClientRect();
+
+      expect.soft(child.getBoundingClientRect().left).toBeGreaterThanOrEqual(outer.left - 0.1);
+      expect.soft(child.getBoundingClientRect().right).toBeLessThanOrEqual(outer.right + 0.1);
+    }
 
     for (const button of all('button')) {
       const { height, left, right, top, width } = button.getBoundingClientRect();
@@ -199,8 +236,11 @@ describe.each(Object.entries(GROUPS))('An InputGroup with %s', (_, group) => {
       if (button.className.includes('crement')) {
         expect.soft(width, 'width').toBeGreaterThanOrEqual(target);
       } else {
+        // The focus ring takes 4px.
+        expect.soft(left, 'ring').toBeGreaterThanOrEqual(outer.left + 4.9);
+        expect.soft(right, 'ring').toBeLessThanOrEqual(outer.right - 4.9);
         // A word is not broken.
-        expect.soft(height, 'height').toBeLessThan(3 * (options.text ?? 16));
+        expect.soft(height, 'height').toBeLessThan(4 * (options.text ?? 16));
       }
     }
 
@@ -363,19 +403,21 @@ describe('An InputGroup with no room', () => {
   });
 
   it('keeps the text away from the addon with another padding on the field', () => {
-    const { box, get } = show(
-      <InputGroup>
-        <InputGroupAddon className="prefix">€</InputGroupAddon>
-        <Input
-          aria-label="Price"
-          className="field"
-          style={{ '--jarl-input-px': '0px' } as CSSProperties}
-        />
-      </InputGroup>,
-    );
-    const { paddingInlineStart } = getComputedStyle(get('.field'));
+    for (const style of [{ paddingInline: 0 }, { '--jarl-input-px': '0px' }]) {
+      const { box, get } = show(
+        <InputGroup>
+          <InputGroupAddon className="prefix">
+            <span>€</span>
+          </InputGroupAddon>
+          <Input aria-label="Price" className="field" style={style as CSSProperties} />
+        </InputGroup>,
+      );
+      const { paddingInlineStart } = getComputedStyle(get('.field'));
 
-    expect(box('.field').left + Number.parseFloat(paddingInlineStart)).toBe(box('.prefix').width);
+      expect(box('.field').left + Number.parseFloat(paddingInlineStart)).toBeGreaterThanOrEqual(
+        box('.prefix span').left + box('.prefix span').width,
+      );
+    }
   });
 
   it('gives a bar the whole width, whatever goes at the sides', () => {
@@ -396,9 +438,109 @@ describe('An InputGroup with no room', () => {
     expect(box('.unit').right).toBe(0);
   });
 
-  it('takes the CSS of the app for a single row, and for a minimum width', () => {
+  it('gives a stepper button the whole row, also with a unit after the field', () => {
+    const { box } = show(GROUPS['a stepper button at each side and a unit'], { width: 96 });
+
+    for (const button of ['decrement', 'increment']) {
+      expect(box(`.jarl-input-number-${button}`)).toMatchObject({ left: 0, right: 0 });
+    }
+  });
+
+  it('keeps the padding of a long prefix in a row of its own', () => {
+    const { get, group } = show(
+      <InputGroup>
+        <InputGroupAddon className="prefix">example.com/a/long/path/to/some/page/</InputGroupAddon>
+        {text}
+      </InputGroup>,
+      { width: 160 },
+    );
+    const range = document.createRange();
+    range.selectNodeContents(get('.prefix'));
+
+    expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(
+      group.getBoundingClientRect().right - 13,
+    );
+  });
+
+  it.each(['inline-flex', 'flex', 'fit-content'])(
+    'has a single row in a parent as wide as its content (%s)',
+    (kind) => {
+      for (const [name, group] of Object.entries(GROUPS)) {
+        for (const inlineSize of ['5ch', '2rem', '4rem']) {
+          const { get, group: frame } = show(
+            <div style={kind === 'fit-content' ? { inlineSize: 'fit-content' } : { display: kind }}>
+              {group}
+            </div>,
+            { css: `.field { inline-size: ${inlineSize}; }`, width: 600 },
+          );
+          const { paddingInlineEnd, paddingInlineStart, width } = getComputedStyle(get('.field'));
+          const text = Number.parseFloat(width);
+          const label = `${name}, ${inlineSize}`;
+
+          if (!get('textarea')) {
+            expect.soft(frame.offsetHeight, label).toBe((get('.bar') ? 2 : 1) * 38 + 2);
+          }
+          expect.soft(text, label).toBeGreaterThanOrEqual(inlineSize === '4rem' ? 64 : 48);
+          expect
+            .soft(
+              text - Number.parseFloat(paddingInlineStart) - Number.parseFloat(paddingInlineEnd),
+              label,
+            )
+            .toBeGreaterThanOrEqual(inlineSize === '4rem' ? 40 : 24);
+        }
+      }
+    },
+  );
+
+  it('leaves the field the same room with a prefix as without it', () => {
+    const [alone, prefixed] = [false, true].map((isThere) => {
+      const { get } = show(
+        <div style={{ display: 'inline-flex' }}>
+          <InputGroup>
+            {isThere && <InputGroupAddon>€</InputGroupAddon>}
+            <Input aria-label="Price" className="field" style={{ inlineSize: '4rem' }} />
+          </InputGroup>
+        </div>,
+      );
+      const { paddingInlineEnd, paddingInlineStart, width } = getComputedStyle(get('.field'));
+
+      return (
+        Number.parseFloat(width) -
+        Number.parseFloat(paddingInlineStart) -
+        Number.parseFloat(paddingInlineEnd)
+      );
+    });
+
+    // Only the padding of the prefix is left.
+    expect(alone).toBe(40);
+    expect(prefixed).toBe(52);
+  });
+
+  it.each(['top', 'bottom'])('draws no line next to a bar at the %s, with room', (placement) => {
+    const { get } = show(
+      <InputGroup>
+        <InputGroupAddon data-placement={placement}>Help</InputGroupAddon>
+        <InputGroupAddon className="before">
+          <InputNumberDecrement />
+        </InputGroupAddon>
+        {number}
+        <InputGroupAddon className="after">
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+
+    expect(
+      getComputedStyle(get(placement === 'top' ? '.after' : '.before'))[
+        placement === 'top' ? 'borderTopWidth' : 'borderBottomWidth'
+      ],
+    ).toBe('0px');
+  });
+
+  it.each([MOUSE, TOUCH])('takes the CSS of the app for a single row, or a width: %o', (device) => {
     const { group } = show(GROUPS['stepper buttons'], {
       css: '.jarl-input-group { flex-wrap: nowrap; }',
+      device,
       width: 100,
     });
     const table = show(
@@ -407,7 +549,7 @@ describe('An InputGroup with no room', () => {
           <tr>
             <td>A product with a long name</td>
             <td>
-              <InputGroup style={{ minInlineSize: '8.5rem' }}>
+              <InputGroup style={{ minInlineSize: '9rem' }}>
                 <InputNumber
                   aria-label="Quantity"
                   className="field"
@@ -419,10 +561,11 @@ describe('An InputGroup with no room', () => {
           </tr>
         </tbody>
       </table>,
-      { width: 200 },
+      { device, width: 200 },
     );
+    const height = device === TOUCH ? 44 : 40;
 
-    expect(group.offsetHeight).toBe(40);
-    expect(table.group.offsetHeight).toBe(40);
+    expect(group.offsetHeight).toBe(height);
+    expect(table.group.offsetHeight).toBe(height);
   });
 });

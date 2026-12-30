@@ -122,6 +122,7 @@
       flex: 1 1 auto;
       flex-wrap: nowrap;
       min-inline-size: 0;
+      max-inline-size: none;
       min-block-size: calc(var(--_row) + var(--_jarl-input-border));
 
       /* They share a row of their own. */
@@ -144,6 +145,22 @@
       margin-inline-start: calc(-1 * var(--_jarl-input-border));
       border-block-start-width: var(--jarl-input-border-width, 1px);
       border-inline-start-width: var(--jarl-input-border-width, 1px);
+    }
+
+    /* A bar on that side would leave the line in sight also with a single row. */
+    .jarl-input
+      ~ &:where(
+        .jarl-input-group-addon[data-placement="top"]:not([hidden]) ~ *,
+        :has(~ .jarl-input-group-addon[data-placement="top"]:not([hidden]))
+      ):not([data-placement="top"], [data-placement="bottom"]) {
+      border-block-start-width: 0;
+    }
+
+    &:where(
+      .jarl-input-group-addon[data-placement="bottom"]:not([hidden]) ~ *,
+      :has(~ .jarl-input-group-addon[data-placement="bottom"]:not([hidden]))
+    ):not([data-placement="top"], [data-placement="bottom"]):has(~ .jarl-input) {
+      border-block-end-width: 0;
     }
 
     &[data-placement="top"] {
@@ -178,7 +195,7 @@
   }
 
   /* A button at each side: when they do not fit with the field, both leave its row. One at its side and the
-     other one below would look broken. */
+     other one below would look broken. CSS cannot count the width of a unit between them. */
   .jarl-input-group-addon:is(
     :has(
       ~ .jarl-input
@@ -194,7 +211,15 @@
     > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
   ):not(:has(> :not([popover]) ~ :not([popover]))) {
     --_basis: calc(var(--_stepper) + var(--_jarl-input-border));
-    flex-basis: clamp(var(--_basis), (3rem + 2 * var(--_basis) - 100%) * 99, 100%);
+    flex: 1 0
+      clamp(
+        var(--_basis),
+        (3rem + 2 * var(--_basis) - 100%) *
+        99,
+        100% +
+        var(--_end) +
+        var(--_jarl-input-border)
+      );
     min-inline-size: auto;
   }
 
@@ -220,6 +245,7 @@
       )
     )
     ~ .jarl-input {
+    min-inline-size: 3rem;
     padding-inline-start: var(--jarl-input-px, 0.75rem);
     margin-inline-start: var(--jarl-input-border-width, 1px);
   }

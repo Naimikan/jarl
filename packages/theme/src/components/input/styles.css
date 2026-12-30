@@ -109,7 +109,8 @@
     > .jarl-input {
       /* All the room of its row: an addon only grows in a row without it. */
       flex: 99999 1 0;
-      min-inline-size: min(3rem, 100%);
+      /* Not a percentage: it would not count in a group as wide as its content, which would then have no room. */
+      min-inline-size: 3rem;
       min-block-size: var(--_row);
       background-color: transparent;
       border: none;
@@ -120,6 +121,7 @@
         .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
       )
       ~ .jarl-input {
+      min-inline-size: calc(3rem + var(--_px));
       padding-inline-start: var(--_px);
     }
 
@@ -160,7 +162,10 @@
       ):has(~ .jarl-input)
     ) {
       position: relative;
-      margin-inline-end: calc(-1 * var(--_px));
+      /* In a row of its own, it stays inside the frame. */
+      max-inline-size: 100%;
+      /* The percentage leaves it out of the width of a group as wide as its content: the field keeps its own. */
+      margin-inline-end: calc(-1 * min(var(--_px), 100%));
     }
 
     /* The last one of the group. */
@@ -215,7 +220,7 @@
     &:is([data-placement="top"], [data-placement="bottom"]) {
       flex: 0 0 calc(100% + var(--_end));
       flex-wrap: wrap;
-      margin-inline-end: calc(-1 * var(--_end));
+      margin-inline-end: calc(-1 * min(var(--_end), 100%));
 
       /* Only next to an edge: a text keeps the padding of the field. */
       &:has(> .jarl-button):where(:not(:has(> .jarl-button:first-child))) {
