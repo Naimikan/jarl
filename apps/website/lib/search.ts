@@ -95,7 +95,7 @@ const groupOf = (path: string): string => {
  * The sections of a page that answer best: Pagefind gives them in the order of the page. Those with the words in
  * their heading go first, or a long section that only repeats them would win.
  */
-const pickSections = (sections: PagefindSubResult[]) => {
+const pickSections = (sections: PagefindSubResult[], page: string) => {
   const score = ({ weighted_locations: words }: PagefindSubResult, minWeight: number) =>
     words.reduce((sum, word) => (word.weight > minWeight ? sum + word.balanced_score : sum), 0);
 
@@ -103,7 +103,10 @@ const pickSections = (sections: PagefindSubResult[]) => {
     sections
       .toSorted((a, b) => score(b, 1) - score(a, 1) || score(b, 0) - score(a, 0))
       // A page and the section of its component in the API have the same name, and both go to the page.
-      .filter(({ title }, index, all) => all.findIndex((other) => other.title === title) === index)
+      .filter(
+        ({ title }, index, all) =>
+          title !== page || all.findIndex((other) => other.title === page) === index,
+      )
       .slice(0, SECTIONS_PER_PAGE)
   );
 };
@@ -125,7 +128,9 @@ export const searchDocs = async (query: string): Promise<SearchHit[] | null> => 
     const page = data.meta.title ?? data.url;
     const group = groupOf(withoutBasePath(data.url));
     const sections =
-      data.sub_results.length > 0 ? pickSections(data.sub_results) : [{ ...data, title: page }];
+      data.sub_results.length > 0
+        ? pickSections(data.sub_results, page)
+        : [{ ...data, title: page }];
 
     return sections.map((section) => {
       // The section under the page's own heading is the page: link to its top, not to `#<heading>`.
