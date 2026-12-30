@@ -102,7 +102,7 @@ test('a copy button is named after its section', async ({ page }) => {
 for (const [place, path, selector] of [
   ['the install command', '', '.install-command'],
   ['the package managers', QUICK_START, '.example__toolbar'],
-  ['a color token', 'docs/theme/', '.color-detail__token'],
+  ['a color token', 'docs/theme/', '.color-explorer__token'],
 ] as const) {
   test(`a failed copy next to ${place} fits in 320px`, async ({ page }) => {
     await rejectCopies(page);

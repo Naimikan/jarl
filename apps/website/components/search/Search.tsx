@@ -19,6 +19,7 @@ import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import { dialogTheme } from '@jarl-ui/theme';
 
 import { loadPagefind, type SearchHit, searchDocs } from '@/lib/search';
+import { hasModifier } from '@/lib/tabs';
 
 import './Search.css';
 
@@ -151,7 +152,8 @@ export const Search = () => {
       return;
     }
 
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    // With a modifier, they select text or move in the field.
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !hasModifier(event)) {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
       moveTo((active + step + ordered.length) % ordered.length);

@@ -3,8 +3,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openPage, searchFor } from './pages';
 
-const SAMPLES =
-  '[class$="__swatch"], .color-explorer__tab-dot, .color-detail__sample, .color-detail__dot';
+const SAMPLES = '.color-explorer__swatch';
 
 interface Point {
   x: number;
@@ -77,13 +76,6 @@ const MARKS: {
     path: '',
     selected: '.search__option[aria-selected="true"]',
     unselected: '.search__option[aria-selected="false"]',
-  },
-  {
-    edge: 'bottom',
-    name: 'the selected palette',
-    path: 'docs/theme/',
-    selected: '.color-explorer__tab[aria-selected="true"]',
-    unselected: '.color-explorer__tab[aria-selected="false"]',
   },
   {
     edge: 'bottom',
@@ -220,29 +212,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
           })),
         );
 
-        expect(samples.length).toBeGreaterThan(50);
+        expect(samples).toHaveLength(101);
         expect(samples.filter(({ painted, real }) => painted !== real)).toEqual([]);
       });
 
-      test('the samples have a border: one may have the color of the page', async ({ page }) => {
-        const samples = page.locator('.color-overview__base .color-overview__swatch');
-        const shades = page.locator('.color-overview__shade .color-overview__swatch');
+      test('the selected color has a border and a check', async ({ page }) => {
+        const selected = page.locator('.color-explorer__cell[aria-selected="true"]');
+        const { background, border, check } = await selected.evaluate((element) => ({
+          background: getComputedStyle(element.closest('.color-explorer') as Element)
+            .backgroundColor,
+          border: getComputedStyle(element.querySelector('.color-explorer__swatch') as Element)
+            .boxShadow,
+          check: getComputedStyle(element.querySelector('svg') as Element).stroke,
+        }));
 
-        for (const sample of [samples.first(), samples.last(), shades.first(), shades.last()]) {
-          expect(await contrastNear(sample, 0)).toBeGreaterThan(3);
-        }
-      });
-
-      test('the selected and the focused swatch have a visible ring', async ({ page }) => {
-        const selected = page.locator('[aria-checked="true"] .color-explorer__swatch');
-        expect(await contrastNear(selected, 3)).toBeGreaterThan(3);
-
-        const shade = page.locator('.color-overview__shade').nth(5);
-        await shade.focus();
-        await page.keyboard.press('Shift+Tab');
-        await page.keyboard.press('Tab');
-        await expect(shade).toBeFocused();
-        expect(await contrastNear(shade.locator('.color-overview__swatch'), 3)).toBeGreaterThan(3);
+        // `blue-600`, on which `white` has 7:1 and `black` 2.6:1.
+        expect(background).toBe('rgb(31, 67, 221)');
+        expect(check).toBe('rgb(252, 252, 253)');
+        expect(border).toContain(check);
       });
 
       test('the matches in a search result can be read', async ({ page }) => {

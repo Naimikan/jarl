@@ -77,10 +77,11 @@ const packageSizes = ({ package: name }: Record<string, string | undefined>) =>
     ]),
   );
 
-const colorOverview = () => {
+const colorExplorer = (_: Record<string, string | undefined>, href: string) => {
   const steps = PALETTES[0]?.shades.map((shade) => shade.step) ?? [];
 
   return [
+    `(An interactive explorer of the contrast between these colors, only on [the page](${toPageUrl(href)}).)`,
     BASE_COLORS.map((color) => `- ${color.name}: ${code(color.hex)}`).join('\n'),
     table(
       ['Palette', ...steps],
@@ -113,8 +114,7 @@ const COMPONENTS: Record<
   | ((props: Record<string, string | undefined>, href: string) => string)
 > = {
   ApiTable: apiTable,
-  ColorExplorer: (_, href) => `(An interactive explorer, only on [the page](${toPageUrl(href)}).)`,
-  ColorOverview: colorOverview,
+  ColorExplorer: colorExplorer,
   ComponentCards: componentCards,
   // Their code, without the preview.
   Demo: 'children',
