@@ -61,6 +61,7 @@ for (const [query, section, position] of [
   ['form library', 'Form libraries', 1],
   ['react hook form', 'Form libraries', 3],
   ['dark mode', 'Light and dark mode', 1],
+  ['server components', 'Server Components', 1],
 ] as const) {
   test(`a search for "${query}" finds the section "${section}"`, async ({ page }) => {
     await openPage(page, '');

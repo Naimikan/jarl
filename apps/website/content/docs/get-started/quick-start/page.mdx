@@ -79,6 +79,81 @@ a required field: say in your form what it means. `Field` does the same with a h
 
 `data-color` picks one of the theme's colors. If you do not use the theme, leave it out or style it in your own CSS.
 
+## Server Components
+
+With React Server Components, as in the App Router of Next.js, import the components in any file. A Server Component
+can render a whole dialog, which opens and closes with no `'use client'` in your code:
+
+```tsx
+import { Button } from '@jarl-ui/react/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@jarl-ui/react/dialog';
+
+import { getOrder } from '@/lib/orders';
+
+export const OrderNotes = async ({ id }: { id: string }) => {
+  const order = await getOrder(id);
+
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button>Delivery notes</Button>} />
+      <DialogContent>
+        <DialogTitle>Delivery notes</DialogTitle>
+        <DialogDescription>{order.notes}</DialogDescription>
+        <DialogClose render={<Button>Close</Button>} />
+      </DialogContent>
+    </Dialog>
+  );
+};
+```
+
+An element in `render` can be a Server Component of yours, async or not, when it returns a single element.
+
+<Unreleased after="0.2.0">a fix for an element in `render` that comes from a Server Component. Without it, the part can
+render its own element instead of yours, so for now write those parts in a file with `'use client'`.</Unreleased>
+
+A Server Component cannot pass a function that it defines, use a `ref` or call a hook with state. Put `'use client'` at
+the top of the files that have:
+
+- an event handler, such as `onClick` or `onOpenChange`, also on the element in `render`
+- a [function in `render`](/docs/get-started/composition#pass-a-function)
+- a `ref`, such as the one for `initialFocus`
+- a Jarl hook, such as `useDialog`
+
+Move only what needs it. This button goes inside the `DialogContent` of `OrderNotes`, which stays on the server:
+
+```tsx
+'use client';
+
+import { Button } from '@jarl-ui/react/button';
+
+export const PrintButton = () => <Button onClick={() => window.print()}>Print</Button>;
+```
+
+For a prop of `Dialog`, such as `onOpenChange`, write a component with the `Dialog` and pass it the parts as `children`
+from the server:
+
+```tsx
+'use client';
+
+import { Dialog } from '@jarl-ui/react/dialog';
+import type { ReactNode } from 'react';
+
+import { track } from '@/lib/analytics';
+
+export const TrackedDialog = ({ children }: { children: ReactNode }) => (
+  <Dialog onOpenChange={(open) => track(open ? 'notes_open' : 'notes_close')}>{children}</Dialog>
+);
+```
+
+A Server Action is the exception: a Server Component can pass one to the `action` of a `<form>` with Jarl fields.
+
 ## Start from an example
 
 There are two small apps that use both packages, one with Vite and one with Next.js. To download the Vite one and run it:
