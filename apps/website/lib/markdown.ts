@@ -255,13 +255,13 @@ const releasesPage = () =>
     'What changed in `@jarl-ui/react` and `@jarl-ui/theme`, which share a version number.',
     ...getReleases().flatMap(({ date, groups, summary, version }) => [
       `## ${version}${date ? ` (${date})` : ''}`,
-      ...(summary ? [summary] : []),
+      ...(summary ? [toMarkdown(summary, RELEASES_HREF).trim()] : []),
       ...groups.flatMap(({ entries, name }) => [
         `### ${name}`,
         entries
           .map(
             (entry) =>
-              `- ${code(entry.package)}, ${entry.type}${entry.breaking ? ', breaking' : ''}: ${entry.description.replaceAll('\n', '\n  ')}`,
+              `- ${entry.packages.map(code).join(' and ')}, ${entry.type}${entry.breaking ? ', breaking' : ''}: ${entry.description.replaceAll('\n', '\n  ')}`,
           )
           .join('\n'),
       ]),

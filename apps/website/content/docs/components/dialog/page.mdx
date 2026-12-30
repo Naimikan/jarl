@@ -158,6 +158,7 @@ const [open, setOpen] = useState(false);
       <Field>
         <FieldLabel>Email</FieldLabel>
         <Input autoComplete="email" name="email" required type="email" />
+        <FieldDescription>Required. You get one email per release.</FieldDescription>
       </Field>
       <div className="jarl-dialog-footer">
         <DialogClose render={<Button data-variant="ghost">Cancel</Button>} />

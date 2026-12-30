@@ -7,6 +7,8 @@
   vertical-align: 0.1em;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  /* The only sign of a tag in forced colors, which remove the background. */
+  border: 1px solid transparent;
   border-radius: 0.25rem;
 }
 

@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@jarl-ui/react/dialog';
-import { Field, FieldLabel } from '@jarl-ui/react/field';
+import { Field, FieldDescription, FieldLabel } from '@jarl-ui/react/field';
 import { Input } from '@jarl-ui/react/input';
 
 import { Button } from '@/components/wrappers/Button';
@@ -34,6 +34,7 @@ export const FormExample = () => {
             <Field>
               <FieldLabel>Email</FieldLabel>
               <Input autoComplete="email" name="email" required type="email" />
+              <FieldDescription>Required. You get one email per release.</FieldDescription>
             </Field>
             <div className="jarl-dialog-footer">
               <DialogClose render={<Button variant="ghost">Cancel</Button>} />

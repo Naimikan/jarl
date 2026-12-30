@@ -2,19 +2,42 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { expectNoViolations, findOverflow } from './checks';
 import { MANY_RELEASES_URL } from './many-releases';
-import { openPage } from './pages';
+import { openPage, PAGES } from './pages';
 
 test('the package of a change is a word of its own', async ({ page }) => {
   await openPage(page, 'docs/releases/v0-1-0/');
   const change = page.getByRole('listitem').filter({ hasText: 'design tokens and styles' });
 
-  expect(await change.textContent()).toMatch(/^theme First release/);
+  expect(await change.textContent()).toMatch(/^theme: First release/);
 });
 
 test('nothing in the first release is a breaking change', async ({ page }) => {
   await openPage(page, 'docs/releases/v0-1-0/');
 
   await expect(page.getByRole('main').getByText('Breaking', { exact: true })).toHaveCount(0);
+});
+
+for (const path of PAGES.filter((path) => path.startsWith('docs/releases/'))) {
+  test(`${path} has a summary when it shows a breaking change`, async ({ page }) => {
+    await openPage(page, path);
+    const main = page.getByRole('main');
+    // Without the table of the earlier releases, which has the tag too.
+    const breaking = main.locator(':is(dd, li) > .change__breaking');
+
+    if ((await breaking.count()) > 0) {
+      await expect(main.locator('.release-summary')).toBeVisible();
+    }
+  });
+}
+
+test('the summary of a release links to the docs', async ({ page }) => {
+  await openPage(page, 'docs/releases/v0-2-0/');
+  // The test above looks for this class.
+  await expect(page.locator('li > .change__breaking')).toHaveCount(2);
+  await page.locator('.release-summary').getByRole('link').click();
+
+  await expect(page).toHaveURL(/\/jarl\/docs\/components\/field\/#/);
+  await expect(page.locator(new URL(page.url()).hash)).toBeInViewport();
 });
 
 test.describe('with 57 releases', () => {
@@ -43,11 +66,25 @@ test.describe('with 57 releases', () => {
       'Input',
       'InputNumber',
     ]);
-    await expect(page.getByRole('definition').first()).toHaveText(/^Breaking Rename /);
-    await expect(page.getByRole('link', { name: 'Pull request #57' })).toHaveCSS(
+    await expect(page.getByRole('definition').first()).toHaveText(/^Breaking: Rename /);
+    await expect(page.getByRole('link', { name: 'Pull request #57' }).first()).toHaveCSS(
       'text-decoration-line',
       'underline',
     );
+  });
+
+  test('shows a change to both packages once, with their names', async ({ page }) => {
+    const changesOf = (name: string) =>
+      page.locator('.latest-release__group').filter({ hasText: name }).getByRole('definition');
+
+    await expect(changesOf('Button')).toHaveText(['react, theme: Fix 0.15.0. (#337)']);
+    // The same text in two pull requests is two changes.
+    await expect(changesOf('Checkbox')).toHaveCount(2);
+    // It breaks only one of the packages.
+    await expect(changesOf('Tooltip').filter({ hasText: 'Rename' })).toHaveText([
+      /^Breaking: Rename /,
+      /^theme: Rename /,
+    ]);
   });
 
   test('leaves room between the version and the command without a summary', async ({ page }) => {
@@ -62,7 +99,7 @@ test.describe('with 57 releases', () => {
     const main = page.getByRole('main');
 
     await expect(main.getByRole('heading', { level: 2 }).first()).toHaveText('Tooltip');
-    await expect(main.locator('.prose').getByRole('listitem').first()).toHaveText(/^Breaking /);
+    await expect(main.locator('.prose').getByRole('listitem').first()).toHaveText(/^Breaking: /);
   });
 
   test('shows the ten before it, and folds the rest', async ({ page }) => {

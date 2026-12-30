@@ -35,7 +35,7 @@ export const ErrorExample = () => {
           </Radio>
           <Radio value="store">In a store</Radio>
         </RadioGroup>
-        <FieldDescription>Both are free.</FieldDescription>
+        <FieldDescription>Required. Both are free.</FieldDescription>
         <FieldError>{error}</FieldError>
       </Field>
       <Button type="submit">Continue</Button>

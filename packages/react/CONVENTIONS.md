@@ -159,13 +159,16 @@ Adding a new attribute, value or class is not breaking. While the version is `0.
 released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
 
 Every PR that changes what a published package does or contains adds a changeset (`pnpm changeset`). A
-change to its tests does not need one. Write the changeset's description for the user, in the imperative,
-and start it with the component it is about, followed by a colon. The website's Releases page groups
-changes by that name; without it, the change goes under "General changes".
-[RELEASING.md](../../RELEASING.md) explains what happens next.
+change to its tests does not need one. Write the changeset's description for the user, and start it with the
+component it is about, followed by a colon. The website's Releases page groups changes by that name; without it,
+the change goes under "General changes". Say what Jarl does now with a subject ("A disabled `Button` no
+longer..."), and keep the imperative for what the reader has to do. It is checked by hand.
+[RELEASING.md](../../RELEASING.md) explains what happens next, and the summary that a version with a breaking
+change needs.
 
 ```md
-Button: Only activate on Space key up when the key went down on the same element.
+Button: A disabled `Button` no longer calls `onPaste` or `onDrop`.
+Checkbox: The theme adds an asterisk to the text of a required checkbox. If you wrote one there, remove it.
 ```
 
 ## States to cover
