@@ -236,6 +236,11 @@
   :is(input, button) {
     font: revert;
   }
+
+  /* With large text, the width of the browser does not fit in a phone, and the demo cuts it off. */
+  input {
+    max-inline-size: 100%;
+  }
 }
 
 .style-demo__preview[data-mode="own"] {

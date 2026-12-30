@@ -113,6 +113,39 @@ export const StepperOnBothSides: Story = {
   ),
 };
 
+/** What does not fit goes to another row: a table with little room, or a phone with large text. */
+export const GroupsWithNoRoom: Story = {
+  args: { defaultValue: 10, min: 0, max: 10 },
+  render: (args) => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'start' }}>
+      <InputGroup style={{ inlineSize: 96 }}>
+        <InputNumber {...args} />
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup style={{ inlineSize: 96 }}>
+        <InputNumber {...args} />
+        <InputGroupAddon>kg</InputGroupAddon>
+        <InputGroupAddon>
+          <InputNumberDecrement />
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+      <InputGroup style={{ inlineSize: 96 }}>
+        <InputGroupAddon>
+          <InputNumberDecrement />
+        </InputGroupAddon>
+        <InputNumber {...args} />
+        <InputGroupAddon>
+          <InputNumberIncrement />
+        </InputGroupAddon>
+      </InputGroup>
+    </div>
+  ),
+};
+
 export const Decimals: Story = {
   args: { 'aria-label': 'Weight', defaultValue: 2.5, min: 0, step: 0.05, largeStep: 1 },
 };

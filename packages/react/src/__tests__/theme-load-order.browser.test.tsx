@@ -282,6 +282,17 @@ const Gallery = () => (
       <InputNumber aria-label="Price" />
       <InputGroupAddon>€</InputGroupAddon>
     </InputGroup>
+    <InputGroup>
+      <InputGroupAddon data-placement="top">Up to 9</InputGroupAddon>
+      <InputGroupAddon>
+        <InputNumberDecrement />
+      </InputGroupAddon>
+      <InputNumber aria-label="Rooms" />
+      <InputGroupAddon>
+        <InputNumberIncrement />
+      </InputGroupAddon>
+      <InputGroupAddon data-placement="bottom">Per floor</InputGroupAddon>
+    </InputGroup>
     <div className="jarl-switch-row">
       <Button>Rename</Button>
       <SwitchControl>

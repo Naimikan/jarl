@@ -142,6 +142,8 @@ One button on each side works too, with your own content:
 
 </Example>
 
+Where the group [has little room](/docs/components/input#with-little-room), prefer both buttons in one addon: they share a row under the field. With one on each side, each button has its own, above and below it.
+
 ### Step and decimals
 
 `step` sets how much the arrow keys and the buttons change the value, and its decimals set how many the field shows. As with `<input type="number">`, a step moves to the next value of the grid that starts at `min` (or at 0): with `min={1}` and `step={2}`, up from 4 is 5. Unlike there, a step also reaches a `max` that is not in the grid: with `min={0}`, `max={10}` and `step={3}`, up from 9 is 10. `largeStep` is the change of Page Up and Page Down, ten steps by default, added as is. A step from an empty field starts at 0, or at the closest limit.
@@ -729,7 +731,7 @@ Read by `@jarl-ui/theme` at the element, on top of those of [Input](/docs/compon
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--jarl-input-number-stepper-size` | `2rem` | Width of each button. On touch screens, `max(2.75rem, 44px)`. |
+| `--jarl-input-number-stepper-size` | `2rem` | Width of each button. On touch screens, `max(2.75rem, 44px)`. In a row of their own, they share its width. |
 | `--jarl-input-number-stepper-color` | `--jarl-color-text` | Color of the icon. |
 | `--jarl-input-number-stepper-hover-bg` | `--jarl-color-surface-hover` | Background on hover. |
 | `--jarl-input-number-stepper-active-bg` | `--jarl-color-surface-active` | Background while pressed. |

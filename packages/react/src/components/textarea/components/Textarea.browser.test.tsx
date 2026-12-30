@@ -267,7 +267,7 @@ describe('The addons of an InputGroup with the theme', () => {
         <InputGroupAddon className="top" data-placement="top">
           To: Ada
         </InputGroupAddon>
-        <InputGroupAddon>@</InputGroupAddon>
+        <InputGroupAddon className="side">@</InputGroupAddon>
         <Growing />
         <InputGroupAddon className="bottom" data-placement="bottom">
           <span>0/200</span>
@@ -281,8 +281,9 @@ describe('The addons of an InputGroup with the theme', () => {
     expect(box('.bottom').top).toBeGreaterThanOrEqual(box('textarea').bottom);
     expect(get('.top').offsetWidth).toBe(inner);
     expect(get('.bottom').offsetWidth).toBe(inner);
-    // Only the addon at its side takes the padding of the field.
-    expect(getComputedStyle(get('textarea')).paddingInline).toBe('0px 12px');
+    // `@` has its own, and goes over the one of the field.
+    expect(box('textarea').left + 12).toBe(box('.side').right);
+    expect(getComputedStyle(get('textarea')).paddingInline).toBe('12px');
     expect(getComputedStyle(get('.bottom')).paddingInline).toBe('12px 4px');
   });
 
@@ -377,22 +378,24 @@ describe('The addons of an InputGroup with the theme', () => {
     expect(get('.jarl-input-group').offsetHeight).toBeGreaterThan(heightOf(10));
   });
 
-  it('keeps a long addon at its side, on its first line, also with a bar', () => {
-    const { box, get, textarea } = show(
-      <InputGroup style={{ inlineSize: 288 }}>
-        <InputGroupAddon>
-          <span>https://example.com/a/long/path/to/some/other/page</span>
-        </InputGroupAddon>
-        <Growing />
-        <InputGroupAddon data-placement="bottom">Help</InputGroupAddon>
-      </InputGroup>,
-    );
-    const group = box('.jarl-input-group');
+  it('puts a long addon in a row of its own, with a bar and without it', () => {
+    for (const bar of [false, true]) {
+      const { box, get, textarea } = show(
+        <InputGroup style={{ inlineSize: 288 }}>
+          <InputGroupAddon>
+            <span>https://example.com/a/long/path/to/some/other/page</span>
+          </InputGroupAddon>
+          <Growing />
+          {bar && <InputGroupAddon data-placement="bottom">Help</InputGroupAddon>}
+        </InputGroup>,
+      );
+      const group = box('.jarl-input-group');
 
-    expect(get('span').offsetHeight).toBeGreaterThan(LINE);
-    expect(textarea.getBoundingClientRect().top).toBe(group.top + 1);
-    expect(textarea.getBoundingClientRect().left).toBeGreaterThan(group.left + 100);
-    expect(box('span').top).toBe(group.top + EDGES / 2);
+      expect(get('span').offsetHeight).toBeGreaterThan(LINE);
+      expect(box('span').top).toBe(group.top + EDGES / 2);
+      expect(textarea.getBoundingClientRect().top).toBeGreaterThan(box('span').bottom);
+      expect(textarea.getBoundingClientRect().left).toBe(group.left + 1);
+    }
   });
 
   it('puts the line of the steppers between the field and their bar', () => {
@@ -436,7 +439,10 @@ describe('The addons of an InputGroup with the theme', () => {
           <Input aria-label="Name" />
           <InputGroupAddon data-placement="bottom">Help</InputGroupAddon>
         </InputGroup>
-        <InputGroup className="short" style={{ blockSize: 32, minBlockSize: 32 }}>
+        <InputGroup
+          className="short"
+          style={{ '--jarl-input-height': '2rem', '--jarl-input-py': '0px' } as CSSProperties}
+        >
           <InputGroupAddon className="unit">€</InputGroupAddon>
           <Input aria-label="Price" />
         </InputGroup>
@@ -444,6 +450,7 @@ describe('The addons of an InputGroup with the theme', () => {
     );
 
     expect(get('input').offsetHeight).toBe(38);
+    expect(get('.short').offsetHeight).toBe(32);
     expect(get('.unit').offsetHeight).toBe(30);
   });
 

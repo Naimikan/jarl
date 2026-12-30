@@ -35,7 +35,7 @@ export default [
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '12.1 kB',
+    limit: '13 kB',
     rolldown: false,
   },
   {
@@ -71,13 +71,13 @@ export default [
   {
     name: '@jarl-ui/theme/input.css',
     path: 'packages/theme/dist/input.css',
-    limit: '2.2 kB',
+    limit: '2.6 kB',
     rolldown: false,
   },
   {
     name: '@jarl-ui/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
-    limit: '1.45 kB',
+    limit: '2.1 kB',
     rolldown: false,
   },
   {

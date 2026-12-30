@@ -25,12 +25,13 @@
   }
 
   .jarl-input,
+  .jarl-input-group,
   .jarl-input-group-addon {
     --_jarl-input-height: var(--jarl-input-height, 2.5rem);
     --_jarl-input-py: var(--jarl-input-py, 0.375rem);
     --_jarl-input-px: var(--jarl-input-px, 0.75rem);
     --_jarl-input-border: var(--jarl-input-border-width, 1px);
-    /* The inside of a group with a single row. */
+    /* The inside of a group with a single row, and each of its rows. */
     --_row: max(
       1lh +
       2 *
@@ -75,26 +76,53 @@
   }
 
   .jarl-input-group {
+    /* The padding of the field in its rows, read here for all: with another one, its text would be over an addon. */
+    --_px: var(--_jarl-input-px);
+    /* What the field leaves to the group, after it. */
+    --_end: 0px;
     display: inline-flex;
+    /* What has no room goes to another row, in the order it is written. */
+    flex-wrap: wrap;
     align-items: stretch;
-    overflow: hidden;
+    min-inline-size: 0;
+    padding-inline-end: var(--_end);
+    overflow: clip;
     cursor: text;
 
-    > .jarl-input {
-      flex: 1;
-      min-inline-size: 3rem;
+    /* Next to an addon, which has its own padding, the one of the field only counts when they are in different
+       rows. Before the field, the addon goes over it; after the field, it is in the group and the last addon goes
+       over it. `~`, not `+`: a hidden input (`InputNumber`) can sit between the field and an addon. */
+    &:where(
+      :has(
+        > .jarl-input
+          ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+      )
+    ) {
+      --_end: var(--_px);
+    }
+
+    /* Rows do not shrink: a short flex column would cut them off. Each one has its own minimum. */
+    &:has(> .jarl-input) {
       min-block-size: auto;
+    }
+
+    > .jarl-input {
+      /* All the room of its row: an addon only grows in a row without it. */
+      flex: 99999 1 0;
+      /* Not a percentage: it would not count in a group as wide as its content, which would then have no room. */
+      min-inline-size: 3rem;
+      min-block-size: var(--_row);
       background-color: transparent;
       border: none;
       border-radius: 0;
     }
 
-    /* `~`, not `+`: a hidden input (`InputNumber`) can sit between the field and an addon. */
     > :where(
         .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
       )
       ~ .jarl-input {
-      padding-inline-start: 0;
+      min-inline-size: calc(3rem + var(--_px));
+      padding-inline-start: var(--_px);
     }
 
     > .jarl-input:where(
@@ -104,49 +132,53 @@
       ) {
       padding-inline-end: 0;
     }
-
-    /* The group stretches it only when it has a single row. */
-    > .jarl-input:where(
-        :has(~ :is([data-placement="top"], [data-placement="bottom"]):not([hidden])),
-        :is([data-placement="top"], [data-placement="bottom"]):not([hidden]) ~ *
-      ) {
-      min-block-size: var(--_row);
-    }
-
-    &:has(
-      > .jarl-input-group-addon:where(
-          [data-placement="top"]:not([hidden]),
-          [data-placement="bottom"]:not([hidden])
-        )
-    ) {
-      flex-wrap: wrap;
-      min-inline-size: 0;
-      /* Rows do not shrink: with a minimum and `hidden`, a short flex column would cut them off. */
-      min-block-size: auto;
-      overflow: clip;
-    }
   }
 
   .jarl-input-group-addon {
+    box-sizing: border-box;
     display: flex;
     gap: var(--jarl-input-addon-gap, 0.25rem);
     align-items: center;
+    min-block-size: var(--_row);
     padding-inline: var(--jarl-input-px, 0.75rem);
     color: var(--jarl-input-addon-color);
     overflow-wrap: anywhere;
     cursor: default;
 
-    /* As the field, for a text of several lines. */
-    &:where([data-align], [data-placement]) {
+    /* As the field, for a text of several lines. A control or an icon has the whole height. */
+    &:where([data-align], [data-placement], :not(:has(*))) {
       padding-block: calc((var(--_row) - 1lh) / 2);
     }
 
-    /* Room for the field at its side: a longer text would go to a row of its own. */
-    .jarl-input-group:where(
-        :has(> :is([data-placement="top"], [data-placement="bottom"]):not([hidden]))
+    /* The last one before the field, in front of it: a button there takes its own presses. */
+    &:where(
+      :not(
+        [data-placement="top"],
+        [data-placement="bottom"],
+        :has(
+          ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+            ~ .jarl-input
+        )
+      ):has(~ .jarl-input)
+    ) {
+      position: relative;
+      /* In a row of its own, it stays inside the frame. */
+      max-inline-size: 100%;
+      /* The percentage leaves it out of the width of a group as wide as its content: the field keeps its own. */
+      margin-inline-end: calc(-1 * min(var(--_px), 100%));
+    }
+
+    /* The last one of the group. */
+    &:where(.jarl-input ~ *):where(
+      :not(
+        [data-placement="top"],
+        [data-placement="bottom"],
+        :has(
+          ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+        )
       )
-      > &:where(:not([data-placement="top"], [data-placement="bottom"])) {
-      max-inline-size: calc(100% - 3rem);
+    ) {
+      margin-inline-end: calc(-1 * var(--_end));
     }
 
     /* A smaller button, inset from the frame, so its border does not run into the group's. */
@@ -158,15 +190,18 @@
         --jarl-button-px: var(--jarl-input-addon-button-px, 0.5rem);
         /* The group clips what goes past the inset, also when other buttons have their ring further away. */
         --jarl-button-focus-outline-offset: 2px;
-        /* The group cuts off what does not fit: several buttons share the room and wrap. */
+        /* The group cuts off what does not fit: a long text wraps. */
         flex-shrink: 1;
       }
-    }
 
-    /* Its content is centered on a line, and not on the whole field. */
-    &:is([data-align], [data-placement]) {
-      box-sizing: border-box;
-      min-block-size: var(--_row);
+      &:where(:not([data-placement="top"], [data-placement="bottom"])) {
+        flex-wrap: wrap;
+
+        /* The addon is as wide as its buttons, until they need more than one row: then they are all the same. */
+        > .jarl-button {
+          flex-grow: 1;
+        }
+      }
     }
 
     &[data-align="start"] {
@@ -183,8 +218,9 @@
 
     /* A row of its own, inside the frame. */
     &:is([data-placement="top"], [data-placement="bottom"]) {
-      flex: 0 0 100%;
+      flex: 0 0 calc(100% + var(--_end));
       flex-wrap: wrap;
+      margin-inline-end: calc(-1 * min(var(--_end), 100%));
 
       /* Only next to an edge: a text keeps the padding of the field. */
       &:has(> .jarl-button):where(:not(:has(> .jarl-button:first-child))) {
@@ -202,6 +238,12 @@
 
     &[data-placement="bottom"] {
       order: 1;
+    }
+
+    /* In a row of its own, a button stays at the end. */
+    .jarl-input
+      ~ &:has(> .jarl-button):where(:not([data-placement="top"], [data-placement="bottom"])) {
+      margin-inline-start: auto;
     }
   }
 

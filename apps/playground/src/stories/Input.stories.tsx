@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** The buttons wrap inside the group, which would cut off what does not fit. */
+/** With no room at the side of the field, the buttons go to a row of their own. */
 export const AddonWithLongButtons: Story = {
   render: (args) => (
     <div style={{ inlineSize: 288 }}>
