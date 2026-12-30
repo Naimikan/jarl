@@ -91,7 +91,7 @@ interface TocListProps {
 const TocList = ({ active, contents, onNavigate }: TocListProps) => {
   const renderLink = ({ id, value }: Heading) => (
     <a
-      aria-current={(active ?? contents[0])?.id === id ? 'true' : undefined}
+      aria-current={active?.id === id ? 'true' : undefined}
       className="toc__link"
       href={`#${id}`}
       onClick={onNavigate}

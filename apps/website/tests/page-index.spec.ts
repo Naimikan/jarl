@@ -42,6 +42,17 @@ test.describe('the sidebar', () => {
     }
   });
 
+  test('marks no section before the first one', async ({ page }) => {
+    await openPage(page, LONG_PAGE);
+    const sidebar = findSidebar(page);
+    await page.evaluate(() => document.getElementById('import')?.scrollIntoView());
+    await expect(sidebar.locator('[aria-current]')).toHaveCount(1);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    await expect(sidebar.locator('[aria-current]')).toHaveCount(0);
+  });
+
   test('stays still while the mouse is on it', async ({ page }) => {
     await openPage(page, LONG_PAGE);
     const sidebar = findSidebar(page);

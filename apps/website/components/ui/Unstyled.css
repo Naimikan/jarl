@@ -1,0 +1,25 @@
+/* Takes the theme off what is inside, to show Jarl without it: `data-unstyled="theme"`, or "all" to take off
+   the text styles of this site too. Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles.
+   With no specificity, so the CSS that a demo adds wins. The pseudo-elements too: the theme draws the touch
+   area of a checkbox and the backdrop of a dialog with them. */
+:where([data-unstyled]) :where([class*="jarl-"]),
+:where([data-unstyled]) :where([class*="jarl-"])::before,
+:where([data-unstyled]) :where([class*="jarl-"])::after,
+:where([data-unstyled]) :where([class*="jarl-"])::backdrop {
+  all: revert;
+}
+
+[data-unstyled="all"] {
+  font: initial;
+  color: initial;
+
+  /* Over the `font: inherit` of globals.css. */
+  :is(input, button, select, textarea) {
+    font: revert;
+  }
+
+  /* With large text, the width of the browser does not fit in a phone, and the demo cuts it off. */
+  :is(input, textarea) {
+    max-inline-size: 100%;
+  }
+}

@@ -80,19 +80,24 @@ Every component page in `apps/website/content/docs/components/<name>/page.mdx` f
 in this order. Leave out a section only when it has nothing to say (a single-part component still gets
 "Anatomy").
 
-1. **`# Name`** and a lead paragraph: what it does, that it is headless, and when to use it instead of
-   something else (Button vs link, Checkbox vs Switch...).
-2. **`## Import`**: the import line and the theme stylesheet.
-3. **`## Anatomy`**: the parts and the HTML they render.
-4. **`## Examples`**: one `###` per use case. Each one has a sentence that says _why_ and _when_, the
+1. **`# Name`** and a lead paragraph of one sentence: what it does. The page adds a row of links under it: the
+   WAI-ARIA pattern, or the native element of a component without one (`reference` in `NAVIGATION`), the source, the
+   page as Markdown and the size.
+2. **`<Demo>`**: the component in its most common use, with its code. After it, short paragraphs on when
+   to use it or something else (Button vs link, Checkbox vs Switch...), what it renders and how to write it. See "The
+   demo" below.
+3. **`## Import`**: the import line and the theme stylesheet.
+4. **`## Anatomy`**: the parts and the HTML they render.
+5. **`## Examples`**: one `###` per use case. The demo is the first example: do not repeat it. When it
+   shows something else, start with a "Basic usage". Each one has a sentence that says _why_ and _when_, the
    preview, the code, and any accessibility note that applies. Code samples use the plain Jarl API
    (`data-*` or the theme helper), never the website wrappers.
-5. **`## Theming`**: the `data-*` values the theme styles, the theme helper, CSS variables and how to
+6. **`## Theming`**: the `data-*` values the theme styles, the theme helper, CSS variables and how to
    bring your own CSS.
-6. **`## Accessibility`**: the APG pattern it follows, a keyboard table, roles and attributes, what the
+7. **`## Accessibility`**: the APG pattern it follows, a keyboard table, roles and attributes, what the
    theme guarantees (WCAG 2.2) and what stays with the consumer.
-7. **`## Known limitations`**.
-8. **`## API reference`**: props of each part, hook options and returned props, data attributes, CSS
+8. **`## Known limitations`**.
+9. **`## API reference`**: props of each part, hook options and returned props, data attributes, CSS
    variables. The props and hook option tables are generated from the types with
    `<ApiTable entry="<name>" type="<Name>Props" />` and
    `<ApiTable entry="<name>" label="Option" type="Use<Name>Props" />`. They list the props Jarl declares:
@@ -103,6 +108,18 @@ in this order. Leave out a section only when it has nothing to say (a single-par
    (`useCheckbox`, for any element) keeps its whole table.
    Below the table, say what happens to `className`, `ref` and the native props. The returned props,
    data attributes and CSS variables are written by hand.
+
+The demo:
+
+- `<Demo preview={...} live={[...]}>` takes a fenced code block, as `Example` does. It shows the component with the
+  theme or without it, its code, and the HTML it renders at each moment.
+- `live` says what changes in the HTML when people use the component, and the page shows it under the demo: two
+  elements at most, each with a `select`, the attributes that tell it apart (`keep`) and the ones that change (`live`),
+  or a `state` such as `:checked` when no attribute changes. `mark` is for changes that only the whole HTML shows.
+  Leave `live` out when nothing changes, as in Button.
+- Nothing moves while people use the demo, except in the whole HTML on a narrow screen, where a longer line may take
+  one more. An overlay does not open over the HTML under it.
+- An element that is only there to lay out the demo takes `data-demo-layout`, which leaves it out of the HTML.
 
 Writing rules:
 

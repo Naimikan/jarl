@@ -7,6 +7,8 @@ import { buttonTheme } from '@jarl-ui/theme';
 
 import { DemoForm } from './DemoForm';
 
+import '@/components/ui/Unstyled.css';
+
 type Mode = 'none' | 'theme' | 'own';
 
 const MODES: { description: string; label: string; mode: Mode; title: string }[] = [
@@ -29,6 +31,9 @@ const MODES: { description: string; label: string; mode: Mode; title: string }[]
     title: 'Your CSS',
   },
 ];
+
+/** See components/ui/Unstyled.css. */
+const UNSTYLED: Record<Mode, string | undefined> = { none: 'all', own: 'theme', theme: undefined };
 
 /** The same form with three stylesheets, one at a time. */
 export const StyleDemo = () => {
@@ -60,7 +65,7 @@ export const StyleDemo = () => {
           <figcaption className="style-demo__caption">
             <strong>{title}</strong> {description}
           </figcaption>
-          <div className="style-demo__preview" data-mode={mode}>
+          <div className="style-demo__preview" data-mode={mode} data-unstyled={UNSTYLED[mode]}>
             <DemoForm />
           </div>
         </figure>

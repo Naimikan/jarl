@@ -1,0 +1,65 @@
+.demo {
+  margin-block: 0 1.5rem;
+}
+
+/* The first and the last row are as tall as each other, so the component is in the middle of the box. */
+.demo__stage {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 13rem;
+  background-color: var(--site-bg);
+}
+
+.demo__stage > .demo__styles {
+  align-self: start;
+  justify-self: end;
+  padding: 0.5rem 0.5rem 0 0;
+}
+
+.demo__preview {
+  grid-row: 2;
+  min-block-size: 0;
+  padding-block: 1.5rem;
+}
+
+.demo__stage > :is(.live-caption, .demo__touch-note) {
+  grid-row: 3;
+  align-self: end;
+}
+
+.demo__toolbar {
+  /* As tall without its copy button. */
+  min-block-size: 2.75rem;
+  border-block-start: 1px solid
+    light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
+}
+
+.prose .demo__touch-note {
+  display: none;
+  padding: 0 1rem 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--site-text-muted);
+}
+
+@media (hover: none) {
+  .prose .demo__touch-note {
+    display: block;
+  }
+
+  .demo__stage[data-touch-note] .live-caption {
+    display: none;
+  }
+}
+
+/* Without the theme it opens in the middle of the window, over the HTML it changes. */
+.demo__preview[data-unstyled] .jarl-dialog {
+  margin-block-start: 1rem;
+}
+
+/* As the ring of the code in the other tab: outside, the box would cut it. */
+.demo__html:focus-visible {
+  outline: 2px solid var(--jarl-color-focus);
+  outline-offset: -2px;
+}

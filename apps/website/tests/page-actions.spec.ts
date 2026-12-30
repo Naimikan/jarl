@@ -11,7 +11,10 @@ const DOC_PAGES = PAGES.filter(
 );
 
 for (const path of DOC_PAGES) {
-  test(`${path} copies and links its Markdown under the lead`, async ({ context, page }) => {
+  test(`${path} copies its Markdown under the lead, and links it at the end`, async ({
+    context,
+    page,
+  }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openPage(page, path);
     const file = path.replace(/\/$/, '.md');
@@ -31,19 +34,23 @@ for (const path of DOC_PAGES) {
   });
 }
 
-test('the button says it has copied without moving the link', async ({ context, page }) => {
+test('the button says it has copied without moving what is next to it', async ({
+  context,
+  page,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openPage(page, BUTTON);
   const button = page.getByRole('button', { name: LABEL });
-  const link = page.getByRole('link', { name: 'View as Markdown' });
-  const before = await link.boundingBox();
+  const size = page.locator('.page-actions__size');
+  const before = await size.boundingBox();
 
   await button.click();
 
   await expect(button.getByText('Copied', { exact: true })).toBeVisible();
   // WCAG 2.5.3: the visible text is part of the name.
   await expect(button).toHaveAccessibleName(`Copied. ${LABEL}`);
-  expect(await link.boundingBox()).toEqual(before);
+  expect(before).not.toBeNull();
+  expect(await size.boundingBox()).toEqual(before);
   await expect(button).toHaveAccessibleName(LABEL, { timeout: 10_000 });
 });
 

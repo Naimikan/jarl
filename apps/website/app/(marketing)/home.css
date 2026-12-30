@@ -216,33 +216,6 @@
   gap: 0.5rem;
 }
 
-/* Unlayered, so it beats the `jarl` layer and `revert` reaches the browser styles. Kept at the lowest
-   specificity so the CSS of the third form wins. The pseudo-elements too: the theme draws the touch area of
-   a checkbox with one. */
-:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"])) :where([class*="jarl-"]),
-:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"]))
-  :where([class*="jarl-"])::before,
-:where(.style-demo__preview:is([data-mode="none"], [data-mode="own"]))
-  :where([class*="jarl-"])::after {
-  all: revert;
-}
-
-/* The font and the color of the browser, instead of the ones of this site. */
-.style-demo__preview[data-mode="none"] {
-  font: initial;
-  color: initial;
-
-  /* Over the `font: inherit` of globals.css. */
-  :is(input, button) {
-    font: revert;
-  }
-
-  /* With large text, the width of the browser does not fit in a phone, and the demo cuts it off. */
-  input {
-    max-inline-size: 100%;
-  }
-}
-
 .style-demo__preview[data-mode="own"] {
   --own-ink: light-dark(var(--jarl-palette-green-600), var(--jarl-palette-green-300));
   --own-ink-hover: light-dark(var(--jarl-palette-green-700), var(--jarl-palette-green-200));

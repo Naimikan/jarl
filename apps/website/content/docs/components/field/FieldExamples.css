@@ -14,6 +14,21 @@
   }
 }
 
+.field-example--demo {
+  > form {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    inline-size: 100%;
+  }
+
+  /* The room of the error, so nothing moves when there is one. */
+  .jarl-field-error:empty {
+    position: static;
+    min-block-size: 1lh;
+  }
+}
+
 .field-example__select {
   min-block-size: 2.5rem;
   padding-inline: 0.75rem;

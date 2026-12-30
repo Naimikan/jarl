@@ -7,10 +7,20 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.5rem;
+  align-items: center;
   /* The icon of the first button lines up with the text of the page. */
   margin-block: 0 2rem;
   margin-inline-start: calc(-0.5rem - 1px);
   font-size: 0.875rem;
+}
+
+.page-actions__size {
+  padding-inline: 0.5rem;
+  color: var(--site-text-muted);
+}
+
+.page-actions:has(+ .demo) {
+  margin-block-end: 1.25rem;
 }
 
 .prose > p:has(+ .page-actions) {

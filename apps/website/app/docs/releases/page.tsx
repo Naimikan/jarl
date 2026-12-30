@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
+import { PageSource } from '@/components/layout/PageSource';
 import { EarlierReleases } from '@/components/releases/EarlierReleases';
 import { LatestRelease } from '@/components/releases/LatestRelease';
 import { Prose } from '@/components/ui/Prose';
@@ -32,6 +33,7 @@ export default function ReleasesPage() {
         {latest && <LatestRelease release={latest} />}
         <EarlierReleases releases={earlier} />
       </Prose>
+      <PageSource markdown={toMarkdownPath('/docs/releases')} />
       <PageNavigation href="/docs/releases" />
     </main>
   );

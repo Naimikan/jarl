@@ -11,11 +11,21 @@ import './ToggleExample.css';
 
 # Button
 
-Triggers an action when the user clicks it or activates it with the keyboard. `Button` is headless: it renders a native `<button>` and ships no styles.
+Triggers an action when the user clicks it or activates it with the keyboard.
 
-It takes care of the semantics, focus handling and disabled states. The look comes from `@jarl-ui/theme` or from your own CSS.
+<Demo preview={<Button>Save changes</Button>}>
+
+```tsx
+<Button onClick={save}>Save changes</Button>
+```
+
+</Demo>
 
 Use a button for actions: saving, opening a dialog, submitting a form. To go to another page, use a link, styled like a button if you want: see [Link with button styles](#link-with-button-styles).
+
+`Button` renders a native `<button>` and takes care of its focus and its disabled states.
+
+Handle the action with `onClick`. The text of the button is also its accessible name, so describe the action ("Save changes") rather than the element ("Click here").
 
 ## Import
 
@@ -51,18 +61,6 @@ Or only the tokens and the Button styles (see [Theme](/docs/theme#import)):
 The behavior also exists on its own as the `useButton` hook, for elements that are not a `<button>`. See [Custom element](#custom-element).
 
 ## Examples
-
-### Basic usage
-
-Pass the label as children and handle the action with `onClick`. The text of the button is also its accessible name, so describe the action ("Save changes") rather than the element ("Click here").
-
-<Example preview={<Button>Save changes</Button>}>
-
-```tsx
-<Button onClick={save}>Save changes</Button>
-```
-
-</Example>
 
 ### Submitting a form
 

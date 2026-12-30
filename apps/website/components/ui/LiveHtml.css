@@ -1,0 +1,110 @@
+.live-html {
+  padding: 1rem;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  background-color: var(--site-bg-subtle);
+}
+
+.live-html__line {
+  /* A long line goes on under its text, not under the one of its parent. */
+  display: block;
+  padding-inline-start: calc(var(--depth) * 2ch + 4ch);
+  text-indent: -4ch;
+  overflow-wrap: anywhere;
+}
+
+.live-html__pair,
+.live-html__mark {
+  display: inline-block;
+  max-width: 100%;
+  text-indent: 0;
+}
+
+.live-html__tag {
+  color: light-dark(var(--jarl-palette-green-700), var(--jarl-palette-green-300));
+}
+
+.live-html__name {
+  color: light-dark(var(--jarl-palette-blue-700), var(--jarl-palette-blue-300));
+}
+
+.live-html__value {
+  color: light-dark(var(--jarl-palette-blue-900), var(--jarl-palette-blue-100));
+}
+
+.live-html__mark {
+  --live-html-flash: light-dark(var(--jarl-palette-blue-200), var(--jarl-palette-blue-700));
+
+  color: inherit;
+  background-color: light-dark(var(--jarl-palette-blue-100), var(--jarl-palette-blue-800));
+  border-radius: 0.25rem;
+}
+
+/* Under a demo: quiet, on the same surface, until something changes. */
+.live-caption {
+  padding: 0 1rem 0.75rem;
+  container-type: inline-size;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--site-text-muted);
+
+  .live-html__mark {
+    font-weight: 500;
+    color: var(--site-text-strong);
+    background-color: transparent;
+  }
+
+  .live-html__name,
+  .live-html__value {
+    color: inherit;
+  }
+}
+
+.prose .live-caption__code {
+  display: block;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+/* The height of its text, before there is any and whatever it says: what is below does not move. */
+.live-caption__part {
+  display: block;
+  min-block-size: 1.7em;
+}
+
+@container (max-width: 28rem) {
+  .live-caption__part[data-kind="html"] {
+    min-block-size: 3.4em;
+  }
+
+  .live-caption__attributes {
+    display: block;
+    padding-inline-start: 2ch;
+  }
+}
+
+/* The longest selector takes two lines. */
+@container (max-width: 19rem) {
+  .live-caption__part[data-kind="selector"] {
+    min-block-size: 3.4em;
+  }
+}
+
+/* The browser's own text color for a <mark> goes with its background, which is not always there: black on black. */
+@media (forced-colors: active) {
+  :is(.live-html, .live-caption) .live-html__mark {
+    text-decoration: underline;
+    background-color: Canvas;
+  }
+
+  :is(.live-html, .live-caption) .live-html__mark,
+  :is(.live-html, .live-caption) .live-html__mark > * {
+    color: CanvasText;
+  }
+}

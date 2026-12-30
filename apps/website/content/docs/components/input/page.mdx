@@ -10,11 +10,22 @@ import './InputExamples.css';
 
 # Input
 
-A single-line text field. `Input` is headless: it renders a native `<input>` and ships no styles.
+A field for a single line of text, such as a name or an email.
 
-On top of the native input, it has an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button. The look comes from `@jarl-ui/theme` or from your own CSS.
+<Demo preview={<div className="input-example" data-demo-layout><label htmlFor="demo-name">Name</label><Input id="demo-name" name="name" /></div>}>
+
+```tsx
+<label htmlFor="name">Name</label>
+<Input id="name" name="name" />
+```
+
+</Demo>
 
 For numbers, use [InputNumber](/docs/components/input-number). For more than one line, use [Textarea](/docs/components/textarea).
+
+On top of a native `<input>`, `Input` has an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. `InputGroup` and `InputGroupAddon` put content around the field: a unit, an icon, a button.
+
+Give every field a label. A visible `<label>` is clearer than `aria-label`, and clicking it focuses the field.
 
 ## Import
 
@@ -68,19 +79,6 @@ To put content before or after the field, wrap it in an `InputGroup` and put the
 The behavior of the field also exists on its own as the `useInput` hook, for an `<input>` or a `<textarea>` you render yourself. See [Custom element](#custom-element).
 
 ## Examples
-
-### Basic usage
-
-Give every field a label. A visible `<label>` is clearer than `aria-label`, and clicking it focuses the field.
-
-<Example preview={<div className="input-example"><label htmlFor="basic-name">Name</label><Input id="basic-name" name="name" /></div>}>
-
-```tsx
-<label htmlFor="name">Name</label>
-<Input id="name" name="name" />
-```
-
-</Example>
 
 ### Types
 

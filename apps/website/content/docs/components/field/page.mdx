@@ -12,6 +12,7 @@ import { InputNumber } from '@jarl-ui/react/input-number';
 
 import { ActionExample } from './ActionExample';
 import { AsyncExample } from './AsyncExample';
+import { DemoExample } from './DemoExample';
 import { GroupExample } from './GroupExample';
 import { HookExample } from './HookExample';
 import { ValidationExample } from './ValidationExample';
@@ -20,9 +21,40 @@ import './FieldExamples.css';
 
 # Field
 
-Links a control with its label, its help and its error, with no ids to write. `Field` is headless: its parts render plain elements and ship no styles.
+Links a control with its label, its help and its error, with no ids to write.
 
-It keeps no value and validates nothing: those stay in the browser, in your code or in your form library. For a control that only needs a name, a `<label>` is enough.
+<Demo preview={<DemoExample />} live={[{ select: 'input', keep: ['type'], live: ['aria-invalid'], mark: ['data-invalid'] }]}>
+
+```tsx
+const [error, setError] = useState('');
+
+<form onSubmit={save}>
+  <Field>
+    <FieldLabel>Work email</FieldLabel>
+    <Input
+      autoComplete="email"
+      invalid={error !== ''}
+      name="email"
+      onInvalid={(event) => {
+        event.preventDefault();
+        event.currentTarget.focus();
+        setError('Write your work email.');
+      }}
+      onValueChange={() => setError('')}
+      required
+      type="email"
+    />
+    <FieldError>{error}</FieldError>
+  </Field>
+  <Button type="submit">Save</Button>
+</form>
+```
+
+</Demo>
+
+For a control that only needs a name, a `<label>` is enough.
+
+`Field` keeps no value and validates nothing: those stay in the browser, in your code or in your form library.
 
 ## Import
 

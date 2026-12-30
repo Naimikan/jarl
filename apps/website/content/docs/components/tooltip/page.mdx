@@ -8,9 +8,20 @@ import './TooltipExamples.css';
 
 # Tooltip
 
-Shows a short message next to a control while the pointer rests on it or the keyboard focuses it. `Tooltip` is headless: its parts render plain elements and ship no styles.
+Shows a short message next to a control while the pointer rests on it or the keyboard focuses it.
 
-A tooltip is extra help. People on touch screens do not see it, so the page has to make sense without it. Read [Using it accessibly](#using-it-accessibly) before you add one.
+<Demo preview={<BasicExample />} live={[{ select: '[role="tooltip"]', keep: ['role'], live: ['data-state'] }]} touchNote="Tooltips do not open on touch screens.">
+
+```tsx
+<Tooltip>
+  <TooltipTrigger render={<Button>Archive</Button>} />
+  <TooltipContent>You can restore it for 30 days</TooltipContent>
+</Tooltip>
+```
+
+</Demo>
+
+A tooltip is extra help. People on touch screens do not see it, so the page has to make sense without it. Read [Using it accessibly](#using-it-accessibly) before you add one. In the demo, the button makes sense without its note.
 
 ## Import
 
@@ -160,21 +171,6 @@ There is no hover on a touch screen, and a tap on a button does what the button 
 - `TooltipContent` renders the message: a `<span>`, so it can go inside a paragraph, shown in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer) while it is open, without moving it in the DOM. Keep it rendered: the description comes from it while it is closed too.
 
 ## Examples
-
-### Basic
-
-A note about what a button does. The button makes sense without it.
-
-<Example preview={<BasicExample />}>
-
-```tsx
-<Tooltip>
-  <TooltipTrigger render={<Button>Archive</Button>} />
-  <TooltipContent>You can restore it for 30 days</TooltipContent>
-</Tooltip>
-```
-
-</Example>
 
 ### Icon button
 

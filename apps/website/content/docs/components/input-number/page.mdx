@@ -11,11 +11,28 @@ import './InputNumberExamples.css';
 
 # InputNumber
 
-A field for a number. `InputNumber` is headless: it renders a native text `<input>` with the `spinbutton` role and ships no styles.
+A field for a number, with the arrow keys, optional buttons and a formatted value.
 
-The arrow keys change the value by `step`, Page Up and Page Down by a larger step, and Home and End jump to `min` and `max`. The value can be shown formatted (a currency, a percentage) while the field does not have focus, and a hidden input submits the plain number. `InputNumberIncrement` and `InputNumberDecrement` are optional stepper buttons, placed in an `InputGroup` where you want them.
+<Demo preview={<Field><FieldLabel>Guests</FieldLabel><InputGroup><InputNumber defaultValue={2} max={12} min={1} name="guests" /><InputGroupAddon><InputNumberDecrement aria-label="Remove a guest" /><InputNumberIncrement aria-label="Add a guest" /></InputGroupAddon></InputGroup></Field>} live={[{ select: '[role="spinbutton"]', keep: ['role'], live: ['aria-valuenow'], mark: ['value'] }, { select: '[type="hidden"]', keep: ['type'], live: ['value'] }, { select: 'button', mark: ['disabled', 'data-disabled'] }]}>
 
-Use it instead of `<input type="number">` when you need a formatted value, buttons you can style and label, or the same handling of invalid text in every browser. Scrolling the page over the field does not change its value, unless you turn on [`enableWheelChange`](#mouse-wheel).
+```tsx
+<Field>
+  <FieldLabel>Guests</FieldLabel>
+  <InputGroup>
+    <InputNumber defaultValue={2} max={12} min={1} name="guests" />
+    <InputGroupAddon>
+      <InputNumberDecrement aria-label="Remove a guest" />
+      <InputNumberIncrement aria-label="Add a guest" />
+    </InputGroupAddon>
+  </InputGroup>
+</Field>
+```
+
+</Demo>
+
+Use `InputNumber` instead of `<input type="number">` when you need a formatted value, buttons you can style and label, or the same handling of invalid text in every browser. Scrolling the page over the field does not change its value, unless you turn on [`enableWheelChange`](#mouse-wheel).
+
+It renders a native text `<input>` with the `spinbutton` role. The arrow keys change the value by `step`, Page Up and Page Down by a larger step, and Home and End jump to `min` and `max`. The value can be shown formatted (a currency, a percentage) while the field does not have focus, and a hidden input submits the plain number. `InputNumberIncrement` and `InputNumberDecrement` are optional stepper buttons, placed in an `InputGroup` where you want them.
 
 ## Import
 
@@ -106,22 +123,7 @@ The behavior also exists on its own as the `useInputNumber` hook, for an `<input
 
 ### Stepper buttons
 
-Put `InputNumberDecrement` and `InputNumberIncrement` in an addon. They are disabled at `min` and `max`, holding one repeats the step, and they stay out of the tab order: the arrow keys do the same from the field. Give them a label that names what they change.
-
-<Example preview={<div className="input-number-example"><label htmlFor="stepper-quantity">Quantity</label><InputGroup><InputNumber defaultValue={1} id="stepper-quantity" max={99} min={1} name="quantity" /><InputGroupAddon><InputNumberDecrement aria-label="Decrease quantity" /><InputNumberIncrement aria-label="Increase quantity" /></InputGroupAddon></InputGroup></div>}>
-
-```tsx
-<label htmlFor="quantity">Quantity</label>
-<InputGroup>
-  <InputNumber defaultValue={1} id="quantity" max={99} min={1} name="quantity" />
-  <InputGroupAddon>
-    <InputNumberDecrement aria-label="Decrease quantity" />
-    <InputNumberIncrement aria-label="Increase quantity" />
-  </InputGroupAddon>
-</InputGroup>
-```
-
-</Example>
+Put `InputNumberDecrement` and `InputNumberIncrement` in an addon, as in the demo at the top of the page. They are disabled at `min` and `max`, holding one repeats the step, and they stay out of the tab order: the arrow keys do the same from the field. Give them a label that names what they change.
 
 One button on each side works too, with your own content:
 

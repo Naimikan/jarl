@@ -1,0 +1,22 @@
+/* On the <pre>, which can take the focus to scroll sideways: around it, its ring would be cut. */
+.fold[data-folded] pre {
+  max-block-size: calc(1rem + var(--fold-lines) * 1.7em);
+  padding-block-end: 0;
+  overflow-y: hidden;
+}
+
+.fold__bar {
+  --jarl-button-tint-hover: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
+  --jarl-button-tint-active: light-dark(var(--jarl-palette-gray-200), var(--jarl-palette-gray-700));
+
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem;
+  font-size: 0.875rem;
+  background-color: var(--site-bg-subtle);
+  border-block-start: 1px solid var(--site-border);
+}
+
+[aria-expanded="true"] > .fold__icon {
+  rotate: 180deg;
+}

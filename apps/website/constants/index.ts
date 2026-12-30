@@ -15,6 +15,11 @@ export interface NavigationItem {
   href: string;
   /** The title of the previous and next links, when `title` needs its section to make sense. */
   pageTitle?: string;
+  /**
+   * What a component is based on, at the top of its page: its WAI-ARIA pattern, or the native element when it
+   * has none.
+   */
+  reference?: { href: string; title: string };
   title: string;
 }
 
@@ -61,6 +66,10 @@ export const NAVIGATION: NavigationSection[] = [
             title: 'Button',
             href: '/docs/components/button',
             description: 'Runs an action, such as saving or opening a dialog.',
+            reference: {
+              title: 'Button pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/',
+            },
           },
         ],
       },
@@ -71,36 +80,64 @@ export const NAVIGATION: NavigationSection[] = [
             title: 'Checkbox',
             href: '/docs/components/checkbox',
             description: 'Turns an option on or off, or picks several from a list.',
+            reference: {
+              title: 'Checkbox pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/',
+            },
           },
           {
             title: 'Field',
             href: '/docs/components/field',
             description: 'Links a control with its label, its help and its error.',
+            reference: {
+              title: 'Forms tutorial (WAI)',
+              href: 'https://www.w3.org/WAI/tutorials/forms/',
+            },
           },
           {
             title: 'Input',
             href: '/docs/components/input',
             description: 'Takes a line of text, with an icon or a unit beside it.',
+            reference: {
+              title: 'Native <input> (MDN)',
+              href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input',
+            },
           },
           {
             title: 'InputNumber',
             href: '/docs/components/input-number',
             description: 'Takes a number, with steps, limits and formatting.',
+            reference: {
+              title: 'Spinbutton pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/',
+            },
           },
           {
             title: 'Radio',
             href: '/docs/components/radio',
             description: 'Picks one option from a short list.',
+            reference: {
+              title: 'Radio group pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/',
+            },
           },
           {
             title: 'Switch',
             href: '/docs/components/switch',
             description: 'Turns a setting on or off right away.',
+            reference: {
+              title: 'Switch pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/switch/',
+            },
           },
           {
             title: 'Textarea',
             href: '/docs/components/textarea',
             description: 'Takes several lines of text, and can grow with them.',
+            reference: {
+              title: 'Native <textarea> (MDN)',
+              href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea',
+            },
           },
         ],
       },
@@ -111,11 +148,19 @@ export const NAVIGATION: NavigationSection[] = [
             title: 'Dialog',
             href: '/docs/components/dialog',
             description: 'Shows a form, a confirmation or details above the page.',
+            reference: {
+              title: 'Dialog pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/',
+            },
           },
           {
             title: 'Tooltip',
             href: '/docs/components/tooltip',
             description: 'Shows a short message about a control on hover or focus.',
+            reference: {
+              title: 'Tooltip pattern (APG)',
+              href: 'https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/',
+            },
           },
         ],
       },
