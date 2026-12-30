@@ -102,7 +102,8 @@ export const ColorExplorer = () => {
 
   return (
     <div className="color-explorer" id="color-explorer">
-      <div aria-label="Palettes" className="color-explorer__tabs" role="tablist">
+      {/* Firefox makes an element that scrolls a Tab stop, even with the tabs inside. */}
+      <div aria-label="Palettes" className="color-explorer__tabs" role="tablist" tabIndex={-1}>
         {PALETTES.map((each) => (
           <Button
             aria-controls={`${id}-panel`}

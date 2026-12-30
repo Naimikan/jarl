@@ -130,6 +130,34 @@ test('the active result is seen whole all the way up', async ({ page }) => {
   }
 });
 
+test('the first result shows the name of its group when it is active again', async ({ page }) => {
+  await openPage(page, '');
+  await searchFor(page, 'button');
+
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
+
+  await expect(page.locator('.search__group-label').first()).toBeInViewport({ ratio: 0.99 });
+});
+
+test('a new search shows its first result, after the arrows went down the last one', async ({
+  page,
+}) => {
+  await openPage(page, '');
+  const options = await searchFor(page, 'button');
+  const field = page.getByRole('combobox', { name: 'Search docs' });
+
+  for (let step = 0; step < 12; step++) {
+    await page.keyboard.press('ArrowDown');
+  }
+  await expect(options.nth(12)).toHaveAttribute('aria-selected', 'true');
+  await field.press('Backspace');
+
+  await expect(field).toHaveValue('butto');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await expect(options.first()).toBeInViewport({ ratio: 0.99 });
+});
+
 test('a click opens a result, and with Control it opens in a new tab', async ({
   context,
   page,

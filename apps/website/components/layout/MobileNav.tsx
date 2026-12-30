@@ -33,7 +33,8 @@ export const MobileNav = ({ version }: MobileNavProps) => {
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      // A layer above, such as the search, has handled it.
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         setOpened(false);
         document.getElementById(`${panelId}-button`)?.focus();
       }
@@ -87,7 +88,14 @@ export const MobileNav = ({ version }: MobileNavProps) => {
       >
         {opened ? <IconX aria-hidden size={20} /> : <IconMenu2 aria-hidden size={20} />}
       </Button>
-      <nav aria-label="Documentation" className="mobile-nav__panel" hidden={!opened} id={panelId}>
+      {/* Firefox makes an element that scrolls a Tab stop with no name, even with links inside. */}
+      <nav
+        aria-label="Documentation"
+        className="mobile-nav__panel"
+        hidden={!opened}
+        id={panelId}
+        tabIndex={-1}
+      >
         <div className="mobile-nav__main">
           <NavLinks />
           {version}

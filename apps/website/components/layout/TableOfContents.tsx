@@ -121,12 +121,12 @@ const TocList = ({ active, contents, onNavigate }: TocListProps) => {
 /** The sidebar on wide screens. It scrolls along with the page, to keep the current section in view. */
 export const TableOfContents = ({ contents }: TableOfContentsProps) => {
   const active = useActiveHeading(contents);
-  const sidebarRef = useRef<HTMLElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever the current section changes
   useEffect(() => {
-    // Someone using the list would lose their place.
-    if (sidebarRef.current && !sidebarRef.current.matches(':hover, :focus-within')) {
+    // Someone using the list would lose their place. A press on the list itself leaves the focus on it.
+    if (sidebarRef.current && !sidebarRef.current.matches(':hover, :has(:focus)')) {
       centerCurrentLink(sidebarRef.current);
     }
   }, [active]);
@@ -136,14 +136,15 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
   }
 
   return (
-    <aside className="toc" ref={sidebarRef}>
+    // Firefox makes an element that scrolls a Tab stop with no name, even with links inside.
+    <div className="toc" ref={sidebarRef} tabIndex={-1}>
       <nav aria-labelledby="toc-title">
         <p className="toc__title" id="toc-title">
           On this page
         </p>
         <TocList active={active} contents={contents} />
       </nav>
-    </aside>
+    </div>
   );
 };
 
@@ -175,10 +176,11 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
     const onKeyDown = (event: KeyboardEvent) => {
       const details = detailsRef.current;
       const { activeElement, body } = document;
-      // A press on the padding of the list leaves the focus on the body. Anywhere else, Escape is not for the list.
+      // Safari leaves the focus on the body after a press on the summary. Anywhere else, Escape is not for the list.
       const isOurs = activeElement === body || details?.contains(activeElement);
 
-      if (event.key === 'Escape' && details?.open && isOurs) {
+      // A layer above, such as the search, has handled it.
+      if (event.key === 'Escape' && !event.defaultPrevented && details?.open && isOurs) {
         details.open = false;
         details.querySelector('summary')?.focus();
       }
@@ -211,8 +213,15 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
   };
 
   const onBlur = (event: FocusEvent) => {
-    // No related target when the window loses the focus, or on a press on something that takes none.
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+    const next = event.relatedTarget;
+
+    // No related target when the window loses the focus, or on a press on something that takes none. A layer
+    // opened above, such as the search, leaves the list open below it.
+    if (
+      next instanceof Element &&
+      !event.currentTarget.contains(next) &&
+      !next.closest(':popover-open')
+    ) {
       close();
     }
   };
@@ -230,7 +239,7 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
         {active && <span className="toc-compact__section">{active.value}</span>}
         <IconChevronDown aria-hidden className="toc-compact__icon" size={16} />
       </summary>
-      <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef}>
+      <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef} tabIndex={-1}>
         <TocList active={active} contents={contents} onNavigate={onNavigate} />
       </nav>
     </details>
