@@ -88,6 +88,14 @@ export interface UseInputNumberProps {
    */
   invalid?: boolean;
   /**
+   * Keeps a typed number out of `min` and `max` when the user leaves the field or presses Enter, instead of
+   * changing it to the limit. It stays invalid, and the browser does not submit the form with it: say what
+   * is wrong in text. The arrow keys, the buttons and the wheel still stop at the limits.
+   *
+   * @default false
+   */
+  keepOutOfRange?: boolean;
+  /**
    * How much Page Up and Page Down change the value.
    *
    * @default step * 10
@@ -104,9 +112,15 @@ export interface UseInputNumberProps {
    * @default the browser's locale
    */
   locale?: Intl.LocalesArgument;
-  /** The highest value. The arrow keys, the buttons, Enter and leaving the field stop at it. */
+  /**
+   * The highest value. The arrow keys and the buttons stop at it, and a typed number over it is changed to it
+   * on Enter or when the user leaves the field, unless `keepOutOfRange`.
+   */
   max?: number;
-  /** The lowest value. The arrow keys, the buttons, Enter and leaving the field stop at it. */
+  /**
+   * The lowest value. The arrow keys and the buttons stop at it, and a typed number under it is changed to it
+   * on Enter or when the user leaves the field, unless `keepOutOfRange`.
+   */
   min?: number;
   /**
    * The name the number is submitted with. It goes to a hidden input that holds the plain number

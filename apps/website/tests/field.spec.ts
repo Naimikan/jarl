@@ -80,6 +80,27 @@ test('the error of a text that is not a number goes away with a number', async (
   await expect(error).toBeEmpty();
 });
 
+test('the example of a number out of the limits says what is wrong with each text', async ({
+  page,
+}) => {
+  await openPage(page, 'docs/components/input-number/');
+  const amount = page.getByRole('spinbutton', { exact: true, name: 'Amount' });
+  const error = page.locator('.jarl-field', { has: amount }).locator('.jarl-field-error');
+
+  for (const [text, message] of [
+    ['5000', 'You can send 1,000 at most.'],
+    ['0', 'You can send 1 or more.'],
+    ['-', 'Enter a number, such as 250.'],
+    ['250', ''],
+  ]) {
+    await amount.fill(text);
+    await expect(error).toBeEmpty();
+    await amount.blur();
+    await expect(error).toHaveText(message);
+    await expect(amount).toHaveValue(text);
+  }
+});
+
 test.describe('the examples of the Field page', () => {
   test.beforeEach(({ page }) => openPage(page, 'docs/components/field/'));
 

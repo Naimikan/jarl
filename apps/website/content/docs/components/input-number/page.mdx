@@ -5,6 +5,7 @@ import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl-u
 import { ControlledExample } from './ControlledExample';
 import { HookExample } from './HookExample';
 import { InvalidTextExample } from './InvalidTextExample';
+import { OutOfRangeExample } from './OutOfRangeExample';
 
 import './InputNumberExamples.css';
 
@@ -273,7 +274,7 @@ export const ControlledExample = () => {
 
 The field keeps only what a number can hold: digits, a sign at the start and separators. Anything else is dropped: typing a letter does nothing, and pasting `€12.50` leaves `12.50`. A pasted text where that would join digits it keeps apart, such as `1e5`, `10-20` or `12/05/2024`, leaves the field as it was. Typed one key at a time, `1e5` is `15`, since the `e` never gets in. Full-width digits, such as those of a Japanese keyboard, become the usual ones.
 
-It reads the number in its [locale](#locale). A pasted number with both `.` and `,` is read with the last one as the decimal separator, whatever the locale (`1,234.5` and `1.234,5` are both `1234.5`), and `1,234,567` is over a million in every locale. Typing can go past `min` and `max` for a moment; when the field loses focus, or on Enter, before the form is submitted, the value is brought within them.
+It reads the number in its [locale](#locale). A pasted number with both `.` and `,` is read with the last one as the decimal separator, whatever the locale (`1,234.5` and `1.234,5` are both `1234.5`), and `1,234,567` is over a million in every locale. Typing can go past `min` and `max` for a moment; when the field loses focus, or on Enter, before the form is submitted, the value is brought within them, or [kept as an error](#numbers-out-of-the-limits) if you prefer. Only a typed number is corrected: one out of the limits in `value` or `defaultValue` stays, marked as invalid, and is submitted.
 
 A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the field for the user to correct. The value is `null` while it is there, and when the field loses focus, or on Enter, it is marked as [invalid](#invalid). The browser does not submit the form with it, and asks the user to match the requested format, in their language.
 
@@ -306,6 +307,69 @@ export const InvalidTextExample = () => {
         onValueChange={() => setError(false)}
       />
       <FieldError>{error && 'Enter a number, such as 12.5.'}</FieldError>
+    </Field>
+  );
+};
+```
+
+</Example>
+
+### Numbers out of the limits
+
+<Unreleased after="0.2.0">`keepOutOfRange`.</Unreleased>
+
+With `max={12}`, typing 500 and leaving the field changes it to 12, and Enter submits that 12. Where a wrong number matters, such as an amount of money, use `keepOutOfRange`: the 500 stays, marked as [invalid](#invalid), for the user to correct. The arrow keys, the stepper buttons and the wheel still bring it back to the limits, and a `format` still rounds it.
+
+The browser does not submit the form while the number is out of the limits, also when it comes from `value` or `defaultValue`. Its message only asks to match the requested format, so say what is wrong in the `FieldError` of a [Field](/docs/components/field). `validity.patternMismatch` is `true` for a number out of the limits and for a text that is not a number: the value is `null` in the second case.
+
+To see it, type 5000 and leave the field:
+
+<Example preview={<div className="input-number-example"><OutOfRangeExample /></div>}>
+
+```tsx
+'use client';
+
+import { type SyntheticEvent, useState } from 'react';
+
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { InputNumber } from '@jarl-ui/react/input-number';
+
+const MIN = 1;
+const MAX = 1000;
+
+const getError = (amount: number | null) => {
+  if (amount === null) {
+    return 'Enter a number, such as 250.';
+  }
+
+  return amount > MAX ? 'You can send 1,000 at most.' : 'You can send 1 or more.';
+};
+
+export const OutOfRangeExample = () => {
+  const [amount, setAmount] = useState<number | null>(null);
+  const [stopped, setStopped] = useState(false);
+
+  const check = (event: SyntheticEvent<HTMLInputElement>) =>
+    setStopped(event.currentTarget.validity.patternMismatch);
+
+  return (
+    <Field>
+      <FieldLabel>Amount</FieldLabel>
+      <InputNumber
+        keepOutOfRange
+        max={MAX}
+        min={MIN}
+        name="amount"
+        onBlur={check}
+        onInvalid={check}
+        onValueChange={(value) => {
+          setAmount(value);
+          setStopped(false);
+        }}
+        value={amount}
+      />
+      <FieldDescription>From 1 to 1,000.</FieldDescription>
+      <FieldError>{stopped && getError(amount)}</FieldError>
     </Field>
   );
 };
@@ -522,7 +586,7 @@ To write all the CSS yourself, leave out `@jarl-ui/theme` and style the classes 
 | `Tab` / `Shift+Tab` | Moves focus to or away from the field. The stepper buttons are skipped. |
 | `ArrowUp` / `ArrowDown` | Moves to the next or previous value of the `step` grid, or to a `max` that is not in it, within `min` and `max`. |
 | `PageUp` / `PageDown` | Adds or subtracts `largeStep`, within `min` and `max`. |
-| `Enter` | Rounds a typed value to the `format`, brings it within `min` and `max`, and then submits the form, as in any text field. A text that is not a number is marked as invalid instead, and stops the form. |
+| `Enter` | Rounds a typed value to the `format`, brings it within `min` and `max`, and then submits the form, as in any text field. A text that is not a number is marked as invalid instead, and stops the form. So is a number out of the limits with `keepOutOfRange`. |
 | `Home` / `End` | Sets the value to `min` or `max`. Without that limit, moves the caret as in any text field. |
 
 Your `onKeyDown` runs first, on Enter with the value still as typed: call `event.preventDefault()` to cancel a step, or what Enter does. With `Shift`, `Alt`, `Ctrl` or `Cmd` held, the keys do what they do in a text field (`Shift+Home` selects, `Cmd+ArrowUp` moves the caret on macOS). While the field is disabled or read-only no key changes the value, except Enter, which still corrects a number typed before.
@@ -553,10 +617,10 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 ### Left to you
 
 - A label for every field, and labels for the stepper buttons: in the language of the page when it is not English, and naming what they change when there is more than one field nearby.
-- The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus or on Enter, with no message. To show one, compare the value `onValueChange` gives with the one before it: it was out of the limits. The reason, `'blur'` or `'keyboard'`, is not enough, since a value [rounded to the format](#format) has it too. A field that you disable or make read-only while the user types is corrected as well, and the user cannot change it back: if you save the value at that moment, save again when `onValueChange` gives the corrected one.
+- The allowed range in text, linked with `aria-describedby`: a typed value out of `min` and `max` is corrected when the field loses focus or on Enter, with no message. To keep it and show an error, use [`keepOutOfRange`](#numbers-out-of-the-limits). To say that it was corrected, compare the value `onValueChange` gives with the one before it: it was out of the limits. The reason, `'blur'` or `'keyboard'`, is not enough, since a value [rounded to the format](#format) has it too. A field that you disable or make read-only while the user types is corrected as well, and the user cannot change it back: if you save the value at that moment, save again when `onValueChange` gives the corrected one.
 - The decimals the field takes, in the same text, when it has a `format`: the rest are rounded with no message.
-- A review step where a wrong number matters, such as a payment: Enter submits the corrected value with the same key press.
-- A message for a text the field does not take. One that is not a number stays in the field and stops the form with the browser's own message, but until then only its look says so (see [Typing and limits](#typing-and-limits)). In a form with `noValidate`, the message and stopping the form are yours: the number is submitted empty. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
+- `keepOutOfRange`, or a review step, where a wrong number matters, such as a payment: Enter submits the corrected value with the same key press, and so does a click on the submit button.
+- A message for a text the field does not take. One that is not a number stays in the field and stops the form with the browser's own message, but until then only its look says so (see [Typing and limits](#typing-and-limits)). In a form with `noValidate`, the message and stopping the form are yours: the number is submitted empty, and one that `keepOutOfRange` keeps, as it was typed. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
 - An error message for invalid fields, in the `FieldError` of a [Field](/docs/components/field) or linked with `aria-describedby`.
 - `aria-describedby` on the field for a unit in an addon.
 

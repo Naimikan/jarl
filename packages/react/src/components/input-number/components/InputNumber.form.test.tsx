@@ -246,6 +246,58 @@ describe('InputNumber in forms', () => {
     expect(getForm().checkValidity()).toBe(true);
   });
 
+  it('stops the form with keepOutOfRange while its number is out of the limits', async () => {
+    render(
+      <form data-testid="form">
+        <InputNumber
+          aria-label="Guests"
+          defaultValue={2}
+          keepOutOfRange
+          locale="en-US"
+          max={12}
+          min={1}
+          name="guests"
+        />
+      </form>,
+    );
+    const enter = (text: string) => {
+      fireEvent.focus(getField());
+      fireEvent.change(getField(), { target: { value: text } });
+      fireEvent.blur(getField());
+    };
+
+    expect(getForm().checkValidity()).toBe(true);
+
+    for (const text of ['500', '0']) {
+      enter(text);
+      expect(getForm().checkValidity()).toBe(false);
+      expect(getField().validity.patternMismatch).toBe(true);
+      expect(new FormData(getForm()).get('guests')).toBe(text);
+    }
+
+    enter('12');
+    expect(getForm().checkValidity()).toBe(true);
+
+    enter('500');
+    await resetForm();
+    expect(getField().value).toBe('2');
+    expect(getForm().checkValidity()).toBe(true);
+  });
+
+  it('stops the form with keepOutOfRange for a number nobody typed', () => {
+    const field = (max: number) => (
+      <form data-testid="form">
+        <InputNumber aria-label="Guests" defaultValue={15} keepOutOfRange max={max} name="guests" />
+      </form>
+    );
+    const { rerender } = render(field(20));
+
+    expect(getForm().checkValidity()).toBe(true);
+
+    rerender(field(12));
+    expect(getForm().checkValidity()).toBe(false);
+  });
+
   it('works with a Controller-style field (value and onChange(value))', () => {
     render(<ControllerLike />);
 

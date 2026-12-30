@@ -26,6 +26,7 @@ const meta = {
     invalid: false,
     readOnly: false,
     enableWheelChange: false,
+    keepOutOfRange: false,
   },
 } satisfies Meta<typeof InputNumber>;
 
@@ -213,6 +214,22 @@ export const InvalidText: Story = {
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await expect(field).toHaveAccessibleDescription('Enter a number, such as 12.5.');
     await expect((canvas.getByTestId('form') as HTMLFormElement).checkValidity()).toBe(false);
+  },
+};
+
+/** With `keepOutOfRange`, a number out of the limits stays as an error, and the browser does not submit the form. */
+export const OutOfRange: Story = {
+  args: { keepOutOfRange: true, locale: 'en-US', max: 12, min: 1 },
+  render: (args) => <form data-testid="form">{WithStepper.render?.(args, {} as never)}</form>,
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('spinbutton');
+    const form = canvas.getByTestId('form') as HTMLFormElement;
+
+    await userEvent.type(field, '500');
+    await userEvent.tab();
+    await expect(field).toHaveValue('500');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.checkValidity()).toBe(false);
   },
 };
 

@@ -379,6 +379,97 @@ describe('InputNumber', () => {
       expect(getField().value).toBe('10');
     });
 
+    describe('with keepOutOfRange', () => {
+      it.each([
+        ['blur', () => fireEvent.blur(getField())],
+        ['Enter', () => fireEvent.keyDown(getField(), { key: 'Enter' })],
+      ])('keeps a number out of min and max on %s, as invalid', (_, finish) => {
+        const onValueChange = vi.fn();
+
+        render(
+          <InputNumber
+            aria-label="Quantity"
+            keepOutOfRange
+            locale="en-US"
+            max={12}
+            min={2}
+            onValueChange={onValueChange}
+          />,
+        );
+
+        for (const text of ['500', '1']) {
+          fireEvent.focus(getField());
+          type(text);
+          finish();
+
+          expect(getField().value).toBe(text);
+          expect(getField().getAttribute('aria-invalid')).toBe('true');
+          expect(getField().hasAttribute('data-invalid')).toBe(true);
+          expect(onValueChange).toHaveBeenLastCalledWith(
+            Number(text),
+            expect.objectContaining({ reason: 'input' }),
+          );
+        }
+
+        type('5');
+        finish();
+        expect(getField().getAttribute('aria-invalid')).toBeNull();
+      });
+
+      it('still brings it within the limits with a step', () => {
+        const onValueChange = vi.fn();
+
+        render(
+          <InputNumber
+            aria-label="Quantity"
+            keepOutOfRange
+            locale="en-US"
+            max={12}
+            min={2}
+            onValueChange={onValueChange}
+          />,
+        );
+
+        for (const [text, key, value] of [
+          ['500', 'ArrowDown', 12],
+          ['500', 'ArrowUp', 12],
+          ['-5', 'ArrowUp', 2],
+        ] as const) {
+          fireEvent.focus(getField());
+          type(text);
+          fireEvent.blur(getField());
+          fireEvent.keyDown(getField(), { key });
+
+          expect(getField().value).toBe(String(value));
+          expect(getField().getAttribute('aria-invalid')).toBeNull();
+          expect(onValueChange).toHaveBeenLastCalledWith(
+            value,
+            expect.objectContaining({ reason: 'keyboard' }),
+          );
+        }
+      });
+
+      it('still rounds it to the format', () => {
+        render(
+          <InputNumber
+            aria-label="Price"
+            format={{ style: 'currency', currency: 'EUR' }}
+            keepOutOfRange
+            locale="en-US"
+            max={1000}
+            step={0.01}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        type('5000.239');
+        fireEvent.blur(getField());
+
+        expect(getField().value).toBe('€5,000.24');
+        expect(getField().getAttribute('aria-invalid')).toBe('true');
+      });
+    });
+
     it('keeps a text that is not a number on blur, and marks it as invalid', () => {
       const onValueChange = vi.fn();
 
