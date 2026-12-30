@@ -29,6 +29,7 @@ for (const query of [
   'tabs',
   'menu',
   'Popover',
+  'select?',
 ]) {
   test(`a search for "${query}" starts with what is not in Jarl`, async ({ page }) => {
     await openPage(page, '');
@@ -69,7 +70,7 @@ for (const [query, section, position] of [
   });
 }
 
-// A key, an example of Checkbox and a state: they only share a word with a component that Jarl does not have.
+// A key, an example of Checkbox and a state: they only share a word, or the start of one, with those components.
 for (const query of ['arrow keys', 'tab', 'tab key', 'select all', 'selected']) {
   test(`a search for "${query}" does not start with what is not in Jarl`, async ({ page }) => {
     await openPage(page, '');
@@ -78,6 +79,16 @@ for (const query of ['arrow keys', 'tab', 'tab key', 'select all', 'selected']) 
     await expect(options.first()).not.toHaveText(/Not in Jarl yet/);
   });
 }
+
+test('the number of results is announced with what they are for', async ({ page }) => {
+  await openPage(page, '');
+  await searchFor(page, 'dropdown');
+  const status = page.getByRole('dialog').getByRole('status');
+  await expect(status).toHaveText('1 result for “dropdown”.');
+
+  await page.getByRole('combobox', { name: 'Search docs' }).fill('tabs');
+  await expect(status).toHaveText(/^\d+ results for “tabs”\.$/);
+});
 
 test('the Components page is in the group of its section', async ({ page }) => {
   await openPage(page, '');

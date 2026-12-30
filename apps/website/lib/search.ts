@@ -108,11 +108,10 @@ const isNamedBy = (query: string, { weighted_locations }: PagefindSubResult, con
     .filter(({ weight }) => weight === BOOST_WEIGHT)
     .map(({ location }) => words[location]);
 
-  return query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .every((word) => names.includes(word));
+  // Pagefind leaves the punctuation out too.
+  const asked = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+  return asked.every((word) => names.includes(word));
 };
 
 /**
