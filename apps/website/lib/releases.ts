@@ -1,6 +1,6 @@
 /**
- * Releases parsed at build time from the packages' CHANGELOG.md files. An optional hand-written summary,
- * one paragraph shown while the release is the latest, lives in `content/releases/<version>.md`.
+ * Releases parsed at build time from the packages' CHANGELOG.md files. A hand-written summary, one paragraph
+ * before the changes, lives in `content/releases/<version>.md`: a release with breaking changes needs it.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -30,7 +30,8 @@ export interface ChangeEntry {
   component?: string;
   /** The description, in Markdown, without the component prefix. */
   description: string;
-  package: string;
+  /** The packages it changes, in display order. */
+  packages: string[];
   pullRequest?: { number: string; url: string };
   type: ChangeType;
 }
@@ -84,7 +85,7 @@ export const parseEntry = (raw: string, type: ChangeType, pkg: string): ChangeEn
     breaking: type === 'major',
     description: raw.trim(),
     type,
-    package: pkg,
+    packages: [pkg],
   };
   const separator = raw.indexOf(' - ');
   const meta = separator >= 0 ? raw.slice(0, separator) : '';
@@ -218,6 +219,25 @@ const compareGroups = (a: ChangeGroup, b: ChangeGroup) =>
   Number(b.name === GENERAL_GROUP) - Number(a.name === GENERAL_GROUP) ||
   a.name.localeCompare(b.name);
 
+/**
+ * A changeset of both packages is an entry in the changelog of each one: here it is a single change. Not when
+ * it breaks only one of them, nor for the entries with no link, which could be two changes with the same text.
+ */
+const mergeEntries = (entries: ChangeEntry[]): ChangeEntry[] => {
+  const merged = new Map<unknown, ChangeEntry>();
+
+  for (const entry of entries) {
+    const { commit, component, description, pullRequest, type } = entry;
+    const url = pullRequest?.url ?? commit?.url;
+    const key = url ? JSON.stringify([url, type, component, description]) : entry;
+    const first = merged.get(key);
+
+    merged.set(key, first ? { ...first, packages: [...first.packages, ...entry.packages] } : entry);
+  }
+
+  return [...merged.values()];
+};
+
 const groupEntries = (entries: ChangeEntry[]): ChangeGroup[] => {
   const groups = new Map<string, ChangeEntry[]>();
 
@@ -254,7 +274,7 @@ export const getReleases = (): Release[] => {
   return [...byVersion.entries()]
     .sort(([a], [b]) => compareVersions(a, b))
     .map(([version, packages]) => {
-      const entries = packages.flatMap((each) => each.entries);
+      const entries = mergeEntries(packages.flatMap((each) => each.entries));
 
       return {
         version,

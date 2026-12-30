@@ -34,7 +34,7 @@ export const ValidationExample = () => {
           required
           type="email"
         />
-        <FieldDescription>We send the invoices here.</FieldDescription>
+        <FieldDescription>Required. We send the invoices here.</FieldDescription>
         <FieldError>{error}</FieldError>
       </Field>
       <Button type="submit">Save</Button>

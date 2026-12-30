@@ -59,13 +59,34 @@ interface PageMetadataOptions {
   title?: string;
 }
 
+/** Search engines cut a longer description. */
+const MAX_DESCRIPTION = 160;
+
+/** The sentences of a description that fit in a search result. The first one always goes in. */
+const toShortDescription = (description: string) => {
+  const [first = '', ...rest] = description.split(/(?<=[.!?]) /);
+  let short = first;
+
+  for (const sentence of rest) {
+    if (short.length + 1 + sentence.length > MAX_DESCRIPTION) {
+      break;
+    }
+
+    short += ` ${sentence}`;
+  }
+
+  // It introduced what the page shows next.
+  return short.replace(/:$/, '.');
+};
+
 /** Title, description, canonical URL and social cards for a page that search engines should index. */
 export const pageMetadata = ({
   title,
-  description = DEFAULT_DESCRIPTION,
+  description: fullDescription = DEFAULT_DESCRIPTION,
   markdown,
   path,
 }: PageMetadataOptions): Metadata => {
+  const description = toShortDescription(fullDescription);
   const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
 
   return {

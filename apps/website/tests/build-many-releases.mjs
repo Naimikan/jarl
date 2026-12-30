@@ -41,6 +41,15 @@ ${COMPONENTS.map((name, each) => `- ${link(index * length + each)} ${thanks} - $
 - ${link(index)} ${thanks} - ${COMPONENTS[index % COMPONENTS.length]}: Fix \`${version}\`.`;
 };
 
+/** The change to Button is of the same changeset as in react. The others only share its text, or not its bump. */
+const toThemeEntries = (version, index) => `### Patch Changes
+
+- ${link(index * COMPONENTS.length)} ${thanks} - Button: Fix \`${version}\`.
+
+- ${link(index + 1)} ${thanks} - Checkbox: Fix \`${version}\`.
+
+- ${link(index)} ${thanks} - Tooltip: Rename the \`data-example-attribute-with-a-long-name\` attribute.`;
+
 const root = mkdtempSync(join(tmpdir(), 'jarl-releases-'));
 const git = (args, date) =>
   execFileSync(
@@ -86,7 +95,12 @@ try {
   }
 
   for (const name of ['react', 'theme']) {
-    const entries = (version, index) => (name === 'react' ? toEntries(version, index) : '');
+    const entries = (version, index) =>
+      name === 'react'
+        ? toEntries(version, index)
+        : version === versions.at(-1)
+          ? toThemeEntries(version, index)
+          : '';
     const changelog = versions.map(
       (version, index) => `## ${version}\n\n${entries(version, index)}\n`,
     );

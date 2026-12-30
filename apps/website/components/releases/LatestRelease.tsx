@@ -24,7 +24,7 @@ export const LatestRelease = ({ release }: { release: Release }) => (
       </span>
     </div>
     {release.summary && (
-      <p>
+      <p className="release-summary">
         <InlineMarkdown>{release.summary}</InlineMarkdown>
       </p>
     )}
@@ -36,7 +36,7 @@ export const LatestRelease = ({ release }: { release: Release }) => (
           <div className="latest-release__group" key={group.name}>
             <dt>{group.name}</dt>
             {group.entries.map((entry) => (
-              <dd key={`${entry.package}-${entry.description}`}>
+              <dd key={`${entry.packages}-${entry.description}`}>
                 <Change entry={entry} />
               </dd>
             ))}

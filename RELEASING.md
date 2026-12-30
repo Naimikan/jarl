@@ -14,7 +14,10 @@ release branches: every PR targets `main`.
    those builds. Nothing is published to npm.
 3. **Merging to `main` updates the release PR.** [release.yml](.github/workflows/release.yml) collects
    the pending changesets into one PR, "chore: release packages", that bumps the versions and writes the
-   changelogs. Several PRs go into the same release until that PR is merged.
+   changelogs. Several PRs go into the same release until that PR is merged. A version with a breaking change
+   needs a summary for the Releases page, in `apps/website/content/releases/<version>.md`: what it brings
+   and what to look at before updating. Without it, the website's tests fail in the release PR, so
+   add it in the PR of the breaking change.
 4. **Merging the release PR publishes**, while publishing is turned on (step 5 of the one-time setup
    below). GitHub holds the checks of that PR, because a workflow opened it: press "Approve workflows to
    run" in it, and merge when they pass. The same workflow builds and packs both packages in one job, then publishes the tarballs to

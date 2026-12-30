@@ -1,6 +1,7 @@
 import { formatReleaseDate, type Release } from '@/lib/releases';
 
 import { Change } from './Change';
+import { InlineMarkdown } from './InlineMarkdown';
 
 import './ReleaseNotes.css';
 
@@ -21,13 +22,18 @@ export const ReleaseNotes = ({ release }: { release: Release }) => (
         </span>
       ))}
     </p>
+    {release.summary && (
+      <p className="release-summary">
+        <InlineMarkdown>{release.summary}</InlineMarkdown>
+      </p>
+    )}
 
     {release.groups.map((group) => (
       <section key={group.name}>
         <h2 id={toGroupId(group.name)}>{group.name}</h2>
         <ul>
           {group.entries.map((entry) => (
-            <li className="release-notes__entry" key={`${entry.package}-${entry.description}`}>
+            <li className="release-notes__entry" key={`${entry.packages}-${entry.description}`}>
               <Change entry={entry} />
             </li>
           ))}
