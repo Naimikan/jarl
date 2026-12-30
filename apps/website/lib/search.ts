@@ -7,15 +7,19 @@ interface PagefindSubResult {
   url: string;
   /** One per matched word. A heading and a `SearchBoost` have a `weight` over 1. */
   // biome-ignore lint/style/useNamingConvention: Pagefind's name.
-  weighted_locations: { balanced_score: number; weight: number }[];
+  weighted_locations: { balanced_score: number; location: number; weight: number }[];
 }
 
 interface PagefindResultData {
+  /** The text of the page. A `location` counts its words. */
+  content: string;
   excerpt: string;
   meta: { title?: string };
   // biome-ignore lint/style/useNamingConvention: Pagefind's name.
   sub_results: PagefindSubResult[];
   url: string;
+  // biome-ignore lint/style/useNamingConvention: Pagefind's name.
+  weighted_locations: PagefindSubResult['weighted_locations'];
 }
 
 interface Pagefind {
@@ -45,6 +49,9 @@ export interface SearchHit {
 
 const PAGES_SHOWN = 8;
 const SECTIONS_PER_PAGE = 3;
+
+/** The `data-pagefind-weight` of a `SearchBoost`. */
+export const BOOST_WEIGHT = 10;
 
 let pagefind: Promise<Pagefind> | undefined;
 
@@ -92,6 +99,23 @@ const groupOf = (path: string): string => {
 };
 
 /**
+ * Whether the query only has words of a `SearchBoost` in the section, whole: "select" and "select dropdown", but not
+ * "select all", nor "tab", which Pagefind takes for "tabs".
+ */
+const isNamedBy = (query: string, { weighted_locations }: PagefindSubResult, content: string) => {
+  const words = content.toLowerCase().split(/\s+/);
+  const names = weighted_locations
+    .filter(({ weight }) => weight === BOOST_WEIGHT)
+    .map(({ location }) => words[location]);
+
+  return query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => names.includes(word));
+};
+
+/**
  * The sections of a page that answer best: Pagefind gives them in the order of the page. Those with the words in
  * their heading go first, or a long section that only repeats them would win.
  */
@@ -124,7 +148,7 @@ export const searchDocs = async (query: string): Promise<SearchHit[] | null> => 
 
   const pages = await Promise.all(search.results.slice(0, PAGES_SHOWN).map((r) => r.data()));
 
-  return pages.flatMap((data) => {
+  const hits = pages.flatMap((data) => {
     const page = data.meta.title ?? data.url;
     const group = groupOf(withoutBasePath(data.url));
     const sections =
@@ -140,6 +164,7 @@ export const searchDocs = async (query: string): Promise<SearchHit[] | null> => 
         excerpt: section.excerpt,
         group,
         id: section.url,
+        isNamed: isNamedBy(query, section, data.content),
         page,
         path: withoutBasePath(url),
         title: section.title,
@@ -147,4 +172,7 @@ export const searchDocs = async (query: string): Promise<SearchHit[] | null> => 
       };
     });
   });
+
+  // Pagefind also counts how long a page is and how often it has the word, and a few names are in many pages.
+  return hits.toSorted((a, b) => Number(b.isNamed) - Number(a.isNamed));
 };
