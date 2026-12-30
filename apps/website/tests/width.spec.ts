@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { findOverflow } from './checks';
-import { openPage, PAGES, pageName } from './pages';
+import { openHomeMode, openPage, PAGES, pageName } from './pages';
 
 for (const width of [320, 375, 1280]) {
   test.describe(`${width}px`, () => {
@@ -118,6 +118,34 @@ for (const [width, percent] of [
         expect(await page.evaluate(findCut)).toEqual([]);
       });
     }
+  });
+}
+
+for (const mode of ['Theme', 'No CSS', 'Your CSS']) {
+  test(`the number of the home shows whole with "${mode}" and large text`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width: 320 });
+    await setTextSize(page, 200);
+    await openHomeMode(page, mode);
+
+    const { cut, room } = await page
+      .locator('.style-demo__item[data-selected] .jarl-input-group')
+      .evaluate((group) => {
+        const field = group.querySelector('input') as HTMLInputElement;
+        const { fontSize, paddingLeft, paddingRight } = getComputedStyle(field);
+        const { left, right } = group.getBoundingClientRect();
+        const padding = Number.parseFloat(paddingLeft) + Number.parseFloat(paddingRight);
+
+        return {
+          cut: [...group.querySelectorAll('button')]
+            .map((button) => button.getBoundingClientRect())
+            .filter((button) => button.left < left - 1 || button.right > right + 1).length,
+          // In digits, which are narrower than this.
+          room: (field.clientWidth - padding) / (Number.parseFloat(fontSize) * 0.65),
+        };
+      });
+
+    expect(cut).toBe(0);
+    expect(room).toBeGreaterThan(2);
   });
 }
 
