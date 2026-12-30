@@ -26,6 +26,8 @@
 
 .example__tabs {
   display: flex;
+  /* With large text, on a narrow screen. */
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 

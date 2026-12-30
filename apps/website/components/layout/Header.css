@@ -136,6 +136,31 @@ a.header__nav-link {
   }
 }
 
+/* Narrower than any phone, unless its text is large: only the logo and the icons, which do not grow. */
+@media (max-width: 19rem) {
+  .header__inner {
+    gap: 0;
+  }
+
+  .header__brand-text,
+  .docs-version {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .header__icon-button {
+    --jarl-button-min-size: 44px;
+  }
+
+  .header .search-trigger {
+    width: 44px;
+  }
+}
+
 /* The header is inside the `scroll-padding-top` of the page, which would scroll it up when one of these
    gets the focus. Not in the lists inside it that scroll on their own, where it would leave them covered. */
 .header :is(a, button):not(:where(.mobile-nav__panel *, .search__option)) {
