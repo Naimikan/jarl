@@ -35,7 +35,8 @@ commit messages, changesets, READMEs and docs, even when the conversation is in 
 - `apps/playground`: Storybook. Its stories are tests too: Chromium, light and dark, with axe.
 - `examples/*`: a Vite and a Next.js app that use the packages as a consumer would. They use nothing else
   from the repository, configs included: each pull request's preview opens them in StackBlitz, with their
-  `workspace:` and `catalog:` versions replaced.
+  `workspace:` and `catalog:` versions replaced. Quick start offers the ones of the last release to download, packed
+  by the website's build: `pnpm --filter @jarl-ui/website test:examples` installs them from npm and builds them.
 - `skills/jarl`: the skill that teaches Jarl to the consumer's AI agent. The build of `@jarl-ui/react` copies it into
   the package: edit it here. The website's tests compile its examples and compare its list of exports with the
   package.
