@@ -246,6 +246,10 @@ Set `locale` when the page is rendered on the server. Without it, the server's H
 
 `value` and `onValueChange` control the field. The value is a number, or `null` when the field is empty or its text is not a number yet (`-`, `.`). `onValueChange` also gets the reason of the change: `'input'`, `'keyboard'`, `'increment'`, `'decrement'`, `'wheel'` or `'blur'`. Without `value`, it can also be `'reset'`.
 
+In a page rendered on the server, users can type before React hydrates it. The field keeps that number and calls `onValueChange` with it once the page hydrates, with the reason `'input'` and no `event`. If the user has left the field by then, a number out of the limits or with too many decimals is also corrected, with the reason `'blur'` (see [Known limitations](#known-limitations) for the edits it cannot keep).
+
+<Unreleased after="0.2.0">keeping a number typed before the page hydrates. Without it, the field goes back to its first value.</Unreleased>
+
 <Example preview={<div className="input-number-example"><ControlledExample /></div>}>
 
 ```tsx
@@ -653,6 +657,8 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 - The numeric keyboard of iOS has no minus sign. For negative numbers on iOS, pass `inputMode="text"`.
 - The field reads the separators of its locale: in `en-US`, `1,5` is fifteen, as the comma groups thousands there. Users who type with another convention need a field in their locale.
 - Without `locale`, server-rendered fields show `en-US` until the page hydrates (see [Locale](#locale)).
+- An edit made before the page hydrates is lost when the text the user started from cannot be read back as its number: a `format` that shortens or rounds it (`1.2K`), or, without `locale`, separators that mean something else in the browser's locale (`2.505` made from `2.50`, in `es`). The field goes back to its value.
+- A form sent before the page hydrates submits the first value of the field, not the number typed in it: the hidden input follows it from then on.
 - A text that is not a number already has the value `null`, so setting `value` to `null` does not remove it. Set a number, reset the form, or change the `key` of the field.
 - A field that becomes `readOnly`, or disabled and `focusable`, does not stop the form with a text that is not a number in it, or with a number that `keepOutOfRange` keeps: browsers do not validate read-only fields.
 - A formatted value is edited in plain form, without its currency sign or unit.

@@ -200,6 +200,7 @@ disabled, with the rule written and a test of the disabled state in each one.
 | `theme-contract.test.tsx`                                              | Rule 9: the classes and attributes the theme styles are the ones rendered                       |
 | `form-reset.browser.test.tsx`                                          | Rule 13: the reset button of a form, also when the reset is cancelled                           |
 | `controlled-reset.browser.test.tsx`                                    | Rule 13: a controlled field after a reset or an action                                          |
+| `typed-before-hydration.browser.test.tsx`                              | Rule 13: a change made before the page hydrates stays                                           |
 | `interrupted-gestures.browser.test.tsx`                                | A gesture that starts in one state and ends in another                                          |
 | `consistent-states.browser.test.tsx`                                   | The same state looks the same in every component                                                |
 | `theme-load-order.browser.test.tsx`                                    | The theme does not depend on the order of its CSS files                                         |
