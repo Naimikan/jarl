@@ -105,7 +105,7 @@ export default [
     rolldown: false,
   },
   {
-    name: '@jarl-ui/theme',
+    name: '@jarl-ui/theme: JavaScript helpers and palette',
     path: 'packages/theme/dist/index.js',
     limit: '650 B',
   },
