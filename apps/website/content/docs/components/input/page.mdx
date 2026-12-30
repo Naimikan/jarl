@@ -207,6 +207,34 @@ Next to a field with several lines, such as a [Textarea](/docs/components/textar
 </InputGroup>
 ```
 
+### With little room
+
+<Unreleased after="0.2.0">the rows of the addons that do not fit. Without them, the group cuts them off.</Unreleased>
+
+In a narrow column, or on a phone with large text, the addons may not fit next to the field. The theme then moves them to rows below or above it, in the order you write them, so nothing is cut off and `Tab` still follows the screen. A text stays at the start of its row and a button at the end.
+
+<Example preview={<div className="input-example" style={{ inlineSize: '12rem' }}><label htmlFor="narrow-coupon">Coupon</label><InputGroup><Input defaultValue="SUMMER" id="narrow-coupon" /><InputGroupAddon><Button>Apply to the order</Button></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="coupon">Coupon</label>
+<InputGroup>
+  <Input defaultValue="SUMMER" id="coupon" />
+  <InputGroupAddon>
+    <Button>Apply to the order</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+A group can be as narrow as its container, so in a table the other columns may take its room and leave it with two rows. Give it a minimum width to keep one:
+
+```css
+.quantity-cell .jarl-input-group {
+  min-inline-size: 8.5rem;
+}
+```
+
 ### Search
 
 A search field with an icon and a button that clears it. The icon is decorative, so its addon is hidden with `aria-hidden`. The clear button has its own label, and it returns the focus to the field.
@@ -399,7 +427,7 @@ To have the theme's look, give it the `jarl-input` class.
 
 The frame of a group, its focus ring and the colors of the addons follow the state of the field, read with `:has()`. Inside a group, the field loses its own border, background and focus ring.
 
-A field on its own takes the width the browser gives an `<input>`; inside a group, it fills the space the addons leave. Set the width on the field, or on the group: `.jarl-input-group { inline-size: 100%; }`.
+A field on its own takes the width the browser gives an `<input>`; inside a group, it fills the space the addons leave, and never less than `3rem`: an addon that does not fit [goes to another row](#with-little-room). Set the width on the field, or on the group: `.jarl-input-group { inline-size: 100%; }`.
 
 ### Customizing the theme
 
@@ -452,7 +480,7 @@ These values are for the theme's default colors: check the contrast again when y
 | 1.4.11 Non-text Contrast | The border, the hover and invalid borders and the focus ring are at least 3:1 against the page, in light and dark mode. |
 | 2.4.7 Focus Visible, 2.4.13 Focus Appearance | A 2px outline, at least 3:1 against the page, 2px away from the field, or from the group when there is one. From the wider border of an invalid field, 1px. |
 | 1.4.1 Use of Color | The border of an invalid field is twice as wide, and not only red. It does not say what is wrong: it needs your error text. |
-| 1.4.10 Reflow | A field or a group is never wider than its container: the text of a long addon wraps, and so does the text of its buttons. |
+| 1.4.10 Reflow | A field or a group is never wider than its container: the addons that do not fit go to another row, and there the text of a long one wraps, and so does the text of its buttons. |
 | Forced colors | With a high contrast theme, a disabled field uses the system's gray and an invalid one has a dashed border, unless it is disabled. The focus ring uses `Highlight`. |
 | Reduced motion | The short transition of the border is removed with `prefers-reduced-motion: reduce`. |
 
@@ -468,9 +496,9 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 ## Known limitations
 
 - An `InputGroup` holds one field: with two, a press on the group focuses the last one rendered.
-- The buttons of an addon at the side of the field wrap their text and share the room, but a group cuts off what still does not fit, such as many buttons or a very long word. Keep them short, or put them in an addon with `data-placement`, where they go on to another row.
+- A group cuts off what does not fit in a whole row, such as two stepper buttons in a group narrower than 66px, or 90px on touch screens. A word longer than its row is broken.
+- `--jarl-input-height` sets the height of each row of a group. With a `height` of your own, lower than that, the group cuts its content off.
 - In an addon with `data-placement`, put a text that goes next to a button in an element, such as a `<span>`. Without one, the theme does not see it and leaves it closer to the edge than the text of the field.
-- In a group with a `data-placement` addon, the ones at both sides of the field go to a row of their own when they do not fit together, instead of wrapping their text.
 - The theme fits a `jarl-button` into the group only as a direct child of the addon. Its focus ring is always 2px away, so the group does not cut it off; to change that, set `--jarl-button-focus-outline-offset` on the button itself. On touch screens it is as tall as its row, and at least 34px tall and wide instead of 44px; to change that minimum, set `--jarl-button-min-size` on the button itself. On a stepper button of [InputNumber](/docs/components/input-number) the ring is inside the button.
 
 ## API reference

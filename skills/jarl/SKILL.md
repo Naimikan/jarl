@@ -83,6 +83,8 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   `top`) puts it in a row of its own inside the frame: write the `top` ones first in the group and the `bottom` ones
   last, which is the order of `Tab`. `data-align` (`start`, `center`, `end`) moves it next to a
   `Textarea`. A character counter is the `FieldDescription` of the `Field`, below the control or in such an addon.
+  An addon that does not fit at the side goes to another row by itself: do not write a media query for it. To keep a
+  group in one row, such as in a table, give it a `min-inline-size`.
 - **`InputNumber` changes a typed number out of `min` and `max` to the limit.** It says nothing. Where a wrong number
   matters, such as a payment, pass `keepOutOfRange`: the number stays, invalid, and stops the form, but not with
   `noValidate`, where you stop it. Say what is wrong in a `FieldError`.

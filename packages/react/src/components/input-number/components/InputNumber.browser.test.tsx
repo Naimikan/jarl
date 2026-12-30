@@ -201,38 +201,60 @@ describe('InputNumber with the theme, in any load order', () => {
         </InputGroupAddon>
       );
 
-      // The field has its own padding next to a line or the frame, and none next to a unit, which has its own.
+      // From the text of the field to what it has at each side: its own padding next to a line or the frame, and
+      // none next to a unit, which has its own.
       it.each([
-        ['buttons after', [field, plus], '12px', '12px'],
-        ['a unit and buttons after', [field, unit, plus], '12px', '0px'],
-        ['buttons and a unit after', [field, plus, unit], '12px', '12px'],
-        ['two addons of buttons after', [field, minus, plus], '12px', '12px'],
-        ['buttons before', [minus, field], '12px', '12px'],
-        ['buttons and a unit before', [minus, unit, field], '0px', '12px'],
-        ['a unit and buttons before', [unit, minus, field], '12px', '12px'],
-        ['buttons at both sides', [minus, field, plus], '12px', '12px'],
-        ['buttons at both sides and a unit', [minus, field, unit, plus], '12px', '0px'],
-        ['a hidden unit and buttons after', [field, hidden, plus], '12px', '12px'],
-        ['buttons and a hidden unit before', [minus, hidden, field], '12px', '12px'],
-        ['a row below and buttons after', [field, below, plus], '12px', '12px'],
-        ['a unit after and buttons below', [field, unit, plusBelow], '12px', '0px'],
-        ['a hidden unit and two addons after', [field, hidden, minus, plus], '12px', '12px'],
-        ['a row below and two addons after', [field, below, minus, plus], '12px', '12px'],
-        ['a unit, buttons and a hidden one before', [unit, minus, hidden, field], '12px', '12px'],
-        ['a unit, buttons and a row before', [unit, minus, below, field], '12px', '12px'],
+        ['buttons after', [field, plus], 12, 12],
+        ['a unit and buttons after', [field, unit, plus], 12, 0],
+        ['buttons and a unit after', [field, plus, unit], 12, 12],
+        ['two addons of buttons after', [field, minus, plus], 12, 12],
+        ['buttons before', [minus, field], 12, 12],
+        ['buttons and a unit before', [minus, unit, field], 0, 12],
+        ['a unit and buttons before', [unit, minus, field], 12, 12],
+        ['buttons at both sides', [minus, field, plus], 12, 12],
+        ['buttons at both sides and a unit', [minus, field, unit, plus], 12, 0],
+        ['a hidden unit and buttons after', [field, hidden, plus], 12, 12],
+        ['buttons and a hidden unit before', [minus, hidden, field], 12, 12],
+        ['a row below and buttons after', [field, below, plus], 12, 12],
+        ['a unit after and buttons below', [field, unit, plusBelow], 12, 0],
+        ['a hidden unit and two addons after', [field, hidden, minus, plus], 12, 12],
+        ['a row below and two addons after', [field, below, minus, plus], 12, 12],
+        ['a unit, buttons and a hidden one before', [unit, minus, hidden, field], 12, 12],
+        ['a unit, buttons and a row before', [unit, minus, below, field], 12, 12],
       ])('with %s', (_name, children, start, end) => {
-        render(
+        const { container } = render(
           <>
             <ThemeStyles order={order} />
             <InputGroup>{children}</InputGroup>
           </>,
         );
 
-        const { paddingInlineEnd, paddingInlineStart } = getComputedStyle(
-          page.getByRole('spinbutton').element(),
-        );
+        const field = page.getByRole('spinbutton').element();
+        const frame = field.parentElement as HTMLElement;
+        const { paddingInlineEnd, paddingInlineStart } = getComputedStyle(field);
+        const inside = field.getBoundingClientRect();
+        const outside = frame.getBoundingClientRect();
+        const edges = {
+          left: outside.left + frame.clientLeft,
+          right: outside.right - frame.clientLeft,
+        };
 
-        expect([paddingInlineStart, paddingInlineEnd]).toEqual([start, end]);
+        for (const addon of container.querySelectorAll<HTMLElement>(
+          '.jarl-input-group-addon:not([hidden], [data-placement])',
+        )) {
+          const { left, right } = addon.getBoundingClientRect();
+
+          if (addon.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING) {
+            edges.left = right;
+          } else {
+            edges.right = Math.min(edges.right, left);
+          }
+        }
+
+        expect([
+          inside.left + Number.parseFloat(paddingInlineStart) - edges.left,
+          edges.right - inside.right + Number.parseFloat(paddingInlineEnd),
+        ]).toEqual([expect.closeTo(start, 1), expect.closeTo(end, 1)]);
       });
     },
   );

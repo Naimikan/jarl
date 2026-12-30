@@ -87,9 +87,7 @@
   /* On the first line, or on the last one with a button, which goes after what is written. */
   .jarl-input-group:has(> .jarl-textarea)
     > .jarl-input-group-addon:not([data-align], [data-placement]) {
-    box-sizing: border-box;
     align-self: start;
-    min-block-size: var(--_row);
 
     &:not(:has(> .jarl-button)) {
       padding-block: calc((var(--_row) - 1lh) / 2);

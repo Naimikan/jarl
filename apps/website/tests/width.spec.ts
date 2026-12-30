@@ -67,10 +67,6 @@ const findCut = () => {
       if (/auto|scroll/.test(overflowX) || textOverflow === 'ellipsis') {
         return null;
       }
-      // The theme cuts what does not fit in a group: not something the website can fix.
-      if (box.matches('.jarl-input-group')) {
-        return null;
-      }
       if (overflowX !== 'visible') {
         return box;
       }

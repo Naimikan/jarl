@@ -97,6 +97,9 @@
 
   /* An addon of stepper buttons fills the height of the group, with a line towards the field. */
   .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement)) {
+    --_stepper: var(--jarl-input-number-stepper-size, 2rem);
+    /* What they shrink to in a row of their own. */
+    --_min-stepper: 32px;
     gap: 0;
     align-items: stretch;
     padding: 0;
@@ -113,12 +116,33 @@
       }
     }
 
+    /* At a side of the field, a line for each place: beside the field or, with no room there, in another row.
+       The one it does not need is under the frame. */
+    &:not([data-placement="top"], [data-placement="bottom"]) {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      min-inline-size: 0;
+      min-block-size: calc(var(--_row) + var(--_jarl-input-border));
+
+      /* They share a row of their own. */
+      > :is(.jarl-input-number-increment, .jarl-input-number-decrement) {
+        flex: 1 1 auto;
+        min-inline-size: min(var(--_stepper), var(--_min-stepper));
+      }
+    }
+
     /* Before the field or after it: the hidden input of `InputNumber` sits between them. */
     &:not([data-placement="top"], [data-placement="bottom"]):has(~ .jarl-input) {
+      margin-block-end: calc(-1 * var(--_jarl-input-border));
+      margin-inline-end: calc(-1 * var(--_jarl-input-border));
+      border-block-end-width: var(--jarl-input-border-width, 1px);
       border-inline-end-width: var(--jarl-input-border-width, 1px);
     }
 
     .jarl-input ~ &:not([data-placement="top"], [data-placement="bottom"]) {
+      margin-block-start: calc(-1 * var(--_jarl-input-border));
+      margin-inline-start: calc(-1 * var(--_jarl-input-border));
+      border-block-start-width: var(--jarl-input-border-width, 1px);
       border-inline-start-width: var(--jarl-input-border-width, 1px);
     }
 
@@ -137,6 +161,43 @@
     }
   }
 
+  @media (pointer: coarse) {
+    .jarl-input-group-addon:has(> :is(.jarl-input-number-increment, .jarl-input-number-decrement)) {
+      --_stepper: var(--jarl-input-number-stepper-size, max(2.75rem, 44px));
+      --_min-stepper: 44px;
+    }
+  }
+
+  /* The room of the line, after a unit. */
+  .jarl-input
+    ~ .jarl-input-group-addon:has(
+      + .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+        > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+    ):not([data-placement="top"], [data-placement="bottom"]) {
+    margin-inline-end: var(--jarl-input-border-width, 1px);
+  }
+
+  /* A button at each side: when they do not fit with the field, both leave its row. One at its side and the
+     other one below would look broken. */
+  .jarl-input-group-addon:is(
+    :has(
+      ~ .jarl-input
+        ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+        > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+    ),
+    .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"]):has(
+        > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+      )
+      ~ .jarl-input
+      ~ *
+  ):not([data-placement="top"], [data-placement="bottom"]):has(
+    > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+  ):not(:has(> :not([popover]) ~ :not([popover]))) {
+    --_basis: calc(var(--_stepper) + var(--_jarl-input-border));
+    flex-basis: clamp(var(--_basis), (3rem + 2 * var(--_basis) - 100%) * 99, 100%);
+    min-inline-size: auto;
+  }
+
   /* The line goes with the frame, which is lighter when the field is disabled. */
   .jarl-input-group:has(> .jarl-input:is(:disabled, [data-disabled])) {
     --jarl-input-number-stepper-border-color: var(--jarl-input-disabled-border-color);
@@ -148,7 +209,7 @@
   }
 
   /* The field keeps its padding when the addon at its side has stepper buttons: the line separates them. A unit
-     has its own. An addon that is hidden, or in a row of its own, does not count. */
+     has its own. An addon that is hidden, or in a bar, does not count. The margin is the room of the line. */
   .jarl-input-group
     > .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"]):has(
       > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
@@ -160,6 +221,7 @@
     )
     ~ .jarl-input {
     padding-inline-start: var(--jarl-input-px, 0.75rem);
+    margin-inline-start: var(--jarl-input-border-width, 1px);
   }
 
   .jarl-input-group
@@ -180,6 +242,23 @@
         > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
     ) {
     padding-inline-end: var(--jarl-input-px, 0.75rem);
+    margin-inline-end: var(--jarl-input-border-width, 1px);
+  }
+
+  /* So it leaves none to the group. */
+  .jarl-input-group:has(
+    > .jarl-input
+      ~ .jarl-input-group-addon:not(
+        [hidden],
+        [data-placement="top"],
+        [data-placement="bottom"],
+        .jarl-input
+          ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+          ~ *
+      )
+      > :is(.jarl-input-number-increment, .jarl-input-number-decrement)
+  ) {
+    --_end: 0px;
   }
 
   :root {
