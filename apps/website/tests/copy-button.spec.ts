@@ -129,5 +129,8 @@ test.describe('on a touch screen', () => {
 
     expect(button?.width).toBe(44);
     expect(button?.y).toBeLessThan((tabs?.y ?? 0) + (tabs?.height ?? 0) / 2);
+
+    // The tabs are 4px wider in Firefox and Safari, where the button would wrap with less room than this.
+    expect((button?.x ?? 0) - (tabs?.x ?? 0) - (tabs?.width ?? 0)).toBeGreaterThanOrEqual(5);
   });
 });

@@ -92,7 +92,7 @@
 /* Room for the copy button in the same line, which on touch is 44px wide. */
 @media (max-width: 23rem) {
   .example__tabs {
-    gap: 0.125rem;
+    gap: 0;
   }
 }
 

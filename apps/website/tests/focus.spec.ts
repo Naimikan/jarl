@@ -237,6 +237,43 @@ for (const [mode, options] of Object.entries(MODES)) {
   }
 }
 
+/** The lists of links that scroll, and what they keep around the focused one. */
+const readScrollPaddings = () =>
+  [...document.querySelectorAll('*')]
+    .filter((element) => element.checkVisibility() && element.querySelector('a[href], button'))
+    .map((element) => ({ element, style: getComputedStyle(element) }))
+    .filter(({ style }) => /auto|scroll/.test(style.overflowY))
+    // Not a wide table, which only scrolls sideways.
+    .filter(({ element }) => element.scrollHeight > element.clientHeight + 1)
+    .map(({ element, style }) => ({
+      name: element.getAttribute('class'),
+      padded: Number.parseFloat(style.scrollPaddingTop) > 0,
+    }));
+
+// Firefox scrolls a focused link only until most of it shows, and cuts its ring. Chromium centers it.
+for (const [width, open, names] of [
+  [1280, null, ['sidebar', 'toc']],
+  [375, 'On this page', ['toc-compact__panel']],
+  [375, 'Menu', ['mobile-nav__panel']],
+] as const) {
+  test(`a list that scrolls keeps the ring whole: ${names.join(', ')}`, async ({ page }) => {
+    await page.setViewportSize({ height: 500, width });
+    await openPage(page, 'docs/components/input-number/');
+    if (open === 'Menu') {
+      await page.getByRole('button', { name: open }).click();
+    } else if (open) {
+      await page.locator('.toc-compact__summary').click();
+    }
+
+    const lists = await page.evaluate(readScrollPaddings);
+
+    for (const name of names) {
+      expect(lists.map((list) => list.name?.split(' ')[0])).toContain(name);
+    }
+    expect(lists.filter(({ padded }) => !padded)).toEqual([]);
+  });
+}
+
 test('the page stays where it was when the focus goes to the header', async ({ page }) => {
   await openPage(page, 'docs/components/button/');
   await page.evaluate(() => window.scrollTo(0, 2000));
