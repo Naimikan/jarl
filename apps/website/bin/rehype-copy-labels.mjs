@@ -1,5 +1,5 @@
 /** The components that show several blocks of code, or one with its preview, with a single copy button. */
-const COMPONENTS = ['Example', 'PackageManagerTabs'];
+const COMPONENTS = ['Demo', 'Example', 'PackageManagerTabs'];
 
 /** The text of a heading without the link that rehype-autolink-headings adds to it. */
 const textOf = (node) => {

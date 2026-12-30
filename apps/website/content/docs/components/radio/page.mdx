@@ -13,9 +13,27 @@ import './RadioExamples.css';
 
 # Radio
 
-Lets people choose one option from a short list, with all of them in view. `Radio` is headless: each option is a native `<input type="radio">`, and `RadioGroup` holds the name and the value of all of them.
+Lets people choose one option from a short list, with all of them in view.
+
+<Demo preview={<Field><FieldLabel>Seat</FieldLabel><RadioGroup name="seat"><Radio value="window">Window</Radio><Radio value="aisle">Aisle</Radio></RadioGroup></Field>} live={[{ select: '[value="window"]', keep: ['value'], state: ':checked' }, { select: '[value="aisle"]', keep: ['value'], state: ':checked' }]}>
+
+```tsx
+<Field>
+  <FieldLabel>Seat</FieldLabel>
+  <RadioGroup name="seat">
+    <Radio value="window">Window</Radio>
+    <Radio value="aisle">Aisle</Radio>
+  </RadioGroup>
+</Field>
+```
+
+</Demo>
 
 For several options at once, use a [Checkbox](/docs/components/checkbox) for each one. For a setting that is only on or off, use a [Switch](/docs/components/switch). When the list is long, a native `<select>` takes less room.
+
+Each option is a native `<input type="radio">`, and `RadioGroup` holds the name and the value of all of them.
+
+Write the question in `FieldLabel`, and pass the text of each option as children. None is chosen at first, so people read them before they choose. When one is a safe guess, pass it as `defaultValue`.
 
 ## Import
 
@@ -70,24 +88,6 @@ This is what `RadioGroup` renders, without the ids that link it with the `Field`
 `ref`, `className` and the rest of the props of `Radio` always go to the `<input>`, with or without a label.
 
 ## Examples
-
-### Basic usage
-
-Write the question in `FieldLabel`, and pass the text of each option as children. `defaultValue` is the option chosen at first. Leave it out when no option is a safe guess, so that people read them before they choose.
-
-<Example preview={<Field><FieldLabel>Seat</FieldLabel><RadioGroup defaultValue="window" name="seat"><Radio value="window">Window</Radio><Radio value="aisle">Aisle</Radio></RadioGroup></Field>}>
-
-```tsx
-<Field>
-  <FieldLabel>Seat</FieldLabel>
-  <RadioGroup defaultValue="window" name="seat">
-    <Radio value="window">Window</Radio>
-    <Radio value="aisle">Aisle</Radio>
-  </RadioGroup>
-</Field>
-```
-
-</Example>
 
 ### Without a Field
 

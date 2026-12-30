@@ -116,7 +116,8 @@ const COMPONENTS: Record<
   ColorExplorer: (_, href) => `(An interactive explorer, only on [the page](${toPageUrl(href)}).)`,
   ColorOverview: colorOverview,
   ComponentCards: componentCards,
-  // Its code, without the preview.
+  // Their code, without the preview.
+  Demo: 'children',
   Example: 'children',
   Guideline: { before: ({ kind }) => (kind === 'do' ? '**Do:** ' : "**Don't:** ") },
   Guidelines: 'children',

@@ -1,0 +1,40 @@
+.style-switch {
+  --jarl-button-px: 0.5rem;
+  --jarl-button-py: 0.25rem;
+  --jarl-button-min-size: 1.75rem;
+  --jarl-button-ink: var(--site-text-muted);
+
+  display: flex;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8125rem;
+  border: 0;
+
+  @media (pointer: coarse) {
+    --jarl-button-min-size: 2.75rem;
+  }
+}
+
+.style-switch__label {
+  display: inline-grid;
+
+  /* The room of the bold text, so the options do not move when one is selected. */
+  &::after {
+    visibility: hidden;
+    block-size: 0;
+    overflow: hidden;
+    font-weight: 600;
+    content: attr(data-text);
+  }
+}
+
+.style-switch__option[aria-pressed="true"] {
+  --jarl-button-ink: var(--site-text-strong);
+
+  font-weight: 600;
+
+  .style-switch__label {
+    text-decoration: underline 2px var(--site-accent);
+    text-underline-offset: 0.375em;
+  }
+}

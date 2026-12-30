@@ -1,4 +1,7 @@
-.edit-page {
+.page-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
   margin: 4rem 0 0;
   font-size: 0.875rem;
 
@@ -17,12 +20,12 @@
   }
 }
 
-.edit-page + .page-nav {
+.page-source + .page-nav {
   margin-block-start: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .edit-page a {
+  .page-source a {
     transition: none;
   }
 }

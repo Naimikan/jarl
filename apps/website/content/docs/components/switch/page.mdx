@@ -15,11 +15,21 @@ import './ListExample.css';
 
 # Switch
 
-Turns a setting on or off, and the change applies right away. `Switch` is headless: it renders a native `<input type="checkbox" role="switch">`, inside a `<label>` when you give it one, and ships no styles.
+Turns a setting on or off, and the change applies right away.
 
-It can show anything inside its thumb, such as an icon or a letter. The look comes from `@jarl-ui/theme` or from your own CSS.
+<Demo preview={<Switch>Airplane mode</Switch>} live={[{ select: 'input', keep: ['role'], state: ':checked' }]}>
 
-When the change waits for a submit button, or for a list where people pick several items, use a [Checkbox](/docs/components/checkbox). A switch also has no mixed state: for a "select all", use a checkbox too.
+```tsx
+<Switch>Airplane mode</Switch>
+```
+
+</Demo>
+
+Use a switch for a setting that applies immediately. When the change waits for a submit button, or for a list where people pick several items, use a [Checkbox](/docs/components/checkbox). A switch also has no mixed state: for a "select all", use a checkbox too.
+
+`Switch` renders a native `<input type="checkbox" role="switch">`, and can show anything inside its thumb, such as an icon or a letter.
+
+Pass the label as children. It becomes the accessible name, and clicking it changes the switch. Write what the setting is, and keep the same text when it is on and when it is off: screen readers already say the state.
 
 ## Import
 
@@ -79,18 +89,6 @@ To put something in the thumb, there are two more parts. The `Switch` has no chi
 `ref`, `className` and the rest of the props of each part go to its element. For `Switch` that is always the `<input>`, with or without a label.
 
 ## Examples
-
-### Basic usage
-
-Pass the label as children. It becomes the accessible name, and clicking it changes the switch. Write what the setting is, and keep the same text when it is on and when it is off: screen readers already say the state.
-
-<Example preview={<Switch>Airplane mode</Switch>}>
-
-```tsx
-<Switch>Airplane mode</Switch>
-```
-
-</Example>
 
 ### On by default
 

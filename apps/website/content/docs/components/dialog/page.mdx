@@ -1,6 +1,7 @@
 import { AlertDialogExample } from './AlertDialogExample';
 import { BasicExample } from './BasicExample';
 import { CloseButtonExample } from './CloseButtonExample';
+import { DemoExample } from './DemoExample';
 import { FormExample } from './FormExample';
 import { NestedExample } from './NestedExample';
 import { NonModalExample } from './NonModalExample';
@@ -10,9 +11,28 @@ import './DialogExamples.css';
 
 # Dialog
 
-Shows content above the page that the user deals with before going back to it: a form, a confirmation, details. `Dialog` is headless: its parts render plain elements and ship no styles.
+Shows content above the page that the user deals with before going back to it: a form, a confirmation, details.
 
-A modal dialog, the default, makes the rest of the page inert, keeps focus inside and stops the page from scrolling. A non-modal one leaves the page usable. For a short message about a control, use [`Tooltip`](/docs/components/tooltip); for a panel next to a button, such as a menu, use [`useAnchored`](/docs/utilities/anchored); for something that floats without blocking the page and is not a dialog, use [`useFloating`](/docs/utilities/floating).
+<Demo preview={<DemoExample />} live={[{ select: '[aria-haspopup="dialog"]', live: ['aria-expanded', 'inert'] }, { select: '[role="dialog"]', keep: ['role'], live: ['data-state'] }]}>
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button>View invoice</Button>} />
+  <DialogContent data-placement="top">
+    <DialogTitle>Invoice 1042</DialogTitle>
+    <DialogDescription>Paid on 3 June with the card ending in 4242.</DialogDescription>
+    <div className="jarl-dialog-footer">
+      <DialogClose render={<Button>Close</Button>} />
+    </div>
+  </DialogContent>
+</Dialog>
+```
+
+</Demo>
+
+For a short message about a control, use [`Tooltip`](/docs/components/tooltip); for a panel next to a button, such as a menu, use [`useAnchored`](/docs/utilities/anchored); for something that floats without blocking the page and is not a dialog, use [`useFloating`](/docs/utilities/floating).
+
+A modal dialog, the default, makes the rest of the page inert, keeps focus inside and stops the page from scrolling. A non-modal one leaves the page usable.
 
 ## Import
 

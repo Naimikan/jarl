@@ -4,15 +4,16 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
-import { EditPageLink } from '@/components/layout/EditPageLink';
 import { PageActions } from '@/components/layout/PageActions';
 import { PageNavigation } from '@/components/layout/PageNavigation';
+import { PageSource } from '@/components/layout/PageSource';
 import { CompactTableOfContents, TableOfContents } from '@/components/layout/TableOfContents';
 import { UnreleasedPage } from '@/components/ui/Unreleased';
-import { NAVIGATION_PAGES } from '@/constants';
+import { NAVIGATION_PAGES, REPOSITORY_URL } from '@/constants';
 import { toMarkdownPath } from '@/lib/markdown';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
+import { listPackageSizes } from '@/lib/sizes';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -37,6 +38,34 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   });
 };
 
+const COMPONENTS = '/docs/components/';
+
+/** What the top of a component's page links to, and its size. Nothing on the other pages. */
+const getComponentFacts = (href: string) => {
+  if (!href.startsWith(COMPONENTS)) {
+    return;
+  }
+
+  const name = href.replace(COMPONENTS, '');
+  const reference = NAVIGATION_PAGES.find((page) => page.href === href)?.reference;
+
+  if (!reference) {
+    throw new Error(`${href} needs a reference in NAVIGATION`);
+  }
+
+  return {
+    links: [
+      reference,
+      {
+        title: 'Source',
+        href: `${REPOSITORY_URL}/tree/main/packages/react/src/components/${name}`,
+      },
+    ],
+    // `next dev` may not have it.
+    size: listPackageSizes('@jarl-ui/react')?.find(({ entry }) => entry.endsWith(`/${name}`))?.size,
+  };
+};
+
 export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;
 
@@ -58,13 +87,13 @@ export default async function DocPage({ params }: PageProps) {
           components={{
             PageActions: () => (
               <>
-                <PageActions markdown={toMarkdownPath(href)} />
+                <PageActions markdown={toMarkdownPath(href)} {...getComponentFacts(href)} />
                 <UnreleasedPage href={href} />
               </>
             ),
           }}
         />
-        <EditPageLink path={path} />
+        <PageSource markdown={toMarkdownPath(href)} path={path} />
         <PageNavigation href={href} />
       </main>
       <TableOfContents contents={toc} />

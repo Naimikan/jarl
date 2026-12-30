@@ -11,11 +11,22 @@ import './TextareaExamples.css';
 
 # Textarea
 
-A field for text of more than one line, such as a message or a comment. `Textarea` is headless: it renders a native `<textarea>` and ships no styles.
+A field for text of more than one line, such as a message or a comment.
 
-It has the same extras as [Input](/docs/components/input): an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. With `@jarl-ui/theme`, it can also grow with its text.
+<Demo preview={<div className="textarea-example" data-demo-layout><label htmlFor="demo-message">Message</label><Textarea id="demo-message" name="message" rows={3} /></div>}>
+
+```tsx
+<label htmlFor="message">Message</label>
+<Textarea id="message" name="message" rows={3} />
+```
+
+</Demo>
 
 For a single line, such as a name or an address, use [Input](/docs/components/input).
+
+`Textarea` renders a native `<textarea>` with the same extras as [Input](/docs/components/input): an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state. With the theme, it can also grow with its text.
+
+`rows` sets the height, in lines of text; without it, a `<textarea>` has two. Pick one close to the length of the answer you expect. With the theme, the user can drag the corner to make the field taller.
 
 ## Import
 
@@ -46,19 +57,6 @@ The styles are in `@jarl-ui/theme/index.css`. If you load the theme one file per
 ```
 
 ## Examples
-
-### Basic usage
-
-`rows` sets the height, in lines of text; without it, a `<textarea>` has two. Pick one close to the length of the answer you expect. With the theme, the user can drag the corner to make the field taller.
-
-<Example preview={<div className="textarea-example"><label htmlFor="basic-message">Message</label><Textarea id="basic-message" name="message" rows={3} /></div>}>
-
-```tsx
-<label htmlFor="message">Message</label>
-<Textarea id="message" name="message" rows={3} />
-```
-
-</Example>
 
 ### Grow with the text
 

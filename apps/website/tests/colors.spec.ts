@@ -107,6 +107,8 @@ const MARKS: {
   {
     edge: 'start',
     name: 'the current section in the table of contents',
+    // None before the first one.
+    open: (page) => page.evaluate(() => document.getElementById('import')?.scrollIntoView()),
     path: BUTTON_PAGE,
     selected: '.toc .toc__link[aria-current]',
     unselected: '.toc .toc__link:not([aria-current])',
@@ -154,7 +156,7 @@ const testPressedExamples = (theme: 'dark' | 'light') => {
 
       // The text goes with the fill.
       const { passes, violations } = await new AxeBuilder({ page })
-        .include('.example [aria-pressed="true"]')
+        .include('.example__preview [aria-pressed="true"]')
         .withRules('color-contrast')
         .analyze();
       expect(violations).toEqual([]);

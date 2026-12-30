@@ -12,11 +12,21 @@ import './SelectAllExample.css';
 
 # Checkbox
 
-Lets the user turn an option on or off, or pick several options from a list. `Checkbox` is headless: it renders a native `<input type="checkbox">`, inside a `<label>` when you give it one, and ships no styles.
+Lets the user turn an option on or off, or pick several options from a list.
 
-On top of the native input, it has a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback. The look comes from `@jarl-ui/theme` or from your own CSS.
+<Demo preview={<Checkbox name="terms">I accept the terms</Checkbox>} live={[{ select: 'input', keep: ['type'], state: ':checked' }]}>
+
+```tsx
+<Checkbox name="terms">I accept the terms</Checkbox>
+```
+
+</Demo>
 
 Use a checkbox for options that take effect when a form is submitted, or for choosing several items. For a setting that applies immediately, use a [Switch](/docs/components/switch). For one choice among several, use a [Radio](/docs/components/radio) group.
+
+On top of a native `<input type="checkbox">`, `Checkbox` has a label as children, a disabled state that can keep focus, an `indeterminate` prop, an invalid state and an `onCheckedChange` callback.
+
+Pass the label as children. It becomes the accessible name, and clicking it toggles the checkbox, which gives a larger target than the box alone. A link inside the label still works as a link: clicking it follows the link and does not toggle the checkbox. Its text is part of the accessible name.
 
 ## Import
 
@@ -59,18 +69,6 @@ Without children, only the input is rendered. Use it when the label lives elsewh
 The behavior also exists on its own as the `useCheckbox` hook, for elements that are not an `<input>`. See [Custom element](#custom-element).
 
 ## Examples
-
-### Basic usage
-
-Pass the label as children. It becomes the accessible name, and clicking it toggles the checkbox, which gives a larger target than the box alone. A link inside the label still works as a link: clicking it follows the link and does not toggle the checkbox. Its text is part of the accessible name.
-
-<Example preview={<Checkbox name="terms">I accept the terms</Checkbox>}>
-
-```tsx
-<Checkbox name="terms">I accept the terms</Checkbox>
-```
-
-</Example>
 
 ### Checked by default
 

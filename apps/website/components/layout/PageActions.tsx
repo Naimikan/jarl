@@ -1,22 +1,25 @@
 'use client';
 
-import { IconMarkdown } from '@tabler/icons-react';
+import { IconArrowUpRight } from '@tabler/icons-react';
 
 import { buttonTheme } from '@jarl-ui/theme';
 
 import { CopyButton } from '@/components/ui/CopyButton';
-import { BASE_PATH, isProduction } from '@/constants';
+import { getMarkdownUrl } from '@/lib/markdown-url';
 
 import './PageActions.css';
 
 export interface PageActionsProps {
+  /** Pages of other sites about the same thing, such as the source of a component. */
+  links?: { href: string; title: string }[];
   /** The path of the page's Markdown version, such as `/docs/components/button.md`. */
   markdown: string;
+  /** What the component weighs: `4.4 kB`. */
+  size?: string;
 }
 
-export const PageActions = ({ markdown }: PageActionsProps) => {
-  // `next dev` serves it from the route that makes it: see app/markdown.
-  const url = `${isProduction ? BASE_PATH : '/markdown'}${markdown}`;
+export const PageActions = ({ links = [], markdown, size }: PageActionsProps) => {
+  const url = getMarkdownUrl(markdown);
 
   const getMarkdown = async () => {
     // A connection that hangs ends as a failed copy.
@@ -31,11 +34,27 @@ export const PageActions = ({ markdown }: PageActionsProps) => {
 
   return (
     <div className="page-actions" data-pagefind-ignore>
+      {links.map(({ href, title }) => (
+        <a
+          className="jarl-button"
+          href={href}
+          key={href}
+          rel="noreferrer"
+          target="_blank"
+          {...buttonTheme({ variant: 'ghost' })}
+        >
+          {title}
+          <IconArrowUpRight aria-hidden className="external-link__icon" size={14} />
+          <span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      ))}
       <CopyButton getText={getMarkdown} label="Copy as Markdown" showLabel />
-      <a className="jarl-button" href={url} {...buttonTheme({ variant: 'ghost' })}>
-        <IconMarkdown aria-hidden size={16} />
-        View as Markdown
-      </a>
+      {size && (
+        <span className="page-actions__size">
+          <span className="visually-hidden">Size of the component: </span>
+          {size} with brotli
+        </span>
+      )}
     </div>
   );
 };

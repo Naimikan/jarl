@@ -7,6 +7,7 @@ import { ApiTable } from '@/components/ui/ApiTable';
 import { Callout } from '@/components/ui/Callout';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { ComponentCards } from '@/components/ui/ComponentCards';
+import { Demo } from '@/components/ui/Demo';
 import { Example } from '@/components/ui/Example';
 import { Guideline, Guidelines } from '@/components/ui/Guideline';
 import { PackageSizes } from '@/components/ui/PackageSizes';
@@ -72,6 +73,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
     /* biome-ignore-end lint/a11y/noRedundantRoles: see above. */
     ApiTable,
     ComponentCards,
+    Demo,
     Example,
     Guideline,
     Guidelines,
