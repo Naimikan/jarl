@@ -1,3 +1,4 @@
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
 import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl-ui/react/input-number';
 
@@ -277,20 +278,20 @@ A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the fi
 
 <Unreleased after="0.1.5">the wider border of an invalid field.</Unreleased>
 
-`@jarl-ui/theme` only makes the border red and wider, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
+`@jarl-ui/theme` only makes the border red and wider, so say what is wrong in text too, in the `FieldError` of a [Field](/docs/components/field). `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
 
 ```tsx
 const [error, setError] = useState(false);
 
-<label htmlFor="quantity">Quantity</label>
-<InputNumber
-  aria-describedby={error ? 'quantity-error' : undefined}
-  id="quantity"
-  name="quantity"
-  onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
-  onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
-/>
-{error && <p id="quantity-error">Enter a number, such as 12.5.</p>}
+<Field>
+  <FieldLabel>Quantity</FieldLabel>
+  <InputNumber
+    name="quantity"
+    onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
+    onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
+  />
+  <FieldError>{error && 'Enter a number, such as 12.5.'}</FieldError>
+</Field>
 ```
 
 ### Mouse wheel
@@ -356,16 +357,18 @@ Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/c
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Without a `Field`, link your text with `aria-describedby`.
 
 For an error of your own, use `invalid={Boolean(error)}`, which adds to what InputNumber detects by itself: a value out of `min` and `max`, or a text that is not a number. Your own `aria-invalid` replaces only the attribute, not `data-invalid`: with `aria-invalid={Boolean(error)}` and no `error`, the field still looks invalid when it detects one of those, but screen readers do not announce it.
 
-<Example preview={<div className="input-number-example"><label htmlFor="invalid-age">Age</label><InputNumber aria-describedby="invalid-age-error" defaultValue={12} id="invalid-age" invalid name="age" /><p id="invalid-age-error">You must be 18 or older.</p></div>}>
+<Example preview={<div className="input-number-example"><Field><FieldLabel>Age</FieldLabel><InputNumber defaultValue={12} invalid name="age" /><FieldError>You must be 18 or older.</FieldError></Field></div>}>
 
 ```tsx
-<label htmlFor="age">Age</label>
-<InputNumber aria-describedby="age-error" defaultValue={12} id="age" invalid name="age" />
-<p id="age-error">You must be 18 or older.</p>
+<Field>
+  <FieldLabel>Age</FieldLabel>
+  <InputNumber defaultValue={12} invalid name="age" />
+  <FieldError>You must be 18 or older.</FieldError>
+</Field>
 ```
 
 </Example>

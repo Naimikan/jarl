@@ -1,6 +1,37 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 import { openPage } from './pages';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+
+// A screen reader may miss an element that appears with its text: `FieldError`, or an element with
+// `role="alert"`, is in the page before the error.
+test('no example adds an error to the page along with its element', () => {
+  const files = execFileSync(
+    'git',
+    ['ls-files', 'apps/website/content/*.mdx', 'apps/website/content/*.tsx', 'skills/*.md'],
+    { cwd: ROOT, encoding: 'utf8' },
+  )
+    .trim()
+    .split('\n');
+
+  const found = files.flatMap((file) => {
+    const text = readFileSync(`${ROOT}${file}`, 'utf8');
+    const errors = text.matchAll(/\{[^{}]*(?:&&|\?)\s*\(?\s*<\w+[^>]*\bid="[^"]*error/g);
+
+    return [...errors]
+      .filter(
+        ({ index }) => !/(?:role="alert"|aria-live="\w+")[^<>]*>\s*$/.test(text.slice(0, index)),
+      )
+      .map(([match]) => `${file}: ${match}`);
+  });
+
+  expect(files.length).toBeGreaterThan(20);
+  expect(found).toEqual([]);
+});
 
 test.describe('the examples of the Field page', () => {
   test.beforeEach(({ page }) => openPage(page, 'docs/components/field/'));
