@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createRef, useState } from 'react';
+import { createRef, type ReactElement, useState } from 'react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { InputGroup } from '@/components/input';
 
@@ -48,6 +48,28 @@ const Controlled = ({ onValueChange }: { onValueChange?: (value: number | null) 
         value={value}
       />
       <output data-testid="value">{String(value)}</output>
+    </>
+  );
+};
+
+// Says when a number was brought within the limits.
+const Corrected = () => {
+  const [value, setValue] = useState<number | null>(2);
+  const [message, setMessage] = useState('');
+
+  return (
+    <>
+      <InputNumber
+        aria-label="Quantity"
+        locale="en-US"
+        max={12}
+        onValueChange={(next, { reason }) => {
+          setMessage(reason === 'blur' ? `${value} corrected to ${next}` : '');
+          setValue(next);
+        }}
+        value={value}
+      />
+      <output>{message}</output>
     </>
   );
 };
@@ -1186,6 +1208,235 @@ describe('InputNumber', () => {
 
     unmount();
     container.remove();
+  });
+
+  describe('typed in before the page hydrates', () => {
+    const hydrate = async (
+      element: ReactElement,
+      text: string,
+      { focused = true, selection = text.length } = {},
+    ) => {
+      const container = document.body.appendChild(document.createElement('div'));
+
+      container.innerHTML = renderToString(element);
+
+      if (focused) {
+        getField().focus();
+      }
+
+      getField().value = text;
+      getField().setSelectionRange(selection, selection);
+
+      const { unmount } = await act(async () => render(element, { container, hydrate: true }));
+
+      onTestFinished(() => {
+        unmount();
+        container.remove();
+      });
+    };
+
+    it.each([
+      ['a number', {}, '12', '12', 12],
+      ['a number over another one', { defaultValue: 2 }, '12', '12', 12],
+      ['no number', { defaultValue: 2 }, '', '', null],
+      ['a number out of the limits', { max: 10 }, '12', '12', 12],
+      ['a number with letters', {}, '12a', '12', 12],
+    ])('keeps %s, and says so once', async (_, props, text, shown, value) => {
+      const onValueChange = vi.fn();
+
+      await hydrate(
+        <InputNumber
+          aria-label="Quantity"
+          locale="en-US"
+          name="quantity"
+          onValueChange={onValueChange}
+          {...props}
+        />,
+        text,
+      );
+
+      expect(getField().value).toBe(shown);
+      expect(onValueChange.mock.calls).toEqual([[value, { reason: 'input', event: undefined }]]);
+      expect(document.querySelector<HTMLInputElement>('[name="quantity"]')?.value).toBe(
+        value === null ? '' : String(value),
+      );
+
+      // It goes on as if it had been typed after.
+      type('7');
+      expect(getField().value).toBe('7');
+      expect(onValueChange).toHaveBeenLastCalledWith(7, expect.anything());
+    });
+
+    it('leaves the caret where it was', async () => {
+      await hydrate(<InputNumber aria-label="Quantity" locale="en-US" />, '1234', { selection: 2 });
+
+      expect(getField().value).toBe('1234');
+      expect(getField().selectionStart).toBe(2);
+    });
+
+    it('keeps it in a controlled field', async () => {
+      const onValueChange = vi.fn();
+
+      await hydrate(<Controlled onValueChange={onValueChange} />, '12');
+
+      expect(getField().value).toBe('12');
+      expect(screen.getByTestId('value').textContent).toBe('12');
+      expect(onValueChange).toHaveBeenCalledOnce();
+    });
+
+    it('shows the value of a parent that rejects it', async () => {
+      await hydrate(<Picky accept={() => false} />, '12');
+
+      expect(getField().value).toBe('5');
+    });
+
+    it.each([
+      ['corrects', false, '€10.00', 10],
+      ['keeps', true, '€12.00', 12],
+    ])('%s a number out of the limits in a field the user left', async (_, keep, shown, value) => {
+      const onValueChange = vi.fn();
+
+      await hydrate(
+        <InputNumber
+          aria-label="Price"
+          format={{ currency: 'EUR', style: 'currency' }}
+          keepOutOfRange={keep}
+          locale="en-US"
+          max={10}
+          onValueChange={onValueChange}
+        />,
+        '12',
+        { focused: false },
+      );
+
+      expect(getField().value).toBe(shown);
+      expect(onValueChange.mock.calls).toEqual([
+        [12, { reason: 'input', event: undefined }],
+        ...(keep ? [] : [[value, { reason: 'blur', event: undefined }]]),
+      ]);
+      expect(getField().getAttribute('aria-invalid')).toBe(keep ? 'true' : null);
+    });
+
+    it('renders the typed number before it corrects it, for a parent that compares them', async () => {
+      await hydrate(<Corrected />, '500', { focused: false });
+
+      expect(screen.getByRole('status').textContent).toBe('500 corrected to 12');
+    });
+
+    it('marks a text that is not a number when the form is sent, with the error of the consumer', async () => {
+      const onInvalid = vi.fn();
+
+      await hydrate(
+        <InputNumber aria-label="Quantity" locale="en-US" onInvalid={onInvalid} />,
+        '-',
+        {
+          focused: false,
+        },
+      );
+
+      expect(getField().value).toBe('-');
+      expect(getField().getAttribute('aria-invalid')).toBe('false');
+
+      act(() => {
+        getField().checkValidity();
+      });
+      expect(onInvalid).toHaveBeenCalledOnce();
+      expect(getField().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it.each([
+      ['reads it in the locale of the browser', undefined, '2,5', '2,5', 2.5],
+      ['reads it there over a number of the server', 2.5, '3,7', '3,7', 3.7],
+      ['keeps the value when the locales read two numbers', 2.5, '2.505', '2,5', 2.5],
+    ])('%s', async (_, defaultValue, text, shown, value) => {
+      const NumberFormat = Intl.NumberFormat;
+
+      vi.spyOn(Intl, 'NumberFormat').mockImplementation(
+        class extends NumberFormat {
+          constructor(locale?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions) {
+            super(locale ?? 'es-ES', options);
+          }
+        } as typeof Intl.NumberFormat,
+      );
+      onTestFinished(() => {
+        vi.restoreAllMocks();
+      });
+
+      await hydrate(
+        <InputNumber aria-label="Weight" defaultValue={defaultValue} step={0.1} />,
+        text,
+      );
+
+      expect(getField().value).toBe(shown);
+      expect(getField().getAttribute('aria-valuenow')).toBe(String(value));
+    });
+
+    it.each([
+      ['drops a change of a text that is not the whole number', '1.2K5', '1200'],
+      ['keeps a number that replaces it', '500', '500'],
+    ])('%s', async (_, text, shown) => {
+      await hydrate(
+        <InputNumber
+          aria-label="Followers"
+          defaultValue={1200}
+          format={{ notation: 'compact' }}
+          locale="en-US"
+        />,
+        text,
+      );
+
+      expect(getField().value).toBe(shown);
+    });
+
+    it('keeps a decimal that is still being typed', async () => {
+      const onValueChange = vi.fn();
+
+      await hydrate(
+        <InputNumber
+          aria-label="Weight"
+          defaultValue={2}
+          locale="en-US"
+          onValueChange={onValueChange}
+          step={0.1}
+        />,
+        '2.',
+      );
+
+      expect(getField().value).toBe('2.');
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['another value', { value: 5 }, '5'],
+      ['no value', { value: null }, ''],
+      ['another value, read-only', { readOnly: true, value: 5 }, '5'],
+    ])('takes no HTML of the server with %s for a typed number', async (_, props, shown) => {
+      const container = document.body.appendChild(document.createElement('div'));
+      const onValueChange = vi.fn();
+
+      container.innerHTML = renderToString(
+        <InputNumber aria-label="Quantity" locale="en-US" value={3} />,
+      );
+      // React warns about the mismatch.
+      console.error = vi.fn();
+
+      const { unmount } = await act(async () =>
+        render(
+          <InputNumber
+            aria-label="Quantity"
+            locale="en-US"
+            onValueChange={onValueChange}
+            {...props}
+          />,
+          { container, hydrate: true },
+        ),
+      );
+
+      expect(getField().value).toBe(shown);
+      expect(onValueChange).not.toHaveBeenCalled();
+      unmount();
+      container.remove();
+    });
   });
 
   it('shows a value changed from outside while the user types', () => {

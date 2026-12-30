@@ -58,6 +58,12 @@ const LEFT_OUT: Record<string, Record<string, string>> = {
     textarea: NO_LABEL,
     tooltip: NO_LABEL,
   },
+  'typed-before-hydration.browser.test.tsx': {
+    button: NOT_A_CONTROL,
+    dialog: NOT_A_CONTROL,
+    field: NOT_A_CONTROL,
+    tooltip: NOT_A_CONTROL,
+  },
 };
 
 const COMPONENTS = Object.keys(import.meta.glob('../components/*/index.ts')).map(

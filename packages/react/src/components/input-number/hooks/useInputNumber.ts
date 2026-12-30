@@ -137,6 +137,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const [composition, setComposition] = useState<string | null>(null);
   const beforeCompositionRef = useRef<string | null>(null);
 
+  // The number typed before the page hydrated, as the locale of the server reads it, and whether its text
+  // still has something of the server's.
+  const typedEarlyRef = useRef<{ edited: boolean; number: number | null } | null>(null);
+
   const requestedRef = useRef<{ value: number | null } | null>(null);
   const wheelRef = useRef({ distance: 0, time: Number.NEGATIVE_INFINITY });
 
@@ -342,7 +346,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const canDecrement = !locked && (value === null || value > min);
 
   /** Reads what the user typed in the field, and drops there what a number cannot hold. */
-  const readField = (element: HTMLInputElement, event: Event) => {
+  const readField = (element: HTMLInputElement, event?: Event) => {
     const raw = element.value;
     const caret = element.selectionStart ?? raw.length;
     const before = beforeCompositionRef.current ?? displayText;
@@ -350,7 +354,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     setSettled(false);
 
     // Changing the text while an input method composes it would break the composition.
-    if ((event as InputEvent).isComposing) {
+    if ((event as InputEvent | undefined)?.isComposing) {
       beforeCompositionRef.current = before;
       setComposition(raw);
 
@@ -423,7 +427,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
    * The user is done typing: the text gives way to the value, within the limits unless `keepOutOfRange`.
    * One that is not a number stays, for the user to correct.
    */
-  const settle = (reason: InputNumberChangeReason, event: Event) => {
+  const settle = (reason: InputNumberChangeReason, event?: Event) => {
     const empty = getLatestValue() === null;
 
     setSettled(true);
@@ -536,6 +540,11 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const actions = useLatest({
     decrement: () => stepBy(-step, 'decrement'),
     increment: () => stepBy(step, 'increment'),
+    leave: () => {
+      settle('blur');
+      // The consumer heard no `blur` to show its error: a text that is not a number waits for `onInvalid`.
+      setSettled(false);
+    },
     reset: (event: Event) => {
       // React resets the form after each action too, and the user may be typing by then.
       if (isControlled && value !== null) {
@@ -577,12 +586,65 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     },
   });
 
-  // The focus may have come before the page hydrated, with no event for React.
+  // What was typed before the page hydrated, with no event for React either: it stays in the field, as it is,
+  // until the render with the browser's locale reads it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, on mount.
+  useLayoutEffect(() => {
+    const element = elementRef.current;
+
+    if (hydrated || locked || !element || element.value === displayText) {
+      return;
+    }
+
+    const text = element.value;
+    const edited = [...text].some((char) => /\D/.test(char) && displayText.includes(char));
+
+    // `1.2K` does not read as its number, and neither would a text made from it.
+    if (!edited || Object.is(readText(displayText), value)) {
+      typedEarlyRef.current = { edited, number: readText(text) };
+      setComposition(text);
+    }
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, when it hydrates.
+  useLayoutEffect(() => {
+    const element = elementRef.current;
+    const early = typedEarlyRef.current;
+
+    if (!(hydrated && early && element)) {
+      return;
+    }
+
+    typedEarlyRef.current = null;
+
+    // `2.505` may be the server's `2.50` with one more digit: in `es`, that text is another number.
+    if (early.edited && !Object.is(readText(element.value), early.number)) {
+      endComposition();
+
+      return;
+    }
+
+    beforeCompositionRef.current = plainText(value);
+    readField(element);
+
+    if (getActiveElement(element.ownerDocument) !== element) {
+      // After the render of the typed number, as when the user leaves: a parent may compare the two.
+      queueMicrotask(() => actions.current.leave());
+    }
+  }, [hydrated]);
+
+  // The focus may have come before the page hydrated too.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only once, on mount.
   useEffect(() => {
     const element = elementRef.current;
 
-    if (element && getActiveElement(element.ownerDocument) === element) {
+    if (!element || getActiveElement(element.ownerDocument) !== element) {
+      return;
+    }
+
+    if (typedEarlyRef.current) {
+      setFocused(true);
+    } else {
       startEditing(element);
     }
   }, []);

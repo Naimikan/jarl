@@ -21,7 +21,7 @@ export default [
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
-  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '6.2 kB'),
+  react('@jarl-ui/react/input-number', 'components/input-number/index.js', '6.35 kB'),
   react('@jarl-ui/react/radio', 'components/radio/index.js', '2.2 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.65 kB'),
   react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1.1 kB'),
