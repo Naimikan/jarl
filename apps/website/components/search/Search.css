@@ -93,6 +93,8 @@
   padding: 0.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* The name of a group stays in view above its first result. */
+  scroll-padding-block-start: 2.5rem;
 }
 
 /* With results the height stays put, so the dialog does not jump as the results change. */

@@ -33,7 +33,8 @@ export const MobileNav = ({ version }: MobileNavProps) => {
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      // A layer above, such as the search, has handled it.
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         setOpened(false);
         document.getElementById(`${panelId}-button`)?.focus();
       }

@@ -56,6 +56,7 @@ export const Search = () => {
   const router = useRouter();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -119,6 +120,7 @@ export const Search = () => {
         setHits(results);
         setSearched(value);
         setActive(0);
+        bodyRef.current?.scrollTo({ top: 0 });
         setStatus('done');
       }
     } catch {
@@ -214,7 +216,7 @@ export const Search = () => {
         </InputGroup>
 
         {/* Firefox makes an element that scrolls a Tab stop. The arrows in the field move through the results. */}
-        <div className="search__body" tabIndex={-1}>
+        <div className="search__body" ref={bodyRef} tabIndex={-1}>
           <div aria-label="Results" className="search__results" id={listId} role="listbox">
             {hasResults &&
               grouped.map(([group, groupHits], groupIndex) => (

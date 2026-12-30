@@ -244,16 +244,20 @@ for (const [mode, options] of Object.entries(MODES)) {
 const readScrollingLists = () =>
   [...document.querySelectorAll('*')]
     .filter((element) => element.checkVisibility() && element.querySelector('a[href], button'))
-    .map((element) => ({ element, style: getComputedStyle(element) }))
-    .filter(({ style }) => /auto|scroll/.test(style.overflowY))
-    // Not a wide table, which only scrolls sideways.
-    .filter(({ element }) => element.scrollHeight > element.clientHeight + 1)
-    .map(({ element, style }) => ({
+    .map((element) => {
+      const style = getComputedStyle(element);
+      const scrollsDown =
+        /auto|scroll/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+      const scrollsSideways =
+        /auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
+
+      return { element, scrollsDown, scrollsSideways, style };
+    })
+    .filter(({ scrollsDown, scrollsSideways }) => scrollsDown || scrollsSideways)
+    .map(({ element, scrollsDown, style }) => ({
       name: element.getAttribute('class')?.split(' ')[0],
-      // Options picked with the arrows from a field never take the focus.
-      padded:
-        Number.parseFloat(style.scrollPaddingTop) > 0 ||
-        !element.querySelector('a[href]:not([tabindex="-1"]), button'),
+      // Only up and down, where a link or the name of its group is left at the edge.
+      padded: !scrollsDown || Number.parseFloat(style.scrollPaddingTop) > 0,
       // Firefox makes an element that scrolls a Tab stop with no name, even with links inside.
       tabStop: element.getAttribute('tabindex') !== '-1',
     }));
@@ -291,6 +295,18 @@ for (const [width, open, names] of [
     expect(lists.filter(({ padded, tabStop }) => !padded || tabStop)).toEqual([]);
   });
 }
+
+test('the index of the page follows it after a press on its title', async ({ page }) => {
+  await page.setViewportSize({ height: 500, width: 1280 });
+  await openPage(page, 'docs/components/input-number/');
+  const index = page.locator('.toc');
+
+  await page.locator('#toc-title').click();
+  await page.mouse.move(400, 300);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+  await expect.poll(() => index.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+});
 
 test('the page stays where it was when the focus goes to the header', async ({ page }) => {
   await openPage(page, 'docs/components/button/');
