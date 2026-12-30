@@ -205,6 +205,9 @@ for (const [mode, options] of Object.entries(MODES)) {
           expect(forward.stops).toBeGreaterThan(3);
           expect(forward.stops).toBeLessThan(MAX_STOPS);
           expect(backward.stops).toBe(forward.stops);
+          expect(
+            (await page.evaluate(readScrollingLists)).filter(({ tabStop }) => tabStop),
+          ).toEqual([]);
         });
       }
 
@@ -237,8 +240,8 @@ for (const [mode, options] of Object.entries(MODES)) {
   }
 }
 
-/** The lists of links that scroll, and what they keep around the focused one. */
-const readScrollPaddings = () =>
+/** The lists of links that scroll, what they keep around the focused link, and whether they take the focus. */
+const readScrollingLists = () =>
   [...document.querySelectorAll('*')]
     .filter((element) => element.checkVisibility() && element.querySelector('a[href], button'))
     .map((element) => ({ element, style: getComputedStyle(element) }))
@@ -246,8 +249,13 @@ const readScrollPaddings = () =>
     // Not a wide table, which only scrolls sideways.
     .filter(({ element }) => element.scrollHeight > element.clientHeight + 1)
     .map(({ element, style }) => ({
-      name: element.getAttribute('class'),
-      padded: Number.parseFloat(style.scrollPaddingTop) > 0,
+      name: element.getAttribute('class')?.split(' ')[0],
+      // Options picked with the arrows from a field never take the focus.
+      padded:
+        Number.parseFloat(style.scrollPaddingTop) > 0 ||
+        !element.querySelector('a[href]:not([tabindex="-1"]), button'),
+      // Firefox makes an element that scrolls a Tab stop with no name, even with links inside.
+      tabStop: element.getAttribute('tabindex') !== '-1',
     }));
 
 // Firefox scrolls a focused link only until most of it shows, and cuts its ring. Chromium centers it.
@@ -255,22 +263,32 @@ for (const [width, open, names] of [
   [1280, null, ['sidebar', 'toc']],
   [375, 'On this page', ['toc-compact__panel']],
   [375, 'Menu', ['mobile-nav__panel']],
+  [1280, 'Search', ['search__body']],
 ] as const) {
-  test(`a list that scrolls keeps the ring whole: ${names.join(', ')}`, async ({ page }) => {
+  test(`a list that scrolls keeps the ring whole and is no Tab stop: ${names.join(', ')}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ height: 500, width });
     await openPage(page, 'docs/components/input-number/');
     if (open === 'Menu') {
       await page.getByRole('button', { name: open }).click();
+    } else if (open === 'Search') {
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: /search/i })
+        .click();
+      await page.keyboard.type('button');
+      await expect(page.locator('.search__option').nth(10)).toBeAttached();
     } else if (open) {
       await page.locator('.toc-compact__summary').click();
     }
 
-    const lists = await page.evaluate(readScrollPaddings);
+    const lists = await page.evaluate(readScrollingLists);
 
     for (const name of names) {
-      expect(lists.map((list) => list.name?.split(' ')[0])).toContain(name);
+      expect(lists.map((list) => list.name)).toContain(name);
     }
-    expect(lists.filter(({ padded }) => !padded)).toEqual([]);
+    expect(lists.filter(({ padded, tabStop }) => !padded || tabStop)).toEqual([]);
   });
 }
 

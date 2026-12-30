@@ -87,7 +87,14 @@ export const MobileNav = ({ version }: MobileNavProps) => {
       >
         {opened ? <IconX aria-hidden size={20} /> : <IconMenu2 aria-hidden size={20} />}
       </Button>
-      <nav aria-label="Documentation" className="mobile-nav__panel" hidden={!opened} id={panelId}>
+      {/* Firefox makes an element that scrolls a Tab stop with no name, even with links inside. */}
+      <nav
+        aria-label="Documentation"
+        className="mobile-nav__panel"
+        hidden={!opened}
+        id={panelId}
+        tabIndex={-1}
+      >
         <div className="mobile-nav__main">
           <NavLinks />
           {version}

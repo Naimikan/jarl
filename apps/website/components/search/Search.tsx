@@ -213,7 +213,8 @@ export const Search = () => {
           />
         </InputGroup>
 
-        <div className="search__body">
+        {/* Firefox makes an element that scrolls a Tab stop. The arrows in the field move through the results. */}
+        <div className="search__body" tabIndex={-1}>
           <div aria-label="Results" className="search__results" id={listId} role="listbox">
             {hasResults &&
               grouped.map(([group, groupHits], groupIndex) => (

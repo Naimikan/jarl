@@ -136,7 +136,8 @@ export const TableOfContents = ({ contents }: TableOfContentsProps) => {
   }
 
   return (
-    <aside className="toc" ref={sidebarRef}>
+    // Firefox makes an element that scrolls a Tab stop with no name, even with links inside.
+    <aside className="toc" ref={sidebarRef} tabIndex={-1}>
       <nav aria-labelledby="toc-title">
         <p className="toc__title" id="toc-title">
           On this page
@@ -175,7 +176,7 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
     const onKeyDown = (event: KeyboardEvent) => {
       const details = detailsRef.current;
       const { activeElement, body } = document;
-      // A press on the padding of the list leaves the focus on the body. Anywhere else, Escape is not for the list.
+      // A press on something that takes no focus leaves it on the body. Anywhere else, Escape is not for the list.
       const isOurs = activeElement === body || details?.contains(activeElement);
 
       if (event.key === 'Escape' && details?.open && isOurs) {
@@ -230,7 +231,7 @@ export const CompactTableOfContents = ({ contents }: TableOfContentsProps) => {
         {active && <span className="toc-compact__section">{active.value}</span>}
         <IconChevronDown aria-hidden className="toc-compact__icon" size={16} />
       </summary>
-      <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef}>
+      <nav aria-label="On this page" className="toc-compact__panel" ref={panelRef} tabIndex={-1}>
         <TocList active={active} contents={contents} onNavigate={onNavigate} />
       </nav>
     </details>
