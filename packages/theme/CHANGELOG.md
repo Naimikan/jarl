@@ -1,5 +1,11 @@
 # @jarl-ui/theme
 
+## 0.2.1
+
+### Patch Changes
+
+- [#279](https://github.com/Naimikan/jarl/pull/279) [`ef852b8`](https://github.com/Naimikan/jarl/commit/ef852b80d11bab89ce5ce5489d1e3c4b183877fa) Thanks [@Naimikan](https://github.com/Naimikan)! - Input: An addon of an `InputGroup` with no room at the side of the field goes to a row of its own. Before, the group cut off the stepper buttons of an `InputNumber` and broke a text letter by letter, in a narrow column or with large text. A group may now have two rows where it was squeezed into one, such as in a table, or with a button of a long text: give it a `min-inline-size` to keep one.
+
 ## 0.2.0
 
 ### Minor Changes

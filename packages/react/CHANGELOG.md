@@ -1,5 +1,23 @@
 # @jarl-ui/react
 
+## 0.2.1
+
+### Patch Changes
+
+- [#275](https://github.com/Naimikan/jarl/pull/275) [`53a5085`](https://github.com/Naimikan/jarl/commit/53a50852c57e1e413ab0b6abdb1c4ab7594fb30c) Thanks [@Naimikan](https://github.com/Naimikan)! - Dialog: An element in the `render` of `DialogTrigger`, `DialogClose`, `DialogTitle` or `DialogDescription` is now rendered when a Server Component passes it. In development, and in long pages or with an async component, the part could render its own element instead.
+
+- [#275](https://github.com/Naimikan/jarl/pull/275) [`53a5085`](https://github.com/Naimikan/jarl/commit/53a50852c57e1e413ab0b6abdb1c4ab7594fb30c) Thanks [@Naimikan](https://github.com/Naimikan)! - Field: An element in the `render` of `FieldDescription` or `FieldError` is now rendered when a Server Component passes it. In development, and in long pages or with an async component, the part could render its own element instead.
+
+- [#274](https://github.com/Naimikan/jarl/pull/274) [`832b040`](https://github.com/Naimikan/jarl/commit/832b040093f76b7fcb97c55e2bd50f84bb7a1919) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: A number that is still being typed is no longer marked as invalid, such as the `2` of `25` with `min={18}`, unless more digits cannot bring it back within the limits. A text that is not a number is marked when the browser stops the form, also with the focus still in the field.
+
+- [#272](https://github.com/Naimikan/jarl/pull/272) [`65de4ac`](https://github.com/Naimikan/jarl/commit/65de4acf8323da6b0582a916136a7ca28b775e46) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: The new `keepOutOfRange` prop keeps a typed number out of `min` and `max` as an error that stops the form, instead of changing it to the limit.
+
+- [#275](https://github.com/Naimikan/jarl/pull/275) [`53a5085`](https://github.com/Naimikan/jarl/commit/53a50852c57e1e413ab0b6abdb1c4ab7594fb30c) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: An element in the `render` of `InputNumberIncrement` or `InputNumberDecrement` is now rendered when a Server Component passes it. In development, and in long pages or with an async component, the part could render its own element instead.
+
+- [#277](https://github.com/Naimikan/jarl/pull/277) [`ef3d327`](https://github.com/Naimikan/jarl/commit/ef3d327727b62076d322a3bc492f66ffc040a71f) Thanks [@Naimikan](https://github.com/Naimikan)! - InputNumber: Keep a number typed before the page hydrates, on a slow connection for example, and call `onValueChange` with it. The field went back to its first value.
+
+- [#275](https://github.com/Naimikan/jarl/pull/275) [`53a5085`](https://github.com/Naimikan/jarl/commit/53a50852c57e1e413ab0b6abdb1c4ab7594fb30c) Thanks [@Naimikan](https://github.com/Naimikan)! - Tooltip: An element in the `render` of `TooltipTrigger` is now rendered when a Server Component passes it. In development, and in long pages or with an async component, the part could render its own element instead.
+
 ## 0.2.0
 
 ### Patch Changes
