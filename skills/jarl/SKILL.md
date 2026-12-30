@@ -82,8 +82,8 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   last, which is the order of `Tab`. `data-align` (`start`, `center`, `end`) moves it next to a
   `Textarea`. A character counter is the `FieldDescription` of the `Field`, below the control or in such an addon.
 - **`InputNumber` changes a typed number out of `min` and `max` to the limit.** It says nothing. Where a wrong number
-  matters, such as a payment, pass `keepOutOfRange`: the number stays, invalid, and stops the form. Say what is wrong
-  in a `FieldError`.
+  matters, such as a payment, pass `keepOutOfRange`: the number stays, invalid, and stops the form, but not with
+  `noValidate`, where you stop it. Say what is wrong in a `FieldError`.
 - **`InputNumber` is not registered in a form library.** Its value is a number or `null`: pass `value` and
   `onValueChange`, through the library's wrapper for controlled fields. In a plain form, `name` is enough.
 - **`Button` is `type="button"` by default.** Pass `type="submit"` in a form.

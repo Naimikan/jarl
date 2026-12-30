@@ -3,7 +3,10 @@ import { createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { InputGroup } from '@/components/input';
+
 import { InputNumber } from './InputNumber';
+import { InputNumberDecrement } from './InputNumberDecrement';
 import type { InputNumberProps } from '../types/InputNumber.types';
 
 const getField = () => screen.getByRole('spinbutton') as HTMLInputElement;
@@ -447,6 +450,87 @@ describe('InputNumber', () => {
             expect.objectContaining({ reason: 'keyboard' }),
           );
         }
+      });
+
+      it.each(['decrement', 'wheel'])('still brings it within the limits with the %s', (reason) => {
+        const onValueChange = vi.fn();
+
+        render(
+          <InputGroup>
+            <InputNumber
+              aria-label="Quantity"
+              enableWheelChange
+              keepOutOfRange
+              locale="en-US"
+              max={12}
+              onValueChange={onValueChange}
+            />
+            <InputNumberDecrement />
+          </InputGroup>,
+        );
+
+        act(() => getField().focus());
+        type('500');
+
+        if (reason === 'wheel') {
+          fireEvent.wheel(getField(), { deltaY: 100 });
+        } else {
+          fireEvent.blur(getField());
+          fireEvent.click(screen.getByRole('button', { name: 'Decrease' }));
+        }
+
+        expect(getField().value).toBe('12');
+        expect(onValueChange).toHaveBeenLastCalledWith(12, expect.objectContaining({ reason }));
+      });
+
+      it('does not let the rounding take a valid number out of the limits', () => {
+        const format = { currency: 'EUR', roundingIncrement: 5, style: 'currency' } as const;
+
+        render(
+          <InputNumber
+            aria-label="Price"
+            format={{ ...format, maximumFractionDigits: 2, minimumFractionDigits: 2 }}
+            keepOutOfRange
+            locale="en-US"
+            max={9.99}
+            name="price"
+            step={0.01}
+          />,
+        );
+
+        fireEvent.focus(getField());
+        type('9.99');
+        fireEvent.blur(getField());
+
+        expect(document.querySelector<HTMLInputElement>('[name="price"]')?.value).toBe('9.99');
+        expect(getField().getAttribute('aria-invalid')).toBeNull();
+      });
+
+      it('keeps a percentage, and your pattern while the number is within the limits', () => {
+        render(
+          <InputNumber
+            aria-label="Discount"
+            format={{ style: 'percent' }}
+            keepOutOfRange
+            locale="en-US"
+            max={1}
+            pattern=".*"
+          />,
+        );
+        const enter = (text: string) => {
+          fireEvent.focus(getField());
+          type(text);
+          fireEvent.blur(getField());
+        };
+
+        enter('250');
+        expect(getField().value).toBe('250%');
+        expect(getField().getAttribute('aria-invalid')).toBe('true');
+        expect(getField().pattern).not.toBe('.*');
+
+        enter('25');
+        expect(getField().value).toBe('25%');
+        expect(getField().pattern).toBe('.*');
       });
 
       it('still rounds it to the format', () => {

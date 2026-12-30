@@ -441,8 +441,10 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     const parsed = requestedRef.current ? requestedRef.current.value : readText(typed);
 
     const rounded = parsed === null ? null : roundToFormat(parsed);
+    // Not one that only the rounding takes out of the limits: the user could not correct it.
+    const kept = keepOutOfRange && parsed !== null && (parsed < min || parsed > max);
 
-    commit(rounded === null || keepOutOfRange ? rounded : clamp(rounded, min, max), reason, event);
+    commit(rounded === null || kept ? rounded : clamp(rounded, min, max), reason, event);
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {

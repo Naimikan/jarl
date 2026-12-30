@@ -89,8 +89,8 @@ export interface UseInputNumberProps {
   invalid?: boolean;
   /**
    * Keeps a typed number out of `min` and `max` when the user leaves the field or presses Enter, instead of
-   * changing it to the limit. It stays invalid, and the browser does not submit the form with it: say what
-   * is wrong in text. The arrow keys, the buttons and the wheel still stop at the limits.
+   * changing it to the limit. It stays invalid, and the browser does not submit the form with it unless the
+   * field is read-only: say what is wrong in text. The arrow keys, the buttons and the wheel still stop at the limits.
    *
    * @default false
    */
@@ -127,7 +127,7 @@ export interface UseInputNumberProps {
    * (`1234.5`), not to the visible field, which may show it formatted.
    */
   name?: string;
-  /** Called when the field loses focus, before the value is rounded and brought within the limits. */
+  /** Called when the field loses focus, before a typed number is rounded or brought within the limits. */
   onBlur?: FocusEventHandler<HTMLInputElement>;
   /** The native `change` event of the visible field, with its text. Not called while `disabled`. */
   onChange?: ChangeEventHandler<HTMLInputElement>;

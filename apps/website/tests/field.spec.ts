@@ -80,26 +80,41 @@ test('the error of a text that is not a number goes away with a number', async (
   await expect(error).toBeEmpty();
 });
 
-test('the example of a number out of the limits says what is wrong with each text', async ({
-  page,
-}) => {
-  await openPage(page, 'docs/components/input-number/');
-  const amount = page.getByRole('spinbutton', { exact: true, name: 'Amount' });
-  const error = page.locator('.jarl-field', { has: amount }).locator('.jarl-field-error');
+// Where the comma is the decimal separator, `1,000` would be 1.
+for (const locale of ['en-US', 'es-ES']) {
+  test.describe(`the example of a number out of the limits, in ${locale}`, () => {
+    test.use({ locale });
 
-  for (const [text, message] of [
-    ['5000', 'You can send 1,000 at most.'],
-    ['0', 'You can send 1 or more.'],
-    ['-', 'Enter a number, such as 250.'],
-    ['250', ''],
-  ]) {
-    await amount.fill(text);
-    await expect(error).toBeEmpty();
-    await amount.blur();
-    await expect(error).toHaveText(message);
-    await expect(amount).toHaveValue(text);
-  }
-});
+    test('says what is wrong, and sends only a number within them', async ({ page }) => {
+      await openPage(page, 'docs/components/input-number/');
+      const amount = page.getByRole('spinbutton', { exact: true, name: 'Amount' });
+      const form = page.locator('form', { has: amount });
+      const error = form.locator('.jarl-field-error');
+
+      for (const [text, value, message] of [
+        ['5000', '5000', 'You can send 1,000 at most.'],
+        ['0', '0', 'You can send 1 or more.'],
+        ['-', '-', 'Enter a number, such as 250.'],
+      ]) {
+        await amount.fill(text);
+        await expect(error).toBeEmpty();
+        await amount.press('Enter');
+        await expect(error).toHaveText(message);
+        await expect(amount).toHaveValue(value);
+        await expect(form.getByRole('status')).toBeEmpty();
+        // The error is in the page by now, so the button does not move under the pointer.
+        await form.getByRole('button', { name: 'Send' }).click();
+        await expect(amount).toBeFocused();
+        await expect(form.getByRole('status')).toBeEmpty();
+      }
+
+      await amount.fill('1,000');
+      await form.getByRole('button', { name: 'Send' }).click();
+      await expect(form.getByRole('status')).toHaveText('1000 sent.');
+      await expect(error).toBeEmpty();
+    });
+  });
+}
 
 test.describe('the examples of the Field page', () => {
   test.beforeEach(({ page }) => openPage(page, 'docs/components/field/'));

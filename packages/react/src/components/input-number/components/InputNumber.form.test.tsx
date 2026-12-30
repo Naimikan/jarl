@@ -284,18 +284,49 @@ describe('InputNumber in forms', () => {
     expect(getForm().checkValidity()).toBe(true);
   });
 
-  it('stops the form with keepOutOfRange for a number nobody typed', () => {
-    const field = (max: number) => (
+  it.each(['defaultValue', 'value'])(
+    'stops the form with keepOutOfRange for a number from %s',
+    (name) => {
+      const field = (max: number) => (
+        <form data-testid="form">
+          <InputNumber
+            aria-label="Guests"
+            keepOutOfRange
+            max={max}
+            name="guests"
+            {...{ [name]: 15 }}
+          />
+        </form>
+      );
+      const { rerender } = render(field(20));
+
+      expect(getForm().checkValidity()).toBe(true);
+
+      rerender(field(12));
+      expect(getForm().checkValidity()).toBe(false);
+    },
+  );
+
+  // The browser does not check a read-only field, and the docs say so.
+  it.each([
+    ['read-only', { readOnly: true }],
+    ['disabled and focusable', { disabled: true, focusable: true }],
+  ])('submits the number that keepOutOfRange keeps in a %s field', (_, lock) => {
+    const field = (props?: object) => (
       <form data-testid="form">
-        <InputNumber aria-label="Guests" defaultValue={15} keepOutOfRange max={max} name="guests" />
+        <InputNumber aria-label="Guests" keepOutOfRange max={12} name="guests" {...props} />
       </form>
     );
-    const { rerender } = render(field(20));
+    const { rerender } = render(field());
 
+    fireEvent.focus(getField());
+    fireEvent.change(getField(), { target: { value: '500' } });
+    rerender(field(lock));
+    fireEvent.blur(getField());
+
+    expect(getField().value).toBe('500');
     expect(getForm().checkValidity()).toBe(true);
-
-    rerender(field(12));
-    expect(getForm().checkValidity()).toBe(false);
+    expect(new FormData(getForm()).get('guests')).toBe('500');
   });
 
   it('works with a Controller-style field (value and onChange(value))', () => {
