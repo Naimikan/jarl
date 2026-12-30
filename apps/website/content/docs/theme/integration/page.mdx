@@ -106,12 +106,11 @@ From the smallest change to the largest:
 
    "CSS variables", on the page of each component, lists its own.
 
-2. **Tokens.** Redefine a semantic color on `:root`, and every component that plays that role changes with it. Redefine a palette shade, and everything that uses the shade changes. [Color tokens](/docs/theme/tokens) explains which one to pick:
+2. **Tokens.** Redefine a semantic color on `:root`, and every component that plays that role changes with it. Redefine a palette shade, and everything that uses the shade changes. [Color tokens](/docs/theme/tokens) explains which one to pick, and how to [use your brand color](/docs/theme/tokens#use-your-brand-color):
 
    ```css
    :root {
      --jarl-color-border: light-dark(var(--jarl-palette-gray-100), var(--jarl-palette-gray-800));
-     --jarl-palette-blue-500: #1d4ed8;
    }
    ```
 

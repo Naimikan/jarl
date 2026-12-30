@@ -365,11 +365,13 @@ The theme reads CSS variables at the element, so you can adjust it without overr
 
 /* A brand color for every solid button */
 .jarl-button {
-  --jarl-button-accent: #5b21b6;
-  --jarl-button-accent-hover: #4c1d95;
-  --jarl-button-accent-active: #3b0764;
+  --jarl-button-accent: light-dark(#5b21b6, #c4b5fd);
+  --jarl-button-accent-hover: light-dark(#4c1d95, #ddd6fe);
+  --jarl-button-accent-active: light-dark(#3b0764, #ede9fe);
 }
 ```
+
+To use it in checkboxes, radios and switches too, change [the color they share](/docs/theme/tokens#use-your-brand-color).
 
 A variable set on a container reaches a button only when the button does not set it itself: `data-color` sets the palette (`--jarl-button-accent`...) and `data-variant` the final values (`--jarl-button-bg`...) on the button. To change the buttons inside a container, select them: `.toolbar .jarl-button`.
 
