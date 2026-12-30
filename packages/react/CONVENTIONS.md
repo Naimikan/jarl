@@ -122,7 +122,7 @@ Writing rules:
   existed.
 - The site is built from `main`, so say what npm does not have yet. The page and the card of a new entry point
   get their notice by themselves when the page has its name. For a new prop, attribute or look of one that is released, write
-  `<Unreleased after="0.1.5">what is new.</Unreleased>` where it is explained, with the version in
+  `<Unreleased after="x.y.z">what is new.</Unreleased>` where it is explained, with the version in
   `package.json`: it goes away with the next one, so change it if a release goes out before your pull
   request. No test can tell that one is missing.
 

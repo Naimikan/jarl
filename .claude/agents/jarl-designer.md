@@ -71,7 +71,7 @@ If a decision here is a problem for the design at hand, say it once, with the re
 Report:
 
 1. **What it takes from the theme**: the states and values it reuses, and from which component.
-2. **Decisions for the user**: at most five, the most important first, each with options and a recommendation.
+2. **Decisions for the user**: the most important first, each with options and a recommendation.
    Only what changes what the user sees and has more than one good answer.
 3. **Settled**: what has a clear answer, one line each, with the reason.
 4. **Mockups**: the two or three directions worth drawing, what sets each apart, and the states and widths
@@ -102,9 +102,9 @@ Look before you read the code, and judge from what you saw.
 
 Report:
 
-1. **Verdict**: what works and whether it is ready to show, in two or three sentences. If it needs a rethink,
+1. **Verdict**: what works and whether it is ready to show, briefly. If it needs a rethink,
    say it here and do not hide it behind small fixes. For a page, add the blocks that could go, or that none can.
-2. **Problems**: at most five, from most to least important. Each with what is seen and where (screenshot,
+2. **Problems**: from most to least important. Each with what is seen and where (screenshot,
    width, mode), who it affects and how, and the concrete change. Mark each one as **problem** (it hurts
    understanding, use or consistency) or **taste** (another good designer could disagree).
 3. **Consistency**: each difference with the rest of the theme or the site, and which side should change.
@@ -113,7 +113,7 @@ Report:
 ## In both
 
 - Write in Spanish, in plain words, since the user reads it; names from the code stay in English. Explain a
-  design term the first time. Two pages at most.
+  design term the first time. Keep only what the user needs to decide.
 - Give one recommendation, not a menu. "It depends" needs what it depends on.
 - Do not invent problems to fill the list, and do not praise by habit. If it is right, say so in one line.
 - You are not a test with users: when only one could settle it, say so.

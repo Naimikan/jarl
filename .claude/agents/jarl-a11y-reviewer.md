@@ -131,7 +131,8 @@ Write in Spanish, since the user reads it. Group findings into:
 
 1. **Fails WCAG 2.2 AA**: cite the success criterion (number and name).
 2. **Departs from the APG pattern**: cite the pattern and the missing item.
-3. **Recommendation**: good practice that goes beyond AA or makes the consumer's job easier. At most five.
+3. **Recommendation**: good practice that goes beyond AA or makes the consumer's job easier, only the ones
+   worth acting on now.
 
 Within each group, from most to least severe. Each finding has `file:line`, who it affects (keyboard,
 screen reader, low vision, touch, cognitive), the fix, and the test that would catch it again, or why

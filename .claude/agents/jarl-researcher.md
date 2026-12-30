@@ -34,10 +34,11 @@ copy their code.
 
 ## Report
 
-Write in Spanish, since the user reads it, with the code in English. Keep it under two pages.
+Write in Spanish, since the user reads it, with the code in English. The user reads it to decide on the
+API: keep only what bears on that decision.
 
-1. **Summary**: what the component can be built on, and anything that argues against building it, in three
-   sentences at most.
+1. **Summary**: what the component can be built on, and anything that argues against building it, in a
+   few sentences.
 2. **Pattern**: roles and attributes, and the keyboard table.
 3. **Comparison**: one table for the three libraries, only with the differences that affect Jarl's API.
 4. **API options**: for each decision the API has to make (the parts, the state, what the consumer passes),
