@@ -273,6 +273,25 @@
   }
 }
 
+/* Large text on a narrow screen. */
+@media (max-width: 19rem) {
+  .color-explorer__shades {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .color-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .color-detail__contrast-row :is(dt, dd) {
+    white-space: normal;
+  }
+
+  .color-detail__level {
+    margin-inline-start: 0;
+  }
+}
+
 /* The samples are their color. They opt out of the forced colors, so what they draw around themselves,
    the ring of the selected shade included, uses the system colors. */
 @media (forced-colors: active) {

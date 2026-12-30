@@ -1,5 +1,10 @@
 .home__lead code {
   white-space: nowrap;
+
+  /* Large text on a narrow screen. */
+  @media (max-width: 19rem) {
+    white-space: normal;
+  }
 }
 
 .home {
@@ -391,7 +396,8 @@
   }
 
   .home__title {
-    font-size: clamp(2.25rem, 1.25rem + 3vw, 3.5rem);
+    /* `13vw`: large text on a narrow screen, where a word would not fit. */
+    font-size: min(13vw, clamp(2.25rem, 1.25rem + 3vw, 3.5rem));
     text-wrap: balance;
   }
 

@@ -124,6 +124,17 @@ a.component-card__link {
   }
 }
 
+/* Large text on a narrow screen. */
+@media (max-width: 19rem) {
+  .component-card__preview {
+    flex-wrap: wrap;
+
+    .jarl-dialog {
+      flex-shrink: 1;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prose .component-card {
     transition: none;

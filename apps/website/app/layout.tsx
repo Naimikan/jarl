@@ -8,17 +8,20 @@ import { THEME_SCRIPT } from '@/lib/theme';
 import '@/styles/globals.css';
 
 // Downloaded at build time and served from this site: no request to Google from the browser.
+// `optional`: with `swap`, a font that arrives late moves the text someone is reading. On a slow connection,
+// the visit keeps the fonts of the system until a page is loaded again: the links of the site do not.
 const plexSans = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  display: 'swap',
+  display: 'optional',
   variable: '--font-plex-sans',
 });
 const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500'],
-  display: 'swap',
+  display: 'optional',
+  // Next.js makes it from Arial, which is not monospaced: the ones of `--site-font-mono` are.
+  adjustFontFallback: false,
   variable: '--font-plex-mono',
 });
 

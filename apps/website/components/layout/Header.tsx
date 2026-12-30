@@ -17,7 +17,7 @@ import './Header.css';
 export const Header = () => (
   <header className="header">
     <div className="header__inner">
-      <MobileNav />
+      <MobileNav version={<DocsVersionLink unreleased={HAS_UNRELEASED} version={JARL_VERSION} />} />
 
       <div className="header__start">
         <Link className="header__brand" href="/">
