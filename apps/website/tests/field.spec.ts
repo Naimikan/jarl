@@ -108,6 +108,13 @@ for (const locale of ['en-US', 'es-ES']) {
         await expect(form.getByRole('status')).toBeEmpty();
       }
 
+      // Sent by code, with the focus still in the field: the error and the mark of the field go together.
+      await amount.fill('0');
+      await expect(amount).toHaveAttribute('aria-invalid', 'false');
+      await form.evaluate((element: HTMLFormElement) => element.requestSubmit());
+      await expect(error).toHaveText('You can send 1 or more.');
+      await expect(amount).toHaveAttribute('aria-invalid', 'true');
+
       await amount.fill('1,000');
       await form.getByRole('button', { name: 'Send' }).click();
       await expect(form.getByRole('status')).toHaveText('1000 sent.');

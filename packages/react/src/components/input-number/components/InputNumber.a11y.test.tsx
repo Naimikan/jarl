@@ -145,6 +145,10 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
       ['-0.5', { max: -0.1, min: -1 }, [false, false, false, false]],
       ['-5', { min: 1 }, [false, true]],
       ['5', { max: -10 }, [true]],
+      // Only the sign and the limit farther from 0 count, so these wait too.
+      ['0', { max: -10 }, [false]],
+      ['3.7', { max: 99, min: 18 }, [false, false, false]],
+      ['50', { max: 200, min: 100 }, [false, false]],
       ['150', { format: { style: 'percent' }, max: 1, min: 0.2 }, [false, false, true]],
     ])(
       'is invalid only once more digits cannot bring it back: %s with %o',
@@ -175,6 +179,29 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
       fireEvent.blur(field);
       expect(field.getAttribute('aria-invalid')).toBe('true');
       fireEvent.focus(field);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('changes it to the limit without keepOutOfRange, with no mark', () => {
+      render(<InputNumber aria-label="Quantity" locale="en-US" max={99} min={18} />);
+      const field = screen.getByRole('spinbutton') as HTMLInputElement;
+
+      fireEvent.focus(field);
+      fireEvent.change(field, { target: { value: '2' } });
+      fireEvent.blur(field);
+
+      expect(field.value).toBe('18');
+      expect(field.hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('does not wait for a number that the parent sets instead of the typed one', () => {
+      render(<InputNumber aria-label="Quantity" locale="en-US" min={18} value={3} />);
+      const field = screen.getByRole('spinbutton') as HTMLInputElement;
+
+      fireEvent.focus(field);
+      fireEvent.change(field, { target: { value: '2' } });
+
+      expect(field.value).toBe('3');
       expect(field.getAttribute('aria-invalid')).toBe('true');
     });
 

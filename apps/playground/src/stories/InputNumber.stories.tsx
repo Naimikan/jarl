@@ -225,6 +225,9 @@ export const OutOfRange: Story = {
     const field = canvas.getByRole('spinbutton');
     const form = canvas.getByTestId('form') as HTMLFormElement;
 
+    await userEvent.type(field, '0');
+    await expect(field).toHaveAttribute('aria-invalid', 'false');
+    await userEvent.clear(field);
     await userEvent.type(field, '500');
     await userEvent.tab();
     await expect(field).toHaveValue('500');
