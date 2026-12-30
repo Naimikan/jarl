@@ -1,8 +1,10 @@
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
 import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@jarl-ui/react/input-number';
 
 import { ControlledExample } from './ControlledExample';
 import { HookExample } from './HookExample';
+import { InvalidTextExample } from './InvalidTextExample';
 
 import './InputNumberExamples.css';
 
@@ -277,21 +279,39 @@ A text that is not a number, such as `-`, or `1.2.3` in `en-US`, stays in the fi
 
 <Unreleased after="0.1.5">the wider border of an invalid field.</Unreleased>
 
-`@jarl-ui/theme` only makes the border red and wider, so say what is wrong in text too. `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter.
+`@jarl-ui/theme` only makes the border red and wider, so say what is wrong in text too, in the `FieldError` of a [Field](/docs/components/field). `onValueChange` cannot tell this text from an empty field, since both are `null`: read `validity.patternMismatch` in `onBlur`. `onInvalid` is called when the form is stopped, also with Enter. `onValueChange` takes the error away once there is a number.
+
+To see it, type `-` and leave the field:
+
+<Example preview={<div className="input-number-example"><InvalidTextExample /></div>}>
 
 ```tsx
-const [error, setError] = useState(false);
+'use client';
 
-<label htmlFor="quantity">Quantity</label>
-<InputNumber
-  aria-describedby={error ? 'quantity-error' : undefined}
-  id="quantity"
-  name="quantity"
-  onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
-  onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
-/>
-{error && <p id="quantity-error">Enter a number, such as 12.5.</p>}
+import { useState } from 'react';
+
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { InputNumber } from '@jarl-ui/react/input-number';
+
+export const InvalidTextExample = () => {
+  const [error, setError] = useState(false);
+
+  return (
+    <Field>
+      <FieldLabel>Length</FieldLabel>
+      <InputNumber
+        name="length"
+        onBlur={(event) => setError(event.currentTarget.validity.patternMismatch)}
+        onInvalid={(event) => setError(event.currentTarget.validity.patternMismatch)}
+        onValueChange={() => setError(false)}
+      />
+      <FieldError>{error && 'Enter a number, such as 12.5.'}</FieldError>
+    </Field>
+  );
+};
 ```
+
+</Example>
 
 ### Mouse wheel
 
@@ -356,16 +376,18 @@ Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/c
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Keep `FieldError` in the page, empty while there is no error. Without a `Field`, link your text with `aria-describedby`, and keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
 For an error of your own, use `invalid={Boolean(error)}`, which adds to what InputNumber detects by itself: a value out of `min` and `max`, or a text that is not a number. Your own `aria-invalid` replaces only the attribute, not `data-invalid`: with `aria-invalid={Boolean(error)}` and no `error`, the field still looks invalid when it detects one of those, but screen readers do not announce it.
 
-<Example preview={<div className="input-number-example"><label htmlFor="invalid-age">Age</label><InputNumber aria-describedby="invalid-age-error" defaultValue={12} id="invalid-age" invalid name="age" /><p id="invalid-age-error">You must be 18 or older.</p></div>}>
+<Example preview={<div className="input-number-example"><Field><FieldLabel>Age</FieldLabel><InputNumber defaultValue={12} invalid name="age" /><FieldError>You must be 18 or older.</FieldError></Field></div>}>
 
 ```tsx
-<label htmlFor="age">Age</label>
-<InputNumber aria-describedby="age-error" defaultValue={12} id="age" invalid name="age" />
-<p id="age-error">You must be 18 or older.</p>
+<Field>
+  <FieldLabel>Age</FieldLabel>
+  <InputNumber defaultValue={12} invalid name="age" />
+  <FieldError>You must be 18 or older.</FieldError>
+</Field>
 ```
 
 </Example>
@@ -514,7 +536,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 | Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
 | Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
-| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number once the user leaves the field or presses Enter. Your own `aria-invalid` replaces the attribute in all these cases, but not `data-invalid`: use `invalid` to add an error. The error message is yours, linked with `aria-describedby`. |
+| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number once the user leaves the field or presses Enter. Your own `aria-invalid` replaces the attribute in all these cases, but not `data-invalid`: use `invalid` to add an error. The error message is yours, linked with `aria-describedby` or by a [Field](/docs/components/field). |
 | Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. With `nativeButton={false}`, the element in `render` gets `role="button"` and answers to `Enter` and `Space`; it is out of the tab order too, unless you pass `tabIndex={0}`. |
 | Virtual keyboard | `inputmode="decimal"` when `step`, `min`, `max` or the `format` has decimals, `numeric` otherwise. In a percentage, the decimals are those of the number you edit (15 for 0.15). Your `inputMode` wins if you pass it. |
 
@@ -535,7 +557,7 @@ The field has the contrast of [Input](/docs/components/input#visual-accessibilit
 - The decimals the field takes, in the same text, when it has a `format`: the rest are rounded with no message.
 - A review step where a wrong number matters, such as a payment: Enter submits the corrected value with the same key press.
 - A message for a text the field does not take. One that is not a number stays in the field and stops the form with the browser's own message, but until then only its look says so (see [Typing and limits](#typing-and-limits)). In a form with `noValidate`, the message and stopping the form are yours: the number is submitted empty. A pasted text that is rejected calls `onChange`, with that text in the field, but not `onValueChange`.
-- An error message for invalid fields, linked with `aria-describedby`.
+- An error message for invalid fields, in the `FieldError` of a [Field](/docs/components/field) or linked with `aria-describedby`.
 - `aria-describedby` on the field for a unit in an addon.
 
 ## Known limitations

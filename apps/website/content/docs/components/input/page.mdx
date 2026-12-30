@@ -1,4 +1,5 @@
 import { Button } from '@jarl-ui/react/button';
+import { Field, FieldError, FieldLabel } from '@jarl-ui/react/field';
 import { Input, InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
 
 import { ControlledExample } from './ControlledExample';
@@ -325,14 +326,16 @@ The text can still be selected and copied. The theme hides the caret, because th
 
 <Unreleased after="0.1.5">the wider border of an invalid field, and `--jarl-input-invalid-shadow`.</Unreleased>
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Describe the error with text and link it with `aria-describedby`, or put both in a [Field](/docs/components/field), which links them and announces the error.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Keep `FieldError` in the page, empty while there is no error. Without a `Field`, link your text with `aria-describedby`, and keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
-<Example preview={<div className="input-example"><label htmlFor="invalid-username">Username</label><Input aria-describedby="invalid-username-error" defaultValue="admin" id="invalid-username" invalid name="username" /><p id="invalid-username-error">That username is taken.</p></div>}>
+<Example preview={<div className="input-example"><Field><FieldLabel>Username</FieldLabel><Input defaultValue="admin" invalid name="username" /><FieldError>That username is taken.</FieldError></Field></div>}>
 
 ```tsx
-<label htmlFor="username">Username</label>
-<Input aria-describedby="username-error" defaultValue="admin" id="username" invalid name="username" />
-<p id="username-error">That username is taken.</p>
+<Field>
+  <FieldLabel>Username</FieldLabel>
+  <Input defaultValue="admin" invalid name="username" />
+  <FieldError>That username is taken.</FieldError>
+</Field>
 ```
 
 </Example>
@@ -458,7 +461,7 @@ Contrast depends on what is behind the field: the numbers hold on `--jarl-color-
 ### Left to you
 
 - A label for every field, and an accessible name for every button in an addon.
-- An error message for invalid fields, linked with `aria-describedby`.
+- An error message for invalid fields, in the `FieldError` of a [Field](/docs/components/field) or linked with `aria-describedby`.
 - `aria-describedby` on the field for addon text it needs, and `aria-hidden` on decorative addons.
 - `autoComplete` on fields the browser can fill (WCAG 1.3.5).
 
