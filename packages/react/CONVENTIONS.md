@@ -55,8 +55,9 @@ Button is the reference implementation. Every new component follows the same rul
     and gets the part's merged in, and a function (`render={(props) => <a {...props} />}`) gets the props to spread. Its type is
     `RenderProp`. The part's `ref` points at whatever element it renders, so it is typed
     `Ref<HTMLElement>`, not the default element's type. A value the part sets without being asked
-    (`type="button"`, a label, an icon) goes in the `defaults` of `useRender`, so the element's own wins. Each part decides whether it takes `render`;
-    `Button` and `Checkbox` do not. Another element for them goes through the hook with an explicit
+    (`type="button"`, a label, an icon) goes in the `defaults` of `useRender`, so the element's own wins. An
+    element in `render` can arrive deferred from a Server Component: read it with `resolveElement`, not with
+    `isValidElement`. Each part decides whether it takes `render`; `Button` and `Checkbox` do not. Another element for them goes through the hook with an explicit
     signal (`nativeButton: false`, `nativeInput: false`), and a link is just an `<a>` with the theme's
     class.
 13. Form controls are used inside forms, often managed by a form library. They render the native
@@ -189,17 +190,17 @@ A rule for every component is checked in one place, over all the components it a
 `src/__tests__`. A test per component only finds what its author thought of: six controls ran handlers while
 disabled, with the rule written and a test of the disabled state in each one.
 
-| Test                                                                   | What it checks                                                                   |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `props-contract.test.tsx`                                              | Rules 1, 2 (disabled) and 14 (`displayName`): attributes, `ref`, class, handlers |
-| `ssr.test.tsx`                                                         | Rule 7: it renders on the server                                                 |
-| `theme-contract.test.tsx`                                              | Rule 9: the classes and attributes the theme styles are the ones rendered        |
-| `form-reset.browser.test.tsx`                                          | Rule 13: the reset button of a form, also when the reset is cancelled            |
-| `controlled-reset.browser.test.tsx`                                    | Rule 13: a controlled field after a reset or an action                           |
-| `interrupted-gestures.browser.test.tsx`                                | A gesture that starts in one state and ends in another                           |
-| `consistent-states.browser.test.tsx`                                   | The same state looks the same in every component                                 |
-| `theme-load-order.browser.test.tsx`                                    | The theme does not depend on the order of its CSS files                          |
-| `centered-marks`, `click-targets`, `long-labels` (`.browser.test.tsx`) | The look of the small controls and their labels                                  |
+| Test                                                                   | What it checks                                                                                  |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `props-contract.test.tsx`                                              | Rules 1, 2 (disabled), 12 (deferred) and 14 (`displayName`): attributes, `ref`, class, handlers |
+| `ssr.test.tsx`                                                         | Rule 7: it renders on the server                                                                |
+| `theme-contract.test.tsx`                                              | Rule 9: the classes and attributes the theme styles are the ones rendered                       |
+| `form-reset.browser.test.tsx`                                          | Rule 13: the reset button of a form, also when the reset is cancelled                           |
+| `controlled-reset.browser.test.tsx`                                    | Rule 13: a controlled field after a reset or an action                                          |
+| `interrupted-gestures.browser.test.tsx`                                | A gesture that starts in one state and ends in another                                          |
+| `consistent-states.browser.test.tsx`                                   | The same state looks the same in every component                                                |
+| `theme-load-order.browser.test.tsx`                                    | The theme does not depend on the order of its CSS files                                         |
+| `centered-marks`, `click-targets`, `long-labels` (`.browser.test.tsx`) | The look of the small controls and their labels                                                 |
 
 - `shared-tests.test.ts` fails until each of them imports a new component, or its list says why it is left
   out. It cannot tell whether the test does anything with it: that is for you and the review.
