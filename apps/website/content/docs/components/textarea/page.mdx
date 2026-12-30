@@ -268,7 +268,7 @@ An `InputGroup` puts content around the field, as in [Input](/docs/components/in
 
 ### Invalid
 
-`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Without a `Field`, link your text with `aria-describedby`.
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Keep `FieldError` in the page, empty while there is no error. Without a `Field`, link your text with `aria-describedby`, and keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
 <Example preview={<div className="textarea-example"><Field><FieldLabel>Reason</FieldLabel><Textarea invalid name="reason" /><FieldError>Write why you are returning it.</FieldError></Field></div>}>
 
@@ -340,7 +340,7 @@ The resize handle only works with a pointer. `data-autogrow` shows the whole tex
 ### Left to you
 
 - A label for every field.
-- An error message for invalid fields, linked with `aria-describedby`.
+- An error message for invalid fields, in the `FieldError` of a [Field](/docs/components/field) or linked with `aria-describedby`.
 - A limit of characters written in the page before the user reaches it.
 
 ## Known limitations

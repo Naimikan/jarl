@@ -7,8 +7,45 @@ import { openPage } from './pages';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-// A screen reader may miss an element that appears with its text: `FieldError`, or an element with
-// `role="alert"`, is in the page before the error.
+/**
+ * The errors that a condition adds to the page along with their element, which a screen reader may miss: `FieldError`,
+ * or an element with `role="alert"`, has to be there before the error.
+ */
+const findLateErrors = (text: string) =>
+  [...text.matchAll(/(?:&&|\?|:)\s*\(?\s*<(\w+)([^>]*)>/g)]
+    .filter(({ 1: tag, 2: attributes, index }) => {
+      const isInLiveRegion = /(?:role="alert"|aria-live="\w+")[^<>]*>\s*\{[^{}]*$/.test(
+        text.slice(0, index),
+      );
+      const isError = /\bid=["{][^"}]*error|\brole="alert"/i.test(attributes);
+
+      return tag === 'FieldError' || (isError && !isInLiveRegion);
+    })
+    .map(([match]) => match);
+
+test('an error added along with its element is found', () => {
+  for (const late of [
+    '{error && <p id="age-error">{error}</p>}',
+    '{error && (\n  <p className="error" id="age-error">',
+    '{error ? <p id={errorId}>{error}</p> : null}',
+    '{!error ? null : <p id="age-error">',
+    '{error && <FieldError>{error}</FieldError>}',
+    '{error && <p role="alert">{error}</p>}',
+  ]) {
+    expect(findLateErrors(late), late).toHaveLength(1);
+  }
+
+  for (const fine of [
+    '<FieldError>{error}</FieldError>',
+    '<FieldError>{errors.length > 0 && <ul>',
+    '<div role="alert">{error && <p id="age-error">{error}</p>}</div>',
+    '<p id="age-error">{error}</p>',
+    '{saved && <p id="age-help">',
+  ]) {
+    expect(findLateErrors(fine), fine).toEqual([]);
+  }
+});
+
 test('no example adds an error to the page along with its element', () => {
   const files = execFileSync(
     'git',
@@ -18,19 +55,29 @@ test('no example adds an error to the page along with its element', () => {
     .trim()
     .split('\n');
 
-  const found = files.flatMap((file) => {
-    const text = readFileSync(`${ROOT}${file}`, 'utf8');
-    const errors = text.matchAll(/\{[^{}]*(?:&&|\?)\s*\(?\s*<\w+[^>]*\bid="[^"]*error/g);
-
-    return [...errors]
-      .filter(
-        ({ index }) => !/(?:role="alert"|aria-live="\w+")[^<>]*>\s*$/.test(text.slice(0, index)),
-      )
-      .map(([match]) => `${file}: ${match}`);
-  });
+  const found = files.flatMap((file) =>
+    findLateErrors(readFileSync(`${ROOT}${file}`, 'utf8')).map((match) => `${file}: ${match}`),
+  );
 
   expect(files.length).toBeGreaterThan(20);
   expect(found).toEqual([]);
+});
+
+test('the error of a text that is not a number goes away with a number', async ({ page }) => {
+  await openPage(page, 'docs/components/input-number/');
+  const length = page.getByRole('spinbutton', { exact: true, name: 'Length' });
+  const field = page.locator('.jarl-field', { has: length });
+  const error = field.locator('.jarl-field-error');
+
+  await expect(error).toBeEmpty();
+  await length.pressSequentially('-');
+  await length.blur();
+  await expect(error).toHaveText('Enter a number, such as 12.5.');
+  await expect(length).toHaveAccessibleDescription('Enter a number, such as 12.5.');
+
+  await length.press('ControlOrMeta+a');
+  await length.pressSequentially('12');
+  await expect(error).toBeEmpty();
 });
 
 test.describe('the examples of the Field page', () => {
