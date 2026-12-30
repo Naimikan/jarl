@@ -327,7 +327,9 @@ If a second change must wait for the first one, pass `disabled` and `focusable` 
 
 <Unreleased after="0.1.5">the asterisk that the theme adds to a required switch.</Unreleased>
 
-`Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. With `checked`, the switch keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then. Enter submits the form, and does not change the switch.
+`Switch` is a native input, so it works in a form as a checkbox does: when it is on it sends its `name` and `value` (`"on"` when there is no `value`), when it is off it sends nothing, and `form.reset()` restores `defaultChecked`. Enter submits the form, and does not change the switch.
+
+With `checked`, the switch keeps your state when the form is reset, by you or by React after a form action. To make it go back, change the state in the `onReset` of the form. After a form action, change it in the action instead: React 19.2 does not call `onReset` then.
 
 `required` means that the switch has to be on, which is rarely what you want. The theme adds an asterisk to its text. The message of the browser talks about a checkbox, so for that case show an error of your own, as in [Invalid](#invalid).
 
@@ -345,7 +347,9 @@ Form libraries can register it like any `<input type="checkbox">`, or control it
 
 ### Disabled
 
-`disabled` ignores clicks and the keyboard, and removes the switch from the tab order and from the submitted form data. Add `focusable` to keep it reachable with the keyboard, for example when a text next to it says why it is not available. It then has `aria-disabled="true"` instead of the `disabled` attribute, and its value is still sent with the form. A click or a double click on the switch does not reach a container either, such as a card with an `onClick`; one on its text does, as with the native attribute. None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
+`disabled` ignores clicks and the keyboard, and removes the switch from the tab order and from the submitted form data. Add `focusable` to keep it reachable with the keyboard, for example when a text next to it says why it is not available. It then has `aria-disabled="true"` instead of the `disabled` attribute, and its value is still sent with the form.
+
+A click or a double click on the switch does not reach a container either, such as a card with an `onClick`; one on its text does, as with the native attribute. None of your handlers that start a press, a key, a cut, a paste or a drag is called. Your hover and focus handlers still run, so a [tooltip](/docs/components/tooltip#disabled-button) can say why it is disabled, and so does the end of a press, such as `onPointerUp`.
 
 <Example preview={<div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start' }}><Switch disabled>Automatic updates</Switch><div><Switch aria-describedby="backups-hint" defaultChecked disabled focusable>Daily backups</Switch><p id="backups-hint">Your organization manages this setting.</p></div></div>}>
 

@@ -331,7 +331,11 @@ An element closed another way, such as with a button inside that calls `setOpen(
 
 Focus behaves as in [`useFloating`](/docs/utilities/floating#focus): it moves in only with `initialFocus`, is never trapped, and goes back when the element closes. Leave `initialFocus` off for an element that opens on hover: moving focus would take it away from what the user is doing. When focus never went into the element, closing it leaves focus where it is.
 
-When a scroll container clips the trigger, the element is hidden, with `visibility: hidden`, until the trigger comes back, and so is any other `useAnchored` element opened from inside it, even if a portal renders it elsewhere. When the page itself scrolls, the element moves with the trigger and stays in view as long as part of it fits, so a tall one can be read as far as the page scrolls. It does not make the page longer: give an element that may be taller than the window, as with zoom, a `max-height` and `overflow: auto`. If focus is inside the element when it is hidden, or when both the trigger and the element have left the view, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling to it. When a scroll container clips the trigger, focus in a `useAnchored` element opened from inside counts too, in a portal or not: that one closes with the reason `parent-close`.
+When a scroll container clips the trigger, the element is hidden, with `visibility: hidden`, until the trigger comes back, and so is any other `useAnchored` element opened from inside it, even if a portal renders it elsewhere.
+
+When the page itself scrolls, the element moves with the trigger and stays in view as long as part of it fits, so a tall one can be read as far as the page scrolls. It does not make the page longer: give an element that may be taller than the window, as with zoom, a `max-height` and `overflow: auto`.
+
+If focus is inside the element when it is hidden, or when both the trigger and the element have left the view, the element closes with the reason `anchor-hidden` and focus goes back to the trigger without scrolling to it. When a scroll container clips the trigger, focus in a `useAnchored` element opened from inside counts too, in a portal or not: that one closes with the reason `parent-close`.
 
 ## Known limitations
 
