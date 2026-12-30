@@ -52,10 +52,11 @@ A decision marked as taken by the user stays. If it is a problem, say it once, w
 
 ## Report
 
-Write in Spanish, since the user reads it, with the code in English. One page at most.
+Write in Spanish, since the user reads it, with the code in English. The user reads it before deciding on
+the API: keep only what could change that decision.
 
-1. **Verdict**: show it as it is, change it first, or rethink it, and why, in two sentences.
-2. **Problems**: at most five, the most serious first. Each with the code a consumer would write, what
+1. **Verdict**: show it as it is, change it first, or rethink it, and why, briefly.
+2. **Problems**: the most serious first. Each with the code a consumer would write, what
    happens, and the change you propose, in code. Mark each one as **checked** (you saw it in the source or
    the types) or **opinion**.
 3. **What could go**: the parts and props to leave out for now.
