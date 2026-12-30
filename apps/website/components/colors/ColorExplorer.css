@@ -1,314 +1,480 @@
+/* `--background` is the selected color and `--ink` is `white` or `black`, the one that reads on it. Everything
+   here is drawn with them: no color of the site has a known contrast on this background. */
 .color-explorer {
-  margin-block: 1.5rem 2.5rem;
-  scroll-margin-top: 1rem;
-  border: 1px solid var(--site-border);
-  border-radius: 0.25rem;
-}
+  --paint: 350ms ease-in-out;
 
-.color-explorer__tabs {
-  display: flex;
-  gap: 0.125rem;
-  padding-inline: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  background-color: var(--site-bg-subtle);
-  border-block-end: 1px solid var(--site-border);
-}
-
-.color-explorer__tab {
-  --jarl-button-radius: 0;
-  --jarl-button-ink: var(--site-text-muted);
-  --jarl-button-tint-hover: var(--site-hover);
-  --jarl-button-gap: 0.375rem;
-
-  flex-shrink: 0;
-  padding-block: 0.625rem;
-  font-size: 0.875rem;
-  text-transform: capitalize;
-  box-shadow: inset 0 -2px 0 transparent;
-
-  &[aria-selected="true"] {
-    --jarl-button-ink: var(--site-text-strong);
-
-    font-weight: 600;
-    box-shadow: inset 0 -2px 0 var(--site-text-strong);
-  }
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
-}
-
-.color-explorer__tab-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-}
-
-.color-explorer__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
   padding: 1.5rem;
+  margin-block: 1.5rem 2rem;
+  color: var(--ink);
+  background-color: var(--background);
+  border: 1px solid var(--site-border);
+  border-radius: 0.5rem;
+  /* Slower than a control, because it changes a large area at once. */
+  transition:
+    background-color var(--paint),
+    color 200ms;
+
+  .jarl-button {
+    --jarl-button-ink: var(--ink);
+    --jarl-button-focus-outline-color: var(--ink);
+    --jarl-button-tint-hover: color-mix(in srgb, var(--ink) 12%, transparent);
+    --jarl-button-tint-active: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
 }
 
-.color-explorer__shades {
+.color-explorer__header {
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: end;
 }
 
-.color-explorer__swatch {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 0.25rem;
-  /* Light shades stay visible against the page. */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-text-strong) 10%, transparent);
-  transition: transform 0.15s;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-.color-explorer__shade {
-  --jarl-button-px: 0.125rem;
-  --jarl-button-py: 0.25rem;
-  --jarl-button-gap: 0.375rem;
-  --jarl-button-ink: var(--site-text-muted);
-  --jarl-button-tint-hover: transparent;
-
-  flex-direction: column;
-  min-width: 0;
-
-  /* The theme clips button content; the selection ring around the swatch must show. */
-  overflow: visible;
-  font-family: var(--site-font-mono);
-  font-size: 0.75rem;
-
-  &[aria-checked="true"] {
-    --jarl-button-ink: var(--site-text-strong);
-
-    font-weight: 500;
-
-    .color-explorer__swatch {
-      box-shadow:
-        0 0 0 2px var(--site-bg),
-        0 0 0 4px var(--site-text-strong);
-    }
-  }
-
-  @media (hover: hover) {
-    &:hover .color-explorer__swatch {
-      transform: translateY(-2px);
-    }
-  }
-}
-
-.color-detail {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.color-detail__sample {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  aspect-ratio: 1;
-  padding: 0.75rem;
-  border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-text-strong) 10%, transparent);
-}
-
-.color-detail__sample-text {
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.color-detail__sample-caption {
-  font-size: 0.75rem;
-}
-
-.prose .color-detail__name {
+.prose .color-explorer__name {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 2.5rem;
   font-weight: 600;
-  color: var(--site-text-strong);
+  line-height: 1.05;
+  color: inherit;
+  letter-spacing: -0.02em;
 }
 
-.prose .color-detail__hex {
-  margin: 0 0 0.75rem;
+.prose .color-explorer__hex {
+  margin: 0.375rem 0 0;
   font-family: var(--site-font-mono);
-  font-size: 0.875rem;
-  color: var(--site-text-muted);
+  font-size: 0.9375rem;
+  color: inherit;
 }
 
-.color-detail__contrast {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.prose .color-explorer__pairs {
+  display: grid;
+  /* As wide as the longest texts, so nothing moves with the color. */
+  grid-template-columns: auto minmax(5.5rem, auto) minmax(3.5rem, auto) minmax(8rem, auto);
+  gap: 0.125rem 0.75rem;
   margin: 0;
   font-size: 0.875rem;
 }
 
-.color-detail__contrast-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  justify-content: space-between;
+.color-explorer__pair {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
 
   dt {
-    display: inline-flex;
-    gap: 0.5rem;
-    align-items: center;
-    color: var(--site-text-muted);
-    white-space: nowrap;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: span 2;
+    align-items: baseline;
+    font-weight: 400;
+    color: inherit;
   }
 
   dd {
     margin: 0;
-    white-space: nowrap;
+  }
+
+  &[data-pointed] .color-explorer__pair-name {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 }
 
-.color-detail__dot {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--site-border);
-}
-
-.color-detail__ratio {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.color-detail__level {
-  display: inline-block;
-  min-width: 3.25rem;
-  margin-inline-start: 0.5rem;
+/* A sample of the contrast, which can be none, and not a text to read: that is next to it. */
+.color-explorer__pair-sample::before {
+  font-size: 1.125rem;
   font-weight: 600;
-  color: var(--site-text-strong);
+  line-height: 1.4;
+  content: "Aa";
+}
+
+.color-explorer__ratio {
+  font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
-.prose .color-detail__label {
-  margin: 0 0 0.375rem;
-  font-size: 0.8125rem;
-  color: var(--site-text-muted);
+.color-explorer__use {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.color-detail__token {
+.prose .color-explorer__legend {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  margin: 1.25rem 0 1rem;
+  font-size: 0.8125rem;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+
+    &::before {
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--background);
+      content: "Aa";
+      /* For screen readers, an empty text. Some browsers do not know this syntax and need the line above. */
+      /* biome-ignore lint/suspicious/noDuplicateProperties: the first one is for those browsers. */
+      content: "Aa" / "";
+      background-color: var(--ink);
+      border-radius: 0.25rem;
+    }
+
+    &[data-use="large"]::before {
+      width: 0.875rem;
+      height: 0.625rem;
+      content: "";
+    }
+
+    &[data-use="none"]::before {
+      width: 0.5rem;
+      height: 0.5rem;
+      content: "";
+      border-radius: 50%;
+    }
+  }
+}
+
+.color-explorer__grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.color-explorer__row {
+  display: grid;
+  grid-template-columns: 4.25rem repeat(11, minmax(0, 1fr));
+  gap: 0.25rem;
   align-items: center;
+
+  > [style] {
+    grid-row: 1;
+    grid-column: calc(var(--column) + 1);
+  }
+}
+
+/* Under `white` and `black`, which are not steps. */
+.color-explorer__steps {
+  grid-row: 2;
+  font-family: var(--site-font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.color-explorer__row-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.color-explorer__base-names {
+  display: flex;
+  grid-row: 1;
+  grid-column: 3 / 12;
   justify-content: space-between;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-  margin-block-end: 0.75rem;
-  background-color: var(--site-bg-subtle);
+  padding-inline: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.color-explorer .color-explorer__cell {
+  --jarl-button-px: 0;
+  --jarl-button-py: 0;
+  --jarl-button-border-width: 0;
+  --jarl-button-tint-hover: transparent;
+  --jarl-button-tint-active: transparent;
+  --jarl-button-focus-outline-offset: 1px;
+
+  /* Eleven 44px touch targets do not fit a phone; 24px still meets WCAG 2.5.8. */
+  --jarl-button-min-size: 24px;
+
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100%;
+  height: 2rem;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+  }
+
+  /* Around the ring, so it does not join the colors next to it, which can be close to its own. */
+  &:focus-visible {
+    z-index: 1;
+    box-shadow: 0 0 0 4px var(--background);
+  }
+}
+
+.color-explorer__swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.25rem;
+  transition:
+    width var(--paint),
+    height var(--paint),
+    border-radius var(--paint);
+
+  /* The color of the background on this one has the same contrast as this one on the background. */
+  &::after {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--background);
+    content: "Aa";
+    opacity: 0;
+    transition:
+      opacity 150ms,
+      color var(--paint);
+  }
+
+  [data-use="text"] > &::after {
+    opacity: 1;
+  }
+
+  [data-use="large"] > & {
+    width: 50%;
+    height: 50%;
+  }
+
+  [data-use="none"] > & {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    /* 3:1 on every background, for a color that has less. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 75%, var(--background));
+  }
+
+  [aria-selected="true"] > & {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.25rem;
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}
+
+.color-explorer__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1.25rem;
+}
+
+.color-explorer__token {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.125rem 0.125rem 0.125rem 0.75rem;
+  border: 1px solid var(--ink);
   border-radius: 0.25rem;
 
   .prose & code {
     padding: 0;
     font-size: 0.8125rem;
+    color: inherit;
     overflow-wrap: anywhere;
     background: none;
     border: 0;
   }
-
-  &:last-child {
-    margin-block-end: 0;
-  }
-}
-
-.color-explorer__preview {
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--site-border-subtle);
-}
-
-.color-explorer__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 @media (max-width: 48rem) {
-  .color-explorer__panel {
-    padding: 1rem;
-  }
-
-  .color-explorer__shades {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .color-detail {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 1rem;
-  }
-
-  .color-detail__sample {
-    padding: 0.5rem;
-  }
-
-  .color-detail__sample-text {
-    font-size: 1.5rem;
-  }
-
-  .color-detail__sample-caption {
-    font-size: 0.6875rem;
-  }
-
-  .color-detail__tokens {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Below this width some rows fit in one line and others do not: all of them take two. */
-@media (max-width: 23.25rem) {
-  .color-detail__contrast-row dd {
-    flex-basis: 100%;
-  }
-}
-
-/* Large text on a narrow screen. */
-@media (max-width: 19rem) {
-  .color-explorer__shades {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .color-detail {
+  .color-explorer__header {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .color-detail__contrast-row :is(dt, dd) {
-    white-space: normal;
-  }
-
-  .color-detail__level {
-    margin-inline-start: 0;
+  .prose .color-explorer__pairs {
+    justify-content: start;
   }
 }
 
-/* The samples are their color. They opt out of the forced colors, so what they draw around themselves,
-   the ring of the selected shade included, uses the system colors. */
-@media (forced-colors: active) {
-  .color-explorer__tab-dot,
-  .color-explorer__swatch,
-  .color-detail__sample,
-  .color-detail__dot {
-    --site-bg: Canvas;
-    --site-text-strong: CanvasText;
-    forced-color-adjust: none;
-
-    box-shadow: inset 0 0 0 1px CanvasText;
+@media (max-width: 36rem) {
+  .color-explorer {
+    padding: 1rem 0.5rem;
   }
 
-  /* Instead of the shadow, which is not painted. Thicker than the focus ring, which is drawn over it. */
-  .color-explorer__tab[aria-selected="true"] {
-    padding-block-end: calc(0.625rem - 3px);
-    border-block-end: 4px solid CanvasText;
+  .color-explorer__header,
+  .color-explorer__tokens,
+  .color-explorer__row-name {
+    margin-inline: 0.375rem;
+  }
+
+  .prose .color-explorer__name {
+    font-size: 2.25rem;
+  }
+
+  .prose .color-explorer__pairs {
+    grid-template-columns: auto minmax(4.75rem, auto) minmax(3.25rem, auto) minmax(0, auto);
+    gap: 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .prose .color-explorer__legend {
+    gap: 0.25rem 0.875rem;
+    margin: 1rem 0.375rem 0.75rem;
+    font-size: 0.75rem;
+
+    li {
+      gap: 0.375rem;
+
+      &[data-use="text"]::before {
+        width: 1.375rem;
+        height: 1rem;
+      }
+    }
+  }
+
+  /* The name of each palette goes over its colors. */
+  .color-explorer__row {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 0.125rem;
+
+    > [style] {
+      grid-row: 2;
+      grid-column: var(--column);
+    }
+  }
+
+  .color-explorer__row-name {
+    grid-column: 1 / -1;
+    margin-block-start: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .color-explorer__base-names {
+    grid-row: 2;
+    grid-column: 2 / 11;
+  }
+
+  .color-explorer__steps {
+    font-size: 0.6875rem;
+  }
+
+  .color-explorer__swatch {
+    /* So that two of them do not look like one. */
+    [data-use="text"] > & {
+      width: calc(100% - 2px);
+    }
+
+    &::after {
+      font-size: 0.6875rem;
+      letter-spacing: -0.04em;
+    }
+  }
+}
+
+@media (max-width: 22rem) {
+  .prose .color-explorer__pairs {
+    grid-template-columns: auto minmax(4.25rem, auto) minmax(2.875rem, auto) minmax(0, auto);
+    gap: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .color-explorer__token {
+    padding-inline-start: 0.5rem;
+
+    .prose & code {
+      font-size: 0.75rem;
+      letter-spacing: -0.03em;
+    }
+  }
+}
+
+/* Large text on a narrow screen: the eleven colors need all the width. */
+@media (max-width: 19rem) {
+  .color-explorer {
+    /* The room of the focus ring. */
+    padding-inline: 3px;
+  }
+
+  .prose .color-explorer__name {
+    font-size: 1.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .prose .color-explorer__pairs {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .color-explorer__pair dt {
+    grid-column: 1 / -1;
+  }
+
+  .color-explorer__use {
+    white-space: normal;
+  }
+
+  .color-explorer__row {
+    column-gap: 1px;
+  }
+
+  /* Wider than their column: only the first one, the one in the middle and the last one. */
+  .color-explorer__steps > span {
+    justify-self: center;
+
+    &:not(:first-child, :nth-child(6), :last-child) {
+      display: none;
+    }
+
+    &:first-child {
+      justify-self: start;
+    }
+
+    &:last-child {
+      justify-self: end;
+    }
+  }
+
+  .color-explorer__swatch::after {
+    font-size: 11px;
+  }
+}
+
+/* A tap selects: only a keyboard can point at a color. */
+@media (hover: none) {
+  .color-explorer__pair:nth-child(3):not([data-pointed]) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-explorer,
+  .color-explorer__swatch,
+  .color-explorer__swatch::after {
+    transition: none;
+  }
+}
+
+/* The colors are what it shows, and each one is only right on the others. */
+@media (forced-colors: active) {
+  .color-explorer {
+    forced-color-adjust: none;
+  }
+
+  /* The theme takes these two from the system, whose colors have no known contrast here. */
+  .color-explorer .jarl-button {
+    border-color: transparent;
+
+    &:focus-visible {
+      outline-color: var(--ink);
+    }
   }
 }

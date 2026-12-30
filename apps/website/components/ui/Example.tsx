@@ -38,7 +38,7 @@ export const Example = ({ children, copyLabel, preview }: ExampleProps) => {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const target = getTabFromKey(TABS, selected, event.key);
+    const target = getTabFromKey(TABS, selected, event);
 
     if (target) {
       event.preventDefault();

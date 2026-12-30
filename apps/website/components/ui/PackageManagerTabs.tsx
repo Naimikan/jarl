@@ -101,7 +101,7 @@ export const PackageManagerTabs = ({ children, copyLabel }: PackageManagerTabsPr
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const target = getTabFromKey(MANAGERS, selected, event.key);
+    const target = getTabFromKey(MANAGERS, selected, event);
 
     if (target) {
       event.preventDefault();

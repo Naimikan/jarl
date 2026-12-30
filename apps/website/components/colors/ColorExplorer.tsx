@@ -1,6 +1,7 @@
 'use client';
 
-import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
+import { IconCheck } from '@tabler/icons-react';
+import { type CSSProperties, type KeyboardEvent, memo, useCallback, useRef, useState } from 'react';
 
 import { Button } from '@jarl-ui/react/button';
 import { buttonTheme } from '@jarl-ui/theme';
@@ -8,212 +9,318 @@ import { buttonTheme } from '@jarl-ui/theme';
 import { CopyButton } from '@/components/ui/CopyButton';
 import {
   BASE_COLORS,
-  contrastLevel,
+  COLORS,
+  type ColorUse,
   contrastRatio,
+  formatRatio,
+  getLargeTextExample,
+  getUse,
   PALETTES,
-  type PaletteName,
   readableOn,
+  type Shade,
 } from '@/lib/colors';
-
-import { setColorSelection, useColorSelection } from './selection';
+import { hasModifier } from '@/lib/tabs';
 
 import './ColorExplorer.css';
 
-/** The index to move to for a roving-tabindex key, or undefined for other keys. */
-const nextIndex = (key: string, index: number, length: number, vertical = false) => {
-  const previous = vertical ? ['ArrowLeft', 'ArrowUp'] : ['ArrowLeft'];
-  const next = vertical ? ['ArrowRight', 'ArrowDown'] : ['ArrowRight'];
-
-  if (previous.includes(key)) {
-    return (index - 1 + length) % length;
-  }
-
-  if (next.includes(key)) {
-    return (index + 1) % length;
-  }
-
-  if (key === 'Home') {
-    return 0;
-  }
-
-  return key === 'End' ? length - 1 : undefined;
+const USES: Record<ColorUse, string> = {
+  text: 'Text',
+  large: 'Large text, icons',
+  none: 'Not for text',
 };
 
-const Contrast = ({ hex, against }: { hex: string; against: (typeof BASE_COLORS)[number] }) => {
-  const ratio = contrastRatio(hex, against.hex);
-  const level = contrastLevel(ratio);
+const STEPS = PALETTES[0]?.shades.map(({ step }) => step) ?? [];
+
+interface Row {
+  cells: { column: number; shade: Shade }[];
+  name: string;
+}
+
+/** `white` is over the lightest shades and `black` over the darkest. */
+const BASE_ROW: Row = {
+  name: 'base',
+  cells: BASE_COLORS.map((shade, index) => ({
+    column: index === 0 ? 0 : STEPS.length - 1,
+    shade,
+  })),
+};
+
+const ROWS: Row[] = [
+  BASE_ROW,
+  ...PALETTES.map(({ name, shades }) => ({
+    name,
+    cells: shades.map((shade, column) => ({ column, shade })),
+  })),
+];
+
+const getColor = (name: string) => COLORS.get(name) as Shade;
+
+/** The color an arrow, Home or End moves to, or undefined for other keys. It stops at the edges. */
+const getColorFromKey = (current: string, key: string) => {
+  const y = ROWS.findIndex(({ cells }) => cells.some(({ shade }) => shade.name === current));
+  const { cells } = ROWS[y] as Row;
+  const x = cells.findIndex(({ shade }) => shade.name === current);
+  const column = cells[x]?.column ?? 0;
+
+  /** The base row has two colors: the closest one. */
+  const inRow = (row: Row | undefined) =>
+    row?.cells.toSorted((a, b) => Math.abs(a.column - column) - Math.abs(b.column - column))[0];
+
+  switch (key) {
+    case 'ArrowLeft':
+      return cells[Math.max(x - 1, 0)]?.shade.name;
+    case 'ArrowRight':
+      return cells[Math.min(x + 1, cells.length - 1)]?.shade.name;
+    case 'ArrowUp':
+      return (inRow(ROWS[y - 1]) ?? cells[x])?.shade.name;
+    case 'ArrowDown':
+      return (inRow(ROWS[y + 1]) ?? cells[x])?.shade.name;
+    case 'Home':
+      return cells[0]?.shade.name;
+    case 'End':
+      return cells.at(-1)?.shade.name;
+    default:
+      return undefined;
+  }
+};
+
+interface GridProps {
+  background: string;
+  onFocusChange: (name: string | null) => void;
+  onHoverChange: (name: string | null) => void;
+  onSelect: (name: string) => void;
+}
+
+/** Apart from what changes with the pointer, which moves over many colors. */
+const Grid = memo(({ background, onFocusChange, onHoverChange, onSelect }: GridProps) => {
+  const [tabStop, setTabStop] = useState(background);
+  const cellRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pointerRef = useRef({ x: -1, y: -1 });
+  const { hex } = getColor(background);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, name: string) => {
+    const target = hasModifier(event) ? undefined : getColorFromKey(name, event.key);
+
+    if (target) {
+      event.preventDefault();
+      cellRefs.current[target]?.focus();
+    }
+  };
+
+  const renderCell = ({ column, shade }: Row['cells'][number]) => {
+    const isBackground = shade.name === background;
+    const ratio = contrastRatio(shade.hex, hex);
+    const use = getUse(ratio);
+
+    return (
+      <Button
+        // `black` is over the last step, and not next to `white`.
+        aria-colindex={column + 2}
+        aria-label={
+          isBackground
+            ? shade.name
+            : `${shade.name}, ${formatRatio(ratio)} to 1, ${USES[use].toLowerCase()}`
+        }
+        aria-selected={isBackground}
+        className="color-explorer__cell"
+        data-use={use}
+        key={shade.name}
+        onBlur={() => onFocusChange(null)}
+        onClick={() => onSelect(shade.name)}
+        onFocus={(event) => {
+          setTabStop(shade.name);
+          // A click focuses it too, and the pointer already says which one it is.
+          if (event.currentTarget.matches(':focus-visible')) {
+            onFocusChange(shade.name);
+          }
+        }}
+        onKeyDown={(event) => handleKeyDown(event, shade.name)}
+        onPointerLeave={() => onHoverChange(null)}
+        // Not `onPointerEnter`, which also comes when the page scrolls under a pointer that is still. Safari
+        // sends a move then too, from the same place.
+        onPointerMove={({ clientX, clientY, pointerType }) => {
+          const { x, y } = pointerRef.current;
+
+          if (pointerType === 'mouse' && (clientX !== x || clientY !== y)) {
+            onHoverChange(shade.name);
+          }
+        }}
+        ref={(element) => {
+          cellRefs.current[shade.name] = element;
+        }}
+        role="gridcell"
+        style={{ '--column': column + 1 } as CSSProperties}
+        tabIndex={shade.name === tabStop ? 0 : -1}
+        {...buttonTheme({ variant: 'ghost' })}
+      >
+        <span
+          aria-hidden
+          className="color-explorer__swatch"
+          style={{ backgroundColor: shade.hex }}
+        />
+        {isBackground && <IconCheck aria-hidden className="color-explorer__check" size={16} />}
+      </Button>
+    );
+  };
 
   return (
-    <div className="color-detail__contrast-row">
+    // biome-ignore lint/a11y/useSemanticElements: a grid to move in with the arrows, not a table to read.
+    <div
+      aria-colcount={STEPS.length + 1}
+      aria-label="Background color"
+      className="color-explorer__grid"
+      onPointerMove={({ clientX, clientY }) => {
+        pointerRef.current = { x: clientX, y: clientY };
+      }}
+      role="grid"
+    >
+      {ROWS.map((row) => (
+        // biome-ignore lint/a11y/useSemanticElements: as the grid.
+        // biome-ignore lint/a11y/useFocusableInteractive: its cells take the focus.
+        <div className="color-explorer__row" key={row.name} role="row">
+          {/* biome-ignore lint/a11y/useSemanticElements: as the grid. */}
+          {/* biome-ignore lint/a11y/useFocusableInteractive: its cells take the focus. */}
+          <span aria-colindex={1} className="color-explorer__row-name" role="rowheader">
+            {row.name}
+          </span>
+          {row.cells.map(renderCell)}
+          {row === BASE_ROW && (
+            <span aria-hidden className="color-explorer__base-names">
+              {BASE_COLORS.map(({ name }) => (
+                <span key={name}>{name}</span>
+              ))}
+            </span>
+          )}
+        </div>
+      ))}
+      {/* The name of each color already says its step, and `white` and `black` have none. */}
+      <div aria-hidden className="color-explorer__row color-explorer__steps">
+        {STEPS.map((step, index) => (
+          <span key={step} style={{ '--column': index + 1 } as CSSProperties}>
+            {step}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+Grid.displayName = 'Grid';
+
+const Pair = ({
+  background,
+  color,
+  isPointed,
+}: {
+  background: Shade;
+  color: Shade;
+  isPointed: boolean;
+}) => {
+  const ratio = contrastRatio(color.hex, background.hex);
+
+  return (
+    <div className="color-explorer__pair" data-pointed={isPointed || undefined}>
       <dt>
-        <span aria-hidden className="color-detail__dot" style={{ backgroundColor: against.hex }} />
-        {against.name === 'white' ? 'Light mode' : 'Dark mode'}
+        <span aria-hidden className="color-explorer__pair-sample" style={{ color: color.hex }} />
+        <span className="color-explorer__pair-name">{color.name}</span>
       </dt>
-      <dd>
-        <span className="color-detail__ratio">{ratio.toFixed(2)}:1</span>
-        <span className="color-detail__level">{level}</span>
-      </dd>
+      <dd className="color-explorer__ratio">{formatRatio(ratio)}:1</dd>
+      <dd className="color-explorer__use">{USES[getUse(ratio)]}</dd>
     </div>
   );
 };
 
+const Token = ({ code }: { code: string }) => (
+  <div className="color-explorer__token">
+    <code>{code}</code>
+    <CopyButton getText={() => code} label={`Copy ${code}`} />
+  </div>
+);
+
+/** Paints itself with the color you select, and shows how well the other ones read on it. */
 export const ColorExplorer = () => {
-  const { palette: paletteName, step, focus } = useColorSelection();
-  const id = useId();
-  const tabRefs = useRef<Partial<Record<PaletteName, HTMLButtonElement | null>>>({});
-  const shadeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [backgroundName, setBackgroundName] = useState('blue-600');
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
 
-  const palette =
-    PALETTES.find((each) => each.name === paletteName) ?? (PALETTES[0] as (typeof PALETTES)[0]);
-  const shade =
-    palette.shades.find((each) => each.step === step) ??
-    (palette.shades[0] as (typeof palette.shades)[0]);
-  const textColor = readableOn(shade.hex);
+  const background = getColor(backgroundName);
+  const pointed = hovered ?? focused;
+  const isOther =
+    pointed !== null &&
+    pointed !== backgroundName &&
+    BASE_COLORS.every(({ name }) => name !== pointed);
+  const third = isOther ? getColor(pointed) : getLargeTextExample(background);
 
-  useEffect(() => {
-    if (focus) {
-      shadeRefs.current[step]?.focus({ preventScroll: true });
-    }
-  }, [focus, step]);
+  // The last one to move: the pointer may stay over a color while the arrows go on.
+  const handleFocusChange = useCallback((name: string | null) => {
+    setFocused(name);
+    setHovered(null);
+  }, []);
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const index = PALETTES.findIndex((each) => each.name === paletteName);
-    const target = nextIndex(event.key, index, PALETTES.length);
+  const handleSelect = useCallback((name: string) => {
+    const { hex } = getColor(name);
+    const [white, black] = BASE_COLORS.map((base) => formatRatio(contrastRatio(base.hex, hex)));
 
-    if (target !== undefined) {
-      event.preventDefault();
-      const name = (PALETTES[target] as (typeof PALETTES)[0]).name;
-      setColorSelection({ palette: name });
-      tabRefs.current[name]?.focus();
-    }
-  };
-
-  const handleShadeKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const index = palette.shades.findIndex((each) => each.step === step);
-    const target = nextIndex(event.key, index, palette.shades.length, true);
-
-    if (target !== undefined) {
-      event.preventDefault();
-      const next = (palette.shades[target] as (typeof palette.shades)[0]).step;
-      setColorSelection({ step: next });
-      shadeRefs.current[next]?.focus();
-    }
-  };
+    setBackgroundName(name);
+    setAnnouncement(`${name} is the background. white ${white} to 1, black ${black} to 1.`);
+  }, []);
 
   return (
-    <div className="color-explorer" id="color-explorer">
-      {/* Firefox makes an element that scrolls a Tab stop, even with the tabs inside. */}
-      <div aria-label="Palettes" className="color-explorer__tabs" role="tablist" tabIndex={-1}>
-        {PALETTES.map((each) => (
-          <Button
-            aria-controls={`${id}-panel`}
-            aria-selected={each.name === paletteName}
-            className="color-explorer__tab"
-            id={`${id}-${each.name}-tab`}
-            key={each.name}
-            onClick={() => setColorSelection({ palette: each.name })}
-            onKeyDown={handleTabKeyDown}
-            ref={(element) => {
-              tabRefs.current[each.name] = element;
-            }}
-            role="tab"
-            tabIndex={each.name === paletteName ? 0 : -1}
-            {...buttonTheme({ variant: 'ghost' })}
-          >
-            <span
-              aria-hidden
-              className="color-explorer__tab-dot"
-              style={{ backgroundColor: each.shades.find((s) => s.step === '500')?.hex }}
+    <div
+      className="color-explorer"
+      style={
+        {
+          '--background': background.hex,
+          '--ink': readableOn(background.hex).hex,
+        } as CSSProperties
+      }
+    >
+      <div className="color-explorer__header">
+        <div>
+          <p className="color-explorer__name">{background.name}</p>
+          <p className="color-explorer__hex">{background.hex}</p>
+        </div>
+        <dl className="color-explorer__pairs">
+          {[...BASE_COLORS, ...(third ? [third] : [])].map((color, index) => (
+            <Pair
+              background={background}
+              color={color}
+              isPointed={color.name === pointed}
+              // The third one changes its color, not its place.
+              key={index < BASE_COLORS.length ? color.name : 'third'}
             />
-            {each.name}
-          </Button>
-        ))}
-      </div>
-
-      <div
-        aria-labelledby={`${id}-${paletteName}-tab`}
-        className="color-explorer__panel"
-        id={`${id}-panel`}
-        role="tabpanel"
-      >
-        <div
-          aria-label={`${palette.name} shades`}
-          className="color-explorer__shades"
-          role="radiogroup"
-        >
-          {palette.shades.map((each) => (
-            <Button
-              aria-checked={each.step === step}
-              aria-label={each.name}
-              className="color-explorer__shade"
-              key={each.step}
-              onClick={() => setColorSelection({ step: each.step })}
-              onKeyDown={handleShadeKeyDown}
-              ref={(element) => {
-                shadeRefs.current[each.step] = element;
-              }}
-              role="radio"
-              tabIndex={each.step === step ? 0 : -1}
-              {...buttonTheme({ variant: 'ghost' })}
-            >
-              <span
-                aria-hidden
-                className="color-explorer__swatch"
-                style={{ backgroundColor: each.hex }}
-              />
-              <span aria-hidden>{each.step}</span>
-            </Button>
           ))}
-        </div>
-
-        <div className="color-detail">
-          <div
-            className="color-detail__sample"
-            style={{ backgroundColor: shade.hex, color: textColor.hex }}
-          >
-            <span className="color-detail__sample-text">Aa</span>
-            <span className="color-detail__sample-caption">{textColor.name} text</span>
-          </div>
-
-          <div className="color-detail__info">
-            <p className="color-detail__name">{shade.name}</p>
-            <p className="color-detail__hex">{shade.hex}</p>
-            <dl className="color-detail__contrast">
-              {BASE_COLORS.map((base) => (
-                <Contrast against={base} hex={shade.hex} key={base.name} />
-              ))}
-            </dl>
-          </div>
-
-          <div className="color-detail__tokens">
-            <p className="color-detail__label">CSS variable</p>
-            <div className="color-detail__token">
-              <code>{`var(${shade.cssVariable})`}</code>
-              <CopyButton getText={() => `var(${shade.cssVariable})`} label="Copy CSS variable" />
-            </div>
-            <p className="color-detail__label">JavaScript</p>
-            <div className="color-detail__token">
-              <code>{`palette.${palette.name}[${shade.step}]`}</code>
-              <CopyButton
-                getText={() => `palette.${palette.name}[${shade.step}]`}
-                label="Copy JavaScript token"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="color-explorer__preview">
-          <p className="color-detail__label">Buttons with data-color="{palette.name}"</p>
-          <div className="color-explorer__buttons">
-            <Button {...buttonTheme({ color: palette.name })}>Solid</Button>
-            <Button {...buttonTheme({ color: palette.name, variant: 'outline' })}>Outline</Button>
-            <Button {...buttonTheme({ color: palette.name, variant: 'ghost' })}>Ghost</Button>
-            <Button disabled {...buttonTheme({ color: palette.name })}>
-              Disabled
-            </Button>
-          </div>
-        </div>
+        </dl>
       </div>
+
+      <ul aria-label="What the sizes mean" className="color-explorer__legend">
+        <li data-use="text">Text, 4.5:1</li>
+        <li data-use="large">Large text, icons, 3:1</li>
+        <li data-use="none">Not for text</li>
+      </ul>
+
+      <Grid
+        background={backgroundName}
+        onFocusChange={handleFocusChange}
+        onHoverChange={setHovered}
+        onSelect={handleSelect}
+      />
+
+      <div className="color-explorer__tokens">
+        <Token code={`var(${background.cssVariable})`} />
+        <Token
+          code={
+            background.step === background.name
+              ? `palette.${background.name}`
+              : `palette.${background.name.replace('-', '[')}]`
+          }
+        />
+      </div>
+
+      <output aria-live="polite" className="visually-hidden">
+        {announcement}
+      </output>
     </div>
   );
 };

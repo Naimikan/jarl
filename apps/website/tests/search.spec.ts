@@ -245,3 +245,19 @@ test('says that the search did not load, and runs it once it does', async ({ pag
   await expect(page.getByRole('option').first()).toBeVisible();
   await expect(status).toContainText('results');
 });
+
+test('an arrow with a modifier edits the text, and does not move in the results', async ({
+  page,
+}) => {
+  await openPage(page, '');
+  await searchFor(page, 'button');
+  const active = page.locator('.search__option[aria-selected="true"]');
+  const first = await active.getAttribute('id');
+
+  await page.keyboard.press('Shift+ArrowUp');
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe('button');
+  expect(await active.getAttribute('id')).toBe(first);
+
+  await page.keyboard.press('ArrowDown');
+  expect(await active.getAttribute('id')).not.toBe(first);
+});
