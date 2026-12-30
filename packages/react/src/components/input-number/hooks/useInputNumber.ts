@@ -212,6 +212,9 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
   const invalidText = typed !== null && typed.trim() !== '' && value === null;
   const outOfRange = value !== null && (value < min || value > max);
+  // More digits only move a number away from 0: `2` may be on its way to 25, but 50 cannot become 12. `-0` is 0.
+  const unfinished =
+    typed !== null && value !== null && (value === 0 || (value < 0 ? value >= min : value <= max));
   const displayText =
     composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
@@ -654,7 +657,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     ...rest,
     disabled,
     focusable,
-    invalid: invalid || outOfRange || (invalidText && settled),
+    invalid: invalid || (outOfRange && !unfinished) || (invalidText && settled),
     readOnly,
     ref: mergedRef,
     onChange: handleChange,
@@ -669,8 +672,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       autoComplete: rest.autoComplete ?? 'off',
       inputMode: rest.inputMode ?? (decimal ? 'decimal' : 'numeric'),
       spellCheck: rest.spellCheck ?? false,
-      ...((invalidText || (keepOutOfRange && outOfRange)) && { pattern: NEVER_MATCHES }),
-      ...(invalidText && {
+      ...((invalidText || (keepOutOfRange && outOfRange)) && {
+        pattern: NEVER_MATCHES,
         // Not while typing. Without the attribute, Chromium exposes the field as invalid, from `pattern`.
         'aria-invalid': fieldProps['aria-invalid'] ?? false,
       }),

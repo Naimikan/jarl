@@ -114,9 +114,87 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
     expect(field.getAttribute('aria-valuenow')).toBe('10');
     expect(field.hasAttribute('aria-invalid')).toBe(false);
     expect(field.hasAttribute('data-invalid')).toBe(false);
+  });
 
-    fireEvent.change(field, { target: { value: '0' } });
-    expect(field.getAttribute('aria-invalid')).toBe('true');
+  // More digits only move a number away from 0.
+  describe('while a number out of the limits is typed', () => {
+    const marks = (text: string, props: object) => {
+      const { unmount } = render(<InputNumber aria-label="Quantity" locale="en-US" {...props} />);
+      const field = screen.getByRole('spinbutton');
+
+      fireEvent.focus(field);
+      const typed = [...text].map((_, index) => {
+        fireEvent.change(field, { target: { value: text.slice(0, index + 1) } });
+        expect(field.hasAttribute('data-invalid')).toBe(
+          field.getAttribute('aria-invalid') === 'true',
+        );
+
+        return field.getAttribute('aria-invalid') === 'true';
+      });
+      unmount();
+
+      return typed;
+    };
+
+    it.each([
+      ['25', { max: 99, min: 18 }, [false, false]],
+      ['250', { max: 99, min: 18 }, [false, false, true]],
+      ['0.5', { max: 12, min: 1 }, [false, false, false]],
+      ['-25', { max: -10, min: -50 }, [false, false, false]],
+      ['-255', { max: -10, min: -50 }, [false, false, false, true]],
+      ['-0.5', { max: -0.1, min: -1 }, [false, false, false, false]],
+      ['-5', { min: 1 }, [false, true]],
+      ['5', { max: -10 }, [true]],
+      ['150', { format: { style: 'percent' }, max: 1, min: 0.2 }, [false, false, true]],
+    ])(
+      'is invalid only once more digits cannot bring it back: %s with %o',
+      (text, props, expected) => {
+        expect(marks(text, props)).toEqual(expected);
+        expect(marks(text, { ...props, keepOutOfRange: true })).toEqual(expected);
+      },
+    );
+
+    it('waits for the user to leave the field or press Enter', () => {
+      render(<InputNumber aria-label="Quantity" keepOutOfRange locale="en-US" max={99} min={18} />);
+      const field = screen.getByRole('spinbutton') as HTMLInputElement;
+      const type = (value: string) => fireEvent.change(field, { target: { value } });
+
+      fireEvent.focus(field);
+      type('2');
+      // Without the attribute, Chromium would expose it as invalid, from the `pattern` that stops the form.
+      expect(field.getAttribute('aria-invalid')).toBe('false');
+      expect(field.validity.patternMismatch).toBe(true);
+
+      fireEvent.keyDown(field, { key: 'Enter' });
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+
+      // The user corrects it.
+      type('3');
+      expect(field.getAttribute('aria-invalid')).toBe('false');
+
+      fireEvent.blur(field);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      fireEvent.focus(field);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('does not wait for a number from value or defaultValue, nor for your invalid', () => {
+      const field = () => screen.getByRole('spinbutton');
+      const { rerender, unmount } = render(
+        <InputNumber aria-label="Quantity" min={18} value={2} />,
+      );
+
+      expect(field().getAttribute('aria-invalid')).toBe('true');
+      fireEvent.focus(field());
+      expect(field().getAttribute('aria-invalid')).toBe('true');
+      rerender(<InputNumber aria-label="Quantity" min={18} value={3} />);
+      expect(field().getAttribute('aria-invalid')).toBe('true');
+      unmount();
+
+      render(<InputNumber aria-label="Quantity" invalid locale="en-US" min={18} />);
+      fireEvent.change(field(), { target: { value: '2' } });
+      expect(field().getAttribute('aria-invalid')).toBe('true');
+    });
   });
 
   it('keeps your aria-invalid out of the limits', () => {

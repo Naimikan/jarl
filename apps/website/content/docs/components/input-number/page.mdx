@@ -460,6 +460,10 @@ Add `focusable` to keep a disabled field in the tab order, as in [Input](/docs/c
 
 `invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the field and announces it. Keep `FieldError` in the page, empty while there is no error. Without a `Field`, link your text with `aria-describedby`, and keep an element with `role="alert"` around it, so screen readers read it as it appears.
 
+While the user types, a number is marked only when more digits cannot bring it back within the limits: with `min={18}` and `max={99}`, `250` is, and the `2` of `25` is not until the user leaves the field or presses Enter.
+
+<Unreleased after="0.2.0">waiting for a number that is still being typed. In 0.2.0, the `2` is marked at once.</Unreleased>
+
 For an error of your own, use `invalid={Boolean(error)}`, which adds to what InputNumber detects by itself: a value out of `min` and `max`, or a text that is not a number. Your own `aria-invalid` replaces only the attribute, not `data-invalid`: with `aria-invalid={Boolean(error)}` and no `error`, the field still looks invalid when it detects one of those, but screen readers do not announce it.
 
 <Example preview={<div className="input-number-example"><Field><FieldLabel>Age</FieldLabel><InputNumber defaultValue={12} invalid name="age" /><FieldError>You must be 18 or older.</FieldError></Field></div>}>
@@ -618,7 +622,7 @@ Your `onKeyDown` runs first, on Enter with the value still as typed: call `event
 | Value | `aria-valuenow` with the number, left out while the field is empty. `aria-valuetext` with the formatted text when there is a `format`, or yours (`"1 kilogram"`), which wins. |
 | Limits | `aria-valuemin` and `aria-valuemax`, when `min` and `max` are set. |
 | Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` and `readOnly` instead. |
-| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number once the user leaves the field or presses Enter. Your own `aria-invalid` replaces the attribute in all these cases, but not `data-invalid`: use `invalid` to add an error. The error message is yours, linked with `aria-describedby` or by a [Field](/docs/components/field). |
+| Invalid state | `aria-invalid="true"` and `data-invalid` with `invalid`, while the value is out of `min` and `max`, and for a text that is not a number. A number that more digits can still bring back within the limits, and a text, wait until the user leaves the field or presses Enter. Your own `aria-invalid` replaces the attribute in all these cases, but not `data-invalid`: use `invalid` to add an error. The error message is yours, linked with `aria-describedby` or by a [Field](/docs/components/field). |
 | Stepper buttons | Native `<button>`s, out of the tab order and linked to the field with `aria-controls`. Without `children`, they show an `aria-hidden` chevron and are named "Increase" and "Decrease" unless you pass `aria-label`; with `children`, their content names them, so an icon of your own needs an `aria-label`. They are disabled at the limits. With `nativeButton={false}`, the element in `render` gets `role="button"` and answers to `Enter` and `Space`; it is out of the tab order too, unless you pass `tabIndex={0}`. |
 | Virtual keyboard | `inputmode="decimal"` when `step`, `min`, `max` or the `format` has decimals, `numeric` otherwise. In a percentage, the decimals are those of the number you edit (15 for 0.15). Your `inputMode` wins if you pass it. |
 
@@ -700,7 +704,7 @@ The classes, attributes and states you can select in your CSS:
 | Selector | When |
 | --- | --- |
 | `.jarl-input.jarl-input-number` | Always, on the visible `<input>`. Your `className` is appended after them. |
-| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). `[data-invalid]` also while the value is out of `min` and `max`, and for a text that is not a number, once the user is done typing. |
+| `[data-disabled]`, `[data-invalid]`, `:read-only` | On the field, as in [Input](/docs/components/input#data-attributes). `[data-invalid]` also while the value is out of `min` and `max`, and for a text that is not a number (see [Invalid](#invalid)). |
 | `.jarl-input-number-increment`, `.jarl-input-number-decrement` | On the stepper buttons. |
 | `[data-disabled]`, `:disabled` | On a stepper button, at its limit or while the field is disabled or read-only. |
 | `[data-active]` | On a stepper button with `nativeButton={false}`, while it is pressed with the keyboard. Native buttons use `:active`. |
