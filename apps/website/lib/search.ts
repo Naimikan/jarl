@@ -5,6 +5,9 @@ interface PagefindSubResult {
   excerpt: string;
   title: string;
   url: string;
+  /** One per matched word. A heading and a `SearchBoost` have a `weight` over 1. */
+  // biome-ignore lint/style/useNamingConvention: Pagefind's name.
+  weighted_locations: { balanced_score: number; weight: number }[];
 }
 
 interface PagefindResultData {
@@ -89,6 +92,23 @@ const groupOf = (path: string): string => {
 };
 
 /**
+ * The sections of a page that answer best: Pagefind gives them in the order of the page. Those with the words in
+ * their heading go first, or a long section that only repeats them would win.
+ */
+const pickSections = (sections: PagefindSubResult[]) => {
+  const score = ({ weighted_locations: words }: PagefindSubResult, minWeight: number) =>
+    words.reduce((sum, word) => (word.weight > minWeight ? sum + word.balanced_score : sum), 0);
+
+  return (
+    sections
+      .toSorted((a, b) => score(b, 1) - score(a, 1) || score(b, 0) - score(a, 0))
+      // A page and the section of its component in the API have the same name, and both go to the page.
+      .filter(({ title }, index, all) => all.findIndex((other) => other.title === title) === index)
+      .slice(0, SECTIONS_PER_PAGE)
+  );
+};
+
+/**
  * Searches the docs. Resolves to `null` when a later call replaced this one before it finished, so
  * only the results of the last query are shown.
  */
@@ -104,9 +124,10 @@ export const searchDocs = async (query: string): Promise<SearchHit[] | null> => 
   return pages.flatMap((data) => {
     const page = data.meta.title ?? data.url;
     const group = groupOf(withoutBasePath(data.url));
-    const sections = data.sub_results.length > 0 ? data.sub_results : [{ ...data, title: page }];
+    const sections =
+      data.sub_results.length > 0 ? pickSections(data.sub_results) : [{ ...data, title: page }];
 
-    return sections.slice(0, SECTIONS_PER_PAGE).map((section) => {
+    return sections.map((section) => {
       // The section under the page's own heading is the page: link to its top, not to `#<heading>`.
       const url = section.title === page ? data.url : section.url;
 

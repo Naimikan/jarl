@@ -43,6 +43,36 @@ for (const query of [
   });
 }
 
+// The API section of a component has the name of its page.
+for (const query of ['button', 'nested dialog', 'checkbox indeterminate']) {
+  test(`a search for "${query}" has no two results to the same place`, async ({ page }) => {
+    await openPage(page, '');
+    const options = await searchFor(page, query);
+    const links = await options.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('href')),
+    );
+
+    expect(links).toEqual([...new Set(links)]);
+  });
+}
+
+// The section that answers can be far down its page, after others that only mention the words.
+for (const [query, section, position] of [
+  ['form library', 'Form libraries', 1],
+  ['react hook form', 'Form libraries', 3],
+  ['dark mode', 'Light and dark mode', 1],
+] as const) {
+  test(`a search for "${query}" finds the section "${section}"`, async ({ page }) => {
+    await openPage(page, '');
+    const options = await searchFor(page, query);
+    const titles = await options.allTextContents();
+
+    expect(
+      titles.slice(0, position).filter((title) => title.includes(`› ${section}`)),
+    ).toHaveLength(1);
+  });
+}
+
 test('what is not in Jarl does not go before the pages about something else', async ({ page }) => {
   await openPage(page, '');
   const options = await searchFor(page, 'arrow keys');
