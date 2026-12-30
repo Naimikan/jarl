@@ -18,6 +18,15 @@ a.docs-version-link {
   }
 }
 
+/* In the menu, only where the header has no room for it. */
+.mobile-nav .docs-version-link {
+  display: none;
+
+  @media (max-width: 19rem) {
+    display: block;
+  }
+}
+
 .docs-version {
   display: none;
 }

@@ -29,6 +29,13 @@
   color-scheme: light dark;
 }
 
+/* A phone with large text: what is in the header there does not grow. */
+@media (max-width: 19rem) {
+  :root {
+    --jarl-header-height: 64px;
+  }
+}
+
 *,
 *::before,
 *::after {

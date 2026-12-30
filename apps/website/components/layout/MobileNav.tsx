@@ -2,7 +2,7 @@
 
 import { IconMenu2, IconX } from '@tabler/icons-react';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 
 import { Button } from '@jarl-ui/react/button';
 import { buttonTheme } from '@jarl-ui/theme';
@@ -12,7 +12,12 @@ import { NavLinks } from './HeaderNavLinks';
 
 import './MobileNav.css';
 
-export const MobileNav = () => {
+export interface MobileNavProps {
+  /** The version of the docs, where the header has no room for it. */
+  version: ReactNode;
+}
+
+export const MobileNav = ({ version }: MobileNavProps) => {
   const [opened, setOpened] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
@@ -85,6 +90,7 @@ export const MobileNav = () => {
       <nav aria-label="Documentation" className="mobile-nav__panel" hidden={!opened} id={panelId}>
         <div className="mobile-nav__main">
           <NavLinks />
+          {version}
         </div>
         <DocsNavigation />
       </nav>

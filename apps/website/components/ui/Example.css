@@ -66,6 +66,22 @@
   }
 }
 
+/* With large text on a narrow screen, what does not fit in an example would be cut at both sides. `:where`, so the
+   styles of each example win. Not the marks of a checkbox or a radio, nor what the theme already limits. */
+:where(.example__preview, .component-card__preview)
+  :where(
+    div,
+    form,
+    fieldset,
+    label,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"])
+  ):where(:not([popover], [popover] *, .jarl-dialog, .jarl-dialog *, .jarl-input-group *)) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .example__code {
   figure[data-rehype-pretty-code-figure] {
     margin: 0;
@@ -95,6 +111,12 @@
 @media (max-width: 23rem) {
   .example__tabs {
     gap: 0;
+  }
+}
+
+@media (max-width: 19rem) {
+  .example__preview {
+    padding-inline: 1rem;
   }
 }
 

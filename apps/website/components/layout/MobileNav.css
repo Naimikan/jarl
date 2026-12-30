@@ -30,8 +30,9 @@ body.mobile-nav-opened {
 }
 
 @media (max-width: 64rem) {
+  /* Not a block: its line of text can be taller than the button, which would be lower than the other icons. */
   .mobile-nav {
-    display: block;
+    display: flex;
   }
 }
 

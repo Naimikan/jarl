@@ -275,6 +275,10 @@
 
 /* Large text on a narrow screen. */
 @media (max-width: 19rem) {
+  .color-explorer__shades {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .color-detail {
     grid-template-columns: minmax(0, 1fr);
   }

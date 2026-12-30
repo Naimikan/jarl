@@ -136,14 +136,18 @@ a.header__nav-link {
   }
 }
 
-/* Narrower than any phone, unless its text is large: only the logo and the icons, which do not grow. */
+/* A phone with large text, or a very narrow screen: only the logo and the icons, which do not grow. */
 @media (max-width: 19rem) {
   .header__inner {
-    gap: 0;
+    gap: 0.125rem;
   }
 
-  .header__brand-text,
-  .docs-version {
+  /* In the menu instead. */
+  .header .docs-version {
+    display: none;
+  }
+
+  .header__brand-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -158,6 +162,12 @@ a.header__nav-link {
 
   .header .search-trigger {
     width: 44px;
+    height: 44px;
+  }
+
+  /* The gap before the version, which `DocsVersion.css` sets, would make the link of the logo wider. */
+  .header .header__start:has(.docs-version) {
+    column-gap: 0;
   }
 }
 
