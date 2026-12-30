@@ -316,3 +316,39 @@ it('stops holding a stepper button when its fieldset is disabled', async () => {
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(field.value).toBe(value);
 });
+
+describe('InputNumber with keepOutOfRange in a form', () => {
+  const finish = {
+    Enter: () => userEvent.keyboard('{Enter}'),
+    'a click on the button': () => page.getByRole('button', { name: 'Book' }).click(),
+  };
+
+  it.each(Object.entries(finish))(
+    'stops it with %s until the number is within the limits',
+    async (_, send) => {
+      const sent: unknown[] = [];
+
+      render(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            sent.push(new FormData(event.currentTarget).get('guests'));
+          }}
+        >
+          <InputNumber aria-label="Guests" keepOutOfRange max={12} min={1} name="guests" />
+          <button type="submit">Book</button>
+        </form>,
+      );
+      const field = page.getByRole('spinbutton', { name: 'Guests' });
+
+      await field.fill('500');
+      await send();
+      await expect.element(field).toHaveValue('500');
+      expect(sent).toEqual([]);
+
+      await field.fill('5');
+      await send();
+      expect(sent).toEqual(['5']);
+    },
+  );
+});

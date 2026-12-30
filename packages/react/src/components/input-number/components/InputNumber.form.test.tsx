@@ -246,6 +246,89 @@ describe('InputNumber in forms', () => {
     expect(getForm().checkValidity()).toBe(true);
   });
 
+  it('stops the form with keepOutOfRange while its number is out of the limits', async () => {
+    render(
+      <form data-testid="form">
+        <InputNumber
+          aria-label="Guests"
+          defaultValue={2}
+          keepOutOfRange
+          locale="en-US"
+          max={12}
+          min={1}
+          name="guests"
+        />
+      </form>,
+    );
+    const enter = (text: string) => {
+      fireEvent.focus(getField());
+      fireEvent.change(getField(), { target: { value: text } });
+      fireEvent.blur(getField());
+    };
+
+    expect(getForm().checkValidity()).toBe(true);
+
+    for (const text of ['500', '0']) {
+      enter(text);
+      expect(getForm().checkValidity()).toBe(false);
+      expect(getField().validity.patternMismatch).toBe(true);
+      expect(new FormData(getForm()).get('guests')).toBe(text);
+    }
+
+    enter('12');
+    expect(getForm().checkValidity()).toBe(true);
+
+    enter('500');
+    await resetForm();
+    expect(getField().value).toBe('2');
+    expect(getForm().checkValidity()).toBe(true);
+  });
+
+  it.each(['defaultValue', 'value'])(
+    'stops the form with keepOutOfRange for a number from %s',
+    (name) => {
+      const field = (max: number) => (
+        <form data-testid="form">
+          <InputNumber
+            aria-label="Guests"
+            keepOutOfRange
+            max={max}
+            name="guests"
+            {...{ [name]: 15 }}
+          />
+        </form>
+      );
+      const { rerender } = render(field(20));
+
+      expect(getForm().checkValidity()).toBe(true);
+
+      rerender(field(12));
+      expect(getForm().checkValidity()).toBe(false);
+    },
+  );
+
+  // The browser does not check a read-only field, and the docs say so.
+  it.each([
+    ['read-only', { readOnly: true }],
+    ['disabled and focusable', { disabled: true, focusable: true }],
+  ])('submits the number that keepOutOfRange keeps in a %s field', (_, lock) => {
+    const field = (props?: object) => (
+      <form data-testid="form">
+        <InputNumber aria-label="Guests" keepOutOfRange max={12} name="guests" {...props} />
+      </form>
+    );
+    const { rerender } = render(field());
+
+    fireEvent.focus(getField());
+    fireEvent.change(getField(), { target: { value: '500' } });
+    rerender(field(lock));
+    fireEvent.blur(getField());
+
+    expect(getField().value).toBe('500');
+    expect(getForm().checkValidity()).toBe(true);
+    expect(new FormData(getForm()).get('guests')).toBe('500');
+  });
+
   it('works with a Controller-style field (value and onChange(value))', () => {
     render(<ControllerLike />);
 

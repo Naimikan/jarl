@@ -95,6 +95,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     disabled = false,
     focusable,
     invalid = false,
+    keepOutOfRange = false,
     readOnly = false,
     name,
     form,
@@ -210,6 +211,7 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   // changed from outside, shows the value instead.
   const typed = editText !== null && Object.is(readText(editText), value) ? editText : null;
   const invalidText = typed !== null && typed.trim() !== '' && value === null;
+  const outOfRange = value !== null && (value < min || value > max);
   const displayText =
     composition ?? typed ?? (focused ? plainText(value) : (formatted ?? plainText(value)));
 
@@ -412,8 +414,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
   };
 
   /**
-   * The user is done typing: the text gives way to the value, within the limits. One that is not a
-   * number stays, for the user to correct.
+   * The user is done typing: the text gives way to the value, within the limits unless `keepOutOfRange`.
+   * One that is not a number stays, for the user to correct.
    */
   const settle = (reason: InputNumberChangeReason, event: Event) => {
     const empty = getLatestValue() === null;
@@ -438,7 +440,11 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     // the one of before.
     const parsed = requestedRef.current ? requestedRef.current.value : readText(typed);
 
-    commit(parsed === null ? null : clamp(roundToFormat(parsed), min, max), reason, event);
+    const rounded = parsed === null ? null : roundToFormat(parsed);
+    // Not one that only the rounding takes out of the limits: the user could not correct it.
+    const kept = keepOutOfRange && parsed !== null && (parsed < min || parsed > max);
+
+    commit(rounded === null || kept ? rounded : clamp(rounded, min, max), reason, event);
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
@@ -644,8 +650,6 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
     return () => group.control.set(null);
   }, [group, control]);
 
-  const outOfRange = value !== null && (value < min || value > max);
-
   const fieldProps = useInput<HTMLInputElement>({
     ...rest,
     disabled,
@@ -665,8 +669,8 @@ export const useInputNumber = (props: InputNumberProps): UseInputNumberReturn =>
       autoComplete: rest.autoComplete ?? 'off',
       inputMode: rest.inputMode ?? (decimal ? 'decimal' : 'numeric'),
       spellCheck: rest.spellCheck ?? false,
+      ...((invalidText || (keepOutOfRange && outOfRange)) && { pattern: NEVER_MATCHES }),
       ...(invalidText && {
-        pattern: NEVER_MATCHES,
         // Not while typing. Without the attribute, Chromium exposes the field as invalid, from `pattern`.
         'aria-invalid': fieldProps['aria-invalid'] ?? false,
       }),

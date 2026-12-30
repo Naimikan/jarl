@@ -83,6 +83,21 @@ describe('InputNumber accessibility (WAI-ARIA APG Spinbutton pattern)', () => {
     expect(field.getAttribute('aria-valuetext')).toBe('$5.00');
   });
 
+  it('exposes the number that keepOutOfRange keeps, as invalid', async () => {
+    const { container } = render(
+      <InputNumber aria-label="Quantity" keepOutOfRange locale="en-US" max={12} min={1} />,
+    );
+    const field = screen.getByRole('spinbutton');
+
+    fireEvent.change(field, { target: { value: '500' } });
+    fireEvent.blur(field);
+
+    expect(field.getAttribute('aria-valuenow')).toBe('500');
+    expect(field.getAttribute('aria-valuemax')).toBe('12');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(await runAxe(container)).toEqual([]);
+  });
+
   it('is invalid while its value is out of the limits', () => {
     render(<InputNumber aria-label="Quantity" defaultValue={5} locale="en-US" max={10} min={1} />);
 
