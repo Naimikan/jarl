@@ -28,7 +28,8 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         );
       }
 
-      if (/^https?:\/\//.test(href)) {
+      // A file that the browser downloads opens no tab.
+      if (/^https?:\/\//.test(href) && !href.endsWith('.tgz')) {
         return (
           <a className="external-link" href={href} rel="noreferrer" target="_blank" {...props}>
             {children}

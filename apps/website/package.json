@@ -7,11 +7,12 @@
     "predev": "pnpm -w devbuild",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "postbuild": "node bin/place-markdown.mjs && pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
+    "postbuild": "node bin/place-markdown.mjs && node bin/pack-examples.mjs && pagefind --site out --glob \"docs/**/*.html\" --output-path out/_pagefind",
     "start": "next start",
     "clean": "rm -rf .next out .turbo",
     "build:many-releases": "node tests/build-many-releases.mjs",
     "test:browser": "playwright test",
+    "test:examples": "node tests/install-examples.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
