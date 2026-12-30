@@ -1,5 +1,13 @@
 import { fireEvent, render } from '@testing-library/react';
-import { type ComponentType, createRef, type ReactElement } from 'react';
+import {
+  type ComponentType,
+  cloneElement,
+  createRef,
+  isValidElement,
+  lazy,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as jarl from '@/index';
@@ -318,6 +326,22 @@ const cases: Case[] = [
     yours: ['aria-atomic', 'aria-live'],
   },
   {
+    name: 'FieldError, role on the element in render',
+    element: (p) => (
+      <Field>
+        <FieldError render={<p {...p} role="alert" />} />
+      </Field>
+    ),
+  },
+  {
+    name: 'FieldDescription, props on the element in render',
+    element: (p) => (
+      <Field>
+        <FieldDescription render={<p {...p}>Help</p>} />
+      </Field>
+    ),
+  },
+  {
     name: 'useField',
     element: (p) => inField(<FieldControl {...p} />),
     joined: ['aria-describedby'],
@@ -403,6 +427,16 @@ const cases: Case[] = [
   {
     name: 'InputNumberIncrement, props on the element in render',
     element: (p) => inGroup(<InputNumberIncrement render={<Button {...p} />} />),
+    yours: ['aria-label', 'tabindex', 'type'],
+  },
+  {
+    name: 'InputNumberIncrement, text on the element in render',
+    element: (p) => inGroup(<InputNumberIncrement render={<Button {...p}>More</Button>} />),
+    yours: ['tabindex', 'type'],
+  },
+  {
+    name: 'InputNumberDecrement, props on the element in render',
+    element: (p) => inGroup(<InputNumberDecrement render={<Button {...p} />} />),
     yours: ['aria-label', 'tabindex', 'type'],
   },
   {
@@ -504,6 +538,19 @@ const cases: Case[] = [
   {
     name: 'DialogTitle, props on the element in render',
     element: (p) => inDialog(<DialogTitle render={<h3 {...p}>Title</h3>} />),
+  },
+  {
+    name: 'DialogClose, type on the element in render',
+    element: (p) =>
+      inDialog(
+        <DialogClose
+          render={
+            <Button {...p} type="submit">
+              Save
+            </Button>
+          }
+        />,
+      ),
   },
   {
     name: 'DialogDescription, props on the element in render',
@@ -649,6 +696,48 @@ const getCalls = (
   return isDisabled ? calls : null;
 };
 
+/** The element as a Server Component may send it: a reference that React resolves when it renders it. */
+const defer = (element: ReactElement) =>
+  lazy(
+    () =>
+      ({
+        // biome-ignore lint/suspicious/noThenProperty: resolves at once, as what has already arrived does.
+        then: (resolve: (module: unknown) => void) => resolve({ default: element }),
+      }) as never,
+  ) as unknown as ReactElement;
+
+/** The same tree, with every element in a `render` deferred. */
+const deferRenders = (node: ReactNode): ReactNode => {
+  if (Array.isArray(node)) {
+    return node.map(deferRenders);
+  }
+
+  if (!isValidElement<{ children?: ReactNode; render?: unknown }>(node)) {
+    return node;
+  }
+
+  const { children, render: rendered } = node.props;
+  const deferred = isValidElement(rendered)
+    ? { render: defer(deferRenders(rendered) as ReactElement) }
+    : {};
+
+  return Array.isArray(children)
+    ? cloneElement(node, deferred, ...children.map(deferRenders))
+    : cloneElement(node, deferred, deferRenders(children));
+};
+
+/** `useId` counts across renders. */
+const withoutIds = (html: string) => html.replace(/_r_\w+_/g, 'id');
+
+const getHtml = (node: ReactNode) => {
+  const { container, unmount } = render(node);
+  const html = withoutIds(container.innerHTML);
+
+  unmount();
+
+  return html;
+};
+
 const propName = (attribute: string) => PROP_NAMES[attribute] ?? attribute;
 
 const getAttributes = ({ element, props }: Case, given: Given = {}): Record<string, string> => {
@@ -658,8 +747,7 @@ const getAttributes = ({ element, props }: Case, given: Given = {}): Record<stri
     target
       .getAttributeNames()
       .filter((name) => !LEFT_OUT.has(name))
-      // `useId` counts across renders.
-      .map((name) => [name, (target.getAttribute(name) ?? '').replace(/_r_\w+_/g, 'id')]),
+      .map((name) => [name, withoutIds(target.getAttribute(name) ?? '')]),
   );
 
   unmount();
@@ -753,6 +841,12 @@ describe('Props contract', () => {
       expect(target?.classList.contains('yours')).toBe(true);
       unmount();
       expect(ref.current).toBe(null);
+    });
+
+    it('renders the same with the element in `render` deferred, as from a Server Component', () => {
+      const element = contract.element({ ...props, 'data-testid': 'target' });
+
+      expect(getHtml(deferRenders(element))).toBe(getHtml(element));
     });
 
     const getOwn = (attributes: Record<string, string>) =>

@@ -1,16 +1,10 @@
-import {
-  type CSSProperties,
-  cloneElement,
-  isValidElement,
-  type ReactElement,
-  type Ref,
-  useMemo,
-} from 'react';
+import { type CSSProperties, cloneElement, type ReactElement, type Ref, useMemo } from 'react';
 
 import { joinTokens } from '@/utils/dom/joinTokens';
 import { composeRefs } from '@/utils/react/composeRefs';
 import { mergeProps } from '@/utils/react/mergeProps';
 import { NO_ACTIVATION } from '@/utils/react/noActivation';
+import { resolveElement } from '@/utils/react/resolveElement';
 import type { RenderProp } from '@/utils/types/types';
 
 type RenderedProps = {
@@ -27,16 +21,16 @@ type ElementProps = RenderedProps & { ref?: Ref<unknown> };
  * `TooltipTrigger`, the element at the end counts too.
  */
 export const getRenderedProp = (render: unknown, key: string): unknown => {
-  let element = render;
+  let element = resolveElement<Record<string, unknown>>(render);
 
-  while (isValidElement<Record<string, unknown>>(element)) {
+  while (element) {
     const value = element.props[key];
 
     if (value !== undefined) {
       return value;
     }
 
-    element = element.props.render;
+    element = resolveElement(element.props.render);
   }
 
   return undefined;
@@ -70,7 +64,7 @@ export const useRender = <P extends RenderedProps>(
     }
   }
 
-  const element = isValidElement<ElementProps>(render) ? render : undefined;
+  const element = resolveElement<ElementProps>(render);
   const elementRef = element?.props.ref;
   const ownRef = (props as ElementProps).ref;
 

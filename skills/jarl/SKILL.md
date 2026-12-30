@@ -52,6 +52,8 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
   them between the two. A component of yours in `render` has to pass the props and the `ref` it gets to its element.
   Exceptions, on the part: `nativeButton={false}` for an element that is not a `<button>`, and `disabled` for one that
   cannot be disabled, such as a `<div>`.
+- **Server Components can render every component**, with an element in `render` too. A file needs `'use client'` when it
+  passes an event handler, a `ref` or a function in `render`, or calls a Jarl hook. Move only what needs it, not the page.
 - **A link is an `<a>`**, or the router's link, with the `jarl-button` class when it has to look like a
   button. Do not put it inside a `Button` or navigate from `onClick`.
 - **Style the state, do not copy it.** Components expose it as `data-*` attributes (`data-disabled`,

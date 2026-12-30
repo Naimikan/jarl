@@ -1,5 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  createRef,
+  lazy,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  Suspense,
+} from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { RenderProp } from '@/utils/types/types';
@@ -259,5 +267,55 @@ describe('useRender', () => {
       expect(elements).toHaveLength(count);
       expect(elements.map((element) => element.title)).toEqual(Array(count).fill(text));
     }
+  });
+
+  // How an element gets here from a Server Component that is async, or from a long page.
+  it('waits for an element that React resolves later', async () => {
+    let resolve = (_module: { default: ReactElement }) => {};
+    const promise = new Promise((done) => {
+      resolve = done;
+    });
+    const later = lazy(() => promise as never) as unknown as ReactElement;
+
+    render(
+      <Suspense fallback="Loading">
+        <Part render={later} />
+      </Suspense>,
+    );
+
+    expect(document.body.textContent).toBe('Loading');
+
+    await act(async () => resolve({ default: <a href="/docs">Docs</a> }));
+
+    expect(screen.getByRole('link', { name: 'Docs' }).className).toBe('jarl-part');
+  });
+
+  it.each([undefined, 'a:1'])(
+    'keeps the element when it stops being deferred, key %s',
+    async (key) => {
+      const element = (
+        <a href="/docs" key={key}>
+          Docs
+        </a>
+      );
+      const later = lazy(async () => ({ default: element }) as never) as unknown as ReactElement;
+      const { rerender } = await act(async () => render(<Part render={later} />));
+      const link = screen.getByRole('link');
+
+      rerender(<Part render={element} />);
+
+      expect(screen.getByRole('link')).toBe(link);
+    },
+  );
+
+  it('mounts a deferred element again when its key changes', async () => {
+    const getLater = (key: string) =>
+      lazy(async () => ({ default: <b key={key}>Docs</b> }) as never) as unknown as ReactElement;
+    const { rerender } = await act(async () => render(<Part render={getLater('a')} />));
+    const element = screen.getByText('Docs');
+
+    await act(async () => rerender(<Part render={getLater('b')} />));
+
+    expect(screen.getByText('Docs')).not.toBe(element);
   });
 });
