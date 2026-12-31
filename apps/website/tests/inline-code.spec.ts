@@ -37,6 +37,17 @@ test('no table cell shows the backticks of its source', async ({ request }) => {
   expect(cells.filter(({ text }) => text.includes('`'))).toEqual([]);
 });
 
+test('a default that is a sentence is not all code', async ({ request }) => {
+  const codes = await findTexts(request, DOC_PAGES, 'code');
+
+  expect(codes.filter(({ text }) => /^the |, false with /.test(text))).toEqual([]);
+
+  const markdown = await (await request.get('docs/components/radio.md')).text();
+
+  expect(markdown).toContain('| the one of the group, or `false` |');
+  expect(markdown).toContain('| the one of the group |');
+});
+
 // Nobody finds `--jarl-radio-focus-outline-color` in the page when it says `-color`.
 test('a CSS variable has its whole name in the tables', async ({ request }) => {
   const short: string[] = [];

@@ -31,6 +31,7 @@ for (const query of [
   'Popover',
   'select?',
   'toast',
+  'snackbar',
   'combobox',
   'slider',
 ]) {

@@ -10,7 +10,7 @@ import { getMarkdownUrl } from '@/lib/markdown-url';
 import './PageActions.css';
 
 export interface PageActionsProps {
-  /** Pages of other sites about the same thing, such as the source of a component. */
+  /** Pages of other sites about the same thing, such as the source of a component or a hook. */
   links?: { href: string; title: string }[];
   /** The path of the page's Markdown version, such as `/docs/components/button.md`. */
   markdown: string;

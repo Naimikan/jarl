@@ -148,9 +148,9 @@ same order, titled with the hook's name (`# useFloating`). Its row of links has 
 hook alone when `.size-limit.mjs` measures it.
 
 Add the page to `NAVIGATION` in `apps/website/constants/index.ts`: a component in its group of the
-Components section (Actions, Forms, Overlays...), a utility in Utilities. The sidebar, the previous and
-next links, the sitemap and the static pages all come from that list. A component also needs its card on the
-Components page: a `description` in that list, one line on what it is for, and a preview in
+Components section (Actions, Forms, Overlays...), a utility in Utilities, with the `entry` that exports it. The
+sidebar, the previous and next links, the sitemap and the static pages all come from that list. A component also
+needs its card on the Components page: a `description` in that list, one line on what it is for, and a preview in
 `apps/website/components/ui/ComponentCards.tsx`. A new group needs its heading and its `<ComponentCards />` in
 `content/docs/components/page.mdx`. Give the story the same place
 (`title: 'Components/Forms/Checkbox'`, `'Utilities/useFloating'`); the story of a component's hook goes
@@ -177,11 +177,12 @@ tell: check it by hand when you write the changeset.
 Adding a new attribute, value or class is not breaking. While the version is `0.x`, breaking changes are
 released as **minor** and everything else as **patch**; from `1.0` on, breaking changes are **major**.
 
-Every PR that changes what a published package does or contains adds a changeset (`pnpm changeset`). A
-change to its tests does not need one. Write the changeset's description for the user, and start it with the
-component it is about, followed by a colon. The website's Releases page groups changes by that name; without it,
-the change goes under "General changes". Say what Jarl does now with a subject ("A disabled `Button` no
-longer..."), and keep the imperative for what the reader has to do. It is checked by hand.
+Every PR that changes what a published package does or contains adds a changeset (`pnpm changeset`). A change
+to its tests does not need one. Write the changeset's description for the user, and start it with the
+component it is about, if it is only one, followed by a colon. The website's Releases page groups changes by
+that name; without it, the change goes under "General changes". Say what Jarl does now with a subject ("A
+disabled `Button` no longer..."), and keep the imperative for what the reader has to do. It is checked by
+hand.
 The same change in several components is one changeset, with no component at the start: it names the parts it
 reaches. [RELEASING.md](../../RELEASING.md) explains what happens next, and the summary that a version with a
 breaking change needs.

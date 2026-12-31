@@ -49,7 +49,7 @@ export interface UseDialogProps {
    * with `modal={false}`: a modal dialog leaves that content outside its focus trap, so render the
    * content inside the dialog instead.
    *
-   * @default true, false with role="alertdialog"
+   * @default `true`, or `false` with `role="alertdialog"`
    */
   closeOnOutsidePress?: boolean | ((event: PointerEvent) => boolean);
   /**
