@@ -4,6 +4,11 @@
   justify-items: start;
   inline-size: min(100%, 20rem);
 
+  /* A group is as wide as its content: with that width, it would be at one side. */
+  &:has(> .jarl-field-group) {
+    inline-size: auto;
+  }
+
   .jarl-field {
     inline-size: 100%;
   }
