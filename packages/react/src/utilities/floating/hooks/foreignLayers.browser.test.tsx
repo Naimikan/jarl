@@ -250,6 +250,8 @@ describe('dialogs and popovers that Jarl did not open', () => {
     };
 
     const openList = async () => {
+      // Safari's engine may not open the list of a select that has not been painted yet.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       (get('select') as HTMLElement).focus();
       await userEvent.keyboard(' ');
       await expectList(true);
