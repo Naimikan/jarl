@@ -63,7 +63,7 @@ const apiTable = ({ entry, label = 'Prop', omit, type }: Record<string, string |
     getTableProps(entry ?? '', type ?? '', omit).map((prop) => [
       code(prop.name),
       code(prop.type),
-      prop.default ? code(prop.default) : '-',
+      prop.default?.includes('`') ? prop.default : prop.default ? code(prop.default) : '-',
       toCell(prop.description),
     ]),
   );

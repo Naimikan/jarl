@@ -66,6 +66,25 @@ export const formatSize = (bytes: number) =>
   bytes < 1000 ? `${bytes} B` : `${(bytes / 1000).toFixed(1)} kB`;
 
 /**
+ * What a page about an entry point of `@jarl-ui/react` says it weighs: the export the page is named after when
+ * `.size-limit.mjs` measures it alone, as `useFloating`, or the whole entry point.
+ */
+export const getPageSize = (entry: string, name: string) => {
+  const path = `@jarl-ui/react/${entry}`;
+  const sizes = getPackageSizes();
+  const found =
+    sizes?.find((each) => each.name === `${path}: { ${name} }`) ??
+    sizes?.find((each) => each.name === path);
+
+  if (sizes && !found) {
+    throw new Error(`No size for ${path} in .size-limit.mjs.`);
+  }
+
+  // `next dev` may not have it.
+  return found && formatSize(found.size);
+};
+
+/**
  * What each entry point of `packageName` costs. Entries that only check tree-shaking (`{ Button } from the
  * root entry`) are left out. `null` when `getPackageSizes` cannot measure them.
  */

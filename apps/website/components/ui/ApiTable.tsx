@@ -102,7 +102,12 @@ export const ApiTable = ({ entry, label = 'Prop', omit, type }: ApiTableProps) =
               </td>
               {prop.default ? (
                 <td data-label="Default" role="cell">
-                  <code>{prop.default}</code>
+                  {/* A sentence with code in it, or a value. */}
+                  {prop.default.includes('`') ? (
+                    renderInline(prop.default)
+                  ) : (
+                    <code>{prop.default}</code>
+                  )}
                 </td>
               ) : (
                 <td data-empty="" data-label="Default" role="cell">

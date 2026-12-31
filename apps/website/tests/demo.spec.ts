@@ -83,9 +83,7 @@ for (const path of COMPONENT_PAGES) {
       'href',
       `https://github.com/Naimikan/jarl/tree/main/packages/react/src/components/${name}`,
     );
-    await expect(page.locator('.page-actions__size')).toHaveText(
-      /^Size of the component: [\d.]+ k?B with brotli$/,
-    );
+    await expect(page.locator('.page-actions__size')).toHaveText(/^Size: [\d.]+ k?B with brotli$/);
     await expect(page.getByRole('tab', { name: 'React' })).toHaveAttribute('aria-selected', 'true');
     // In the first screen of a laptop.
     const box = await demoOf(page).boundingBox();

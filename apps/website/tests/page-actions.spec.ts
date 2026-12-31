@@ -34,6 +34,35 @@ for (const path of DOC_PAGES) {
   });
 }
 
+for (const path of ['docs/utilities/floating/', 'docs/utilities/anchored/']) {
+  test(`${path} links its source and says its size`, async ({ page }) => {
+    await openPage(page, path);
+    const actions = page.locator('.page-actions');
+
+    await expect(actions.getByRole('link', { name: 'Source' })).toHaveAttribute(
+      'href',
+      'https://github.com/Naimikan/jarl/tree/main/packages/react/src/utilities/floating',
+    );
+    await expect(actions.locator('.page-actions__size')).toHaveText(
+      /^Size: [\d.]+ kB with brotli$/,
+    );
+  });
+}
+
+test('the size of useFloating is without useAnchored, which shares its entry point', async ({
+  page,
+}) => {
+  const sizes: number[] = [];
+
+  for (const path of ['docs/utilities/floating/', 'docs/utilities/anchored/']) {
+    await openPage(page, path);
+    const text = await page.locator('.page-actions__size').textContent();
+    sizes.push(Number.parseFloat(text?.match(/[\d.]+/)?.[0] ?? ''));
+  }
+
+  expect(sizes[0]).toBeLessThan(sizes[1] ?? 0);
+});
+
 test('the button says it has copied without moving what is next to it', async ({
   context,
   page,

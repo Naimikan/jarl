@@ -14,7 +14,7 @@ export interface PageActionsProps {
   links?: { href: string; title: string }[];
   /** The path of the page's Markdown version, such as `/docs/components/button.md`. */
   markdown: string;
-  /** What the component weighs: `4.4 kB`. */
+  /** What the component or the hook weighs: `4.4 kB`. */
   size?: string;
 }
 
@@ -51,7 +51,7 @@ export const PageActions = ({ links = [], markdown, size }: PageActionsProps) =>
       <CopyButton getText={getMarkdown} label="Copy as Markdown" showLabel />
       {size && (
         <span className="page-actions__size">
-          <span className="visually-hidden">Size of the component: </span>
+          <span className="visually-hidden">Size: </span>
           {size} with brotli
         </span>
       )}

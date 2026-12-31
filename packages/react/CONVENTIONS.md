@@ -144,7 +144,8 @@ Writing rules:
   request. No test can tell that one is missing.
 
 A hook family in `src/utilities` gets its page in `apps/website/content/docs/utilities/<name>/`, in the
-same order, titled with the hook's name (`# useFloating`).
+same order, titled with the hook's name (`# useFloating`). Its row of links has the source and the size, of the
+hook alone when `.size-limit.mjs` measures it.
 
 Add the page to `NAVIGATION` in `apps/website/constants/index.ts`: a component in its group of the
 Components section (Actions, Forms, Overlays...), a utility in Utilities. The sidebar, the previous and
@@ -181,12 +182,14 @@ change to its tests does not need one. Write the changeset's description for the
 component it is about, followed by a colon. The website's Releases page groups changes by that name; without it,
 the change goes under "General changes". Say what Jarl does now with a subject ("A disabled `Button` no
 longer..."), and keep the imperative for what the reader has to do. It is checked by hand.
-[RELEASING.md](../../RELEASING.md) explains what happens next, and the summary that a version with a breaking
-change needs.
+The same change in several components is one changeset, with no component at the start: it names the parts it
+reaches. [RELEASING.md](../../RELEASING.md) explains what happens next, and the summary that a version with a
+breaking change needs.
 
 ```md
 Button: A disabled `Button` no longer calls `onPaste` or `onDrop`.
 Checkbox: The theme adds an asterisk to the text of a required checkbox. If you wrote one there, remove it.
+`DialogTrigger`, `FieldError` and `TooltipTrigger` now render the element of a Server Component in `render`.
 ```
 
 ## States to cover
