@@ -22,8 +22,8 @@ For these, use the native element when there is one, or build yours:
 
 | Component | What to use |
 | --- | --- |
-| <SearchBoost>Select or dropdown</SearchBoost> | A native `<select>`, with your own styles. In a Field, [`useField`](/docs/components/field#a-control-of-your-own) links it with its label and its error. To show all the options at once, use a [Radio](/docs/components/radio) group. |
-| <SearchBoost>Combobox</SearchBoost> | For an autocomplete, with suggestions that people can ignore, an [Input](/docs/components/input) with a native `<datalist>`. When they have to choose one of the options, a native `<select>`. If it needs a search, [`useAnchored`](/docs/utilities/anchored#accessibility) opens the list, and you write the roles and keys of the [APG combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). |
+| <SearchBoost>Select or dropdown</SearchBoost>, with a list of your own | A [NativeSelect](/docs/components/native-select), whose list is the one of the browser. To show all the options at once, a [Radio](/docs/components/radio) group. |
+| <SearchBoost>Combobox</SearchBoost> | For an autocomplete, with suggestions that people can ignore, an [Input](/docs/components/input) with a native `<datalist>`. When they have to choose one of the options, a [NativeSelect](/docs/components/native-select). If it needs a search, [`useAnchored`](/docs/utilities/anchored#accessibility) opens the list, and you write the roles and keys of the [APG combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). |
 | <SearchBoost>Menu</SearchBoost> | For a list of links or a few buttons, a popover, with no menu roles. For the [APG menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [`useAnchored`](/docs/utilities/anchored) opens the menu, and you write its [roles and arrow keys](/docs/utilities/anchored#accessibility). |
 | <SearchBoost>Popover</SearchBoost> | The [popover example](/docs/utilities/anchored#popover) of `useAnchored`. |
 | <SearchBoost>Tabs</SearchBoost> | Your own buttons and panels, with the roles and keys of the [APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). |

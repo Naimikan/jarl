@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/checkbox';
 import { FieldGroup, FieldLegend } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -66,6 +67,7 @@ const Controls = ({
     <Button {...props}>Save</Button>
     <Input aria-label="Name" invalid={invalid} {...props} />
     <Textarea aria-label="Message" invalid={invalid} {...props} />
+    <NativeSelect aria-label="Plan" invalid={invalid} {...props} />
     <Checkbox aria-label="Accept" invalid={invalid} {...props} />
     <Radio aria-label="Free" invalid={invalid} value="free" {...props} />
     <Switch aria-label="Wi-Fi" invalid={invalid} {...props} />
@@ -76,12 +78,14 @@ const CONTROLS = [
   '.jarl-button',
   '.jarl-input',
   '.jarl-textarea',
+  '.jarl-native-select',
   '.jarl-checkbox',
   '.jarl-radio',
   '.jarl-switch',
 ];
 const ringOf = (color: string) => `${color} 0px 0px 0px 1px, ${color} 0px 0px 0px 1px`;
 const INVALID_RING = ringOf(colorOf('danger'));
+const FIELDS = ['.jarl-input', '.jarl-textarea', '.jarl-native-select'];
 const TOGGLES = ['.jarl-checkbox', '.jarl-radio', '.jarl-switch'];
 
 describe('The theme, in the same state', () => {
@@ -145,6 +149,17 @@ describe('The theme, in the same state', () => {
         </InputGroup>
         <Textarea aria-label="Message" className="message" rows={1} />
         <Textarea aria-label="Notes" className="notes" data-autogrow rows={1} />
+        <NativeSelect aria-label="Plan" className="plan">
+          <option>Free</option>
+        </NativeSelect>
+        <InputGroup className="unit">
+          <NativeSelect aria-label="Unit">
+            <option>kg</option>
+          </NativeSelect>
+          <InputGroupAddon>
+            <Button>Send</Button>
+          </InputGroupAddon>
+        </InputGroup>
         <InputGroup className="reply">
           <InputGroupAddon>@</InputGroupAddon>
           <Textarea aria-label="Reply" data-autogrow rows={1} />
@@ -163,6 +178,8 @@ describe('The theme, in the same state', () => {
       '.search',
       '.message',
       '.notes',
+      '.plan',
+      '.unit',
       '.reply',
     ]) {
       expect.soft(row(name).height, name).toBe(`${height}px`);
@@ -212,23 +229,17 @@ describe('The theme, in the same state', () => {
   );
 
   // The red of the border has the contrast of its gray: without colors, both look the same.
-  it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
-    'invalid: %s has a border twice as wide',
-    (name) => {
-      expect(show(<Controls />)(name).boxShadow).toBe('none');
-      cleanup();
-      expect(show(<Controls invalid />)(name).boxShadow).toBe(INVALID_RING);
-    },
-  );
+  it.each([...FIELDS, ...TOGGLES])('invalid: %s has a border twice as wide', (name) => {
+    expect(show(<Controls />)(name).boxShadow).toBe('none');
+    cleanup();
+    expect(show(<Controls invalid />)(name).boxShadow).toBe(INVALID_RING);
+  });
 
-  it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
-    'disabled wins over invalid: %s',
-    (name) => {
-      expect(show(<Controls disabled invalid />)(name).boxShadow).toBe('none');
-      cleanup();
-      expect(show(<Controls disabled focusable invalid />)(name).boxShadow).toBe('none');
-    },
-  );
+  it.each([...FIELDS, ...TOGGLES])('disabled wins over invalid: %s', (name) => {
+    expect(show(<Controls disabled invalid />)(name).boxShadow).toBe('none');
+    cleanup();
+    expect(show(<Controls disabled focusable invalid />)(name).boxShadow).toBe('none');
+  });
 
   it('invalid: the options of a group have it, chosen or not', () => {
     const styles = show(
@@ -270,6 +281,35 @@ describe('The theme, in the same state', () => {
 
     expect(styles.borderTopColor).toBe('rgb(9, 9, 9)');
     expect(styles.boxShadow).toBe(ringOf('rgb(9, 9, 9)'));
+  });
+
+  it('chosen: an option of a list has the fill of a checked Checkbox', () => {
+    const list = (disabled: boolean) => (
+      <>
+        <Checkbox aria-label="Accept" defaultChecked />
+        <NativeSelect aria-label="Days" defaultValue={['mon']} disabled={disabled} multiple>
+          <option value="mon">Monday</option>
+        </NativeSelect>
+        <NativeSelect aria-label="Plan" defaultValue={['pro']} multiple>
+          <option className="unavailable" disabled value="pro">
+            Pro
+          </option>
+        </NativeSelect>
+      </>
+    );
+    const styles = show(list(false));
+    const disabled = colorOf('text-disabled');
+
+    expect(styles('.unavailable').backgroundImage).toContain(disabled);
+
+    expect(styles('option').backgroundImage).toContain(styles('.jarl-checkbox').backgroundColor);
+    expect(styles('option').webkitTextFillColor).toBe(
+      styles('.jarl-checkbox', '::before').backgroundColor,
+    );
+    cleanup();
+
+    // The fill of a disabled control is already the one of the whole list.
+    expect(show(list(true))('option').backgroundImage).toContain(disabled);
   });
 
   it('hovered: Switch takes the fill of a hovered Button', () => {
@@ -387,19 +427,13 @@ describe('The theme, in the same state', () => {
 
   // The rules of forced colors, without the browser replacing the colors.
   describe('in forced colors', () => {
-    it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
-      'invalid: %s has a dashed border',
-      (name) => {
-        expect(show(<Controls invalid />, FORCED)(name).borderTopStyle).toBe('dashed');
-      },
-    );
+    it.each([...FIELDS, ...TOGGLES])('invalid: %s has a dashed border', (name) => {
+      expect(show(<Controls invalid />, FORCED)(name).borderTopStyle).toBe('dashed');
+    });
 
-    it.each(['.jarl-input', '.jarl-textarea', ...TOGGLES])(
-      'disabled wins over invalid: %s',
-      (name) => {
-        expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
-      },
-    );
+    it.each([...FIELDS, ...TOGGLES])('disabled wins over invalid: %s', (name) => {
+      expect(show(<Controls disabled invalid />, FORCED)(name).borderTopStyle).toBe('solid');
+    });
 
     it('invalid: the dashes of a Switch that is on are not over its fill', () => {
       const styles = show(<Switch aria-label="Wi-Fi" defaultChecked invalid />, FORCED);

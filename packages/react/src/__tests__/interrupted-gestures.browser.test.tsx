@@ -10,6 +10,7 @@ import { Checkbox, useCheckbox } from '@/components/checkbox';
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/dialog';
 import { InputGroup } from '@/components/input';
 import { InputNumber, InputNumberIncrement } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio } from '@/components/radio';
 import { Switch, useSwitch } from '@/components/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip';
@@ -364,5 +365,44 @@ describe('A number out of its limits', () => {
         );
       },
     );
+  });
+});
+
+describe('A select that is disabled while its list is open', () => {
+  it.each<[string, State]>([
+    ['disabled', { disabled: true }],
+    ['disabled and focusable', { disabled: true, focusable: true }],
+  ])('keeps its value, %s', async (_, state) => {
+    const onValueChange = vi.fn();
+    const example = (props: State) => (
+      <Page>
+        <NativeSelect
+          aria-label="Plan"
+          data-testid="target"
+          defaultValue="free"
+          onValueChange={onValueChange}
+          {...props}
+        >
+          <option value="free">Free</option>
+          <option value="pro">Pro</option>
+        </NativeSelect>
+      </Page>
+    );
+    const { rerender } = render(example({}));
+
+    target().focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    await settle();
+    await userEvent.keyboard('{ArrowDown}');
+    onValueChange.mockClear();
+    const { value } = target() as HTMLSelectElement;
+
+    rerender(example(state));
+    await settle();
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    await settle();
+
+    expect(target()).toHaveValue(value);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

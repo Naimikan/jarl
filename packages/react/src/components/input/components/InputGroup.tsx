@@ -51,7 +51,7 @@ export const InputGroup: JarlComponent<InputGroupProps> = ({
   onMouseDown,
   ...props
 }) => {
-  const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const fieldRef = useRef<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null>(null);
   const [context] = useState<InputGroupContextValue>(() => ({
     control: createControlStore(),
     fieldRef,

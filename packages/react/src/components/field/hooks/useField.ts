@@ -52,11 +52,11 @@ export const useFieldControl = <P extends object>(props: P, labelable: boolean):
  * replaces it. Jarl's own controls do not need the hook.
  *
  * @example
- * const Country = (props) => <select {...useField(props)} />;
+ * const Slider = (props) => <input type="range" {...useField(props)} />;
  *
  * <Field>
- *   <FieldLabel>Country</FieldLabel>
- *   <Country name="country">…</Country>
+ *   <FieldLabel>Volume</FieldLabel>
+ *   <Slider name="volume" />
  * </Field>
  *
  * @see https://naimikan.github.io/jarl/docs/components/field

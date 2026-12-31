@@ -6,6 +6,7 @@ import { page, userEvent } from 'vitest/browser';
 import { Checkbox } from '@/components/checkbox';
 import { Input } from '@/components/input';
 import { InputNumber } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -27,6 +28,8 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
   const [name, setName] = useState(initial ? 'Ada' : '');
   const [notes, setNotes] = useState(initial ? 'Vegan' : '');
   const [guests, setGuests] = useState(initial ? 5 : null);
+  const [meal, setMeal] = useState(initial ? 'fish' : 'meat');
+  const [days, setDays] = useState(initial ? ['sat', 'sun'] : ['fri']);
 
   const change = () => {
     setTerms(!initial);
@@ -35,6 +38,8 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
     setName(initial ? '' : 'Ada');
     setNotes(initial ? '' : 'Vegan');
     setGuests(initial ? null : 5);
+    setMeal(initial ? 'meat' : 'fish');
+    setDays(initial ? ['fri'] : ['sat', 'sun']);
   };
 
   const [sent, send] = useActionState((_: string, data: FormData) => {
@@ -42,7 +47,7 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
       change();
     }
 
-    return [...data.keys()].join(' ');
+    return [...new Set(data.keys())].join(' ');
   }, '');
 
   return (
@@ -65,6 +70,16 @@ const Form = ({ changeOn, initial }: SubjectProps) => {
       />
       <Textarea aria-label="Notes" name="notes" onValueChange={setNotes} value={notes} />
       <InputNumber aria-label="Guests" name="guests" onValueChange={setGuests} value={guests} />
+      <NativeSelect aria-label="Meal" name="meal" onValueChange={setMeal} value={meal}>
+        <option value="">Choose a meal</option>
+        <option value="meat">Meat</option>
+        <option value="fish">Fish</option>
+      </NativeSelect>
+      <NativeSelect aria-label="Days" multiple name="days" onValueChange={setDays} value={days}>
+        <option value="fri">Friday</option>
+        <option value="sat">Saturday</option>
+        <option value="sun">Sunday</option>
+      </NativeSelect>
       <button type="submit">Send</button>
       <output>{sent}</output>
     </form>
@@ -77,6 +92,8 @@ const pro = () => page.getByRole('radio', { name: 'Pro' });
 const nameInput = () => page.getByRole('textbox', { name: 'Name' });
 const notesInput = () => page.getByRole('textbox', { name: 'Notes' });
 const guestsInput = () => page.getByRole('spinbutton', { name: 'Guests' });
+const meal = () => page.getByRole('combobox', { name: 'Meal' });
+const days = () => page.getByRole('listbox', { name: 'Days' });
 const resetForm = () => act(async () => document.querySelector('form')?.reset());
 
 const sendForm = async () => {
@@ -88,6 +105,8 @@ const expectValues = async (on: boolean) => {
   await expect.element(nameInput()).toHaveValue(on ? 'Ada' : '');
   await expect.element(notesInput()).toHaveValue(on ? 'Vegan' : '');
   await expect.element(guestsInput()).toHaveValue(on ? '5' : '');
+  await expect.element(meal()).toHaveValue(on ? 'fish' : 'meat');
+  await expect.element(days()).toHaveValue(on ? ['sat', 'sun'] : ['fri']);
 
   for (const field of [terms(), news(), pro()]) {
     await (on ? expect.element(field).toBeChecked() : expect.element(field).not.toBeChecked());
@@ -101,6 +120,8 @@ const changeAll = async (on: boolean) => {
   await (on ? userEvent.fill(nameInput(), 'Ada') : userEvent.clear(nameInput()));
   await (on ? userEvent.fill(notesInput(), 'Vegan') : userEvent.clear(notesInput()));
   await (on ? userEvent.fill(guestsInput(), '5') : userEvent.clear(guestsInput()));
+  await userEvent.selectOptions(meal(), on ? 'fish' : 'meat');
+  await userEvent.selectOptions(days(), on ? ['sat', 'sun'] : ['fri']);
 };
 
 describe.each([{ initial: false }, { initial: true }])(
@@ -124,7 +145,9 @@ describe.each([{ initial: false }, { initial: true }])(
       await changeAll(!initial);
       await sendForm();
       expect(page.getByRole('status').element().textContent).toBe(
-        initial ? 'plan name notes guests' : 'terms news plan name notes guests',
+        initial
+          ? 'plan name notes guests meal days'
+          : 'terms news plan name notes guests meal days',
       );
       await expectValues(!initial);
     });

@@ -1,0 +1,11 @@
+.native-select-example {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+  inline-size: min(100%, 20rem);
+
+  .jarl-field,
+  .jarl-input-group {
+    inline-size: 100%;
+  }
+}

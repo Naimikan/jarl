@@ -1,6 +1,6 @@
 ---
 name: jarl
-description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, radio group, switch, text, multi-line text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
+description: Build and review React UI with Jarl, the headless components of @jarl-ui/react and the optional CSS of @jarl-ui/theme. Use it when a project has either package and you add, style, fix or review a button, checkbox, radio group, switch, select or dropdown, text, multi-line text or number field, form field with a label and an error, dialog, tooltip, popover or another floating element.
 ---
 
 # Jarl
@@ -30,6 +30,7 @@ have it: say so, and use a native element or your own CSS.
 | `@jarl-ui/react/field`        | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldGroup`, `FieldLegend`, `useField`           |
 | `@jarl-ui/react/input`        | `Input`, `InputGroup`, `InputGroupAddon`, `useInput`                                                       |
 | `@jarl-ui/react/input-number` | `InputNumber`, `InputNumberDecrement`, `InputNumberIncrement`, `useInputNumber`                            |
+| `@jarl-ui/react/native-select` | `NativeSelect`                                                                                             |
 | `@jarl-ui/react/radio`        | `RadioGroup`, `Radio`, `useRadio`                                                                          |
 | `@jarl-ui/react/switch`       | `Switch`, `SwitchControl`, `SwitchThumb`, `useSwitch`                                                      |
 | `@jarl-ui/react/textarea`     | `Textarea`                                                                                                 |
@@ -65,11 +66,11 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`RadioGroup` holds the value, not each `Radio`.** `name`, `value` or `defaultValue`, `onValueChange`, `required`,
   `invalid` and `disabled` go on the group, and `null` is no choice. It is one control inside a `Field`: the question
   goes in `FieldLabel`. Without a `Field`, name it with `aria-label` or a `<legend>`.
-- **`Input`, `Textarea`, `Checkbox`, `Radio` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
+- **`Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio` and `Switch` are native controls.** `name`, `value`, `required`, `ref` and `onChange` work as on
   an `<input>`, and a form library can register them like any other field.
 - **`Field` links a label, a help text and an error with one control, and keeps no value.** `Input`, `InputNumber`,
-  `Textarea`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
-  `disabled` go on the control, not on the `Field`. For any other control, such as a `<select>`, call `useField(props)` in
+  `Textarea`, `NativeSelect`, `Checkbox`, `RadioGroup` and `Switch` connect by themselves: write no `id`, `htmlFor` or `aria-describedby`. `invalid`, `required` and
+  `disabled` go on the control, not on the `Field`. For any other control, such as an `<input type="range">`, call `useField(props)` in
   a component inside the `Field`. A `Checkbox` or a `Switch` with children takes no `FieldLabel`.
   The theme adds an asterisk to the text of a `required` control: do not write another one. In a `jarl-switch-row`, it
   needs the text in a `<span>`.
@@ -79,6 +80,10 @@ Each part is a named export: `DialogContent`, not `Dialog.Content`.
 - **`Textarea` grows with its text with `data-autogrow`**, which the theme reads. Do not measure its height in an effect.
   `rows` is the minimum and `--jarl-textarea-max-rows`, a CSS variable, the maximum. Without the theme, use
   `field-sizing: content` in your CSS.
+- **`NativeSelect` is a `<select>`: write `<option>` and `<optgroup>` in it.** It has no `placeholder` and no `readOnly`.
+  With nothing chosen at first, make the first option `<option value="">Choose…</option>`, enabled, and add `required`. For a
+  value that shows and cannot be changed, use `disabled` with `focusable`. Values are strings: convert a number in
+  `value` and `onValueChange`. With `multiple`, they use an array, and a list of `Checkbox` is easier to use.
 - **An `InputGroupAddon` goes beside the field, in the order you write it.** With the theme, `data-placement="bottom"` (or
   `top`) puts it in a row of its own inside the frame: write the `top` ones first in the group and the `bottom` ones
   last, which is the order of `Tab`. `data-align` (`start`, `center`, `end`) moves it next to a
@@ -121,7 +126,7 @@ In your own CSS, use the semantic colors, which follow the mode:
 | `--jarl-color-surface-floating` | What floats over the page, such as a menu, with `--jarl-shadow-floating` |
 | `--jarl-color-surface-hover`    | An item of the page under the pointer, not of a menu or a dialog         |
 | `--jarl-color-border`           | Borders that only separate, such as the edge of a card                   |
-| `--jarl-color-border-control`   | Borders that show where a control is, such as a `<select>`               |
+| `--jarl-color-border-control`   | Borders that show where a control is, such as a slider                   |
 | `--jarl-color-focus`            | The focus ring                                                           |
 
 In dark mode, `surface-hover` is the same color as `surface-floating`. For an item of a menu under the pointer
