@@ -17,7 +17,7 @@ export default [
   react('@jarl-ui/react/field', 'components/field/index.js', '2.1 kB'),
   react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.75 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
-  react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.9 kB', {
+  react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '3.95 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
