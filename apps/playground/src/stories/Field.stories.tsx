@@ -92,12 +92,7 @@ export const LongText: Story = {
   decorators: [(Story) => <div style={{ inlineSize: 200 }}>{Story()}</div>],
 };
 
-const Select = (props: UseFieldProps) => (
-  <select {...useField(props)}>
-    <option>Lisbon</option>
-    <option>Madrid</option>
-  </select>
-);
+const Slider = (props: UseFieldProps) => <input type="range" {...useField(props)} />;
 
 export const Controls: Story = {
   render: () => (
@@ -130,8 +125,8 @@ export const Controls: Story = {
         </SwitchControl>
       </Field>
       <Field>
-        <FieldLabel>Time zone</FieldLabel>
-        <Select />
+        <FieldLabel>Volume</FieldLabel>
+        <Slider />
       </Field>
     </>
   ),

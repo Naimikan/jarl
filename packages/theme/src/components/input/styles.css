@@ -319,9 +319,10 @@
     caret-color: transparent;
   }
 
-  /* A disabled field that stays focusable is read-only too: it keeps the disabled look. */
-  .jarl-input:read-only:not(:disabled, [data-disabled]),
-  .jarl-input-group:has(> .jarl-input:read-only:not(:disabled, [data-disabled])) {
+  /* A disabled field that stays focusable is read-only too: it keeps the disabled look. For the browser, so is
+     every `<select>`. */
+  .jarl-input:read-only:not(select, :disabled, [data-disabled]),
+  .jarl-input-group:has(> .jarl-input:read-only:not(select, :disabled, [data-disabled])) {
     background-color: var(--jarl-input-readonly-bg);
   }
 

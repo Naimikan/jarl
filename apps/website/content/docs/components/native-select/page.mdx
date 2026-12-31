@@ -1,0 +1,426 @@
+import { Button } from '@jarl-ui/react/button';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@jarl-ui/react/field';
+import { InputGroup, InputGroupAddon } from '@jarl-ui/react/input';
+import { NativeSelect } from '@jarl-ui/react/native-select';
+
+import { ControlledExample } from './ControlledExample';
+
+import './NativeSelectExamples.css';
+
+# NativeSelect
+
+Chooses one or several options from a list that the browser opens.
+
+<Demo preview={<div className="native-select-example" data-demo-layout><label htmlFor="demo-language">Language</label><NativeSelect defaultValue="en" id="demo-language" name="language"><option value="ca">Català</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></NativeSelect></div>}>
+
+```tsx
+<label htmlFor="language">Language</label>
+<NativeSelect defaultValue="en" id="language" name="language">
+  <option value="ca">Català</option>
+  <option value="en">English</option>
+  <option value="es">Español</option>
+  <option value="fr">Français</option>
+</NativeSelect>
+```
+
+</Demo>
+
+It suits a list that people know or can read through, such as a language or a time zone. For up to about five options, a [Radio](/docs/components/radio) group shows them all without opening anything. For a list so long that people need to search it, use an [Input](/docs/components/input) with a native `<datalist>`, and check what they write.
+
+`NativeSelect` renders a native `<select>`, and its options are your own `<option>` and `<optgroup>`. A phone shows them in its own picker. It adds an `onValueChange` callback with the value, a disabled state that can keep focus and an invalid state, and it keeps a controlled value when its form is reset.
+
+Use it to choose a value. A select that opens another page as soon as its value changes takes people there while they are still going through the options: put a button next to it, or use a list of links.
+
+## Import
+
+```tsx
+import { NativeSelect } from '@jarl-ui/react/native-select';
+```
+
+The styles are in `@jarl-ui/theme/index.css`. If you load the theme one file per component, `NativeSelect` needs the Input styles and its own (see [Theme](/docs/theme#import)):
+
+```css
+@import '@jarl-ui/theme/tokens.css';
+@import '@jarl-ui/theme/input.css';
+@import '@jarl-ui/theme/native-select.css';
+```
+
+## Anatomy
+
+`NativeSelect` renders a `<select>` with the `jarl-input` and `jarl-native-select` classes, and its children inside. `ref`, `className`, `id` and every other prop go to it.
+
+```tsx
+<label htmlFor="size">Size</label>
+<NativeSelect id="size" name="size">
+  <option value="s">Small</option>
+  <option value="m">Medium</option>
+</NativeSelect>
+```
+
+```html
+<label for="size">Size</label>
+<select class="jarl-input jarl-native-select" id="size" name="size">
+  <option value="s">Small</option>
+  <option value="m">Medium</option>
+</select>
+```
+
+## Examples
+
+### Nothing chosen at first
+
+A select always has a value: without a `defaultValue`, the first option. When there is no safe guess, make the first option an empty one that asks to choose, and add `required`. The form is not sent until people choose, and the theme shows that text in gray, as a placeholder.
+
+<Example preview={<div className="native-select-example"><label htmlFor="placeholder-country">Country</label><NativeSelect autoComplete="country" id="placeholder-country" name="country" required><option value="">Choose a country</option><option value="fr">France</option><option value="pt">Portugal</option><option value="es">Spain</option></NativeSelect></div>}>
+
+```tsx
+<label htmlFor="country">Country</label>
+<NativeSelect autoComplete="country" id="country" name="country" required>
+  <option value="">Choose a country</option>
+  <option value="fr">France</option>
+  <option value="pt">Portugal</option>
+  <option value="es">Spain</option>
+</NativeSelect>
+```
+
+</Example>
+
+Leave the empty option enabled. When it is `disabled` and the select has no `defaultValue=""`, the browser skips it and chooses the first country, which is then sent if nobody notices.
+
+In a select that is not `required`, the empty option is an answer like any other, such as "Any country", and has the color of the text.
+
+### Groups of options
+
+An `<optgroup>` puts a title over some of the options. Not every screen reader says it, so each option has to make sense without its group: "Paris, Orly" and not only "Orly".
+
+<Example preview={<div className="native-select-example"><label htmlFor="groups-airport">Airport</label><NativeSelect id="groups-airport" name="airport"><optgroup label="France"><option value="ory">Paris, Orly</option><option value="nce">Nice</option></optgroup><optgroup label="Spain"><option value="bcn">Barcelona</option><option value="agp">Málaga</option></optgroup></NativeSelect></div>}>
+
+```tsx
+<label htmlFor="airport">Airport</label>
+<NativeSelect id="airport" name="airport">
+  <optgroup label="France">
+    <option value="ory">Paris, Orly</option>
+    <option value="nce">Nice</option>
+  </optgroup>
+  <optgroup label="Spain">
+    <option value="bcn">Barcelona</option>
+    <option value="agp">Málaga</option>
+  </optgroup>
+</NativeSelect>
+```
+
+</Example>
+
+### Controlled
+
+Pass `value` and update it in `onValueChange`, which receives the value of the option. When the state has a type of its own, such as `Order` here, `onValueChange` uses it. The native `onChange` also works and runs first, with the change event.
+
+<Example preview={<ControlledExample />}>
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+import { NativeSelect } from '@jarl-ui/react/native-select';
+
+type Order = 'name' | 'newest' | 'size';
+
+const FILES = [
+  { name: 'budget.pdf', day: 3, size: 120 },
+  { name: 'logo.svg', day: 9, size: 4 },
+  { name: 'agenda.txt', day: 5, size: 1 },
+];
+
+const COMPARE: Record<Order, (a: (typeof FILES)[number], b: (typeof FILES)[number]) => number> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  newest: (a, b) => b.day - a.day,
+  size: (a, b) => b.size - a.size,
+};
+
+export const ControlledExample = () => {
+  const [order, setOrder] = useState<Order>('newest');
+
+  return (
+    <div>
+      <label htmlFor="order">Sort by</label>
+      <NativeSelect id="order" onValueChange={setOrder} value={order}>
+        <option value="newest">Newest first</option>
+        <option value="name">Name</option>
+        <option value="size">Largest first</option>
+      </NativeSelect>
+      <ol>
+        {FILES.toSorted(COMPARE[order]).map(({ name }) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ol>
+    </div>
+  );
+};
+```
+
+</Example>
+
+The value of an `<option>` is always a string. For a number, convert it both ways: `value={String(seats)}` and `onValueChange={(value) => setSeats(Number(value))}`.
+
+If no option has the `value`, the browser shows the first one that is enabled, and the form sends it. While the options are loading, render the one for the current value, or keep the select out of the page. Load them in the component that renders `NativeSelect`: when only a component inside it renders again, the browser can move to another option.
+
+### Several options
+
+With `multiple`, the select is a list in the page, and `value`, `defaultValue` and `onValueChange` use an array.
+
+<Example preview={<div className="native-select-example"><Field><FieldLabel>Columns to export</FieldLabel><NativeSelect defaultValue={['name', 'email']} multiple name="columns"><option value="name">Name</option><option value="email">Email</option><option value="phone">Phone</option><option value="city">City</option></NativeSelect><FieldDescription>To choose several, hold Ctrl, or Command on a Mac.</FieldDescription></Field></div>}>
+
+```tsx
+<Field>
+  <FieldLabel>Columns to export</FieldLabel>
+  <NativeSelect defaultValue={['name', 'email']} multiple name="columns">
+    <option value="name">Name</option>
+    <option value="email">Email</option>
+    <option value="phone">Phone</option>
+    <option value="city">City</option>
+  </NativeSelect>
+  <FieldDescription>To choose several, hold Ctrl, or Command on a Mac.</FieldDescription>
+</Field>
+```
+
+</Example>
+
+A click or an arrow key without Ctrl or Command chooses one option and drops the others, and many people do not know it. See the [keys](#keyboard-interactions) that keep them. When the list fits in the page, a [FieldGroup](/docs/components/field#several-controls-for-one-question) with a [Checkbox](/docs/components/checkbox) for each option is easier to use.
+
+### Options always in view
+
+`size` sets how many options the list shows without opening anything. People still choose one, unless you add `multiple`.
+
+<Example preview={<div className="native-select-example"><label htmlFor="rows-meeting">Time of the meeting</label><NativeSelect defaultValue="10:30" id="rows-meeting" name="meeting" size={4}><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option></NativeSelect></div>}>
+
+```tsx
+<label htmlFor="meeting">Time of the meeting</label>
+<NativeSelect defaultValue="10:30" id="meeting" name="meeting" size={4}>
+  <option>10:00</option>
+  <option>10:30</option>
+  <option>11:00</option>
+  <option>11:30</option>
+  <option>12:00</option>
+  <option>12:30</option>
+</NativeSelect>
+```
+
+</Example>
+
+### Addons
+
+An `InputGroup` puts a text, an icon or a button beside the select, in the same frame, as in [Input](/docs/components/input#addons). Link a text that the select needs with `aria-describedby`. A press on it moves the focus to the select and does not open the list.
+
+<Example preview={<div className="native-select-example"><label htmlFor="addons-length">Remind me</label><InputGroup><NativeSelect aria-describedby="addons-unit" defaultValue="10" id="addons-length" name="length"><option>5</option><option>10</option><option>30</option></NativeSelect><InputGroupAddon id="addons-unit">minutes before</InputGroupAddon></InputGroup><label htmlFor="addons-report">Report</label><InputGroup><NativeSelect id="addons-report" name="report"><option>Sales</option><option>Visits</option></NativeSelect><InputGroupAddon><Button>Download</Button></InputGroupAddon></InputGroup></div>}>
+
+```tsx
+<label htmlFor="length">Remind me</label>
+<InputGroup>
+  <NativeSelect aria-describedby="unit" defaultValue="10" id="length" name="length">
+    <option>5</option>
+    <option>10</option>
+    <option>30</option>
+  </NativeSelect>
+  <InputGroupAddon id="unit">minutes before</InputGroupAddon>
+</InputGroup>
+
+<label htmlFor="report">Report</label>
+<InputGroup>
+  <NativeSelect id="report" name="report">
+    <option>Sales</option>
+    <option>Visits</option>
+  </NativeSelect>
+  <InputGroupAddon>
+    <Button>Download</Button>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+</Example>
+
+### Forms
+
+`NativeSelect` is the native control, so forms and form libraries handle it as they handle a `<select>`: it sends its `name` and value, `form.reset()` restores `defaultValue`, `required` works, and `ref` and `onChange` are the native ones. With `multiple`, it sends one entry for each option: read them with `formData.getAll(name)`.
+
+```tsx
+// Uncontrolled: the library registers the select
+<NativeSelect {...register('country')} id="country">{options}</NativeSelect>
+
+// Controlled, with a value and onChange(value)
+<NativeSelect id="country" onValueChange={field.onChange} value={field.value}>{options}</NativeSelect>
+```
+
+With `value`, a reset of the form or the end of a form action leaves the select with the value in your state. React moves a plain controlled `<select>` to its first option.
+
+### Disabled
+
+`disabled` sets the native attribute: the select cannot be focused, and its value is not submitted.
+
+Add `focusable` to keep it in the tab order, so people can find it and read its value, which is still submitted. `required` has no effect meanwhile. A [Tooltip](/docs/components/tooltip) can say why it cannot be changed. A `<select>` has no `readOnly`: this is the one that shows a value that is sent and cannot be changed.
+
+<Example preview={<div className="native-select-example"><label htmlFor="disabled-gift">Gift wrap</label><NativeSelect disabled id="disabled-gift" name="gift"><option>Not available</option></NativeSelect><label htmlFor="focusable-currency">Currency</label><NativeSelect defaultValue="eur" disabled focusable id="focusable-currency" name="currency"><option value="eur">Euro</option><option value="usd">US dollar</option></NativeSelect></div>}>
+
+```tsx
+<label htmlFor="gift">Gift wrap</label>
+<NativeSelect disabled id="gift" name="gift">
+  <option>Not available</option>
+</NativeSelect>
+
+<label htmlFor="currency">Currency</label>
+<NativeSelect defaultValue="eur" disabled focusable id="currency" name="currency">
+  <option value="eur">Euro</option>
+  <option value="usd">US dollar</option>
+</NativeSelect>
+```
+
+</Example>
+
+To take out a single option, put `disabled` on its `<option>`.
+
+### Invalid
+
+`invalid` sets `aria-invalid="true"` and `data-invalid`. Say what is wrong in the `FieldError` of a [Field](/docs/components/field), which links the text to the select and announces it. Without a `Field`, link your text with `aria-describedby`, and keep an element with `role="alert"` around it, so screen readers read it as it appears.
+
+<Example preview={<div className="native-select-example"><Field><FieldLabel>Delivery day</FieldLabel><NativeSelect invalid name="delivery" required><option value="">Choose a day</option><option value="thu">Thursday</option><option value="fri">Friday</option></NativeSelect><FieldError>Choose the day of the delivery.</FieldError></Field></div>}>
+
+```tsx
+<Field>
+  <FieldLabel>Delivery day</FieldLabel>
+  <NativeSelect invalid name="delivery" required>
+    <option value="">Choose a day</option>
+    <option value="thu">Thursday</option>
+    <option value="fri">Friday</option>
+  </NativeSelect>
+  <FieldError>Choose the day of the delivery.</FieldError>
+</Field>
+```
+
+</Example>
+
+## Theming
+
+A `NativeSelect` has the look and the states of an [Input](/docs/components/input#theming), and reads the same `--jarl-input-*` variables. The theme also draws its arrow and the options chosen in a list.
+
+It is as wide as its longest option, up to the width of its container. In a [Field](/docs/components/field) or an `InputGroup` it takes the width of the field. To set the width yourself:
+
+```css
+.jarl-native-select {
+  inline-size: 100%;
+}
+```
+
+To change the arrow, set its color and its size:
+
+```css
+.jarl-native-select {
+  --jarl-native-select-arrow-color: var(--jarl-color-focus);
+  --jarl-native-select-arrow-size: 0.75rem;
+}
+```
+
+The arrow is a `background-image`. To change the color behind it, use `--jarl-input-bg` or `background-color`: the `background` shorthand removes the arrow.
+
+### Your own styles
+
+Without the theme, `NativeSelect` is the browser's own select, with its arrow. To draw another one, remove it with `appearance: none`, and leave room for yours at the end:
+
+```css
+.country {
+  padding-inline-end: 2rem;
+  appearance: none;
+  background: url('/arrow.svg') no-repeat right 0.75rem center;
+}
+
+/* The contrast themes of Windows: the system draws the arrow with its own colors. */
+@media (forced-colors: active) {
+  .country {
+    appearance: auto;
+    background-image: none;
+  }
+}
+```
+
+## Accessibility
+
+`NativeSelect` is a native `<select>`: its roles, its keyboard and its list are those of the browser. The contrast, the focus ring and the states are the ones of an `Input`, in [its table](/docs/components/input#visual-accessibility). The arrow has the color of the text, and the text of a chosen option has a contrast of at least 4.5:1, except in Safari, which uses its own colors.
+
+### Keyboard interactions
+
+The keys that open the list and choose depend on the system. These work in all of them:
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift+Tab` | Moves focus through the page, with one stop for the select. Skipped when `disabled` without `focusable`, or with `focusable={false}`. |
+| `Space` | Opens the list, when it is closed. |
+| `Up` / `Down` | Moves through the options. On a Mac, it opens a closed list first. |
+| A letter | Goes to the first option that starts with it. |
+
+With `multiple`, `Up` and `Down` choose the next option and drop the others. To keep them:
+
+| Key | Action |
+| --- | --- |
+| `Shift+Up` / `Shift+Down` | Adds the next option to the ones chosen. |
+| `Ctrl+Up` / `Ctrl+Down` | Moves without choosing. In Chrome, Edge and Firefox on Windows and Linux. |
+| `Ctrl+Space` | Adds or removes the option it is on, after moving with `Ctrl`. |
+
+While it is disabled and `focusable`, no key opens the list or changes the value.
+
+### Roles and attributes
+
+| Requirement | How Jarl meets it |
+| --- | --- |
+| Role | The native one: `combobox`, or `listbox` with `multiple` or a `size` of more than 1. |
+| Accessible name | Your `<label htmlFor>`, `aria-label` or `aria-labelledby`, or the `FieldLabel` of a [Field](/docs/components/field). |
+| Disabled state | `disabled` sets the native attribute. With `focusable`, `aria-disabled="true"` instead, and the select stays reachable. |
+| Invalid state | `aria-invalid="true"`. The error message is yours, linked with `aria-describedby` or by a `Field`. |
+
+### Left to you
+
+- A label for every select. The text of the empty option does not replace it: it goes away when people choose.
+- Options that make sense without the title of their group.
+- With `multiple`, a text that says how to choose several.
+- A page that does not change by itself when the value does, unless you say it before.
+
+## Known limitations
+
+- The browser draws the open list, and CSS cannot change much of it. `appearance: base-select`, which lets CSS style the list in some browsers, has not been tested with the theme.
+- A phone may show a select with `multiple` or `size` as a closed field, without the arrow, which opens its picker.
+- In Safari, the options of a list with `multiple` or `size` keep the height and the colors of the system.
+- A list in a page cuts off an option that is too long, and only Chrome and Edge show it with an ellipsis.
+- A value with no room ends in an ellipsis, and a disabled select has no list to read it whole. When it can be long, show it as text.
+- A disabled list that is `focusable` cannot be scrolled with the keyboard. Give it as many rows as options with `size`, so that all of them show.
+- A phone may open its picker on a disabled select that is `focusable`. What people choose there is not kept.
+- With `multiple` and `size={1}`, Chrome and Edge show a closed field with the number of options chosen, and other browsers a list with one row.
+
+## API reference
+
+### NativeSelect
+
+Renders a `<select>` with the `jarl-input` and `jarl-native-select` classes.
+
+<ApiTable entry="native-select" type="NativeSelectProps<string, boolean>" />
+
+`value`, `defaultValue` and `onValueChange` use an array with `multiple` and a string without it, and TypeScript checks it. `NativeSelectProps<Value, Multiple>` takes the type of the value and whether there are several: `NativeSelectProps<Order>`, or `NativeSelectProps<Column, true>`.
+
+`className` is appended after `jarl-input jarl-native-select` and `ref` is forwarded, both on the `<select>`. `onChange` gets the native change event, before `onValueChange`; neither is called while disabled, nor is any handler that starts a press or a key. Every other prop of a native `<select>` (`name`, `required`, `autoComplete`, `aria-*`, `data-*`...) is forwarded to it.
+
+### Data attributes
+
+| Selector | When |
+| --- | --- |
+| `.jarl-input.jarl-native-select` | Always. Your `className` is appended after them. |
+| `[multiple]`, `[size]` | While you set them. |
+| `[data-disabled]` | While disabled, also when it is `focusable`. Not in a `<fieldset disabled>`: use `:disabled` too. |
+| `[data-invalid]` | While `invalid` is set. |
+
+### CSS variables
+
+Read by `@jarl-ui/theme` at the element, with the ones of [Input](/docs/components/input#css-variables).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--jarl-native-select-arrow-color` | `var(--jarl-input-color)` | Color of the arrow. |
+| `--jarl-native-select-arrow-size` | `0.5rem` | Width of the arrow. The text leaves it room. |
+| `--jarl-native-select-selected-bg` | `var(--jarl-color-inverse)` | Background of an option chosen in a list. |
+| `--jarl-native-select-selected-color` | `var(--jarl-color-on-inverse)` | Text of an option chosen in a list. |

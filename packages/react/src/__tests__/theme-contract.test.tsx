@@ -15,6 +15,7 @@ import {
 } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon, useInput } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -543,6 +544,75 @@ describe('theme contract', () => {
 
     it('the theme only styles attributes and values it renders', () => {
       expect(unrendered('input', inputContract())).toEqual([]);
+    });
+  });
+
+  describe('NativeSelect', () => {
+    const nativeSelectContract = () =>
+      renderStates({
+        default: <NativeSelect aria-label="Plan" />,
+        'disabled and focusable': <NativeSelect aria-label="Plan" disabled focusable />,
+        'disabled and invalid': <NativeSelect aria-label="Plan" disabled invalid />,
+        group: (
+          <InputGroup>
+            <InputGroupAddon data-placement="top">Plan</InputGroupAddon>
+            <NativeSelect aria-label="Plan" multiple />
+            <InputGroupAddon data-align="start" data-placement="bottom">
+              a month
+            </InputGroupAddon>
+          </InputGroup>
+        ),
+      });
+
+    it('renders the classes and data attributes the theme styles', () => {
+      expect(nativeSelectContract()).toMatchInlineSnapshot(`
+        {
+          "default": {
+            "className": "jarl-input jarl-native-select",
+            "data": {},
+          },
+          "disabled and focusable": {
+            "className": "jarl-input jarl-native-select",
+            "data": {
+              "data-disabled": "true",
+            },
+          },
+          "disabled and invalid": {
+            "className": "jarl-input jarl-native-select",
+            "data": {
+              "data-disabled": "true",
+              "data-invalid": "true",
+            },
+          },
+          "group": {
+            "children": [
+              {
+                "className": "jarl-input-group-addon",
+                "data": {
+                  "data-placement": "top",
+                },
+              },
+              {
+                "className": "jarl-input jarl-native-select",
+                "data": {},
+              },
+              {
+                "className": "jarl-input-group-addon",
+                "data": {
+                  "data-align": "start",
+                  "data-placement": "bottom",
+                },
+              },
+            ],
+            "className": "jarl-input-group",
+            "data": {},
+          },
+        }
+      `);
+    });
+
+    it('the theme only styles attributes and values it renders', () => {
+      expect(unrendered('native-select', nativeSelectContract())).toEqual([]);
     });
   });
 

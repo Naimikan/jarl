@@ -29,6 +29,7 @@ import {
   InputNumberIncrement,
   useInputNumber,
 } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup, useRadio } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb, useSwitch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -197,6 +198,14 @@ const inPlace: [name: string, element: ReactElement, expected: string | RegExp][
     'Textarea',
     <Textarea aria-label="Message" data-autogrow defaultValue="Hello" key="t" rows={3} />,
     'data-autogrow="true" rows="3">Hello</textarea>',
+  ],
+  [
+    'NativeSelect',
+    <NativeSelect aria-label="Plan" key="s" value="pro">
+      <option value="free">Free</option>
+      <option value="pro">Pro</option>
+    </NativeSelect>,
+    '<option value="pro" selected="">',
   ],
   ['useInput on a textarea', <TextArea key="i" />, '<textarea'],
   // Floating elements stay where they are rendered: the browser shows them in the top layer.

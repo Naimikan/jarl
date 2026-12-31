@@ -123,14 +123,15 @@ const getStringUnions = (node: ts.Node, checker: ts.TypeChecker) => {
 
 /**
  * The props of `typeName`, exported from `@jarl-ui/react/<entry>`, that `@jarl-ui/react` declares itself, in
- * declaration order. Props inherited from React's DOM types are left out. Throws if the type is not
+ * declaration order. `typeName` can have type arguments, for a generic whose defaults do not tell the whole
+ * type. Props inherited from React's DOM types are left out. Throws if the type is not
  * exported there or if a prop has no JSDoc, so the build fails instead of printing an incomplete table.
  */
 export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
   const entrySource = getEntrySource(entry);
   const specifier = `./${toCompilerPath(join(dirname(entrySource), 'index').slice(reactSrc.length + 1))}`;
   const program = createProgram(
-    `import type { ${typeName} } from '${specifier}';\nexport type Target = ${typeName};\n`,
+    `import type { ${typeName.replace(/<.*/, '')} } from '${specifier}';\nexport type Target = ${typeName};\n`,
   );
   const checker = program.getTypeChecker();
   const file = program.getSourceFile(entryFile);
@@ -175,8 +176,11 @@ export const getApiProps = (entry: string, typeName: string): ApiProp[] => {
       }
 
       // `React.` is how the checker names React's types from this file; the docs import them by name.
-      // `SyntheticEvent`'s second argument is its default, `Event`.
-      type = type.replace(/\bReact\./g, '').replace(/(SyntheticEvent<\w+), Event>/g, '$1>');
+      // `SyntheticEvent`'s second argument is its default, `Event`, and `NoInfer` only guides the compiler.
+      type = type
+        .replace(/\bReact\./g, '')
+        .replace(/(SyntheticEvent<\w+), Event>/g, '$1>')
+        .replace(/\bNoInfer<([^<>]+)>/g, '$1');
 
       for (const declaration of prop.declarations ?? []) {
         for (const [name, values] of getStringUnions(declaration, checker)) {

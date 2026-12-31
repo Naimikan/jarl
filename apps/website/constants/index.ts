@@ -115,6 +115,15 @@ export const NAVIGATION: NavigationSection[] = [
             },
           },
           {
+            title: 'NativeSelect',
+            href: '/docs/components/native-select',
+            description: 'Chooses from a list that the browser opens.',
+            reference: {
+              title: 'Native <select> (MDN)',
+              href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select',
+            },
+          },
+          {
             title: 'Radio',
             href: '/docs/components/radio',
             description: 'Picks one option from a short list.',

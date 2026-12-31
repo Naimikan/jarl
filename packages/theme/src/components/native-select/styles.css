@@ -1,0 +1,185 @@
+@layer jarl {
+  /* It goes in a sum: this one takes a `0` with no unit. */
+  @property --_jarl-native-select-arrow-size {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  /* Both classes: over `input.css`, in any load order. */
+  .jarl-input.jarl-native-select {
+    --_arrow-color: var(--jarl-native-select-arrow-color, var(--jarl-input-color));
+    --_selected-bg: var(--jarl-native-select-selected-bg);
+    --_selected-color: var(--jarl-native-select-selected-color);
+    appearance: none;
+    /* What is chosen shows as not chosen in a print without backgrounds. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    /* Browsers make a disabled one lighter, and one that takes the focus would look different. */
+    opacity: 1;
+
+    /* An empty option that only asks to choose. In an optional select, it can be a choice ("All"). */
+    &:where(:not([multiple], :disabled, [data-disabled])):where(
+      [required]:has(option:checked[value=""]),
+      :has(option:checked[value=""]:is(:disabled, [hidden]))
+    ) {
+      color: var(--jarl-input-placeholder-color);
+    }
+
+    &:not(:disabled, [data-disabled]) {
+      cursor: pointer;
+    }
+
+    &:is(:disabled, [data-disabled]) {
+      --_arrow-color: var(--jarl-input-disabled-color);
+      --_selected-bg: var(--jarl-color-text-disabled);
+      --_selected-color: var(--jarl-color-on-inverse);
+    }
+
+    /* The list of the system takes them from here, and not the color of the placeholder. */
+    :is(option:not(:checked), optgroup) {
+      color: var(--jarl-input-color);
+      background-color: var(--jarl-input-bg);
+    }
+
+    option:disabled {
+      --_selected-bg: var(--jarl-color-text-disabled);
+      --_selected-color: var(--jarl-color-on-inverse);
+    }
+
+    option:disabled,
+    &:is(:disabled, [data-disabled]) :is(option:not(:checked), optgroup) {
+      color: var(--jarl-input-disabled-color);
+    }
+
+    &:is(:disabled, [data-disabled]) :is(option:not(:checked), optgroup) {
+      background-color: transparent;
+    }
+  }
+
+  /* Closed, with an arrow: two lines, each in its tile. */
+  .jarl-input.jarl-native-select:not([multiple], [size]:not([size="0"], [size="1"])) {
+    --_jarl-native-select-arrow-size: var(--jarl-native-select-arrow-size, 0.5rem);
+    --_size: var(--_jarl-native-select-arrow-size);
+    --_edge: var(--_jarl-input-px);
+    --_half-line: calc(var(--_size) * 0.085);
+    /* The colors blend for a part of a pixel, or the edges of the line show steps. */
+    --_line:
+      transparent calc(50% - var(--_half-line) - 0.35px),
+      var(--_arrow-color) calc(50% - var(--_half-line) + 0.35px)
+      calc(50% + var(--_half-line) - 0.35px),
+      transparent calc(50% + var(--_half-line) + 0.35px);
+    padding-inline-end: calc(var(--_edge) + var(--_size) + 0.5rem);
+    text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, var(--_line)), linear-gradient(-45deg, var(--_line));
+    background-repeat: no-repeat;
+    background-position:
+      right calc(var(--_edge) + var(--_size) / 2) center,
+      right var(--_edge) center;
+    background-size: calc(var(--_size) / 2 + 1px) calc(var(--_size) / 2 + 1px);
+
+    &:where(:dir(rtl)) {
+      background-position:
+        left var(--_edge) center,
+        left calc(var(--_edge) + var(--_size) / 2) center;
+    }
+  }
+
+  /* A list, always open. */
+  .jarl-input.jarl-native-select:is([multiple], [size]:not([size="0"], [size="1"])) {
+    padding: 0.25rem;
+    vertical-align: top;
+    /* Firefox scrolls to an option that does not fit, past the padding. */
+    scroll-padding: 0.25rem;
+
+    &:not(:disabled, [data-disabled]) {
+      cursor: default;
+    }
+
+    option {
+      padding: 0.25rem 0.5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border-radius: 0.125rem;
+    }
+
+    /* The browsers paint their own color over `background-color` and `color`. */
+    option:checked {
+      -webkit-text-fill-color: var(--_selected-color);
+      /* With several chosen, Chromium marks the one the keys are on: its color is for its own background. */
+      outline-color: var(--_selected-color);
+      outline-offset: -3px;
+      background-image: linear-gradient(var(--_selected-bg) 0 0);
+    }
+  }
+
+  /* With one row, Chromium shows a closed field with the number of options chosen. */
+  .jarl-input.jarl-native-select[multiple][size="1"] {
+    padding: var(--jarl-input-py, 0.375rem) var(--jarl-input-px, 0.75rem);
+  }
+
+  /* A phone may show any list as a closed field. */
+  @media (hover: none) and (pointer: coarse) {
+    .jarl-input.jarl-native-select:is([multiple], [size]:not([size="0"], [size="1"])) {
+      padding: var(--jarl-input-py, 0.375rem) var(--jarl-input-px, 0.75rem);
+    }
+  }
+
+  .jarl-input-group:has(> .jarl-native-select) {
+    cursor: default;
+  }
+
+  /* The addon after it has the room of the arrow: all of it for a text, and less for a button. */
+  .jarl-input-group
+    > .jarl-input.jarl-native-select:where(
+      :has(
+        ~ .jarl-input-group-addon:not([hidden], [data-placement="top"], [data-placement="bottom"])
+      )
+    ):not([multiple], [size]:not([size="0"], [size="1"])) {
+    --_edge: 0.125rem;
+
+    &:where(:has(~ .jarl-input-group-addon > .jarl-button)) {
+      --_edge: 0.5rem;
+    }
+  }
+
+  /* On the first row of the list. */
+  .jarl-input-group:has(> .jarl-native-select:is([multiple], [size]:not([size="0"], [size="1"])))
+    > .jarl-input-group-addon:not([data-align], [data-placement]) {
+    align-self: start;
+  }
+
+  /* Always defined, so the rules above need no fallback for these variables. */
+  :root {
+    --jarl-native-select-selected-bg: var(--jarl-color-inverse);
+    --jarl-native-select-selected-color: var(--jarl-color-on-inverse);
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --jarl-native-select-selected-bg: Highlight;
+      --jarl-native-select-selected-color: HighlightText;
+    }
+
+    .jarl-input.jarl-native-select {
+      &:is(:disabled, [data-disabled]),
+      option:disabled {
+        --_selected-bg: GrayText;
+        --_selected-color: Canvas;
+      }
+
+      option:checked {
+        forced-color-adjust: none;
+      }
+    }
+
+    /* Gradients are not painted there: the arrow is the one of the system. */
+    .jarl-input.jarl-native-select:not([multiple], [size]:not([size="0"], [size="1"])) {
+      padding-inline-end: var(--jarl-input-px, 0.75rem);
+      appearance: auto;
+      background-image: none;
+    }
+  }
+}
