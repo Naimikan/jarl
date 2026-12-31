@@ -270,7 +270,12 @@ export const Search = () => {
             <p className="search__message">Search the components, the theme and the guides.</p>
           )}
           <div role="status">
-            {hasResults && <p className="visually-hidden">{ordered.length} results</p>}
+            {hasResults && (
+              // With the query, it is announced again when another search has as many results.
+              <p className="visually-hidden">
+                {ordered.length} {ordered.length === 1 ? 'result' : 'results'} for “{searched}”.
+              </p>
+            )}
             {status === 'done' && !hasResults && (
               <p className="search__message">No results for “{searched}”.</p>
             )}

@@ -20,7 +20,7 @@ test('each result is one link, in a named group', async ({ page }) => {
   }
 });
 
-// A component that Jarl does not have: the page says what to use.
+// A component that Jarl does not have: the page says what to use, before any other result.
 for (const query of [
   'select dropdown',
   'select',
@@ -28,18 +28,14 @@ for (const query of [
   'accordion',
   'tabs',
   'menu',
-  'popover',
+  'Popover',
+  'select?',
 ]) {
-  test(`a search for "${query}" finds what is not in Jarl`, async ({ page }) => {
+  test(`a search for "${query}" starts with what is not in Jarl`, async ({ page }) => {
     await openPage(page, '');
     const options = await searchFor(page, query);
-    const section = options.and(page.locator('[href$="/docs/components/#not-in-jarl-yet"]'));
 
-    await expect(section).toBeVisible();
-
-    if (query === 'select dropdown') {
-      await expect(options.first()).toHaveText(/^Components › Not in Jarl yet/);
-    }
+    await expect(options.first()).toHaveText(/^Components › Not in Jarl yet/);
   });
 }
 
@@ -74,11 +70,24 @@ for (const [query, section, position] of [
   });
 }
 
-test('what is not in Jarl does not go before the pages about something else', async ({ page }) => {
-  await openPage(page, '');
-  const options = await searchFor(page, 'arrow keys');
+// A key, an example of Checkbox and a state: they only share a word, or the start of one, with those components.
+for (const query of ['arrow keys', 'tab', 'tab key', 'select all', 'selected']) {
+  test(`a search for "${query}" does not start with what is not in Jarl`, async ({ page }) => {
+    await openPage(page, '');
+    const options = await searchFor(page, query);
 
-  await expect(options.first()).not.toHaveText(/Not in Jarl yet/);
+    await expect(options.first()).not.toHaveText(/Not in Jarl yet/);
+  });
+}
+
+test('the number of results is announced with what they are for', async ({ page }) => {
+  await openPage(page, '');
+  await searchFor(page, 'dropdown');
+  const status = page.getByRole('dialog').getByRole('status');
+  await expect(status).toHaveText('1 result for “dropdown”.');
+
+  await page.getByRole('combobox', { name: 'Search docs' }).fill('tabs');
+  await expect(status).toHaveText(/^\d+ results for “tabs”\.$/);
 });
 
 test('the Components page is in the group of its section', async ({ page }) => {
