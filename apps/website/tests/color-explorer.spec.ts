@@ -186,11 +186,17 @@ test('with the keyboard, it shows the contrast of the focused color, wherever th
 
 test('with a mouse, the color before is not compared', async ({ page }) => {
   const explorer = await openExplorer(page);
+  const pointed = explorer.locator('[data-pointed]');
+  // The pointer is still over it.
+  await getCell(page, 'white').click();
+  await expect(explorer.locator('.color-explorer__name')).toHaveText('white');
+  await expect(pointed).toHaveText(/^white/);
+
   await getCell(page, 'pink-300').click();
   await page.mouse.move(0, 0);
 
   await expect(explorer.locator('.color-explorer__name')).toHaveText('pink-300');
-  await expect(explorer.locator('[data-pointed]')).toHaveCount(0);
+  await expect(pointed).toHaveCount(0);
 });
 
 test.describe('on a touch screen', () => {
@@ -272,21 +278,52 @@ test.describe('on a touch screen', () => {
     await expect(getCell(page, 'white')).toBeFocused();
   });
 
+  test('the header does not cover a copy button with the focus', async ({ page }) => {
+    const explorer = await openExplorer(page);
+    const copy = explorer.getByRole('button', { name: /^Copy palette/ });
+    await copy.focus();
+    await page.keyboard.press('Tab');
+    // Where the header is, and the page does not know it.
+    await copy.evaluate((element) =>
+      window.scrollBy({ behavior: 'instant', top: element.getBoundingClientRect().top - 150 }),
+    );
+    await page.keyboard.press('Shift+Tab');
+
+    await expect(copy).toBeFocused();
+    await expect
+      .poll(() =>
+        copy.evaluate((element) => {
+          const { left, top } = element.getBoundingClientRect();
+
+          return element.contains(document.elementFromPoint(left + 10, top + 4));
+        }),
+      )
+      .toBe(true);
+  });
+
   test('it has no accessibility violations after a tap', async ({ page }) => {
     await openExplorer(page);
     await getCell(page, 'purple-500').tap();
     await expectNoViolations(page);
   });
 
-  // Turned to its side, the header would cover almost half of the screen.
-  test('in landscape, the header scrolls with the page', async ({ page }) => {
-    await page.setViewportSize({ height: 390, width: 844 });
-    const explorer = await openExplorer(page);
-    await getCell(page, 'yellow-300').tap();
+  // It would cover almost half of the screen.
+  for (const [place, width, height] of [
+    ['in landscape', 844, 390],
+    ['in landscape on a small phone', 667, 375],
+    // For a media query in `rem`, a phone with the text at 200%.
+    ['on a low screen', 390, 450],
+    ['with large text', 206, 600],
+  ] as const) {
+    test(`${place}, the header scrolls with the page`, async ({ page }) => {
+      await page.setViewportSize({ height, width });
+      const explorer = await openExplorer(page);
+      await getCell(page, 'yellow-300').tap();
 
-    await expect(explorer.locator('.color-explorer__header')).not.toBeInViewport();
-    await expect(explorer.locator('.color-explorer__pair').nth(2)).toHaveText(/^blue-600/);
-  });
+      await expect(explorer.locator('.color-explorer__header')).not.toBeInViewport();
+      await expect(explorer.locator('.color-explorer__pair').nth(2)).toHaveText(/^blue-600/);
+    });
+  }
 
   for (const width of [320, 375, 768]) {
     test(`nothing moves when the color changes, at ${width}px`, async ({ page }) => {
@@ -331,14 +368,35 @@ for (const width of [320, 375, 768, 1280]) {
   });
 }
 
-test('it fits in 320px with the text spacing of a reader', async ({ page }) => {
-  await page.setViewportSize({ height: 800, width: 320 });
-  await openExplorer(page);
-  await page.addStyleTag({ content: TEXT_SPACING });
-  await getCell(page, 'yellow-700').click();
+for (const width of [320, 360, 390]) {
+  test(`it fits in ${width}px with the text spacing of a reader`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width });
+    const explorer = await openExplorer(page);
+    await page.addStyleTag({ content: TEXT_SPACING });
 
-  expect(await page.evaluate(findOverflow)).toEqual([]);
-});
+    // `red-500` has the longest use, "Large text, icons".
+    for (const name of ['yellow-700', 'red-500']) {
+      await getCell(page, name).click();
+      expect(await page.evaluate(findOverflow)).toEqual([]);
+
+      const out = await explorer.evaluate((element) => {
+        const { right } = element.getBoundingClientRect();
+
+        // The text, which can be wider than the box of its element.
+        return [
+          ...element.querySelectorAll('.color-explorer__header dd, .color-explorer__header p'),
+        ]
+          .filter((each) => {
+            const range = document.createRange();
+            range.selectNodeContents(each);
+            return range.getBoundingClientRect().right > right;
+          })
+          .map((each) => each.textContent);
+      });
+      expect(out, name).toEqual([]);
+    }
+  });
+}
 
 test('the columns of white and black are the ones they are over', async ({ page }) => {
   await openExplorer(page);

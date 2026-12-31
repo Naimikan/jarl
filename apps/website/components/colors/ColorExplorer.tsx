@@ -240,7 +240,7 @@ const Token = ({ code }: { code: string }) => (
 /** Paints itself with the color you select, and shows how well the other ones read on it. */
 export const ColorExplorer = () => {
   const [backgroundName, setBackgroundName] = useState('blue-600');
-  /** The background before this one, only on a touch screen: nothing can point at a color there. */
+  /** The background before this one, only on a touch screen: a tap cannot point at a color without selecting it. */
   const [previous, setPrevious] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -248,9 +248,11 @@ export const ColorExplorer = () => {
 
   const background = getColor(backgroundName);
   const pointed = hovered ?? focused;
-  const compared = pointed === null || pointed === backgroundName ? previous : pointed;
+  const compared = pointed === null || pointed === backgroundName ? (previous ?? pointed) : pointed;
   const third =
-    compared !== null && BASE_COLORS.every(({ name }) => name !== compared)
+    compared !== null &&
+    compared !== backgroundName &&
+    BASE_COLORS.every(({ name }) => name !== compared)
       ? getColor(compared)
       : getLargeTextExample(background);
 
