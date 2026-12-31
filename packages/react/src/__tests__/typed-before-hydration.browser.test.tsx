@@ -7,6 +7,7 @@ import { page, userEvent } from 'vitest/browser';
 import { Checkbox } from '@/components/checkbox';
 import { Input } from '@/components/input';
 import { InputNumber } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -27,6 +28,10 @@ const Form = () => (
     <Textarea aria-label="Notes" name="notes" />
     <InputNumber aria-label="Guests" defaultValue={2} name="guests" />
     <InputNumber aria-label="Rooms" name="rooms" />
+    <NativeSelect aria-label="Meal" defaultValue="fish" name="meal">
+      <option value="meat">Meat</option>
+      <option value="fish">Fish</option>
+    </NativeSelect>
   </form>
 );
 
@@ -46,6 +51,7 @@ describe('A field changed before the page hydrates', () => {
     await userEvent.fill(page.getByRole('textbox', { name: 'Notes' }), 'None');
     await userEvent.fill(page.getByRole('spinbutton', { name: 'Guests' }), '7');
     await userEvent.fill(page.getByRole('spinbutton', { name: 'Rooms' }), '3');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Meal' }), 'meat');
 
     const root = await act(async () => hydrateRoot(container, <Form />));
 
@@ -54,6 +60,7 @@ describe('A field changed before the page hydrates', () => {
     await expect.element(page.getByRole('spinbutton', { name: 'Rooms' })).toHaveValue('3');
     expect(getData()).toEqual({
       guests: '7',
+      meal: 'meat',
       name: 'Grace',
       news: 'on',
       notes: 'None',

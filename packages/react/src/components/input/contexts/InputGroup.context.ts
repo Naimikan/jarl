@@ -18,8 +18,8 @@ export interface InputGroupControlStore {
 export interface InputGroupContextValue {
   /** The control of the field of the group, for the parts beside it. */
   control: InputGroupControlStore;
-  /** The field of the group, set by the `Input` (or `useInput`) inside it. */
-  fieldRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
+  /** The field of the group, set by the control inside it. */
+  fieldRef: RefObject<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null>;
 }
 
 export const InputGroupContext: Context<InputGroupContextValue | null> =

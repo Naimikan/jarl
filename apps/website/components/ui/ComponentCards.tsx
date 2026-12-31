@@ -10,6 +10,7 @@ import {
   InputNumberDecrement,
   InputNumberIncrement,
 } from '@jarl-ui/react/input-number';
+import { NativeSelect } from '@jarl-ui/react/native-select';
 import { Radio, RadioGroup } from '@jarl-ui/react/radio';
 import { Switch } from '@jarl-ui/react/switch';
 import { Textarea } from '@jarl-ui/react/textarea';
@@ -59,6 +60,11 @@ const PREVIEWS: Record<string, ReactNode> = {
         <InputNumberIncrement />
       </InputGroupAddon>
     </InputGroup>
+  ),
+  '/docs/components/native-select': (
+    <NativeSelect aria-label="Time zone">
+      <option>Lisbon (UTC+0)</option>
+    </NativeSelect>
   ),
   '/docs/components/radio': (
     <RadioGroup aria-label="Seat" defaultValue="window">

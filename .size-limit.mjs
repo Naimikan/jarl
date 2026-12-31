@@ -22,6 +22,7 @@ export default [
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
   react('@jarl-ui/react/input-number', 'components/input-number/index.js', '6.35 kB'),
+  react('@jarl-ui/react/native-select', 'components/native-select/index.js', '1.55 kB'),
   react('@jarl-ui/react/radio', 'components/radio/index.js', '2.2 kB'),
   react('@jarl-ui/react/switch', 'components/switch/index.js', '1.65 kB'),
   react('@jarl-ui/react/textarea', 'components/textarea/index.js', '1.1 kB'),
@@ -31,11 +32,11 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '870 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '16.8 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '17.6 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
-    limit: '13 kB',
+    limit: '14.2 kB',
     rolldown: false,
   },
   {
@@ -78,6 +79,12 @@ export default [
     name: '@jarl-ui/theme/input-number.css',
     path: 'packages/theme/dist/input-number.css',
     limit: '2.1 kB',
+    rolldown: false,
+  },
+  {
+    name: '@jarl-ui/theme/native-select.css',
+    path: 'packages/theme/dist/native-select.css',
+    limit: '1.6 kB',
     rolldown: false,
   },
   {

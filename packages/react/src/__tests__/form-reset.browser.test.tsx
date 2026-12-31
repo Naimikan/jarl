@@ -7,6 +7,7 @@ import { page, userEvent } from 'vitest/browser';
 import { Checkbox } from '@/components/checkbox';
 import { Input } from '@/components/input';
 import { InputNumber } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -34,6 +35,10 @@ const Fields = ({ form }: { form?: string }) => (
     <Input aria-label="Name" defaultValue="Ada" form={form} name="name" />
     <Textarea aria-label="Notes" defaultValue="Vegan" form={form} name="notes" />
     <InputNumber aria-label="Guests" defaultValue={2} form={form} name="guests" />
+    <NativeSelect aria-label="Meal" defaultValue="fish" form={form} name="meal">
+      <option value="meat">Meat</option>
+      <option value="fish">Fish</option>
+    </NativeSelect>
   </>
 );
 
@@ -82,9 +87,10 @@ const LatePortal = () => {
   );
 };
 
-const INITIAL = { guests: '2', name: 'Ada', notes: 'Vegan', plan: 'free' };
+const INITIAL = { guests: '2', meal: 'fish', name: 'Ada', notes: 'Vegan', plan: 'free' };
 const CHANGED = {
   guests: '7',
+  meal: 'meat',
   name: 'Grace',
   news: 'on',
   notes: 'None',
@@ -102,6 +108,7 @@ const changeAll = async () => {
   await userEvent.fill(page.getByRole('textbox', { name: 'Name' }), 'Grace');
   await userEvent.fill(page.getByRole('textbox', { name: 'Notes' }), 'None');
   await userEvent.fill(page.getByRole('spinbutton', { name: 'Guests' }), '7');
+  await userEvent.selectOptions(page.getByRole('combobox', { name: 'Meal' }), 'meat');
   expect(getData()).toEqual(CHANGED);
 };
 

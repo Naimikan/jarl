@@ -45,6 +45,7 @@
     "./field.css": "./dist/field.css",
     "./input.css": "./dist/input.css",
     "./input-number.css": "./dist/input-number.css",
+    "./native-select.css": "./dist/native-select.css",
     "./radio.css": "./dist/radio.css",
     "./switch.css": "./dist/switch.css",
     "./textarea.css": "./dist/textarea.css",
@@ -57,7 +58,7 @@
     "generate:palette": "node --experimental-strip-types scripts/generate-palette.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "clean": "rm -rf dist coverage .turbo",
-    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css dialog.css field.css input.css input-number.css radio.css switch.css textarea.css tooltip.css"
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints index.css tokens.css button.css checkbox.css dialog.css field.css input.css input-number.css native-select.css radio.css switch.css textarea.css tooltip.css"
   },
   "devDependencies": {
     "@jarl-ui/typescript-config": "workspace:*",

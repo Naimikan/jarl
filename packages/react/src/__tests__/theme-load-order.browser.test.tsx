@@ -22,6 +22,7 @@ import {
 } from '@/components/field';
 import { Input, InputGroup, InputGroupAddon } from '@/components/input';
 import { InputNumber, InputNumberDecrement, InputNumberIncrement } from '@/components/input-number';
+import { NativeSelect } from '@/components/native-select';
 import { Radio, RadioGroup } from '@/components/radio';
 import { Switch, SwitchControl, SwitchThumb } from '@/components/switch';
 import { Textarea } from '@/components/textarea';
@@ -91,6 +92,63 @@ const STEPPERS = {
 /** A RadioGroup has no `focusable`: it goes on each radio. */
 const group = ({ focusable: _, ...state }: { focusable?: boolean }) => state;
 
+/** The empty option is a placeholder with `required`. */
+const OPTIONS = (
+  <>
+    <option value="">Choose a plan</option>
+    <optgroup label="Paid">
+      <option value="pro">Pro</option>
+      <option disabled value="team">
+        Team
+      </option>
+    </optgroup>
+  </>
+);
+
+/** The closed field and each kind of list. */
+const SELECTS = {
+  closed: { required: true },
+  'with a value': { defaultValue: 'pro' },
+  'with rows': { defaultValue: 'pro', size: 3 },
+  multiple: { defaultValue: ['pro'], multiple: true },
+  'multiple, in one row': { defaultValue: ['pro'], multiple: true, size: 1 },
+} as Record<string, object>;
+
+/** Alone, and in the groups that change its room. */
+const Selects = (state: object) =>
+  Object.entries(SELECTS).map(([kind, props]) => {
+    const select = (
+      <NativeSelect aria-label={kind} {...props} {...state}>
+        {OPTIONS}
+      </NativeSelect>
+    );
+
+    return (
+      <div key={kind}>
+        {select}
+        <InputGroup>{select}</InputGroup>
+        <InputGroup>
+          <InputGroupAddon>Plan</InputGroupAddon>
+          {select}
+          <InputGroupAddon>a month</InputGroupAddon>
+        </InputGroup>
+        <InputGroup>
+          <InputGroupAddon data-placement="top">Plan</InputGroupAddon>
+          <InputGroupAddon data-align="center">€</InputGroupAddon>
+          {select}
+          <InputGroupAddon>
+            <Button>Apply</Button>
+          </InputGroupAddon>
+        </InputGroup>
+        <InputGroup>
+          {select}
+          <InputGroupAddon data-placement="bottom">Billed each month</InputGroupAddon>
+        </InputGroup>
+        <div dir="rtl">{select}</div>
+      </div>
+    );
+  });
+
 /** A Field around each control, in the states that its label shows. */
 const FieldParts = () => (
   <>
@@ -112,6 +170,19 @@ const FieldParts = () => (
               </InputGroupAddon>
             </InputGroup>
             <FieldError />
+          </Field>
+          <Field>
+            <FieldLabel>Plan</FieldLabel>
+            <NativeSelect {...state}>{OPTIONS}</NativeSelect>
+          </Field>
+          <Field>
+            <FieldLabel>Plans</FieldLabel>
+            <InputGroup>
+              <NativeSelect multiple {...state}>
+                {OPTIONS}
+              </NativeSelect>
+              <InputGroupAddon>a month</InputGroupAddon>
+            </InputGroup>
           </Field>
           <Field>
             <Checkbox {...state}>Accept</Checkbox>
@@ -211,6 +282,7 @@ const Gallery = () => (
               </Button>
             </InputGroupAddon>
           </InputGroup>
+          <Selects {...toggle} />
           <Textarea aria-label="Message" placeholder="Message" {...state} />
           <Textarea aria-label="Notes" data-autogrow rows={3} {...state} />
           <InputGroup>
@@ -319,6 +391,7 @@ const Gallery = () => (
         <Input aria-label="Name" />
         <Checkbox>Public</Checkbox>
         <Radio value="a">Free</Radio>
+        <NativeSelect aria-label="Plan">{OPTIONS}</NativeSelect>
         <FieldParts />
         <div className="jarl-dialog-footer">
           <DialogClose render={<Button>Close</Button>} />

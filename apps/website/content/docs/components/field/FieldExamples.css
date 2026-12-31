@@ -28,18 +28,3 @@
     min-block-size: 1lh;
   }
 }
-
-.field-example__select {
-  min-block-size: 2.5rem;
-  padding-inline: 0.75rem;
-  font: inherit;
-  color: var(--jarl-color-text);
-  background: var(--jarl-color-surface);
-  border: 1px solid var(--jarl-color-border-control);
-  border-radius: 0.25rem;
-
-  /* As tall as an Input there. */
-  @media (pointer: coarse) {
-    min-block-size: max(2.75rem, 44px);
-  }
-}
