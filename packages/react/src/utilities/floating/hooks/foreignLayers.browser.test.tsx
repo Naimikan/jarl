@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { type ComponentProps, type ReactNode, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, server, userEvent } from 'vitest/browser';
-import type { ComponentProps, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, pressAt, settle, swipeUp, tapAt } from '@/__tests__/input.test-utils';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/dialog';
@@ -9,8 +9,8 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/dialog';
 import { useAnchored } from './useAnchored';
 import { useFloating } from './useFloating';
 
-// Dialogs, popovers and selects of the browser or of another library, which are not on the stack of Jarl. Only a
-// real Escape reaches them.
+// Dialogs, popovers, selects and calendars of the browser or of another library, which are not on the stack of
+// Jarl. Only a real Escape reaches them.
 
 const Panel = ({ children }: { children?: ReactNode }) => {
   const { getFloatingProps, getTriggerProps, open, setOpen } = useFloating();
@@ -100,6 +100,32 @@ const Select = (props: ComponentProps<'select'>) => (
     </select>
   </>
 );
+
+const DateField = (props: ComponentProps<'input'>) => {
+  const ref = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <input
+        aria-label="Date"
+        data-testid="date"
+        defaultValue="2026-05-04"
+        ref={ref}
+        type="date"
+        {...props}
+      />
+      <button
+        onClick={() => {
+          ref.current?.focus();
+          ref.current?.showPicker();
+        }}
+        type="button"
+      >
+        Open calendar
+      </button>
+    </>
+  );
+};
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const get = (testId: string) => page.getByTestId(testId).element();
@@ -418,6 +444,41 @@ describe('dialogs and popovers that Jarl did not open', () => {
         expect(button('Other').element()).toHaveFocus();
         expect(isOpen('panel')).toBe(true);
       });
+    });
+  });
+
+  // Chromium does not send the page the Escape that closes its calendar.
+  describe.skipIf(server.browser === 'chromium')('the calendar of a native date field', () => {
+    const expectCalendar = (open: boolean) =>
+      vi.waitFor(() => expect(get('date').matches(':open')).toBe(open));
+
+    it.each(LAYERS)('closes before %s on Escape', async (_name, Layer) => {
+      const onBlur = vi.fn();
+      const onChange = vi.fn();
+
+      render(
+        <Layer>
+          <DateField onBlur={onBlur} onChange={onChange} style={{ display: 'block' }} />
+        </Layer>,
+      );
+      await button('Open panel').click();
+      await expectOpen('panel');
+      await button('Open calendar').click();
+      await expectCalendar(true);
+      // The press on the button took the focus from the field, which a Dialog focuses when it opens.
+      onBlur.mockClear();
+
+      await pressEscape();
+      await expectCalendar(false);
+      expect(isOpen('panel')).toBe(true);
+      expect(get('date')).toHaveFocus();
+      expect(get('date')).toHaveValue('2026-05-04');
+      expect(get('date')).toHaveStyle({ display: 'block' });
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+
+      await pressEscape();
+      await expectClosed('panel');
     });
   });
 });

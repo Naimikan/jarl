@@ -1,24 +1,9 @@
-import { getActiveElement } from './getActiveElement';
+import { findOpen } from './findOpen';
 
-/**
- * The `<select>` whose list is open: the one with the focus, on itself or on an option, or one that lost it,
- * as after a right click on a text. A list hidden with a layer that has closed does not count, nor one
- * behind a modal, both still open for the browser.
- */
-export const getOpenSelect = (document: Document): HTMLSelectElement | null => {
-  try {
-    return (
-      getActiveElement(document)?.closest<HTMLSelectElement>('select:open') ??
-      Array.from(document.querySelectorAll<HTMLSelectElement>('select:open')).find(
-        (select) => select.checkVisibility() && !select.closest('[inert]'),
-      ) ??
-      null
-    );
-  } catch {
-    // `:open` is not valid in every browser. Those without it have no `appearance: base-select` either.
-    return null;
-  }
-};
+/** The `<select>` whose list is open. */
+export const getOpenSelect = (document: Document): HTMLSelectElement | null =>
+  // A browser without `:open` has no `appearance: base-select` either.
+  findOpen(document, 'select:open');
 
 /**
  * No method closes the list of a `<select>` with `appearance: base-select`, which stays open when a
