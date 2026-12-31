@@ -6,6 +6,7 @@
  */
 
 import { containsComposed } from '@/utils/dom/containsComposed';
+import { closeDateField, getOpenDateField } from '@/utils/dom/openDateField';
 import { getOpenSelect } from '@/utils/dom/openSelect';
 
 import { placeInOrder } from './placeInOrder';
@@ -241,7 +242,13 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
     }
 
     event.preventDefault();
-    layer.dismiss('escape', event);
+
+    const field = getOpenDateField(document);
+
+    // Safari may leave the calendar open with this key.
+    if (!(field && closeDateField(field))) {
+      layer.dismiss('escape', event);
+    }
   };
 
   document.addEventListener('pointerdown', onPointerDown, true);

@@ -380,8 +380,10 @@ A closed dialog is a hidden popover. If your CSS sets `display` on it, set it on
 | Key | Action |
 | --- | --- |
 | `Tab` / `Shift+Tab` | Moves focus to the next or previous control in the dialog. In a modal dialog it wraps from the last to the first and back, and never reaches the page. |
-| `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. When the list of a native `<select>` is open, or a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the dialog, Escape is left to it, as in [`useFloating`](/docs/utilities/floating#keyboard-interactions). |
+| `Escape` | Closes the dialog on top, unless `closeOnEscape` is `false`. While the list of a native `<select>` or the calendar of a date or time field is open, it closes only that. When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the dialog, Escape is left to it, as in [`useFloating`](/docs/utilities/floating#keyboard-interactions). |
 | `Enter` / `Space` | On the trigger, opens the dialog, or closes a non-modal one (behind a modal dialog the trigger is inert). On a `DialogClose`, closes the dialog. |
+
+<Unreleased after="0.2.1">Escape with the calendar of a date or time field open. Without it, Escape closes the dialog in Safari.</Unreleased>
 
 In a modal dialog, Tab also reaches the controls inside web components with an open shadow root, and scroll areas with no controls where the browser makes them a stop: Safari does not, so there Tab goes past them (see [Left to you](#left-to-you)). It stops once in a radio group, on its checked radio, as the browser does: the arrow keys move inside the group.
 
@@ -429,7 +431,7 @@ A press that closes the open list of a `<select>` with `appearance: base-select`
 
 ## Known limitations
 
-- In Firefox before 136, Escape closes the dialog instead of the open list of a `<select>` inside it.
+- In Safari before 26.5, Escape closes the dialog when the calendar of a date or time field inside it is open.
 - Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, as in [Using with other libraries](#using-with-other-libraries), or as a live region.
 - The click that follows a tap on the backdrop is dropped so it does not reach the page under it, but not when it lands in an `<iframe>`: the click goes to the iframe's document, which Jarl cannot reach. A tap that closes a modal dialog over an iframe can press what lies under it.
 - Inside an `<iframe>`, a modal dialog makes inert the rest of the iframe's document, not the page around the iframe.

@@ -311,9 +311,9 @@ Use [`data-state`](#data-attributes) for the open and closed looks, and `data-st
 
 When a modal `<dialog>` (opened with `showModal()`) or an open popover that Jarl did not open is above the floating element, Escape is left to it. A modal `<dialog>` is above unless the floating element is rendered inside it; inside a shadow root, it is only found while focus is inside it. A popover is above while focus is inside it, unless the floating element is rendered inside it, focus is on the floating element or its trigger, or the floating element opened on hover or focus. Dialogs that other libraries render outside the top layer are not detected.
 
-While the list of a native `<select>` is open, Escape is left to it too, also with `appearance: base-select`.
+While the list of a native `<select>` is open, Escape is left to it too, also with `appearance: base-select`. With the calendar of a date or time field open, Escape closes only the calendar.
 
-<Unreleased after="0.2.1">Escape with the list of a `<select>` open. Without it, the floating element closes instead of the list.</Unreleased>
+<Unreleased after="0.2.1">Escape with the list of a `<select>` open, and in Safari, with the calendar of a date or time field open. Without it, the floating element closes.</Unreleased>
 
 ### Focus
 
@@ -333,7 +333,7 @@ Focus that a `closeOnFocusOut` function lets move into another library's content
 
 ## Known limitations
 
-- In Firefox before 136, Escape closes the element instead of the open list of a `<select>` inside it.
+- In Safari before 26.5, Escape closes the element when the calendar of a date or time field inside it is open.
 - There is no modal mode: the page behind stays interactive and focus is not trapped, even with `lockScroll`. Use [`Dialog`](/docs/components/dialog) for that.
 - `lockScroll` locks the scroll of the window. When both `<html>` and `<body>` have an `overflow` and a fixed height, the `<body>` is a scroll container of its own, and it still scrolls.
 - Two elements that open at the same time are only put in order when one is inside the other in the DOM, not when a portal takes it out.

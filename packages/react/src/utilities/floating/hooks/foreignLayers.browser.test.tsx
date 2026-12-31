@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import { type ComponentProps, type ReactNode, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, server, userEvent } from 'vitest/browser';
-import type { ComponentProps, ReactNode } from 'react';
 
 import { centerOf, HAS_TOUCH, pressAt, settle, swipeUp, tapAt } from '@/__tests__/input.test-utils';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/dialog';
@@ -9,8 +9,8 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/dialog';
 import { useAnchored } from './useAnchored';
 import { useFloating } from './useFloating';
 
-// Dialogs, popovers and selects of the browser or of another library, which are not on the stack of Jarl. Only a
-// real Escape reaches them.
+// Dialogs, popovers, selects and calendars of the browser or of another library, which are not on the stack of
+// Jarl. Only a real Escape reaches them.
 
 const Panel = ({ children }: { children?: ReactNode }) => {
   const { getFloatingProps, getTriggerProps, open, setOpen } = useFloating();
@@ -100,6 +100,32 @@ const Select = (props: ComponentProps<'select'>) => (
     </select>
   </>
 );
+
+const DateField = (props: ComponentProps<'input'>) => {
+  const ref = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <input
+        aria-label="Date"
+        data-testid="date"
+        defaultValue="2026-05-04"
+        ref={ref}
+        type="date"
+        {...props}
+      />
+      <button
+        onClick={() => {
+          ref.current?.focus();
+          ref.current?.showPicker();
+        }}
+        type="button"
+      >
+        Open calendar
+      </button>
+    </>
+  );
+};
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const get = (testId: string) => page.getByTestId(testId).element();
@@ -257,8 +283,8 @@ describe('dialogs and popovers that Jarl did not open', () => {
       await expectList(true);
     };
 
-    // The list of a classic select is left out: only Firefox sends its Escape to the page, and with several
-    // tests at a time it may not open there.
+    // The list of a classic select is left out: browsers do not send its Escape to the page. Only Playwright's
+    // Firefox does, and with several tests at a time the list may not open there.
     describe.skipIf(!CSS.supports('appearance', 'base-select'))('with `base-select`', () => {
       it.each(LAYERS)('closes before %s on Escape', async (_name, Layer) => {
         render(
@@ -419,5 +445,105 @@ describe('dialogs and popovers that Jarl did not open', () => {
         expect(isOpen('panel')).toBe(true);
       });
     });
+  });
+
+  // Chrome and Firefox do not send the page the Escape that closes their calendar. Playwright does in Firefox:
+  // it gives the key to the page, not to the browser.
+  describe.runIf(server.browser === 'webkit')('the calendar of a native date field', () => {
+    const expectCalendar = (open: boolean) =>
+      vi.waitFor(() => expect(get('date').matches(':open')).toBe(open));
+
+    const openCalendar = async () => {
+      await button('Open panel').click();
+      await expectOpen('panel');
+      await button('Open calendar').click();
+      await expectCalendar(true);
+    };
+
+    it.each(LAYERS)('closes before %s on Escape', async (_name, Layer) => {
+      const onBlur = vi.fn();
+      const onChange = vi.fn();
+
+      render(
+        <Layer>
+          <DateField onBlur={onBlur} onChange={onChange} />
+        </Layer>,
+      );
+      await openCalendar();
+      // The press on the button took the focus from the field, which a Dialog focuses when it opens.
+      onBlur.mockClear();
+
+      await pressEscape();
+      await expectCalendar(false);
+      expect(isOpen('panel')).toBe(true);
+      expect(get('date')).toHaveFocus();
+      expect(get('date')).toHaveValue('2026-05-04');
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+
+      await pressEscape();
+      await expectClosed('panel');
+    });
+
+    it.each(['flex', 'block'])('closes in a field with `display: %s`', async (display) => {
+      const addStyle = (field: HTMLElement | null) =>
+        field?.style.setProperty('display', display, 'important');
+
+      render(
+        <DialogPanel>
+          <div ref={(node) => addStyle(node?.querySelector('input') ?? null)}>
+            <DateField style={{ transition: 'all 200ms allow-discrete' }} />
+          </div>
+        </DialogPanel>,
+      );
+      await openCalendar();
+      const style = get('date').getAttribute('style');
+
+      await pressEscape();
+      await expectCalendar(false);
+      expect(isOpen('panel')).toBe(true);
+      expect(get('date')).toHaveAttribute('style', style);
+      expect(getComputedStyle(get('date')).display).toBe(display);
+    });
+
+    it.each(['inline-block', 'block'])(
+      'closes without moving the scroll nor starting the animations again, in a field with `display: %s`',
+      async (display) => {
+        const onAnimationStart = vi.fn();
+
+        render(
+          <DialogPanel>
+            <style>{'@keyframes appear { from { opacity: 0 } }'}</style>
+            <div
+              data-testid="scroller"
+              style={{ height: 100, overflow: 'auto', whiteSpace: 'nowrap', width: 200 }}
+            >
+              <div style={{ height: 600 }} />
+              <span style={{ display: 'inline-block', width: 400 }}>Dates</span>
+              <DateField
+                onAnimationStart={onAnimationStart}
+                style={{ animation: 'appear 1ms', display, height: 60 }}
+              />
+            </div>
+          </DialogPanel>,
+        );
+        await openCalendar();
+        const scroller = get('scroller');
+
+        scroller.scrollTo(scroller.scrollWidth, scroller.scrollHeight);
+        await settle();
+        const { scrollLeft, scrollTop } = scroller;
+
+        expect(scrollLeft).toBeGreaterThan(0);
+        expect(scrollTop).toBeGreaterThan(0);
+
+        onAnimationStart.mockClear();
+        await pressEscape();
+        await expectCalendar(false);
+        await settle();
+        expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([scrollLeft, scrollTop]);
+        expect(onAnimationStart).not.toHaveBeenCalled();
+      },
+    );
   });
 });
