@@ -8,17 +8,26 @@ export const getOpenDateField = (document: Document): HTMLInputElement | null =>
   findOpen(document, OPEN_DATE_FIELD);
 
 /**
- * No method closes the calendar. Safari closes it when the field is not rendered, for as long as one layout,
- * with no `blur` and the focus where it was. Firefox does not: returns whether it has closed.
+ * No method closes the calendar. Safari closes it when the field takes another `display`, for as long as one
+ * layout, with no `blur` and the focus where it was. Not `none`, which starts the animations of the field
+ * again. Returns whether it has closed: other browsers close it themselves, with an Escape that the page
+ * does not get.
  */
 export const closeDateField = (field: HTMLInputElement): boolean => {
   const { style } = field;
-  const display = style.getPropertyValue('display');
-  const priority = style.getPropertyPriority('display');
+  const before = style.cssText;
+  // With `allow-discrete`, a transition would keep the `display` of before.
+  const still = `${before}; transition: none !important`;
+  const { display } = getComputedStyle(field);
+  // Still inline if it was: on a line of its own, a container scrolled to its end would lose its scroll.
+  const other = `${display.startsWith('inline') ? 'inline-' : ''}${display.endsWith('flex') ? 'block' : 'flex'}`;
 
-  style.setProperty('display', 'none', 'important');
-  field.getBoundingClientRect();
-  style.setProperty('display', display, priority);
+  for (const cssText of [`${still}; display: ${other} !important`, still]) {
+    style.cssText = cssText;
+    field.getBoundingClientRect();
+  }
+
+  style.cssText = before;
 
   return !field.matches(':open');
 };

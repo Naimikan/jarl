@@ -241,16 +241,12 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
       return;
     }
 
-    const field = getOpenDateField(document);
-
-    // Safari may leave the calendar open with this key, and Firefox closes it unless it is prevented.
-    if (field && !closeDateField(field)) {
-      return;
-    }
-
     event.preventDefault();
 
-    if (!field) {
+    const field = getOpenDateField(document);
+
+    // Safari may leave the calendar open with this key.
+    if (!(field && closeDateField(field))) {
       layer.dismiss('escape', event);
     }
   };

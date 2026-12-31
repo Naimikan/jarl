@@ -13,11 +13,11 @@ const react = (name, path, limit, extra = {}) => ({
 export default [
   react('@jarl-ui/react/button', 'components/button/index.js', '890 B'),
   react('@jarl-ui/react/checkbox', 'components/checkbox/index.js', '1.55 kB'),
-  react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.5 kB'),
+  react('@jarl-ui/react/dialog', 'components/dialog/index.js', '6.55 kB'),
   react('@jarl-ui/react/field', 'components/field/index.js', '2.1 kB'),
   react('@jarl-ui/react/floating', 'utilities/floating/index.js', '6.9 kB'),
   // Tree-shaking: useFloating alone leaves useAnchored out.
-  react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '4.05 kB', {
+  react('@jarl-ui/react/floating: { useFloating }', 'utilities/floating/index.js', '4.15 kB', {
     import: '{ useFloating }',
   }),
   react('@jarl-ui/react/input', 'components/input/index.js', '1.4 kB'),
@@ -31,7 +31,7 @@ export default [
   react('@jarl-ui/react: { Button } from the root entry', 'index.js', '870 B', {
     import: '{ Button }',
   }),
-  react('@jarl-ui/react: everything', 'index.js', '17.1 kB'),
+  react('@jarl-ui/react: everything', 'index.js', '17.2 kB'),
   {
     name: '@jarl-ui/theme/index.css',
     path: 'packages/theme/dist/index.css',
