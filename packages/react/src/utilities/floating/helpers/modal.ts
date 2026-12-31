@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { containsComposed, getComposedParent } from '@/utils/dom/containsComposed';
 import { getActiveElement } from '@/utils/dom/getActiveElement';
 import { getComposedDescendants, isFocusable } from '@/utils/dom/getFocusableElements';
+import { closeSelect, getOpenSelect } from '@/utils/dom/openSelect';
 import { getGroupStop, isSameGroup } from '@/utils/dom/radioGroup';
 import { tryFocus } from '@/utils/dom/tryFocus';
 
@@ -49,15 +50,16 @@ const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
     return;
   }
 
+  const select = getOpenSelect(element.ownerDocument);
   const all = getComposedDescendants(element);
   const controls = all.filter(canTakeFocus);
   const stops = controls.filter((each) => each === getGroupStop(each, controls));
+  // While the list of a `<select>` is open, the focus is on one of its options.
+  const from = active?.closest('select') ?? active;
   // -1 on the dialog itself: before all of them.
-  const position = all.indexOf(active as HTMLElement);
+  const position = all.indexOf(from as HTMLElement);
   const isLeft = (each: HTMLElement) =>
-    each !== active &&
-    !isSameGroup(each, active) &&
-    all.indexOf(each) > position !== event.shiftKey;
+    each !== from && !isSameGroup(each, active) && all.indexOf(each) > position !== event.shiftKey;
 
   const left = stops.filter(isLeft);
 
@@ -67,6 +69,10 @@ const trapFocus = (event: KeyboardEvent<HTMLElement>, element: HTMLElement) => {
   }
 
   event.preventDefault();
+
+  if (select) {
+    closeSelect(select);
+  }
 
   if (event.shiftKey) {
     left.reverse();

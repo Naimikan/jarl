@@ -1,13 +1,15 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
-import type { ReactNode } from 'react';
+import { page, server, userEvent } from 'vitest/browser';
+import type { ComponentProps, ReactNode } from 'react';
 
+import { centerOf, HAS_TOUCH, pressAt, settle, swipeUp, tapAt } from '@/__tests__/input.test-utils';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/dialog';
 
+import { useAnchored } from './useAnchored';
 import { useFloating } from './useFloating';
 
-// Dialogs and popovers of the browser or of another library, which are not on the stack of Jarl. Only a
+// Dialogs, popovers and selects of the browser or of another library, which are not on the stack of Jarl. Only a
 // real Escape reaches them.
 
 const Panel = ({ children }: { children?: ReactNode }) => {
@@ -58,6 +60,46 @@ const TriggerInPopover = () => {
     </>
   );
 };
+
+const AnchoredPanel = ({ children }: { children?: ReactNode }) => {
+  const { getFloatingProps, getTriggerProps } = useAnchored({ openOn: 'click' });
+
+  return (
+    <>
+      <button type="button" {...getTriggerProps()}>
+        Open panel
+      </button>
+      <div {...getFloatingProps()} data-testid="panel">
+        {children}
+      </div>
+    </>
+  );
+};
+
+const DialogPanel = ({ children }: { children?: ReactNode }) => (
+  <Dialog>
+    <DialogTrigger>Open panel</DialogTrigger>
+    <DialogContent aria-label="Settings" data-testid="panel">
+      {children}
+    </DialogContent>
+  </Dialog>
+);
+
+const LAYERS = [
+  ['Dialog', DialogPanel],
+  ['useFloating', Panel],
+  ['useAnchored', AnchoredPanel],
+] as const;
+
+const Select = (props: ComponentProps<'select'>) => (
+  <>
+    <style>{'select, ::picker(select) { appearance: base-select }'}</style>
+    <select aria-label="Color" data-testid="select" {...props}>
+      <option>Red</option>
+      <option>Blue</option>
+    </select>
+  </>
+);
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const get = (testId: string) => page.getByTestId(testId).element();
@@ -196,5 +238,184 @@ describe('dialogs and popovers that Jarl did not open', () => {
 
     await pressEscape();
     await expectClosed('popover');
+  });
+
+  describe('the list of a native select', () => {
+    const isListOpen = () => get('select').matches(':open');
+    const expectList = (open: boolean) => vi.waitFor(() => expect(isListOpen()).toBe(open));
+
+    const openPanel = async () => {
+      await button('Open panel').click();
+      await expectOpen('panel');
+    };
+
+    const openList = async () => {
+      (get('select') as HTMLElement).focus();
+      await userEvent.keyboard(' ');
+      await expectList(true);
+    };
+
+    // The list of a classic select is left out: only Firefox sends its Escape to the page, and with several
+    // tests at a time it may not open there.
+    describe.skipIf(!CSS.supports('appearance', 'base-select'))('with `base-select`', () => {
+      it.each(LAYERS)('closes before %s on Escape', async (_name, Layer) => {
+        render(
+          <Layer>
+            <Select />
+          </Layer>,
+        );
+        await openPanel();
+        await openList();
+
+        await pressEscape();
+        await expectList(false);
+        expect(isOpen('panel')).toBe(true);
+
+        await pressEscape();
+        await expectClosed('panel');
+      });
+
+      it.for([
+        ['press', pressAt],
+        ['tap', tapAt],
+      ] as const)(
+        'closes alone with a %s outside a modal Dialog',
+        async ([name, press], { skip }) => {
+          skip(name === 'tap' && !HAS_TOUCH);
+          render(
+            <DialogPanel>
+              <Select />
+            </DialogPanel>,
+          );
+          await openPanel();
+          await openList();
+
+          await press({ x: 5, y: 5 });
+          await expectList(false);
+          expect(isOpen('panel')).toBe(true);
+          expect(get('select')).toHaveFocus();
+
+          await press({ x: 5, y: 5 });
+          await expectClosed('panel');
+        },
+      );
+
+      // Safari's engine closes the list with these presses.
+      describe.skipIf(server.browser === 'webkit')('after a press that leaves it open', () => {
+        const rightClickAt = (coords: { x: number; y: number }) =>
+          userEvent.pointer({ coords, keys: '[MouseRight]' });
+
+        it.for([
+          ['right click', rightClickAt],
+          ['swipe', (point: { x: number; y: number }) => swipeUp(point, 100)],
+        ] as const)('follows the arrow keys, with a %s outside', async ([, press]) => {
+          render(
+            <DialogPanel>
+              <Select />
+            </DialogPanel>,
+          );
+          await openPanel();
+          await openList();
+
+          await press({ x: 5, y: 200 });
+          await settle();
+          await userEvent.keyboard('{ArrowDown}{Enter}');
+          await expectList(false);
+          expect(get('select')).toHaveValue('Blue');
+          expect(isOpen('panel')).toBe(true);
+        });
+
+        it.each(LAYERS)('closes before %s, without the focus', async (_name, Layer) => {
+          render(
+            <Layer>
+              <p style={{ marginBlockEnd: 100 }}>Some text</p>
+              <Select />
+            </Layer>,
+          );
+          await openPanel();
+          await openList();
+          await rightClickAt(centerOf(page.getByText('Some text').element()));
+          await settle();
+          expect(isListOpen()).toBe(true);
+          expect(get('select')).not.toContainElement(document.activeElement as HTMLElement);
+
+          await pressEscape();
+          await expectList(false);
+          expect(isOpen('panel')).toBe(true);
+
+          await pressEscape();
+          await expectClosed('panel');
+        });
+      });
+
+      it('closes after a Dialog that opens over it', async () => {
+        const app = (open: boolean) => (
+          <>
+            <Select />
+            <Dialog onOpenChange={onOpenChange} open={open}>
+              <DialogContent aria-label="Session" data-testid="panel">
+                <button type="button">Stay</button>
+              </DialogContent>
+            </Dialog>
+          </>
+        );
+        const onOpenChange = vi.fn();
+        const { rerender } = render(app(false));
+
+        await openList();
+        rerender(app(true));
+        await expectOpen('panel');
+
+        await pressEscape();
+        expect(onOpenChange).toHaveBeenCalledOnce();
+      });
+
+      it('closes alone when Tab goes around, in the slot of a web component', async () => {
+        const addSlot = (host: HTMLElement | null) => {
+          if (host && !host.shadowRoot) {
+            host.attachShadow({ mode: 'open' }).innerHTML = '<slot name="control"></slot>';
+          }
+        };
+
+        render(
+          <DialogPanel>
+            <button type="button">Other</button>
+            <div data-testid="popover" popover="auto">
+              <div ref={addSlot}>
+                <Select slot="control" />
+              </div>
+            </div>
+          </DialogPanel>,
+        );
+        await openPanel();
+        (get('popover') as HTMLElement).showPopover();
+        await openList();
+
+        await userEvent.tab();
+        await expectList(false);
+        expect(button('Other').element()).toHaveFocus();
+        expect(isOpen('popover')).toBe(true);
+      });
+
+      it.each([
+        ['Tab', false],
+        ['Shift+Tab', true],
+      ])('closes when %s goes around a modal Dialog', async (_name, shift) => {
+        render(
+          <DialogPanel>
+            {shift || <button type="button">Other</button>}
+            <Select />
+            {shift && <button type="button">Other</button>}
+          </DialogPanel>,
+        );
+        await openPanel();
+        await openList();
+
+        await userEvent.tab({ shift });
+        await expectList(false);
+        expect(button('Other').element()).toHaveFocus();
+        expect(isOpen('panel')).toBe(true);
+      });
+    });
   });
 });
