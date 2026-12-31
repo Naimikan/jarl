@@ -1,6 +1,6 @@
 {
   "name": "@jarl-ui/theme",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Official theme for Jarl: design tokens and component styles",
   "keywords": [

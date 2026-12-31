@@ -1,5 +1,15 @@
 # @jarl-ui/react
 
+## 0.2.2
+
+### Patch Changes
+
+- [#293](https://github.com/Naimikan/jarl/pull/293) [`6eaa05a`](https://github.com/Naimikan/jarl/commit/6eaa05a9374bb98b9d4065c402a13743491cd220) Thanks [@Naimikan](https://github.com/Naimikan)! - NativeSelect: Add `NativeSelect`, a native `<select>` with the look and the states of an `Input`, for one option or, with `multiple`, several. It keeps a controlled value when its form is reset, and with `disabled` and `focusable` it can still be read and sent. In the theme, a `<select>` of yours with the `jarl-input` class no longer has the background of a read-only field.
+
+- [#295](https://github.com/Naimikan/jarl/pull/295) [`ad569b0`](https://github.com/Naimikan/jarl/commit/ad569b0f5d720d48d738d80698407010e2815bf7) Thanks [@Naimikan](https://github.com/Naimikan)! - `Dialog`, `useFloating` and `useAnchored` stay open when Escape closes the calendar of a native date or time field inside them, in Safari.
+
+- [#292](https://github.com/Naimikan/jarl/pull/292) [`2380903`](https://github.com/Naimikan/jarl/commit/23809033d310bdb24636977a403d64cdc6996a03) Thanks [@Naimikan](https://github.com/Naimikan)! - `Dialog`, `useFloating` and `useAnchored` stay open when Escape closes the open list of a native `<select>` inside them. With `appearance: base-select`, a press outside a modal `Dialog` also closes only the list, and `Tab` from the last control no longer leaves it open.
+
 ## 0.2.1
 
 ### Patch Changes
