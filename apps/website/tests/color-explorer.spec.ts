@@ -36,6 +36,29 @@ const readCells = (explorer: Locator) =>
     });
   });
 
+/** Selects every color. */
+const expectNothingMoves = async (page: Page, explorer: Locator) => {
+  const places = await explorer.evaluate(async (element) => {
+    const found = new Set<string>();
+
+    for (const cell of element.querySelectorAll<HTMLElement>('[role="gridcell"]')) {
+      cell.click();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const grid = element.querySelector<HTMLElement>('[role="grid"]');
+      const out = [...element.querySelectorAll('*:not(.visually-hidden)')].some(
+        (each) => each.getBoundingClientRect().right > element.getBoundingClientRect().right,
+      );
+      found.add(`${grid?.offsetTop} ${(element as HTMLElement).offsetHeight} ${out}`);
+    }
+
+    return [...found];
+  });
+
+  expect(places).toHaveLength(1);
+  expect(places[0]).toMatch(/false$/);
+  expect(await page.evaluate(findOverflow)).toEqual([]);
+};
+
 // `red-500` with `blue-50` and `green-50`, and `yellow-400` with `blue-700`, are just under a limit.
 for (const name of ['blue-600', 'red-500', 'yellow-400', 'blue-50', 'white', 'black']) {
   test(`the size and the name of each color say its contrast on ${name}`, async ({ page }) => {
@@ -161,19 +184,116 @@ test('with the keyboard, it shows the contrast of the focused color, wherever th
   await expect(pointed).toContainText('purple-800');
 });
 
-test.describe('on a touch screen', () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { height: 800, width: 375 } });
+test('with a mouse, the color before is not compared', async ({ page }) => {
+  const explorer = await openExplorer(page);
+  await getCell(page, 'pink-300').click();
+  await page.mouse.move(0, 0);
 
-  test('a tap selects, and only white and black are compared', async ({ page }) => {
+  await expect(explorer.locator('.color-explorer__name')).toHaveText('pink-300');
+  await expect(explorer.locator('[data-pointed]')).toHaveCount(0);
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } });
+
+  test('a tap shows the contrast with the color before', async ({ page }) => {
     const explorer = await openExplorer(page);
-    await expect(explorer.locator('.color-explorer__pair').filter({ visible: true })).toHaveCount(
-      2,
+    const pointed = explorer.locator('[data-pointed]');
+    const third = explorer.locator('.color-explorer__pair').nth(2);
+
+    // An example, as with a mouse.
+    await expect(third).toBeVisible();
+    await expect(pointed).toHaveCount(0);
+
+    await getCell(page, 'yellow-300').tap();
+    await expect(third).toHaveText('blue-6003.43:1Large text, icons');
+    await expect(pointed).toHaveText(/^blue-600/);
+    await expect(page.getByRole('status').filter({ hasText: 'yellow-300 is' })).toContainText(
+      'blue-600 3.43 to 1.',
     );
 
-    await getCell(page, 'pink-400').tap();
-    await expect(getCell(page, 'pink-400')).toHaveAttribute('aria-selected', 'true');
-    await expect(explorer.locator('.color-explorer__name')).toHaveText('pink-400');
+    // The same one again changes nothing.
+    await getCell(page, 'yellow-300').tap();
+    await expect(pointed).toHaveText(/^blue-600/);
+
+    // `white` already has its line.
+    await getCell(page, 'white').tap();
+    await getCell(page, 'gray-950').tap();
+    await expect(pointed).toHaveText(/^white/);
+    await expect(third).not.toHaveText(/^white/);
   });
+
+  test('the name and the contrasts stay in view over the whole grid', async ({ page }) => {
+    const explorer = await openExplorer(page);
+
+    for (const name of ['yellow-300', 'gray-50', 'yellow-950']) {
+      await getCell(page, name).tap();
+      await expect(explorer.locator('.color-explorer__name')).toHaveText(name);
+
+      for (const part of ['.color-explorer__name', '.color-explorer__pair:nth-child(3)']) {
+        const isOnTop = await explorer.locator(part).evaluate((element) => {
+          const { bottom, left, top } = element.getBoundingClientRect();
+
+          return [top + 2, bottom - 2].every((y) =>
+            element.contains(document.elementFromPoint(left + 4, y)),
+          );
+        });
+        expect(isOnTop, `${part} of ${name}`).toBe(true);
+      }
+    }
+  });
+
+  test('the header does not cover the color with the focus', async ({ page }) => {
+    // Low enough for the arrows to scroll the page.
+    await page.setViewportSize({ height: 640, width: 390 });
+    const explorer = await openExplorer(page);
+    await getCell(page, 'yellow-300').tap();
+    await getCell(page, 'yellow-300').evaluate((element) =>
+      element.scrollIntoView({ behavior: 'instant', block: 'end' }),
+    );
+
+    for (let row = 0; row < 9; row++) {
+      await page.keyboard.press('ArrowUp');
+
+      // The page scrolls smoothly.
+      await expect
+        .poll(() =>
+          explorer.evaluate((element) => {
+            const header = element.querySelector('.color-explorer__header') as Element;
+            const { top } = (document.activeElement as Element).getBoundingClientRect();
+
+            return Math.round(top - header.getBoundingClientRect().bottom);
+          }),
+        )
+        // The ring is 4px around the color.
+        .toBeGreaterThanOrEqual(4);
+    }
+
+    await expect(getCell(page, 'white')).toBeFocused();
+  });
+
+  test('it has no accessibility violations after a tap', async ({ page }) => {
+    await openExplorer(page);
+    await getCell(page, 'purple-500').tap();
+    await expectNoViolations(page);
+  });
+
+  // Turned to its side, the header would cover almost half of the screen.
+  test('in landscape, the header scrolls with the page', async ({ page }) => {
+    await page.setViewportSize({ height: 390, width: 844 });
+    const explorer = await openExplorer(page);
+    await getCell(page, 'yellow-300').tap();
+
+    await expect(explorer.locator('.color-explorer__header')).not.toBeInViewport();
+    await expect(explorer.locator('.color-explorer__pair').nth(2)).toHaveText(/^blue-600/);
+  });
+
+  for (const width of [320, 375, 768]) {
+    test(`nothing moves when the color changes, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ height: 800, width });
+      await expectNothingMoves(page, await openExplorer(page));
+    });
+  }
 });
 
 for (const width of [320, 375, 768, 1280]) {
@@ -207,25 +327,7 @@ for (const width of [320, 375, 768, 1280]) {
     await page.setViewportSize({ height: 800, width });
     const explorer = await openExplorer(page);
 
-    const places = await explorer.evaluate(async (element) => {
-      const found = new Set<string>();
-
-      for (const cell of element.querySelectorAll<HTMLElement>('[role="gridcell"]')) {
-        cell.click();
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        const grid = element.querySelector<HTMLElement>('[role="grid"]');
-        const out = [...element.querySelectorAll('*:not(.visually-hidden)')].some(
-          (each) => each.getBoundingClientRect().right > element.getBoundingClientRect().right,
-        );
-        found.add(`${grid?.offsetTop} ${(element as HTMLElement).offsetHeight} ${out}`);
-      }
-
-      return [...found];
-    });
-
-    expect(places).toHaveLength(1);
-    expect(places[0]).toMatch(/false$/);
-    expect(await page.evaluate(findOverflow)).toEqual([]);
+    await expectNothingMoves(page, explorer);
   });
 }
 

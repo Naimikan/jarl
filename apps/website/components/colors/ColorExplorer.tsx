@@ -240,17 +240,19 @@ const Token = ({ code }: { code: string }) => (
 /** Paints itself with the color you select, and shows how well the other ones read on it. */
 export const ColorExplorer = () => {
   const [backgroundName, setBackgroundName] = useState('blue-600');
+  /** The background before this one, only on a touch screen: nothing can point at a color there. */
+  const [previous, setPrevious] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
   const background = getColor(backgroundName);
   const pointed = hovered ?? focused;
-  const isOther =
-    pointed !== null &&
-    pointed !== backgroundName &&
-    BASE_COLORS.every(({ name }) => name !== pointed);
-  const third = isOther ? getColor(pointed) : getLargeTextExample(background);
+  const compared = pointed === null || pointed === backgroundName ? previous : pointed;
+  const third =
+    compared !== null && BASE_COLORS.every(({ name }) => name !== compared)
+      ? getColor(compared)
+      : getLargeTextExample(background);
 
   // The last one to move: the pointer may stay over a color while the arrows go on.
   const handleFocusChange = useCallback((name: string | null) => {
@@ -258,13 +260,25 @@ export const ColorExplorer = () => {
     setHovered(null);
   }, []);
 
-  const handleSelect = useCallback((name: string) => {
-    const { hex } = getColor(name);
-    const [white, black] = BASE_COLORS.map((base) => formatRatio(contrastRatio(base.hex, hex)));
+  const handleSelect = useCallback(
+    (name: string) => {
+      if (name === backgroundName) {
+        return;
+      }
 
-    setBackgroundName(name);
-    setAnnouncement(`${name} is the background. white ${white} to 1, black ${black} to 1.`);
-  }, []);
+      const { hex } = getColor(name);
+      const before = window.matchMedia('(hover: none)').matches ? backgroundName : null;
+      const names = new Set([...BASE_COLORS.map((base) => base.name), ...(before ? [before] : [])]);
+      const ratios = [...names].map(
+        (each) => `${each} ${formatRatio(contrastRatio(getColor(each).hex, hex))} to 1`,
+      );
+
+      setBackgroundName(name);
+      setPrevious(before);
+      setAnnouncement(`${name} is the background. ${ratios.join(', ')}.`);
+    },
+    [backgroundName],
+  );
 
   return (
     <div
@@ -286,7 +300,7 @@ export const ColorExplorer = () => {
             <Pair
               background={background}
               color={color}
-              isPointed={color.name === pointed}
+              isPointed={color.name === compared}
               // The third one changes its color, not its place.
               key={index < BASE_COLORS.length ? color.name : 'third'}
             />

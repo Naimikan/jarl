@@ -2,8 +2,11 @@
    here is drawn with them: no color of the site has a known contrast on this background. */
 .color-explorer {
   --paint: 350ms ease-in-out;
+  --padding-block: 1.5rem;
+  --padding-inline: 1.5rem;
+  --header-inset: 0rem;
 
-  padding: 1.5rem;
+  padding: var(--padding-block) var(--padding-inline);
   margin-block: 1.5rem 2rem;
   color: var(--ink);
   background-color: var(--background);
@@ -307,7 +310,9 @@
 
 @media (max-width: 36rem) {
   .color-explorer {
-    padding: 1rem 0.5rem;
+    --padding-block: 1rem;
+    --padding-inline: 0.5rem;
+    --header-inset: 0.375rem;
   }
 
   .color-explorer__header,
@@ -402,7 +407,7 @@
 @media (max-width: 19rem) {
   .color-explorer {
     /* The room of the focus ring. */
-    padding-inline: 3px;
+    --padding-inline: 3px;
   }
 
   .prose .color-explorer__name {
@@ -448,10 +453,45 @@
   }
 }
 
-/* A tap selects: only a keyboard can point at a color. */
-@media (hover: none) {
-  .color-explorer__pair:nth-child(3):not([data-pointed]) {
-    display: none;
+/* The grid is taller than what is left of a phone: the header stays over it, in less room. Not in landscape,
+   nor with large text, where it would cover too much. */
+@media (hover: none) and (min-width: 19.01rem) and (max-width: 48rem) and (min-height: 26rem) {
+  .color-explorer__header {
+    position: sticky;
+    top: var(--site-sticky-height);
+    z-index: 2;
+    gap: 0.375rem;
+    padding: 0.625rem calc(var(--padding-inline) + var(--header-inset)) 0.5rem;
+    margin: calc(-1 * var(--padding-block)) calc(-1 * var(--padding-inline)) 0;
+    background-color: inherit;
+    border-block-end: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    /* Inside the border of the panel. */
+    border-start-start-radius: calc(0.5rem - 1px);
+    border-start-end-radius: calc(0.5rem - 1px);
+
+    > :first-child {
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
+    }
+  }
+
+  .prose .color-explorer__name {
+    font-size: 1.5rem;
+  }
+
+  .prose .color-explorer__hex {
+    margin: 0;
+  }
+
+  .color-explorer__pair-sample::before {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  /* The header, and the focus ring. */
+  .color-explorer .color-explorer__cell {
+    scroll-margin-block-start: 8.75rem;
   }
 }
 
