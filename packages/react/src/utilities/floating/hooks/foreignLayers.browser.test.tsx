@@ -283,8 +283,8 @@ describe('dialogs and popovers that Jarl did not open', () => {
       await expectList(true);
     };
 
-    // The list of a classic select is left out: only Firefox sends its Escape to the page, and with several
-    // tests at a time it may not open there.
+    // The list of a classic select is left out: browsers do not send its Escape to the page. Only Playwright's
+    // Firefox does, and with several tests at a time the list may not open there.
     describe.skipIf(!CSS.supports('appearance', 'base-select'))('with `base-select`', () => {
       it.each(LAYERS)('closes before %s on Escape', async (_name, Layer) => {
         render(

@@ -431,7 +431,6 @@ A press that closes the open list of a `<select>` with `appearance: base-select`
 
 ## Known limitations
 
-- In Firefox before 136, Escape closes the dialog instead of the open list of a `<select>` inside it.
 - In Safari before 26.5, Escape closes the dialog when the calendar of a date or time field inside it is open.
 - Content mounted after a modal dialog opens, next to the app rather than inside it (a portal of another library, for example), is not made inert. Render it inside the dialog, as in [Using with other libraries](#using-with-other-libraries), or as a live region.
 - The click that follows a tap on the backdrop is dropped so it does not reach the page under it, but not when it lands in an `<iframe>`: the click goes to the iframe's document, which Jarl cannot reach. A tap that closes a modal dialog over an iframe can press what lies under it.
