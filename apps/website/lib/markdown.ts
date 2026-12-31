@@ -13,7 +13,7 @@ import { unified } from 'unified';
 
 import { getComponentGroup, NAVIGATION_PAGES, SITE_URL } from '@/constants';
 
-import { getTableProps } from './api';
+import { getTableProps, isSentence } from './api';
 import { BASE_COLORS, PALETTES } from './colors';
 import { getReleases } from './releases';
 import { listPackageSizes } from './sizes';
@@ -63,7 +63,7 @@ const apiTable = ({ entry, label = 'Prop', omit, type }: Record<string, string |
     getTableProps(entry ?? '', type ?? '', omit).map((prop) => [
       code(prop.name),
       code(prop.type),
-      prop.default ? code(prop.default) : '-',
+      prop.default && !isSentence(prop.default) ? code(prop.default) : (prop.default ?? '-'),
       toCell(prop.description),
     ]),
   );

@@ -23,7 +23,10 @@ For these, use the native element when there is one, or build yours:
 | Component | What to use |
 | --- | --- |
 | <SearchBoost>Select or dropdown</SearchBoost> | A native `<select>`, with your own styles. In a Field, [`useField`](/docs/components/field#a-control-of-your-own) links it with its label and its error. To show all the options at once, use a [Radio](/docs/components/radio) group. |
+| <SearchBoost>Combobox</SearchBoost> | For an autocomplete, with suggestions that people can ignore, an [Input](/docs/components/input) with a native `<datalist>`. When they have to choose one of the options, a native `<select>`. If it needs a search, [`useAnchored`](/docs/utilities/anchored#accessibility) opens the list, and you write the roles and keys of the [APG combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). |
 | <SearchBoost>Menu</SearchBoost> | For a list of links or a few buttons, a popover, with no menu roles. For the [APG menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), [`useAnchored`](/docs/utilities/anchored) opens the menu, and you write its [roles and arrow keys](/docs/utilities/anchored#accessibility). |
 | <SearchBoost>Popover</SearchBoost> | The [popover example](/docs/utilities/anchored#popover) of `useAnchored`. |
 | <SearchBoost>Tabs</SearchBoost> | Your own buttons and panels, with the roles and keys of the [APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). |
 | <SearchBoost>Accordion</SearchBoost> | A native `<details>` for each section, with a heading inside its `<summary>`. |
+| <SearchBoost>Slider</SearchBoost> | A native `<input type="range">`. In a Field, [`useField`](/docs/components/field#a-control-of-your-own) links it with its label. |
+| <SearchBoost>Toast or snackbar</SearchBoost> | Your message in an element with `role="status"`. Keep that element on the page and change only its text, so screen readers read it. Put it next to your app, not inside it: there, it also works while a modal [Dialog](/docs/components/dialog#roles-and-attributes) is open. A message with a button to press stays until people close it. |

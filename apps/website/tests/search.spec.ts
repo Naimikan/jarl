@@ -30,6 +30,10 @@ for (const query of [
   'menu',
   'Popover',
   'select?',
+  'toast',
+  'snackbar',
+  'combobox',
+  'slider',
 ]) {
   test(`a search for "${query}" starts with what is not in Jarl`, async ({ page }) => {
     await openPage(page, '');

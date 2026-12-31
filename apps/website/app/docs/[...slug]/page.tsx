@@ -13,7 +13,7 @@ import { NAVIGATION_PAGES, REPOSITORY_URL } from '@/constants';
 import { toMarkdownPath } from '@/lib/markdown';
 import { getDocBySlug } from '@/lib/mdx';
 import { pageMetadata } from '@/lib/metadata';
-import { listPackageSizes } from '@/lib/sizes';
+import { getPageSize } from '@/lib/sizes';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -39,31 +39,42 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 };
 
 const COMPONENTS = '/docs/components/';
+const UTILITIES = '/docs/utilities/';
 
-/** What the top of a component's page links to, and its size. Nothing on the other pages. */
-const getComponentFacts = (href: string) => {
-  if (!href.startsWith(COMPONENTS)) {
-    return;
+const toSource = (folder: string) => ({
+  title: 'Source',
+  href: `${REPOSITORY_URL}/tree/main/packages/react/src/${folder}`,
+});
+
+/** What the top of the page of a component or a utility links to, and its size. Nothing on the other pages. */
+const getPageFacts = (href: string) => {
+  const page = NAVIGATION_PAGES.find((each) => each.href === href);
+
+  if (href.startsWith(COMPONENTS)) {
+    const name = href.replace(COMPONENTS, '');
+
+    if (!page?.reference) {
+      throw new Error(`${href} needs a reference in NAVIGATION`);
+    }
+
+    return {
+      links: [page.reference, toSource(`components/${name}`)],
+      size: getPageSize(name, page.title),
+    };
   }
 
-  const name = href.replace(COMPONENTS, '');
-  const reference = NAVIGATION_PAGES.find((page) => page.href === href)?.reference;
+  if (href.startsWith(UTILITIES)) {
+    if (!page?.entry) {
+      throw new Error(`${href} needs an entry in NAVIGATION`);
+    }
 
-  if (!reference) {
-    throw new Error(`${href} needs a reference in NAVIGATION`);
+    return {
+      links: [toSource(`utilities/${page.entry}`)],
+      size: getPageSize(page.entry, page.title),
+    };
   }
 
-  return {
-    links: [
-      reference,
-      {
-        title: 'Source',
-        href: `${REPOSITORY_URL}/tree/main/packages/react/src/components/${name}`,
-      },
-    ],
-    // `next dev` may not have it.
-    size: listPackageSizes('@jarl-ui/react')?.find(({ entry }) => entry.endsWith(`/${name}`))?.size,
-  };
+  return;
 };
 
 export default async function DocPage({ params }: PageProps) {
@@ -87,7 +98,7 @@ export default async function DocPage({ params }: PageProps) {
           components={{
             PageActions: () => (
               <>
-                <PageActions markdown={toMarkdownPath(href)} {...getComponentFacts(href)} />
+                <PageActions markdown={toMarkdownPath(href)} {...getPageFacts(href)} />
                 <UnreleasedPage href={href} />
               </>
             ),

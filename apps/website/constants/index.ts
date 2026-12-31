@@ -12,6 +12,8 @@ export interface NavigationItem {
   code?: boolean;
   /** One line on what a component is for, on the Components page. */
   description?: string;
+  /** The folder of a utility, and its entry point: more than one hook can share it. */
+  entry?: string;
   href: string;
   /** The title of the previous and next links, when `title` needs its section to make sense. */
   pageTitle?: string;
@@ -169,8 +171,8 @@ export const NAVIGATION: NavigationSection[] = [
   {
     label: 'Utilities',
     items: [
-      { title: 'useFloating', href: '/docs/utilities/floating', code: true },
-      { title: 'useAnchored', href: '/docs/utilities/anchored', code: true },
+      { title: 'useFloating', href: '/docs/utilities/floating', code: true, entry: 'floating' },
+      { title: 'useAnchored', href: '/docs/utilities/anchored', code: true, entry: 'floating' },
     ],
   },
 ];

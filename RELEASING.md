@@ -7,8 +7,9 @@ release branches: every PR targets `main`.
 ## How a change gets released
 
 1. **The PR adds a changeset.** Run `pnpm changeset`, pick the bump and write the description for users,
-   starting with the component (`Button: ...`). See "Versioning and changesets" in
-   [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) for what counts as breaking.
+   starting with the component (`Button: ...`), unless it is the same change in several. See
+   "Versioning and changesets" in [packages/react/CONVENTIONS.md](packages/react/CONVENTIONS.md) for what
+   counts as breaking.
 2. **CI builds a preview.** Every PR gets installable builds from [pkg.pr.new](https://pkg.pr.new); a bot
    comments the install commands on the PR, with links that open the apps in `examples` in StackBlitz with
    those builds. Nothing is published to npm.

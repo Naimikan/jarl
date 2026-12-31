@@ -13,6 +13,9 @@ export interface ApiProp {
   type: string;
 }
 
+/** Whether a `@default` is a sentence, with its code between backticks, and not a value. */
+export const isSentence = (value: string) => value.includes('`') || value.startsWith('the ');
+
 // Next runs the build and the dev server from `apps/website`.
 const reactRoot = join(process.cwd(), '..', '..', 'packages', 'react');
 const reactSrc = join(reactRoot, 'src');

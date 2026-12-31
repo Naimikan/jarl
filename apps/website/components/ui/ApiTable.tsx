@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { getTableProps } from '@/lib/api';
+import { getTableProps, isSentence } from '@/lib/api';
 
 interface ApiTableProps {
   /** The entry point of `@jarl-ui/react` that exports the type: `button` for `@jarl-ui/react/button`. */
@@ -102,7 +102,11 @@ export const ApiTable = ({ entry, label = 'Prop', omit, type }: ApiTableProps) =
               </td>
               {prop.default ? (
                 <td data-label="Default" role="cell">
-                  <code>{prop.default}</code>
+                  {isSentence(prop.default) ? (
+                    renderInline(prop.default)
+                  ) : (
+                    <code>{prop.default}</code>
+                  )}
                 </td>
               ) : (
                 <td data-empty="" data-label="Default" role="cell">
