@@ -6,6 +6,7 @@
  */
 
 import { containsComposed } from '@/utils/dom/containsComposed';
+import { getOpenSelect } from '@/utils/dom/openSelect';
 
 import { placeInOrder } from './placeInOrder';
 
@@ -160,28 +161,47 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
   // layer keeps it open, and a touch that scrolls ends in `pointercancel`. It is decided on
   // `pointerup` rather than `click`, whose target is the element both ends share.
   let pressStart: Layer[] = [];
+  // The `<select>` whose list closes with the press.
+  let pressedSelect: HTMLSelectElement | null = null;
 
   const onPointerDown = (event: PointerEvent) => {
     const outside = outsideOf(event);
 
     // Only the main button presses: a right click opens the context menu and closes nothing.
     pressStart = event.button === 0 ? outside : [];
+    pressedSelect = null;
+
+    if (!outside.some((layer) => layer.modal)) {
+      return;
+    }
 
     // The page behind a modal is inert: the press must not move focus to it either, which would undo
     // focus going back to the trigger.
-    if (outside.some((layer) => layer.modal)) {
-      event.preventDefault();
+    event.preventDefault();
+
+    // The browser closes an open list with this press, so the modal stays, as below a layer on top of it.
+    if (event.button === 0) {
+      pressedSelect = getOpenSelect(document);
+    }
+
+    if (pressedSelect) {
+      pressStart = pressStart.filter((layer) => !layer.modal);
     }
   };
 
   const onPointerCancel = () => {
     pressStart = [];
+    pressedSelect = null;
   };
 
   const onPointerUp = (event: PointerEvent) => {
     const started = pressStart;
 
+    // The focus would be lost with the option that has it. Not before the press ends: a touch that scrolls
+    // leaves the list open, and its keys need the focus on an option.
+    pressedSelect?.focus({ preventScroll: true });
     pressStart = [];
+    pressedSelect = null;
 
     const modals: Element[] = [];
 
@@ -203,7 +223,8 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
   };
 
   // Bubble phase, so a widget inside the layer that handles Escape itself (a combobox clearing its
-  // text) can call `preventDefault()` and keep the layer open.
+  // text) can call `preventDefault()` and keep the layer open. The browser closes the open list of
+  // a `<select>` with the same key, unless it is prevented.
   const onKeyDown = (event: KeyboardEvent) => {
     const layer = top(registry);
 
@@ -213,6 +234,7 @@ const installListeners = (registry: Registry, document: Document): (() => void) 
       event.isComposing ||
       event.defaultPrevented ||
       !layer?.isDismissable('escape') ||
+      getOpenSelect(document) ||
       isBelowForeignLayer(registry, layer, event, document)
     ) {
       return;
